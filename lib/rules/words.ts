@@ -43,7 +43,7 @@ interface Range {
 }
 
 /** The fields whose budget is one cap on one string, with what a message calls them (the Lead, the explainer parts, the deep dive and the big picture have their own). */
-const FIELD_BUDGET: ReadonlyMap<StringField, { max: number; label: string }> = new Map<StringField, { max: number; label: string }>([
+export const FIELD_BUDGET: ReadonlyMap<StringField, { max: number; label: string }> = new Map<StringField, { max: number; label: string }>([
   ["title", { max: 12, label: "The title" }],
   ["update", { max: 60, label: "The returning update" }],
   ["since_then", { max: 60, label: "The returning update" }],
@@ -64,7 +64,7 @@ const FIELD_BUDGET: ReadonlyMap<StringField, { max: number; label: string }> = n
   ["learn_title", { max: 12, label: "The Learn title" }],
 ]);
 /** A Learn piece's text: a discovery's 400 to 500 words, a concept card's 200 to 300 (SPEC §4.12 Budgets). */
-const LEARN_TEXT: ReadonlyMap<StringField, { range: Range; label: string }> = new Map<StringField, { range: Range; label: string }>([
+export const LEARN_TEXT: ReadonlyMap<StringField, { range: Range; label: string }> = new Map<StringField, { range: Range; label: string }>([
   ["discovery_text", { range: { min: 400, max: 500 }, label: "The discovery text" }],
   ["concept_text", { range: { min: 200, max: 300 }, label: "The concept text" }],
 ]);

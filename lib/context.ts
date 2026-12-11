@@ -33,27 +33,34 @@
 
 import type { LoadedConfig } from "./config";
 import type { Checker } from "./schema/config";
-import { addDays, isMonday, taipeiTimestamp, weekday } from "./dates";
+import { addDays, isSaturday, taipeiTimestamp } from "./dates";
 import { byCodeUnit, compareFindingIds } from "./ids";
-import { compareSignificance, filedAs, isBriefable, type FilingCorrection } from "./items";
+import { compareSignificance, filedAs, hasAiRole, isBigClaimWaiting, isBriefable, isOpen, type FilingCorrection } from "./items";
+import { issueWindowFacts, type IssueWindowFacts } from "./issue-window";
 import { printJson } from "./json-schema";
-import { RUNG_EVIDENCE, changeEntry, isCountedRung, routeOf, type EvidenceNeed } from "./rungs";
+import type { StoredWorld } from "./apply";
+import { RUNG_EVIDENCE, changeEntry, isClaimedRung, isCountedRung, routeOf, type EvidenceNeed } from "./rungs";
 import { FIELD_CAP } from "./rules/structure";
+import { FIELD_BUDGET, ISSUE_PAGE_MAX, ISSUE_PAGE_TARGET, LEARN_TEXT } from "./rules/words";
+import { ISSUE_FIELD_CAP, LEARN_REPEAT_ISSUES } from "./rules/issues";
+import type { StringField } from "./rules/strings";
 import { wrapUntrusted } from "./sanitize";
 import type { Brief, DayFile, RungChange, WeekdayBrief, WhyToday } from "./schema/brief";
+import type { IsoDate, TrendChart } from "./schema/common";
 import type { Finding } from "./schema/finding";
-import type { Issue } from "./schema/issue";
+import { ISSUE_DEVELOPMENTS_MAX, ISSUE_WAITING_MAX, type Issue } from "./schema/issue";
 import type { LearnPiece } from "./schema/learn";
 import type { MetricsFile } from "./schema/metrics";
 import type { Correction, FlaggedRecord, Report } from "./schema/misc";
 import type { Pack } from "./schema/pack";
 import {
-  LegacyAgentContext, LEDGER_CANDIDATES_MAX, type ContextConfig, type ContextPublisher, type ContextReport, type ContextRoute, type IssueContext,
-  type LedgerCandidate, type RecentFinding, type RungProposal, type StoredFinding, type WeekContext, type WeekFinding,
+  FilingContext, IssueContext, LEDGER_CANDIDATES_MAX, type ContextConfig, type ContextPublisher, type ContextReport, type ContextRoute, type FilingConfig,
+  type IssueFinding, type LearnCandidate, type LedgerCandidate, type OpenClaim, type RecentFinding, type RungProposal, type StoredFinding,
+  type StoredLearn, type WeekContext, type WeekFinding,
 } from "./schema/context";
 import { catchUpDates } from "./stored-records";
 import { normalizeUrl } from "./urls";
-import { FIELDS, SOURCE_KIND_INFO, formatForWeekday, type FieldId, type SourceKind } from "./vocab";
+import { FIELDS, REMOVED_TEXT, SOURCE_KIND_INFO, TREND_CHARTS, formatForRun, type FieldId, type SourceKind } from "./vocab";
 
 // ── The windows (SPEC §4.15) ─────────────────────────────────────────────────────────────────────
 
@@ -213,36 +220,29 @@ function isAnniversary(f: Finding, date: string): boolean {
 }
 
 /**
- * `ledger_for_sunday` (SPEC §4.15, for a Sunday `date`): up to 10 candidates for the deep dive, ranked.
- *
- * A candidate is a stored finding that is a history entry or whose `first_brief` is before D - 6, unless a brief dated D - 182 to
- * D - 7 had a deep dive on it, or `filedAs()` files it on D with no AI role below Landmark or as a setback with no AI role or
- * below Major (`isBriefable()`). Its reasons, in this order: `news`, `anniversary`, `rotation`. One with no reason is left out; the
- * rest are ranked by news, then anniversary, then rotation (in each, those with the reason first), then the significance as filed
- * on D (Landmark first), then the newest `first_published`, then id, and the first 10 are kept.
+ * The ranking core of `ledgerForSunday()` and `learnCandidates()` (SPEC §4.15 `ledger_for_sunday`, §4.15 `learn.candidates`): the stored findings that
+ * are a history entry or whose `first_brief` is before D - 6, but for the ids in `excluded`, that `filedAs()` files on D so a brief may carry
+ * them (`isBriefable()`), each with its reasons in the order `news`, `anniversary`, `rotation` (`rotation` when its field as filed on D is not in
+ * `covered`), the ones with no reason left out; ranked by news, then anniversary, then rotation (in each, those with the reason first), then
+ * the significance as filed on D (Landmark first), then the newest `first_published`, then id; the first 10.
  */
-export function ledgerForSunday(i: LedgerInput, note?: NoteSink): LedgerCandidate[] {
-  const byId = new Map(i.findings.map((f) => [f.id, f] as const));
-  const shownFrom = addDays(i.date, -DEEP_DIVE_LOOKBACK_DAYS);
-  const shownTo = addDays(i.date, -PREVIOUS_SUNDAY_DAYS);
-  const dived = new Set(
-    i.briefs.flatMap((b) => (b.date >= shownFrom && b.date <= shownTo && b.deep_dive !== undefined && b.deep_dive !== null ? [b.deep_dive.finding_id] : [])),
-  );
-  const youngest = addDays(i.date, -NEWS_DAYS);
-  const covered = fieldsCovered(i, byId, note);
-
+function rankCandidates(
+  findings: readonly Finding[], corrections: readonly FilingCorrection[], date: string, excluded: ReadonlySet<string>, covered: ReadonlySet<FieldId>,
+  checkers: readonly Checker[],
+): LedgerCandidate[] {
+  const youngest = addDays(date, -NEWS_DAYS);
   const rows: LedgerCandidate[] = [];
-  for (const f of i.findings) {
+  for (const f of findings) {
     if (!f.history && !(f.first_brief !== null && f.first_brief < youngest)) continue;
-    if (dived.has(f.id)) continue;
-    const filed = filedAs(f, i.corrections, i.date);
+    if (excluded.has(f.id)) continue;
+    const filed = filedAs(f, corrections, date);
     if (!isBriefable(filed)) continue;
     const reasons: WhyToday[] = [];
-    if (hasNews(f, i.date)) reasons.push("news");
-    if (isAnniversary(f, i.date)) reasons.push("anniversary");
+    if (hasNews(f, date)) reasons.push("news");
+    if (isAnniversary(f, date)) reasons.push("anniversary");
     if (!covered.has(filed.field)) reasons.push("rotation");
     if (reasons.length === 0) continue;
-    rows.push({ ...storedFindingOf(f, i.corrections, i.date, i.checkers), reasons });
+    rows.push({ ...storedFindingOf(f, corrections, date, checkers), reasons });
   }
   const first = (r: LedgerCandidate, why: WhyToday): number => (r.reasons.includes(why) ? 0 : 1);
   rows.sort((a, b) =>
@@ -253,6 +253,28 @@ export function ledgerForSunday(i: LedgerInput, note?: NoteSink): LedgerCandidat
     || byCodeUnit(b.first_published, a.first_published)
     || compareFindingIds(a.id, b.id));
   return rows.slice(0, LEDGER_CANDIDATES_MAX);
+}
+
+/**
+ * `ledger_for_sunday` (SPEC §4.15, for a Sunday `date`): up to 10 candidates for the deep dive, ranked.
+ *
+ * A candidate is a stored finding that is a history entry or whose `first_brief` is before D - 6, unless a brief dated D - 182 to
+ * D - 7 had a deep dive on it, or `filedAs()` files it on D with no AI role below Landmark or as a setback with no AI role or
+ * below Major (`isBriefable()`). Its reasons, in this order: `news`, `anniversary`, `rotation`. One with no reason is left out; the
+ * rest are ranked by news, then anniversary, then rotation (in each, those with the reason first), then the significance as filed
+ * on D (Landmark first), then the newest `first_published`, then id, and the first 10 are kept.
+ *
+ * From R3 no run builds it: the deep dive retired and the Saturday issue's Learn candidates (`learnCandidates()`) rank the same way. The
+ * function stays for the weekday formats' stored contexts and their tests (SPEC §4.15 "LegacyAgentContext").
+ */
+export function ledgerForSunday(i: LedgerInput, note?: NoteSink): LedgerCandidate[] {
+  const byId = new Map(i.findings.map((f) => [f.id, f] as const));
+  const shownFrom = addDays(i.date, -DEEP_DIVE_LOOKBACK_DAYS);
+  const shownTo = addDays(i.date, -PREVIOUS_SUNDAY_DAYS);
+  const dived = new Set(
+    i.briefs.flatMap((b) => (b.date >= shownFrom && b.date <= shownTo && b.deep_dive !== undefined && b.deep_dive !== null ? [b.deep_dive.finding_id] : [])),
+  );
+  return rankCandidates(i.findings, i.corrections, i.date, dived, fieldsCovered(i, byId, note), i.checkers ?? []);
 }
 
 // ── week ─────────────────────────────────────────────────────────────────────────────────────────
@@ -465,6 +487,58 @@ export function contextConfig(config: LoadedConfig): ContextConfig {
   };
 }
 
+/**
+ * The config of the filing context (SPEC §4.15 "FilingContext"): `contextConfig()` without `field_cap`, since a day has no per-field cap (the issue's
+ * cap is the issue context's `budgets.issue_field_cap`). `contextConfig()` itself is unchanged for the readers of the weekday formats' context.
+ */
+export function filingConfig(config: LoadedConfig): FilingConfig {
+  const { field_cap: _fieldCap, ...rest } = contextConfig(config);
+  return rest;
+}
+
+// ── open_claims ──────────────────────────────────────────────────────────────────────────────────
+
+/** What `openClaims()` reads: the day, every stored finding and correction, and the cap (`budgets.open_claims_max`). */
+export interface OpenClaimsInput {
+  date: string;
+  findings: readonly Finding[];
+  corrections: readonly FilingCorrection[];
+  /** `budgets.open_claims_max`: the most claims the context lists. */
+  max: number;
+}
+
+/**
+ * `open_claims` (SPEC §4.15 "FilingContext"): the stored findings the filing agent may look at for a second route. Each finding is read as
+ * `filedAs()` files it on D and kept when it has an AI role. First those at `claimed` or `preprint` (the stored rung, as `recentFindings()` reads
+ * it): the big claims waiting (`isBigClaimWaiting()`) first, then the newest `first_published`, then id; after them those at `checked`, the newest
+ * `first_published` first, then id; at most `max` in all. A disputed, retracted, confirmed or applied finding is never listed. Each entry is a copy:
+ * the English title, the field, kind and significance as filed on D, the rung, `big_if_holds` in English or null, `first_published`, `ai` as filed
+ * (with `who`), the artefacts that name a record (`doi`, `arxiv`, `lean`, `released`), the Open mark and the sources' kind, publisher and URL.
+ */
+export function openClaims(i: OpenClaimsInput): OpenClaim[] {
+  const rows = i.findings.flatMap((f) => {
+    const filed = filedAs(f, i.corrections, i.date);
+    return hasAiRole(filed) ? [{ f, filed }] : [];
+  });
+  const newestFirst = (a: Finding, b: Finding): number => byCodeUnit(b.first_published, a.first_published) || compareFindingIds(a.id, b.id);
+  const claimed = rows.filter((r) => isClaimedRung(r.f.rung)).sort((a, b) => Number(isBigClaimWaiting(b.f)) - Number(isBigClaimWaiting(a.f)) || newestFirst(a.f, b.f));
+  const checked = rows.filter((r) => r.f.rung === "checked").sort((a, b) => newestFirst(a.f, b.f));
+  return [...claimed, ...checked].slice(0, Math.max(0, i.max)).map(({ f, filed }) => ({
+    id: f.id,
+    title: f.title.en,
+    field: filed.field,
+    kind: filed.kind,
+    significance: filed.significance,
+    rung: f.rung,
+    big_if_holds: f.big_if_holds === null ? null : f.big_if_holds.en,
+    first_published: f.first_published,
+    ai: structuredClone(filed.ai),
+    artefacts: structuredClone({ doi: f.artefacts.doi, arxiv: f.artefacts.arxiv, lean: f.artefacts.lean, released: f.artefacts.released }),
+    open: isOpen(f),
+    sources: f.sources.map((s) => ({ kind: s.kind, publisher: s.publisher, url: s.url })),
+  }));
+}
+
 // ── The context ──────────────────────────────────────────────────────────────────────────────────
 
 /** Everything `buildContext()` reads for one attempt. */
@@ -477,12 +551,10 @@ export interface ContextInput {
   /** The day's metrics (`metricsFor()` in lib/run-inputs.ts): its `date` is D. */
   metrics: MetricsFile;
   config: LoadedConfig;
-  /** Every stored finding (`readFindings()`): the lists read each finding they need, the Sunday candidates all of them. */
+  /** Every stored finding (`readFindings()`): `recent_findings` reads each finding's own `briefs`, `open_claims` all of them. */
   findings: readonly Finding[];
   /** Every stored correction (`readCorrections()`); `[]` when there is none. */
   corrections: readonly Correction[];
-  /** The briefs dated D - 182 to D - 1 (`readHistory(content, D, 182)`): the week's story and items and the deep dives of the Sundays. */
-  briefs: readonly ContextBrief[];
   /**
    * The stored issues, for the date a catch-up finding counts as briefed on (`catchUpDates()`, SPEC §4.16 "Duplicates on later mornings"); [] or
    * absent when there is none. Only the special issues' dates and developments are read.
@@ -495,8 +567,8 @@ export interface ContextInput {
 }
 
 export interface BuiltContext {
-  /** LegacyAgentContext.parse()d: the weekday formats' context, until R3's builder writes the filing context (SPEC §4.15) */
-  context: LegacyAgentContext;
+  /** FilingContext.parse()d (SPEC §4.15) */
+  context: FilingContext;
   /** printJson() from lib/json-schema.ts plus "\n". */
   text: string;
   /** What the lists left out because no readable file held a finding they name, one line each (also passed to `log`). */
@@ -505,14 +577,13 @@ export interface BuiltContext {
 
 /**
  * The context before it is parsed. It shares its arrays and objects with the inputs where it can: `buildContext()`'s
- * `AgentContext.parse()` builds the result's own, which a test holds (nothing in the context is an input's node).
+ * `FilingContext.parse()` builds the result's own, which a test holds (nothing in the context is an input's node).
  */
-function assemble(i: ContextInput, note: NoteSink): LegacyAgentContext {
+function assemble(i: ContextInput, note: NoteSink): FilingContext {
   const b = i.config.run.budgets;
-  const format = formatForWeekday(weekday(i.date));
   return {
     date: i.date,
-    format,
+    format: formatForRun(i.date),
     window: { start: i.pack.window.start, end: i.pack.window.end },
     deadline: taipeiTimestamp(new Date(i.deadline)),
     budgets: {
@@ -531,8 +602,7 @@ function assemble(i: ContextInput, note: NoteSink): LegacyAgentContext {
     }),
     pace: { sentence: i.metrics.pace.sentence.en, quotable: i.metrics.pace.quotable },
     recent_findings: recentFindings(i.findings, i.corrections, i.date, { checkers: i.config.checkers.checkers, catchUp: catchUpDates(i.issues ?? []) }),
-    ledger_for_sunday: format === "sunday_deep_dive" ? ledgerForSunday({ ...i, checkers: i.config.checkers.checkers }, note) : [],
-    week: isMonday(i.date) ? weekOf(i, note) : null,
+    open_claims: openClaims({ date: i.date, findings: i.findings, corrections: i.corrections, max: b.open_claims_max }),
     rung_proposals: (i.recheck?.proposals ?? []).map((p) => ({ ...p })),
     corrections: { flagged: (i.recheck?.flagged ?? []).map((f) => ({ ...f })) },
     reports: contextReports({ date: i.date, reports: i.reports, findings: i.findings, corrections: i.corrections, max: b.reports_max, checkers: i.config.checkers.checkers }, note),
@@ -543,14 +613,14 @@ function assemble(i: ContextInput, note: NoteSink): LegacyAgentContext {
       degraded: i.pack.degraded,
       failed_feeds: i.pack.feeds.filter((f) => !f.ok).map((f) => f.id),
     },
-    config: contextConfig(i.config),
+    config: filingConfig(i.config),
   };
 }
 
 /**
- * Builds the English agent's context for one attempt (SPEC §4.15, §8.5): assembled from the inputs, `AgentContext.parse()`d and
- * printed with `printJson()` plus a newline. Throws an Error when the pack or the metrics are not D's, and a ZodError when the
- * result breaks the schema (a format that is not D's weekday's cannot happen: it is derived from D here).
+ * Builds the filing context of a morning (SPEC §4.15 "FilingContext", §8.5): assembled from the inputs, `FilingContext.parse()`d and printed with
+ * `printJson()` plus a newline. Its `format` is `day` whatever the weekday. Throws an Error when the pack or the metrics are not D's, and a ZodError
+ * when the result breaks the schema.
  */
 export function buildContext(i: ContextInput, log?: (line: string) => void): BuiltContext {
   if (i.pack.date !== i.date) throw new Error(`The pack is for ${i.pack.date}, not ${i.date}.`);
@@ -560,11 +630,14 @@ export function buildContext(i: ContextInput, log?: (line: string) => void): Bui
     notes.push(line);
     log?.(line);
   };
-  const context = LegacyAgentContext.parse(assemble(i, note));
+  const context = FilingContext.parse(assemble(i, note));
   return { context, text: `${printJson(context)}\n`, notes };
 }
 
 // ── The issue context (R3) ───────────────────────────────────────────────────────────────────────
+
+/** The weekly issues before `date` that the Learn rules look back over: the 25 that keep a piece from being named again, the 6 that `rotation` reads. */
+export const LEARN_ROTATION_ISSUES = 6;
 
 /** What `buildIssueContext()` reads (SPEC §4.15, §8.5): the stored records, the clock numbers and the metrics file; the library reads no clock and no file. */
 export interface IssueContextInput {
@@ -596,11 +669,193 @@ export interface BuiltIssueContext {
   notes: string[];
 }
 
+/** The weekly issues dated before `date`, newest first, at most `count` of them: the issues "before D" that the Learn rules read (SPEC §4.15 "IssueContext"). */
+function earlierWeekly(issues: readonly Pick<Issue, "format" | "date" | "learn">[], date: string, count: number): Pick<Issue, "format" | "date" | "learn">[] {
+  return issues.filter((x) => x.format === "weekly" && x.date < date).sort((a, b) => byCodeUnit(b.date, a.date)).slice(0, count);
+}
+
 /**
- * Builds the issue context of a Saturday (SPEC §4.15): the week's findings, the ladder, the big claims waiting, the trend figures and the
- * Learn pieces and candidates, every value a copy, parsed with `IssueContext`.
- * Seam stub (R3's foundation commit): the input and result types are the contract; the body throws until the context lane builds it.
+ * `learn.stored` (SPEC §4.15 "IssueContext"): the stored Learn pieces the issue may name, which are those not named by the 25 weekly issues before D
+ * (`LEARN_REPEAT_ISSUES`; a weekly issue dated before `date`, its `learn`), with a piece whose English title is `REMOVED_TEXT` left out. Ordered
+ * `first_used` null first, then `published` oldest first, then id; each entry holds the id, kind, English title, `based_on` and `first_used`.
  */
-export function buildIssueContext(_i: IssueContextInput, _log?: (line: string) => void): BuiltIssueContext {
-  throw new Error("R3: not built");
+export function storedLearn(i: { date: string; issues: readonly Pick<Issue, "format" | "date" | "learn">[]; learn: readonly LearnPiece[] }): StoredLearn[] {
+  const named = new Set(earlierWeekly(i.issues, i.date, LEARN_REPEAT_ISSUES).flatMap((x) => (x.learn === null ? [] : [x.learn])));
+  return i.learn
+    .filter((p) => !named.has(p.id) && p.title.en !== REMOVED_TEXT.en)
+    .sort((a, b) =>
+      Number(a.first_used !== null) - Number(b.first_used !== null) || byCodeUnit(a.published, b.published) || byCodeUnit(a.id, b.id))
+    .map((p) => ({ id: p.id, kind: p.kind, title: p.title.en, based_on: [...p.based_on], first_used: p.first_used }));
+}
+
+/** What `learnCandidates()` reads: the day, every stored finding, correction, issue and Learn piece, and the `checkers.json` entries. */
+export interface LearnInput {
+  date: string;
+  findings: readonly Finding[];
+  corrections: readonly FilingCorrection[];
+  issues: readonly Pick<Issue, "format" | "date" | "learn">[];
+  learn: readonly Pick<LearnPiece, "id" | "kind" | "based_on">[];
+  /** The `checkers.json` entries, for the route of an entry recorded before R1 (default none). */
+  checkers?: readonly Checker[];
+}
+
+/**
+ * The fields the discoveries of the last `LEARN_ROTATION_ISSUES` weekly issues before D cover (SPEC §4.15 "IssueContext" `rotation`): for each such issue
+ * whose `learn` names a stored discovery, the field, as `filedAs()` files it on D, of the first finding the discovery is based on. A concept card
+ * covers no field. A discovery whose first finding is not stored covers nothing and is reported to `note`.
+ */
+function learnFieldsCovered(i: LearnInput, byId: ReadonlyMap<string, Finding>, note?: NoteSink): Set<FieldId> {
+  const pieces = new Map(i.learn.map((p) => [p.id, p] as const));
+  const covered = new Set<FieldId>();
+  for (const issue of earlierWeekly(i.issues, i.date, LEARN_ROTATION_ISSUES)) {
+    const piece = issue.learn === null ? undefined : pieces.get(issue.learn);
+    if (piece === undefined || piece.kind !== "discovery" || piece.based_on.length === 0) continue;
+    const first = byId.get(piece.based_on[0]!);
+    if (first === undefined) note?.(`CONTEXT_ROTATION_UNKNOWN the Learn piece ${piece.id} of the issue of ${issue.date} is based on ${piece.based_on[0]!}, which is not stored: its field counts as not covered`);
+    else covered.add(filedAs(first, i.corrections, i.date).field);
+  }
+  return covered;
+}
+
+/**
+ * `learn.candidates` (SPEC §4.15 "IssueContext"): up to 10 stored findings a new discovery piece may retell, with their reasons (`news`, `anniversary`,
+ * `rotation`), ranked as `ledgerForSunday()` ranks, with two changes: a finding is out when it is the first `based_on` of any stored Learn piece (of
+ * any date), and `rotation` reads the discoveries of the last 6 weekly issues before D (`learnFieldsCovered()`) instead of the deep dives.
+ */
+export function learnCandidates(i: LearnInput, note?: NoteSink): LearnCandidate[] {
+  const byId = new Map(i.findings.map((f) => [f.id, f] as const));
+  const retold = new Set(i.learn.flatMap((p) => (p.based_on.length === 0 ? [] : [p.based_on[0]!])));
+  return rankCandidates(i.findings, i.corrections, i.date, retold, learnFieldsCovered(i, byId, note), i.checkers ?? []);
+}
+
+/**
+ * `trend.charts` (SPEC §4.15 "IssueContext", §4.16 `TrendChart`): the charts the metrics file can draw, in the vocabulary's order (`TREND_CHARTS`): all of
+ * them, but `check_speed` when the file has no check speed block (a file before `rules_v05_from`) and `counters` when no counter has a reading.
+ */
+export function trendChartsOf(metrics: MetricsFile): TrendChart[] {
+  return TREND_CHARTS.filter((chart) => {
+    if (chart === "check_speed") return metrics.check_speed !== undefined;
+    if (chart === "counters") return metrics.counters.some((c) => c.value !== null);
+    return true;
+  });
+}
+
+/** The cap of a prose field of `FIELD_BUDGET` (lib/rules/words.ts), which holds the numbers of SPEC §4.12 "Budgets"; an Error when the field has none. */
+function wordCap(field: StringField): number {
+  const budget = FIELD_BUDGET.get(field);
+  if (budget === undefined) throw new Error(`No word budget for ${field}`);
+  return budget.max;
+}
+
+/** The range of a Learn text field of `LEARN_TEXT`, as [min, max]; an Error when the field has none. */
+function wordRange(field: StringField): [number, number] {
+  const budget = LEARN_TEXT.get(field);
+  if (budget === undefined) throw new Error(`No word range for ${field}`);
+  return [budget.range.min, budget.range.max];
+}
+
+/** Where `buildIssueContext()` gets what it does not compute: the window's facts, which lib/issue-window.ts holds (a test passes its own). */
+export interface IssueContextDeps {
+  windowFacts?: (world: StoredWorld, date: IsoDate) => IssueWindowFacts;
+}
+
+/**
+ * Builds the issue context of a Saturday D (SPEC §4.15 "IssueContext", §8.5): the week's findings, its Breaking ids, the ladder, the big claims waiting,
+ * the trend figures, the Learn pieces and candidates and the config, every value a copy, parsed with `IssueContext` and printed with `printJson()` plus a
+ * newline. The window's facts (`findings`' ids and dates, `ladder`, `waiting`, `waiting_total`, `breaking`) are `issueWindowFacts()` of the stored
+ * records, the function publish's `applyIssue()` also calls, so the context the agent reads and the issue that is stored agree by construction; this
+ * function only gives them their text. A finding the facts name that no readable file holds is left out and reported to `log` and to `notes`.
+ * Throws an Error when D is not a Saturday, when the metrics are not D's or when `builtAt` is not before `deadline`, and a ZodError when the result
+ * breaks the schema.
+ */
+export function buildIssueContext(i: IssueContextInput, log?: (line: string) => void, deps: IssueContextDeps = {}): BuiltIssueContext {
+  if (!isSaturday(i.date)) throw new Error(`An issue context is built for a Saturday, and ${i.date} is not one.`);
+  if (i.metrics.date !== i.date) throw new Error(`The metrics are for ${i.metrics.date}, not ${i.date}.`);
+  if (!(i.builtAt < i.deadline)) throw new Error("The issue context is built before its deadline.");
+  const notes: string[] = [];
+  const note: NoteSink = (line) => {
+    notes.push(line);
+    log?.(line);
+  };
+  const b = i.config.run.budgets;
+  const checkers = i.config.checkers.checkers;
+  const world: StoredWorld = { findings: i.findings, glossary: [], corrections: i.corrections, reports: [], briefs: i.briefs, archive: null, issues: i.issues, learn: i.learn };
+  const facts = (deps.windowFacts ?? issueWindowFacts)(world, i.date);
+  const byId = new Map(i.findings.map((f) => [f.id, f] as const));
+
+  const findings: IssueFinding[] = [];
+  for (const id of [...facts.findingIds].sort(compareFindingIds)) {
+    const f = byId.get(id);
+    if (f === undefined) {
+      note(`CONTEXT_ISSUE_UNKNOWN the week shows ${id}, which is not stored: it is not in the issue's findings`);
+      continue;
+    }
+    findings.push({
+      ...storedFindingOf(f, i.corrections, i.date, checkers),
+      rung: f.rung,
+      route: routeOf(changeEntry(f), f, i.corrections, checkers),
+      catch_up: f.catch_up,
+      briefs: [...(facts.shownOn[id] ?? [])].sort(byCodeUnit),
+    });
+  }
+  const shown = new Set(findings.map((f) => f.id));
+  const breaking = facts.breaking.filter((id) => {
+    if (!shown.has(id)) note(`CONTEXT_ISSUE_UNKNOWN a day file of the week calls ${id} Breaking, and it is not among the issue's findings: it is left out of breaking`);
+    return shown.has(id);
+  });
+  const waiting: IssueContext["waiting"] = [];
+  for (const id of facts.waiting) {
+    const f = byId.get(id);
+    if (f === undefined || f.big_if_holds === null) {
+      note(`CONTEXT_ISSUE_UNKNOWN ${id} waits for a check and has no stored big claim: it is left out of waiting`);
+      continue;
+    }
+    waiting.push({ finding_id: id, title: f.title.en, field: filedAs(f, i.corrections, i.date).field, rung: f.rung, big_if_holds: f.big_if_holds.en });
+  }
+
+  const config = filingConfig(i.config);
+  const context = IssueContext.parse({
+    date: i.date,
+    built_at: taipeiTimestamp(new Date(i.builtAt)),
+    deadline: taipeiTimestamp(new Date(i.deadline)),
+    covers: { from: facts.covers.from, to: facts.covers.to },
+    budgets: {
+      developments_max: ISSUE_DEVELOPMENTS_MAX,
+      issue_field_cap: ISSUE_FIELD_CAP,
+      waiting_max: ISSUE_WAITING_MAX,
+      web_fetches: b.issue_fetches,
+      words: {
+        week: wordCap("issue_week"),
+        development: wordCap("development"),
+        trend: wordCap("trend_note"),
+        didnt_hold: wordCap("didnt_hold"),
+        page_target: ISSUE_PAGE_TARGET,
+        page_max: ISSUE_PAGE_MAX,
+        learn_title: wordCap("learn_title"),
+        discovery: wordRange("discovery_text"),
+        concept: wordRange("concept_text"),
+      },
+    },
+    findings,
+    breaking,
+    ladder: structuredClone(facts.ladder),
+    waiting,
+    waiting_total: facts.waiting_total,
+    trend: {
+      metrics_file: `metrics/${i.date}.json`,
+      status: i.metrics.status,
+      sentence: i.metrics.status === "missing" ? null : i.metrics.pace.sentence.en,
+      quotable: { ...i.metrics.pace.quotable },
+      charts: trendChartsOf(i.metrics),
+    },
+    learn: {
+      stored: storedLearn({ date: i.date, issues: i.issues, learn: i.learn }),
+      candidates: learnCandidates({ date: i.date, findings: i.findings, corrections: i.corrections, issues: i.issues, learn: i.learn, checkers }, note),
+    },
+    config: {
+      hype_words: config.hype_words, jargon: config.jargon, fields: config.fields, source_kinds: config.source_kinds, allowlist: config.allowlist,
+      routes: config.routes,
+    },
+  });
+  return { context, text: `${printJson(context)}\n`, notes };
 }

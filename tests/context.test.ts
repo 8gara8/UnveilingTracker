@@ -10,8 +10,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  ANNIVERSARY_DAYS, DEEP_DIVE_LOOKBACK_DAYS, NEED_WORDS, NEWS_DAYS, RECENT_DAYS, ROTATION_DAYS, WEEK_DAYS, allowlistSummary, buildContext, contextConfig,
-  contextReports, contextRoutes, ledgerForSunday, recentFindings, storedFindingOf, weekOf, weekShownIds, type ContextBrief, type ContextInput,
+  ANNIVERSARY_DAYS, DEEP_DIVE_LOOKBACK_DAYS, LEARN_ROTATION_ISSUES, NEED_WORDS, NEWS_DAYS, RECENT_DAYS, ROTATION_DAYS, WEEK_DAYS, allowlistSummary,
+  buildContext, buildIssueContext, contextConfig, contextReports, contextRoutes, filingConfig, ledgerForSunday, learnCandidates, openClaims, recentFindings,
+  storedFindingOf, storedLearn, trendChartsOf, weekOf, weekShownIds, type ContextBrief, type ContextInput, type IssueContextInput,
 } from "../lib/context";
 import { loadConfig } from "../lib/config";
 import { weekReview } from "../lib/apply";
@@ -22,13 +23,14 @@ import { RUNG_EVIDENCE, isFellRung } from "../lib/rungs";
 import { FIELD_CAP } from "../lib/rules/structure";
 import { contextFindingIds } from "../lib/rules/views";
 import {
-  LegacyAgentContext, ContextReport, LEDGER_CANDIDATES_MAX, LedgerCandidate, RecentFinding, WeekContext, type RungProposal,
+  FilingContext, IssueContext, LegacyAgentContext, ContextReport, LEDGER_CANDIDATES_MAX, LedgerCandidate, RecentFinding, WeekContext, type RungProposal,
 } from "../lib/schema/context";
 import { Finding } from "../lib/schema/finding";
 import { Correction, Report } from "../lib/schema/misc";
 import { FIELDS, FIELD_CODE_OF, SOURCE_KINDS, type FieldId, type Rung, type SourceKind } from "../lib/vocab";
 import { EDITIONS, EDITION_NAMES, reportsBeforeWeekday, storedFindingsBefore, storedWeekdayCorrections, type EditionName } from "../fixtures/src/world";
 import { WEEKDAY_PROPOSAL, editionContext, editionMetrics, editionPack, fixtureConfig, weekRungChangesOf } from "../fixtures/src/inputs";
+import { dayContext, dayOpenClaims } from "../fixtures/src/day-inputs";
 import { PROTEIN, clone, deepFreeze, findingOf, storedWorld, type Json } from "./helpers/stored-world";
 
 const SUN = "2026-12-06";
@@ -1445,8 +1447,6 @@ describe("config (SPEC §4.15)", () => {
 function worldInput(name: EditionName, over: Partial<ContextInput> = {}): ContextInput {
   const e = EDITIONS[name];
   const findings = storedFindingsBefore(e.date);
-  const dates = [...new Set(findings.flatMap((f) => f.briefs))].sort();
-  const briefs: ContextBrief[] = dates.map((date) => shows(date, null, ...findings.filter((f) => f.briefs.includes(date)).map((f) => f.id)));
   return {
     date: e.date,
     deadline: Date.parse(e.deadline),
@@ -1455,7 +1455,6 @@ function worldInput(name: EditionName, over: Partial<ContextInput> = {}): Contex
     config,
     findings,
     corrections: e.date > EDITIONS.weekday.date ? storedWeekdayCorrections() : [],
-    briefs,
     reports: name === "weekday" ? reportsBeforeWeekday() : [],
     recheck: { proposals: name === "weekday" ? [WEEKDAY_PROPOSAL] : [], flagged: [] },
     ...over,
@@ -1469,13 +1468,17 @@ function inputOn(date: string, over: Partial<ContextInput> = {}): ContextInput {
 }
 
 describe("buildContext(): the keys and the parts", () => {
-  it("has the keys of the schema in its order, and parses with LegacyAgentContext", () => {
+  it("has the keys of the schema in its order, and parses with FilingContext (SPEC §4.15 \"The filing context\")", () => {
     const { context } = buildContext(worldInput("weekday"));
     expect(Object.keys(context)).toEqual([
-      "date", "format", "window", "deadline", "budgets", "candidates", "pace", "recent_findings", "ledger_for_sunday", "week", "rung_proposals",
+      "date", "format", "window", "deadline", "budgets", "candidates", "pace", "recent_findings", "open_claims", "rung_proposals",
       "corrections", "reports", "standing_stories", "pack", "config",
     ]);
-    expect(LegacyAgentContext.parse(context)).toEqual(context);
+    expect(FilingContext.parse(context)).toEqual(context);
+    // The legacy lists are gone, and no value of the context is one of theirs.
+    expect(context).not.toHaveProperty("ledger_for_sunday");
+    expect(context).not.toHaveProperty("week");
+    expect(context.config).not.toHaveProperty("field_cap");
   });
 
   it("prints with printJson() and a final newline, and the text parses back to the context", () => {
@@ -1484,7 +1487,7 @@ describe("buildContext(): the keys and the parts", () => {
     expect(text.endsWith("}\n")).toBe(true);
     expect(text.endsWith("\n\n")).toBe(false);
     expect(JSON.parse(text)).toEqual(context);
-    expect(LegacyAgentContext.parse(JSON.parse(text))).toEqual(context);
+    expect(FilingContext.parse(JSON.parse(text))).toEqual(context);
   });
 
   it("is the same for the same inputs, and reads no clock", () => {
@@ -1494,38 +1497,34 @@ describe("buildContext(): the keys and the parts", () => {
     expect(a.notes).toEqual([]);
   });
 
-  it("has the date, the format of its weekday, week only on a Monday and candidates only on a Sunday, for each day of a week", () => {
-    const expected: [string, string][] = [
-      ["2026-12-06", "sunday_deep_dive"], ["2026-12-07", "monday_review"], ["2026-12-08", "daily"], ["2026-12-09", "daily"], ["2026-12-10", "daily"],
-      ["2026-12-11", "daily"], ["2026-12-12", "daily"],
-    ];
+  it("has the date and the format `day` on each of the seven weekdays, and no week and no Sunday candidates (SPEC §4.15 \"The filing context\")", () => {
     const findings = [hist("bio-2025-0100", "2025-05-05"), mk("math-2026-0101", { briefs: ["2026-12-03"], first_brief: "2026-12-03" })];
-    for (const [date, format] of expected) {
+    for (const date of ["2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12"]) {
       const { context } = buildContext(inputOn(date, { findings, corrections: [], reports: [], recheck: null }));
       expect(context.date).toBe(date);
-      expect(context.format).toBe(format);
-      expect(context.week === null, date).toBe(format !== "monday_review");
-      expect(context.ledger_for_sunday.length > 0, date).toBe(format === "sunday_deep_dive");
+      expect(context.format, date).toBe("day");
+      expect(context).not.toHaveProperty("week");
+      expect(context).not.toHaveProperty("ledger_for_sunday");
       expect(context.recent_findings.map((f) => f.id), date).toEqual(["math-2026-0101"]);
     }
   });
 
-  it("files every list as the stored corrections leave it on D: recent_findings, the week, the reports and the Sunday candidates", () => {
+  it("files every list as the stored corrections leave it on D: recent_findings, open_claims and the reports", () => {
     const shownDay = addDays(MON, -3);
-    const f = mk("bio-2026-0100", { briefs: [shownDay], first_brief: shownDay, significance: "major" });
+    const f = mk("bio-2026-0100", { briefs: [shownDay], first_brief: shownDay, significance: "major", rung: "preprint", rung_history: [entry("preprint", "2026-01-12")] });
     const filed = [correction(f.id, "significance", "notable", addDays(MON, -1)), correction(f.id, "field", "earth", addDays(MON, -1))];
     const report = Report.parse({
       id: "R-0001", received: "2026-12-01T10:00:00+08:00", issue_number: 1, finding_id: f.id, kind: "fact", evidence_url: null, status: "open",
       decided_by: null, resolved_on: null, reason: null, correction_id: null,
     });
-    const monday = buildContext(inputOn(MON, { findings: [f], corrections: filed, briefs: [shows(shownDay, f.id)], reports: [report], recheck: null })).context;
+    const monday = buildContext(inputOn(MON, { findings: [f], corrections: filed, reports: [report], recheck: null })).context;
     expect(monday.recent_findings[0]).toMatchObject({ field: "earth", significance: "notable" });
-    expect(monday.week!.findings[0]).toMatchObject({ field: "earth", significance: "notable" });
-    expect(monday.week!.field_counts.find((r) => r.field === "earth")).toEqual({ field: "earth", reported: 1, counted: 1 });
+    expect(monday.open_claims[0]).toMatchObject({ id: f.id, field: "earth", significance: "notable", rung: "preprint" });
     expect(monday.reports[0]!.finding).toMatchObject({ field: "earth", significance: "notable" });
-    const h = hist("bio-2025-0200", "2025-05-05", { significance: "landmark" });
-    const sunday = buildContext(inputOn(SUN, { findings: [h], corrections: [correction(h.id, "significance", "major", SUN)], briefs: [], reports: [], recheck: null })).context;
-    expect(sunday.ledger_for_sunday.map((r) => [r.id, r.significance])).toEqual([[h.id, "major"]]);
+    // A correction filed after D does not reach the context.
+    const later = buildContext(inputOn(MON, { findings: [f], corrections: [correction(f.id, "field", "earth", addDays(MON, 1))], reports: [], recheck: null })).context;
+    expect(later.recent_findings[0]).toMatchObject({ field: "biology" });
+    expect(later.open_claims[0]).toMatchObject({ field: "biology", significance: "major" });
   });
 
   it("takes the window from the pack, and the deadline as a Taipei timestamp from epoch ms", () => {
@@ -1675,9 +1674,23 @@ describe("buildContext(): the keys and the parts", () => {
     expect(buildContext(input).context.pack).toMatchObject({ degraded: false, failed_feeds: [] });
   });
 
-  it("holds the config block", () => {
+  it("holds the config block of the filing context: the legacy block less field_cap", () => {
     const { context } = buildContext(worldInput("weekday"));
-    expect(context.config).toEqual(contextConfig(config));
+    expect(context.config).toEqual(filingConfig(config));
+    const { field_cap: cap, ...legacy } = contextConfig(config);
+    expect(cap).toBe(FIELD_CAP);
+    expect(context.config).toEqual(legacy);
+    expect(Object.keys(context.config)).toEqual(Object.keys(legacy));
+    expect(filingConfig(config)).not.toHaveProperty("field_cap");
+  });
+
+  it("holds open_claims_max (15) as the cap, from run.json", () => {
+    expect(config.run.budgets.open_claims_max).toBe(15);
+    const many = Array.from({ length: 20 }, (_, k) => mk(`bio-2026-${String(300 + k).padStart(4, "0")}`, { rung: "claimed", rung_history: [entry("claimed", "2026-01-12")] }));
+    const input = inputOn(MON, { findings: many, corrections: [], reports: [], recheck: null });
+    expect(buildContext(input).context.open_claims).toHaveLength(15);
+    const lower = loadConfig(undefined, { overrides: { run: { ...clone(config.run), budgets: { ...clone(config.run.budgets), open_claims_max: 4 } } } });
+    expect(buildContext({ ...input, config: lower }).context.open_claims).toHaveLength(4);
   });
 
   it("holds no glossary and no stored finding beyond the lists: the keys of the context are the schema's", () => {
@@ -1693,7 +1706,7 @@ describe("buildContext(): the keys and the parts", () => {
     }
   });
 
-  it("parses its result with LegacyAgentContext: a value past the schema (a proposal note over 300 characters) is a ZodError, not a context", () => {
+  it("parses its result with FilingContext: a value past the schema (a proposal note over 300 characters) is a ZodError, not a context", () => {
     const input = worldInput("weekday");
     const bad = { ...WEEKDAY_PROPOSAL, note: "x".repeat(301) };
     expect(() => buildContext({ ...input, recheck: { proposals: [bad], flagged: [] } })).toThrow(/too_big|at most 300|300/);
@@ -1720,7 +1733,7 @@ describe("buildContext(): the keys and the parts", () => {
 
   it("never changes its inputs and shares no object with them", () => {
     const input = worldInput("monday");
-    const frozen: ContextInput = { ...input, findings: deepFreeze(input.findings), corrections: deepFreeze(input.corrections), briefs: deepFreeze(input.briefs), reports: deepFreeze(input.reports), pack: deepFreeze(input.pack), metrics: deepFreeze(input.metrics), recheck: deepFreeze({ proposals: [WEEKDAY_PROPOSAL], flagged: [] }) };
+    const frozen: ContextInput = { ...input, findings: deepFreeze(input.findings), corrections: deepFreeze(input.corrections), reports: deepFreeze(input.reports), pack: deepFreeze(input.pack), metrics: deepFreeze(input.metrics), recheck: deepFreeze({ proposals: [WEEKDAY_PROPOSAL], flagged: [] }) };
     const { context } = buildContext(frozen);
     const frozenNodes: string[] = [];
     const walk = (v: unknown, at: string): void => {
@@ -1735,22 +1748,19 @@ describe("buildContext(): the keys and the parts", () => {
 });
 
 describe("buildContext(): the finding ids a context lists (REF_UNKNOWN, SPEC §4.15)", () => {
-  it("are those of recent_findings, the week's findings, setbacks and the finding_id of each rung change, the Sunday candidates, reports, proposals, standing stories, flagged records and each candidate's stored_finding", () => {
+  it("are those of recent_findings, open_claims, reports, proposals, standing stories, flagged records and each candidate's stored_finding", () => {
     const recent = mk("bio-2026-0101", { briefs: [addDays(MON, -20)], first_brief: addDays(MON, -20) });
-    const shown = mk("math-2026-0102", { briefs: [addDays(MON, -3)], first_brief: addDays(MON, -3) });
-    const setback = mk("phys-2026-0103", { briefs: [addDays(MON, -2)], first_brief: addDays(MON, -2), kind: "setback" });
-    const fell = mk("chem-2026-0104", { rung_history: [entry("checked", "2026-01-12"), entry("retracted", addDays(MON, -4), { by: "script" })], rung: "retracted" });
+    const claim = mk("math-2026-0102", { rung: "claimed", rung_history: [entry("claimed", "2026-01-12")] });
     const reported = mk("earth-2026-0105");
     const proposed = mk("soc-2026-0106");
     const storyOf = mk("hum-2026-0107");
     const flaggedOne = mk("bio-2026-0108");
     const matched = mk("math-2026-0109");
-    const unlisted = mk("bio-2026-0110");
-    const all = [recent, shown, setback, fell, reported, proposed, storyOf, flaggedOne, matched, unlisted];
+    const unlisted = mk("bio-2026-0110", { ...NO_AI, significance: "notable" });
+    const all = [recent, claim, reported, proposed, storyOf, flaggedOne, matched, unlisted];
     const input = inputOn(MON, {
       findings: all,
       corrections: [],
-      briefs: [shows(addDays(MON, -3), shown.id), shows(addDays(MON, -2), setback.id)],
       reports: [Report.parse({ id: "R-0001", received: "2026-12-01T10:00:00+08:00", issue_number: 1, finding_id: reported.id, kind: "fact", evidence_url: null, status: "open", decided_by: null, resolved_on: null, reason: null, correction_id: null })],
       recheck: {
         proposals: [{ ...WEEKDAY_PROPOSAL, finding_id: proposed.id }],
@@ -1765,39 +1775,70 @@ describe("buildContext(): the finding ids a context lists (REF_UNKNOWN, SPEC §4
     for (const c of pack.candidates) c.stored_finding = null;
     pack.candidates[0]!.stored_finding = matched.id;
     const { context } = buildContext({ ...input, pack });
-    expect([...contextFindingIds(context)].sort()).toEqual([recent, shown, setback, fell, reported, proposed, storyOf, flaggedOne, matched].map((f) => f.id).sort());
-    expect(context.week!.rung_changes.map((c) => c.finding_id)).toEqual([fell.id]);
-    expect(context.week!.setbacks).toEqual([setback.id]);
+    // A finding of a Checked rung with an AI role is an open claim too, so most of these are listed twice over; the unlisted one has no AI role.
+    expect([...contextFindingIds(context)].sort()).toEqual([recent, claim, reported, proposed, storyOf, flaggedOne, matched].map((f) => f.id).sort());
+    expect(context.open_claims.map((c) => c.id)).toContain(claim.id);
     expect(contextFindingIds(context).has(unlisted.id)).toBe(false);
   });
 
-  it("include a Sunday's candidates, and `week` is null", () => {
-    const f = hist("bio-2025-0100", "2025-05-05");
-    const base = inputOn(SUN, { findings: [f], corrections: [], reports: [], recheck: null, briefs: [] });
+  it("include an open claim that no other list names", () => {
+    const claim = mk("bio-2026-0100", { rung: "preprint", rung_history: [entry("preprint", "2026-01-12")] });
+    const base = inputOn(MON, { findings: [claim], corrections: [], reports: [], recheck: null });
     const pack = clone(base.pack);
     for (const c of pack.candidates) c.stored_finding = null;
     const { context } = buildContext({ ...base, pack });
-    expect([...contextFindingIds(context)]).toEqual([f.id]);
-    expect(context.week).toBeNull();
+    expect(context.recent_findings).toEqual([]);
+    expect([...contextFindingIds(context)]).toEqual([claim.id]);
   });
 });
 
 // ── P1's four editions ───────────────────────────────────────────────────────────────────────────
 
-describe("buildContext(): P1's fixture editions", () => {
-  // `fixtures/src/inputs.ts` builds each edition's context from the fixture world by its own reading of §4.15. The builder here,
-  // given the same world, must produce the same context: an independent check of every list, the order and the filing on D.
-  for (const name of EDITION_NAMES) {
-    it(`${name}: the same context, key for key, and the same printed file`, () => {
-      const built = buildContext(worldInput(name));
-      expect(built.context).toEqual(editionContext(name));
-      const fixture = fs.readFileSync(path.join(__dirname, "..", "fixtures", "context", `${name}.json`), "utf8");
-      const theirs = LegacyAgentContext.parse(JSON.parse(fixture));
-      expect(JSON.parse(built.text)).toEqual(theirs);
-      expect(`${JSON.stringify(built.context, null, 2)}\n`).toBe(`${JSON.stringify(theirs, null, 2)}\n`);
-      expect(built.notes).toEqual([]);
+describe("buildContext(): the fixture editions", () => {
+  // `fixtures/src/day-inputs.ts` builds the day edition's context from the fixture world by its own reading of §4.15 (the weekday's inputs, `open_claims`
+  // read on its own). The builder here, given the same world, must produce the same context: an independent check of every list and the filing on D.
+  it("day: the same context, key for key, and the same printed file", () => {
+    const built = buildContext(worldInput("weekday"));
+    expect(built.context).toEqual(dayContext("day"));
+    const fixture = fs.readFileSync(path.join(__dirname, "..", "fixtures", "context", "day.json"), "utf8");
+    const theirs = FilingContext.parse(JSON.parse(fixture));
+    expect(JSON.parse(built.text)).toEqual(theirs);
+    expect(`${JSON.stringify(built.context, null, 2)}\n`).toBe(`${JSON.stringify(theirs, null, 2)}\n`);
+    expect(built.notes).toEqual([]);
+    expect(built.context.format).toBe("day");
+  });
+
+  it("day: open_claims are the six stored findings with an AI role at claimed, preprint or checked, in the order of the spec", () => {
+    const { context } = buildContext(worldInput("weekday"));
+    expect(context.open_claims.map((c) => [c.id, c.rung])).toEqual([
+      ["soc-2026-0145", "claimed"], ["soc-2026-0146", "preprint"], ["phys-2026-0147", "checked"], ["soc-2026-0144", "checked"], ["bio-2026-0143", "checked"],
+      ["chem-2026-0142", "checked"],
+    ]);
+    expect(context.open_claims.map((c) => c.id)).toEqual(dayOpenClaims().map((c) => c.id));
+  });
+
+  it("day-quiet: a morning with nothing to read has an empty pack and empty lists, and is what the builder makes from those inputs", () => {
+    const base = worldInput("weekday");
+    const quiet = buildContext({
+      ...base, findings: [], corrections: [], reports: [], recheck: null, pack: { ...base.pack, candidates: [], injection_flags: 0, degraded: false },
     });
-  }
+    expect(quiet.context).toEqual(dayContext("day-quiet"));
+    const theirs = FilingContext.parse(JSON.parse(fs.readFileSync(path.join(__dirname, "..", "fixtures", "context", "day-quiet.json"), "utf8")));
+    expect(JSON.parse(quiet.text)).toEqual(theirs);
+    expect(theirs.candidates).toEqual([]);
+    expect(theirs.open_claims).toEqual([]);
+    expect(theirs.recent_findings).toEqual([]);
+    expect(theirs.reports).toEqual([]);
+    expect(theirs.rung_proposals).toEqual([]);
+  });
+
+  it("the four legacy edition contexts stay valid: they parse with LegacyAgentContext and are not filing contexts", () => {
+    for (const name of EDITION_NAMES) {
+      const file = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "fixtures", "context", `${name}.json`), "utf8"));
+      expect(LegacyAgentContext.parse(file), name).toEqual(editionContext(name));
+      expect(FilingContext.safeParse(file).success, name).toBe(false);
+    }
+  });
 
   it("every fixture context wraps each candidate's journal (when it has one) and each article type as it wraps the title and abstract, with the candidate's own source id (SPEC §4.15, §4.14)", () => {
     let journals = 0;
@@ -1821,29 +1862,6 @@ describe("buildContext(): P1's fixture editions", () => {
     expect(journals).toBeGreaterThan(0);
     expect(types).toBeGreaterThan(0);
   });
-
-  it("the Sunday holds candidates with news and rotation, the Monday its week with the script's retraction, the short Monday fewer than 3 findings", () => {
-    const sunday = buildContext(worldInput("sunday")).context;
-    expect(sunday.ledger_for_sunday.length).toBeGreaterThan(0);
-    expect(sunday.ledger_for_sunday.some((c) => c.reasons.includes("news"))).toBe(true);
-    expect(sunday.ledger_for_sunday.every((c) => c.reasons.includes("rotation"))).toBe(true);
-    const monday = buildContext(worldInput("monday")).context;
-    expect(monday.week!.rung_changes).toEqual([{ finding_id: "phys-2026-0134", from: "checked", to: "retracted", date: "2026-10-08", by: "script" }]);
-    expect(monday.week!.setbacks).toEqual(["soc-2026-0144"]);
-    expect(monday.week!.findings.length).toBeGreaterThanOrEqual(3);
-    const short = buildContext(worldInput("monday-short")).context;
-    expect(short.week!.findings.length).toBeLessThan(3);
-  });
-
-  it("every edition's context holds each list the schema allows and none it does not", () => {
-    for (const name of EDITION_NAMES) {
-      const c = buildContext(worldInput(name)).context;
-      expect(RecentFinding.array().parse(c.recent_findings), name).toEqual(c.recent_findings);
-      expect(c.ledger_for_sunday.length > 0, name).toBe(name === "sunday");
-      expect(c.week !== null, name).toBe(name === "monday" || name === "monday-short");
-      expect(c.recent_findings.length, name).toBeGreaterThan(0);
-    }
-  });
 });
 
 // ── scripts/build-context.ts: the command that writes drafts/context.json (SPEC §8.5) ────────────
@@ -1866,7 +1884,7 @@ import { R2_FINDINGS } from "../fixtures/src/site-r2-data";
 describe("scripts/build-context.ts (SPEC §8.5)", () => {
   const REPO = path.resolve(__dirname, "..");
   const D = "2026-10-18";   // the sample's Sunday
-  const USAGE = "Usage: tsx scripts/build-context.ts --date YYYY-MM-DD [--deadline HH:MM] [--out drafts/context.json]\n";
+  const USAGE = "Usage: tsx scripts/build-context.ts --date YYYY-MM-DD [--issue] [--deadline HH:MM] [--out FILE]\n";
   const ZH_REFUSED = "--zh builds the Chinese pass's context, which this version does not have: the Chinese pass is P6's (SPEC §8.5, §10 P6).\n";
   const dirs: string[] = [];
   afterEach(() => {
@@ -1918,15 +1936,12 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
       config: loadConfig(at$(root, "config")),
       findings: names("findings").map((n) => Finding.parse(json(at$(content, "findings", n)))).sort((a, b) => compareFindingIds(a.id, b.id)),
       corrections: CorrectionsFile.parse(json(at$(content, "corrections.json"))).corrections,
-      briefs: names("briefs").map((n) => Brief.parse(json(at$(content, "briefs", n))))
-        .filter((b) => b.date < D && b.date >= addDays(D, -DEEP_DIVE_LOOKBACK_DAYS)).sort((a, b) => (a.date < b.date ? 1 : -1)),
       reports: ReportsFile.parse(json(at$(content, "reports.json"))).reports,
       recheck: null,
       ...over,
     };
   }
 
-  const ledgerIds = (c: LegacyAgentContext): string[] => c.ledger_for_sunday.map((r) => r.id);
   const openReport = (id: string, findingId: string, over: Json = {}): Report => Report.parse({
     id, received: "2026-10-17T21:10:00+08:00", issue_number: 9, finding_id: findingId, kind: "fact", evidence_url: null,
     status: "open", decided_by: null, resolved_on: null, reason: null, correction_id: null, ...over,
@@ -1944,20 +1959,21 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     expect(r).toEqual({ code: 0, out: expect.stringMatching(/^Wrote drafts\/context\.json \(\d+ bytes\)\.\n$/), err: "" });
     const text = fs.readFileSync(at$(root, "drafts", "context.json"), "utf8");
     expect(r.out).toBe(`Wrote drafts/context.json (${Buffer.byteLength(text)} bytes).\n`);
-    const parsed = LegacyAgentContext.parse(JSON.parse(text));
+    const parsed = FilingContext.parse(JSON.parse(text));
     const expected = buildContext(inputsOf(root));
     expect(text).toBe(expected.text);
     expect(parsed).toEqual(expected.context);
     // The parts that a wrong read would change.
     expect(parsed.date).toBe(D);
-    expect(parsed.format).toBe("sunday_deep_dive");
+    expect(parsed.format).toBe("day");
     expect(parsed.deadline).toBe("2026-10-18T03:45:00+08:00");
     expect(parsed.pack.json).toBe(`packs/${D}.json`);
     expect(parsed.pace.sentence).toBe(MetricsFile.parse(json(at$(root, "content", "metrics", `${D}.json`))).pace.sentence.en);
-    // The four sample-only seeds of R1 (fixtures/src/site-extra.ts) are Ledger candidates too.
-    expect(ledgerIds(parsed)).toEqual(["bio-2026-0143", "phys-2026-0134", "soc-2026-0145", "chem-2026-0137", "math-2026-0131", "phys-2026-0135", "earth-2026-0136", "math-2026-0132"]);
     expect(parsed.recent_findings.length).toBeGreaterThan(0);
-    expect(parsed.week).toBeNull();
+    expect(parsed.open_claims.length).toBeGreaterThan(0);
+    expect(parsed.open_claims.length).toBeLessThanOrEqual(config.run.budgets.open_claims_max);
+    expect(parsed).not.toHaveProperty("week");
+    expect(parsed).not.toHaveProperty("ledger_for_sunday");
     expect(parsed.rung_proposals).toEqual([]);
     expect(parsed.corrections.flagged).toEqual([]);
     expect(Object.keys(parsed.config).length).toBeGreaterThan(0);
@@ -1970,13 +1986,13 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     const root = world();
     for (const [flag, want] of [["00:00", "2026-10-18T00:00:00+08:00"], ["03:45", "2026-10-18T03:45:00+08:00"], ["23:59", "2026-10-18T23:59:00+08:00"], ["09:05", "2026-10-18T09:05:00+08:00"]] as const) {
       expect((await cli(root, ["--date", D, "--deadline", flag])).code, flag).toBe(0);
-      expect(LegacyAgentContext.parse(json(at$(root, "drafts", "context.json"))).deadline, flag).toBe(want);
+      expect(FilingContext.parse(json(at$(root, "drafts", "context.json"))).deadline, flag).toBe(want);
     }
     // No --deadline: the clock's time plus 30 minutes, with the seconds kept (03:20:05 + 30 min).
     expect((await cli(root, ["--date", D], at(D, "03:20") + 5_000)).code).toBe(0);
-    expect(LegacyAgentContext.parse(json(at$(root, "drafts", "context.json"))).deadline).toBe("2026-10-18T03:50:05+08:00");
+    expect(FilingContext.parse(json(at$(root, "drafts", "context.json"))).deadline).toBe("2026-10-18T03:50:05+08:00");
     expect((await cli(root, ["--date", D], at(D, "23:50")))).toMatchObject({ code: 0 });
-    expect(LegacyAgentContext.parse(json(at$(root, "drafts", "context.json"))).deadline).toBe("2026-10-19T00:20:00+08:00");
+    expect(FilingContext.parse(json(at$(root, "drafts", "context.json"))).deadline).toBe("2026-10-19T00:20:00+08:00");
     // The clock is read once, by `main()`, and not used for anything else: another time of day, the same file but for the deadline.
     const a = fs.readFileSync(at$(root, "drafts", "context.json"), "utf8");
     expect((await cli(root, ["--date", D, "--deadline", "03:45"], at(D, "01:00"))).code).toBe(0);
@@ -2106,61 +2122,30 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     put(staged, other);
     put(committed, metrics);
     expect((await cli(root, ["--date", D, "--deadline", "03:45"])).code).toBe(0);
-    const both = LegacyAgentContext.parse(json(at$(root, "drafts", "context.json")));
+    const both = FilingContext.parse(json(at$(root, "drafts", "context.json")));
     expect(both.pace.sentence).toBe(MetricsFile.parse(metrics).pace.sentence.en);
     expect(both.pace.sentence).not.toContain("staged sentence");
     // Only staged, with the other sentence: it is the staged one.
     fs.rmSync(committed);
     expect((await cli(root, ["--date", D, "--deadline", "03:45"])).code).toBe(0);
-    expect(LegacyAgentContext.parse(json(at$(root, "drafts", "context.json"))).pace.sentence).toBe("A staged sentence that the committed file outranks.");
+    expect(FilingContext.parse(json(at$(root, "drafts", "context.json"))).pace.sentence).toBe("A staged sentence that the committed file outranks.");
   });
 
-  /** The sample Sunday's brief moved to another Sunday: the fields that name its date are changed with it. */
-  const sundayBriefOn = (sunday: Json, date: string, dived?: string): Json => ({
-    ...clone(sunday),
-    date,
-    pace: { ...(sunday.pace as Json), metrics_file: `metrics/${date}.json` },
-    provenance: { ...(sunday.provenance as Json), data_cutoff: addDays(date, -7) },
-    ...(dived === undefined ? {} : { deep_dive: { ...(sunday.deep_dive as Json), finding_id: dived } }),
-  });
-
-  it("the briefs read are those dated D - 182 to D - 1: a deep dive 182 days back keeps its finding off the candidates, and the edges show in the log", async () => {
+  it("reads no brief: the filing context has no history of briefs (SPEC §8.5), so a broken brief file is not read and not logged", async () => {
     const root = world();
-    const sunday = json(at$(root, "content", "briefs", `${D}.json`));
-    expect((sunday.deep_dive as Json).finding_id).toBe("bio-2026-0143");
     const base = readContextInput({ root, date: D, deadline: at(D, "03:45") });
-    expect(base.briefs.map((b) => b.date)).toEqual(["2026-10-17", "2026-10-16", "2026-10-15", "2026-10-14", "2026-10-13", "2026-10-12"]);
-    // A deep dive on D - 182 (a Sunday: 26 weeks back) and one on D - 7 are inside the window of §4.15.
-    const first = addDays(D, -DEEP_DIVE_LOOKBACK_DAYS);
-    expect(first).toBe("2026-04-19");
-    put(at$(root, "content", "briefs", `${first}.json`), sundayBriefOn(sunday, first));
-    const log: string[] = [];
-    const wide = readContextInput({ root, date: D, deadline: at(D, "03:45"), log: (l) => log.push(l) });
-    expect(log).toEqual([]);
-    expect(wide.briefs).toHaveLength(7);
-    expect(wide.briefs.at(-1)!.date).toBe(first);
-    const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
-    expect(r).toMatchObject({ code: 0, err: "" });
-    const out = LegacyAgentContext.parse(json(at$(root, "drafts", "context.json")));
-    expect(ledgerIds(out)).toEqual(["phys-2026-0134", "soc-2026-0145", "chem-2026-0137", "math-2026-0131", "phys-2026-0135", "earth-2026-0136", "math-2026-0132"]);
-    expect(out).toEqual(buildContext(inputsOf(root)).context);
-    const week = addDays(D, -7);
-    put(at$(root, "content", "briefs", `${week}.json`), sundayBriefOn(sunday, week, "phys-2026-0134"));
-    expect((await cli(root, ["--date", D, "--deadline", "03:45"])).code).toBe(0);
-    expect(ledgerIds(LegacyAgentContext.parse(json(at$(root, "drafts", "context.json"))))).toEqual(["soc-2026-0145", "chem-2026-0137", "math-2026-0131", "earth-2026-0136", "math-2026-0132"]);
-    // A brief that does not parse is left out and logged, on D - 182 and D - 1; one a day further back is never read.
-    fs.writeFileSync(at$(root, "content", "briefs", `${first}.json`), "{ broken");
-    const back = addDays(D, -(DEEP_DIVE_LOOKBACK_DAYS + 1));
-    fs.writeFileSync(at$(root, "content", "briefs", `${back}.json`), "{ broken");
+    expect(base).not.toHaveProperty("briefs");
+    const good = await cli(root, ["--date", D, "--deadline", "03:45"]);
+    expect(good).toMatchObject({ code: 0, err: "" });
+    const text = fs.readFileSync(at$(root, "drafts", "context.json"), "utf8");
+    // A brief that does not parse, the day before and 182 days back, changes neither the file nor the log.
     fs.writeFileSync(at$(root, "content", "briefs", "2026-10-17.json"), "{ broken");
+    fs.writeFileSync(at$(root, "content", "briefs", `${addDays(D, -DEEP_DIVE_LOOKBACK_DAYS)}.json`), "{ broken");
     const lines: string[] = [];
-    const narrow = readContextInput({ root, date: D, deadline: at(D, "03:45"), log: (l) => lines.push(l) });
-    expect(lines).toEqual(["run-inputs: left out briefs/2026-10-17.json (not JSON)", `run-inputs: left out briefs/${first}.json (not JSON)`]);
-    expect(narrow.briefs.map((b) => b.date)).toEqual(["2026-10-16", "2026-10-15", "2026-10-14", "2026-10-13", "2026-10-12", week]);
-    // The command prints the same lines on standard error, and still writes the file.
-    const printed = await cli(root, ["--date", D, "--deadline", "03:45"]);
-    expect(printed.code).toBe(0);
-    expect(printed.err).toBe(`${lines.join("\n")}\n`);
+    readContextInput({ root, date: D, deadline: at(D, "03:45"), log: (l) => lines.push(l) });
+    expect(lines).toEqual([]);
+    expect(await cli(root, ["--date", D, "--deadline", "03:45"])).toMatchObject({ code: 0, err: "" });
+    expect(fs.readFileSync(at$(root, "drafts", "context.json"), "utf8")).toBe(text);
   });
 
   it("a finding that cannot be read is left out and logged on standard error; the context is still written", async () => {
@@ -2171,9 +2156,10 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
     expect(r.code).toBe(0);
     expect(r.err).toContain("run-inputs: left out findings/phys-2026-0134.json (not JSON)\n");
-    const out = LegacyAgentContext.parse(json(at$(root, "drafts", "context.json")));
-    expect(ledgerIds(out)).not.toContain("phys-2026-0134");
-    expect(ledgerIds(out)).toEqual(["bio-2026-0143", "soc-2026-0145", "chem-2026-0137", "math-2026-0131", "phys-2026-0135", "earth-2026-0136", "math-2026-0132"]);
+    const out = FilingContext.parse(json(at$(root, "drafts", "context.json")));
+    expect(out.recent_findings.map((f) => f.id)).not.toContain("phys-2026-0134");
+    expect(out.recent_findings.length).toBeGreaterThan(0);
+    expect(out.open_claims.map((c) => c.id)).not.toContain("phys-2026-0134");
   });
 
   it("the stored corrections and reports are read; a missing corrections.json or reports.json is none", async () => {
@@ -2186,7 +2172,7 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     // An open report on a stored finding reaches the context.
     put(at$(root, "content", "reports.json"), { schema_version: 1, reports: [openReport("R-0003", "bio-2026-0143")] });
     expect((await cli(root, ["--date", D, "--deadline", "03:45"])).code).toBe(0);
-    const out = LegacyAgentContext.parse(json(at$(root, "drafts", "context.json")));
+    const out = FilingContext.parse(json(at$(root, "drafts", "context.json")));
     expect(out.reports.map((x) => [x.id, x.status, x.finding_id])).toEqual([["R-0003", "open", "bio-2026-0143"]]);
     expect(out).toEqual(buildContext(inputsOf(root)).context);
     fs.rmSync(at$(root, "content", "reports.json"));
@@ -2195,7 +2181,7 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     expect(none.reports).toEqual([]);
     expect(none.corrections).toEqual([]);
     expect((await cli(root, ["--date", D, "--deadline", "03:45"])).code).toBe(0);
-    expect(LegacyAgentContext.parse(json(at$(root, "drafts", "context.json"))).reports).toEqual([]);
+    expect(FilingContext.parse(json(at$(root, "drafts", "context.json"))).reports).toEqual([]);
   });
 
   it("logs/D.recheck.json: its proposals, flagged records and reports reach the context; its reports replace the stored ones only when it has them", async () => {
@@ -2205,7 +2191,7 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     const build = async () => {
       const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
       expect(r.code).toBe(0);
-      return { r, out: LegacyAgentContext.parse(json(at$(root, "drafts", "context.json"))) };
+      return { r, out: FilingContext.parse(json(at$(root, "drafts", "context.json"))) };
     };
     // No log: the stored reports, no proposals.
     const none = await build();
@@ -2247,7 +2233,7 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
       const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
       expect(r.code, name).toBe(0);
       expect(r.err, name).toBe(line);
-      const out = LegacyAgentContext.parse(json(at$(root, "drafts", "context.json")));
+      const out = FilingContext.parse(json(at$(root, "drafts", "context.json")));
       expect(out.rung_proposals, name).toEqual([]);
       expect(out.reports.map((x) => x.id), name).toEqual(["R-0003"]);
       const lines: string[] = [];
@@ -2269,7 +2255,6 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     expect(got.metrics).toEqual(MetricsFile.parse(json(at$(root, "content", "metrics", `${D}.json`))));
     expect(got.config.run.repos.repo).toBe("8gara8/UnveilingTracker");
     expect(got.findings.map((f) => f.id)).toEqual(inputsOf(root).findings.map((f) => f.id));
-    expect(got.briefs.map((b) => b.date)).toEqual(inputsOf(root).briefs.map((b) => b.date));
     // The config is the folder's, not the repository's.
     const run = json(at$(root, "config", "run.json"));
     put(at$(root, "config", "run.json"), { ...run, task_name: "A task of this folder" });
@@ -2342,7 +2327,7 @@ describe("scripts/build-context.ts (SPEC §8.5)", () => {
     const r = await cli(root, ["--date", D, "--deadline", "03:45"]);
     expect(r.code).toBe(0);
     expect(r.err).toBe("CONTEXT_REPORT_UNKNOWN R-0003 is about bio-2026-9999, which is not stored: it is left out\n");
-    expect(LegacyAgentContext.parse(json(at$(root, "drafts", "context.json"))).reports).toEqual([]);
+    expect(FilingContext.parse(json(at$(root, "drafts", "context.json"))).reports).toEqual([]);
   });
 
   it("a process the user may not signal (EPERM) is still alive for the lock; a gone one (ESRCH) is not; the probe is signal 0", async () => {

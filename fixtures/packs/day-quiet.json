@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-14",
+  "window": {
+    "start": "2026-10-13T03:15:00+08:00",
+    "end": "2026-10-14T03:15:00+08:00"
+  },
+  "generated_at": "2026-10-14T03:16:20+08:00",
+  "arxiv_announcement": "2026-10-13T08:00:00+08:00",
+  "degraded": false,
+  "feeds": [
+    {
+      "id": "arxiv-math",
+      "kind": "api",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-13T08:00:00+08:00",
+      "items_total": 5,
+      "items_kept": 1,
+      "error": null,
+      "sha256": "2ff586431592ffa3354512c426da7cd9a595f2064bf54f1fe53b747d93e791e8"
+    },
+    {
+      "id": "arxiv-physics",
+      "kind": "api",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-13T08:00:00+08:00",
+      "items_total": 9,
+      "items_kept": 2,
+      "error": null,
+      "sha256": "a385fe178ff3ed955001705e4c3a25eba4c8ddb66150d3a199c8654d852f1999"
+    },
+    {
+      "id": "arxiv-astro-ph",
+      "kind": "api",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-12",
+      "items_total": 10,
+      "items_kept": 0,
+      "error": null,
+      "sha256": "6ebab0965d34f74ffc4247734fc9ddd60d4cc1406ad7c3cd7f943250a2633c53"
+    },
+    {
+      "id": "arxiv-cond-mat",
+      "kind": "api",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-12",
+      "items_total": 6,
+      "items_kept": 0,
+      "error": null,
+      "sha256": "e327b223a25e5290c0f240182525398d10a5190c7df3fdeffd02667bb981110c"
+    },
+    {
+      "id": "arxiv-quant-ph",
+      "kind": "api",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-13T08:00:00+08:00",
+      "items_total": 10,
+      "items_kept": 1,
+      "error": null,
+      "sha256": "5df79f80c83f2386758b569b0d68d8067b13b0c3ce4bb1332fe441b78c000d3d"
+    },
+    {
+      "id": "arxiv-q-bio",
+      "kind": "api",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-12",
+      "items_total": 5,
+      "items_kept": 0,
+      "error": null,
+      "sha256": "8b6a39184bd91aadbf86424cda5cdb14071ec8a6d5cd0c1a039a9affaf7a95d8"
+    },
+    {
+      "id": "arxiv-physics-chem-ph",
+      "kind": "api",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-12",
+      "items_total": 8,
+      "items_kept": 0,
+      "error": null,
+      "sha256": "11f11295717f29d85818e00a0aab33a133d737ac607f83addc8add14452f7af8"
+    },
+    {
+      "id": "arxiv-stat-ml",
+      "kind": "api",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-12",
+      "items_total": 4,
+      "items_kept": 0,
+      "error": null,
+      "sha256": "2a93ad8f528020816a4b3e74b1ec0b2da08956c90785a8c8012ef7d8b92266e5"
+    },
+    {
+      "id": "biorxiv",
+      "kind": "api",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-12",
+      "items_total": 7,
+      "items_kept": 0,
+      "error": null,
+      "sha256": "3ac294159b618d9edcca98e2c219723c41d6aa91e089231524f99994eaf9c6ff"
+    },
+    {
+      "id": "medrxiv",
+      "kind": "api",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-13",
+      "items_total": 11,
+      "items_kept": 1,
+      "error": null,
+      "sha256": "33d2e5f3d477e7f41a8d91bcdbacc7b02e81bb1458628eea7969457f0cb2155d"
+    },
+    {
+      "id": "pubmed",
+      "kind": "api",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-12",
+      "items_total": 6,
+      "items_kept": 0,
+      "error": null,
+      "sha256": "5709bc47d1e075dd7d4533ccf6ce15099a96aaf28e94c73468ffc368f797e2fb"
+    },
+    {
+      "id": "crossref-journals",
+      "kind": "api",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-13T15:00:00+08:00",
+      "items_total": 11,
+      "items_kept": 2,
+      "error": null,
+      "sha256": "95131662e8b30edab22daa2b585bebfb94e90363c1cb42634329a2af3fedb51b"
+    },
+    {
+      "id": "journal-nature",
+      "kind": "rss",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-13T23:00:00+08:00",
+      "items_total": 6,
+      "items_kept": 1,
+      "error": null,
+      "sha256": "7c76f3fd4ea79a78ca9b2ed8c4522e832db546b1d190e549dc191a3b49ba66b0"
+    },
+    {
+      "id": "journal-science",
+      "kind": "rss",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-14T02:00:00+08:00",
+      "items_total": 9,
+      "items_kept": 1,
+      "error": null,
+      "sha256": "04e7d3d070db14d0d4ef07c3cf5f9459c9c0a66edae8cac3a62a85075c8c123b"
+    },
+    {
+      "id": "journal-pnas",
+      "kind": "rss",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-13T05:00:00+08:00",
+      "items_total": 5,
+      "items_kept": 1,
+      "error": null,
+      "sha256": "0fa4afcc339fd4862c349ce1e89b3b9d796ef33df8df32d8fa0da12a0c867768"
+    },
+    {
+      "id": "eurekalert",
+      "kind": "page",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-13T20:00:00+08:00",
+      "items_total": 9,
+      "items_kept": 2,
+      "error": null,
+      "sha256": "9c170f2b2766c9805a8d70cb73b0ca64e4b784040d5cbfc1334bbe56aea24d1b"
+    },
+    {
+      "id": "lab-deepmind",
+      "kind": "rss",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-12",
+      "items_total": 10,
+      "items_kept": 0,
+      "error": null,
+      "sha256": "7481930646ebcba072f7267a0e3e8c90a171c918234da4b3c61e36d3663fead7"
+    },
+    {
+      "id": "smc-reactions",
+      "kind": "rss",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-13T22:30:00+08:00",
+      "items_total": 7,
+      "items_kept": 1,
+      "error": null,
+      "sha256": "def2a3d02958442569160c76bcfbba1bc4ee8c99829b411f95a3453831e90665"
+    },
+    {
+      "id": "crossref-updates",
+      "kind": "api",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-13T16:05:00+08:00",
+      "items_total": 11,
+      "items_kept": 2,
+      "error": null,
+      "sha256": "6fae2497657b4780b4ba5c057146bd468350a40887c7e40342360174d504fa1b"
+    },
+    {
+      "id": "ctgov",
+      "kind": "api",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-12",
+      "items_total": 5,
+      "items_kept": 0,
+      "error": null,
+      "sha256": "2911fbda8d12a259f27cb956c38e86253a73e907e7f7e41863b73055f2a22877"
+    },
+    {
+      "id": "rcsb",
+      "kind": "api",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-13",
+      "items_total": 9,
+      "items_kept": 1,
+      "error": null,
+      "sha256": "e689a26ea9ce567cd65ba8d22490710dc6bde32e0ac819b825ddbb80688a4ddd"
+    },
+    {
+      "id": "scrollprize",
+      "kind": "rss",
+      "ok": true,
+      "stale": false,
+      "newest": "2026-10-12",
+      "items_total": 4,
+      "items_kept": 0,
+      "error": null,
+      "sha256": "951339a481b9a10bc5a02b76cd56ecfa7ac9159ea6fa3191fbcb88e58e212cfc"
+    }
+  ],
+  "candidates": [],
+  "injection_flags": 0
+}
