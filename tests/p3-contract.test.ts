@@ -112,7 +112,7 @@ const P4_SCRIPTS = ["scripts/color-check.ts"] as const;
 const R1_SCRIPTS = ["scripts/lib/posts.ts"] as const;
 
 /**
- * The script helpers that R3 added: the Saturday issue stage's seam, whose body runs the issue pass, its snapshot round and its repair (SPEC §8.2 stage 9a), and the rung watch's fast routes
+ * The script helpers that R3 added: the Saturday issue stage (`issue-loop.ts`), which runs the issue pass, its snapshot round and its repair (SPEC §8.2 stage 9a), and the rung watch's fast routes
  * (SPEC §5.8): `fast-routes.ts` and `page-hash.ts`, the page-text hash that the link check and the curator read share.
  */
 const R3_SCRIPTS = ["scripts/lib/issue-loop.ts", "scripts/lib/fast-routes.ts", "scripts/lib/page-hash.ts"] as const;

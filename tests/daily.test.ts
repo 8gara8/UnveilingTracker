@@ -84,7 +84,7 @@ vi.mock("@/lib/context", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/context")>();
   return { ...actual, buildContext: vi.fn(actual.buildContext), buildIssueContext: vi.fn(actual.buildIssueContext) };
 });
-// The issue pass and its publish are seams of lane C and lane B (SPEC §8.2 stage 9a): the Saturday cases below give each a stand-in and read what
+// The issue pass (scripts/lib/issue-loop.ts) and its publish (scripts/publish.ts) are seams of daily.ts (SPEC §8.2 stage 9a): the Saturday cases below give each a stand-in and read what
 // the run gave it and did with the answer. A case that does not name one gets the original, which a weekday never calls.
 vi.mock("@/scripts/lib/issue-loop", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/scripts/lib/issue-loop")>();
@@ -3805,7 +3805,7 @@ function issueFailed(cause: IssueStageCause, o: { attempted?: boolean; repairs?:
 }
 
 /**
- * Stands in for `publishIssue()` (lane B owns the records it writes): an empty commit `issue: D` pushed through the clone, so the pre-receive hook
+ * Stands in for `publishIssue()` (the real one writes the issue's records, which are tested in tests/publish-issue.test.ts): an empty commit `issue: D` pushed through the clone, so the pre-receive hook
  * judges it, and the site's `ut-issue` meta then shows D. The commit holds no file because the status commit after it validates the whole tree,
  * and a made-up issue record would not pass. A push the remote refuses leaves nothing behind and throws the error publish throws. A dry run commits nothing.
  */
@@ -4362,6 +4362,51 @@ describe("daily.ts: a Saturday and its weekly issue (SPEC §8.2 stage 9a)", () =
     });
     expect(satLog(h)).toContain("Issue: failed (E_METRICS).");
     expect(vi.mocked(buildIssueContext)).not.toHaveBeenCalled();
+  }, TIMEOUT);
+
+  it("D113a after a Saturday E_METRICS and the state fix a plain rerun is `resume`, not issue_due: it collects again, files with one agent call, publishes the full edition and the staged metrics, then the issue", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    const inputs = stage(issueOk({ developments: 2 }));
+    vi.mocked(runMetrics).mockResolvedValueOnce({ code: 1, firstLine: "Metrics failed: SAMPLE.", lines: ["Metrics failed: SAMPLE."], wrote: [], status: null, errorCode: "E_METRICS" });
+    expect(await run(h, ["--trigger", "schedule"])).toBe(3);
+    expect(subjects(h)).toHaveLength(3);
+    expect(inputs).toEqual([]);
+    expect(agentRuns(h)).toEqual([]);
+    expect(lastRun(h)).toMatchObject({ outcome: "published_data_only", error_code: "E_METRICS" });
+    expect(h.remoteFile(`content/metrics/${S}.json`)).toBeNull();
+    const upAt = (JSON.parse(h.remoteFile(`content/briefs/${S}.json`)!) as { published_at: string }).published_at.slice(11, 16);
+    const before = { collect: vi.mocked(collect).mock.calls.length, metrics: vi.mocked(runMetrics).mock.calls.length };
+
+    // The state is fixed (the stand-in for the failed read was a one-off, so the real stage runs and stages the file), and the operator reruns on the morning's clock.
+    h.clock.set(h.clock() + 2 * MIN);
+    expect(await run(h, ["--trigger", "manual"])).toBe(0);
+
+    // A data-only day file is `resume` before it is `issue_due` (SPEC §8.2 "Reruns"): the filing is redone, so this is not an issue-only run.
+    const r = lastRun(h);
+    expect(stageOf(r, "data_only")).toMatchObject({ status: "skipped", note: NOTES.dataOnlyUpSince(upAt) });
+    expect(stageOf(r, "preflight").note ?? "").not.toContain(NOTES.issueDue);
+    // D109's issue_due rerun has collect, draft, validate and publish all `skipped`; here the filing's stages ran.
+    expect(statuses(r)).toMatchObject({ collect: "ok", data_only: "skipped", draft: "ok", validate: "ok", publish: "ok", deploy: "ok" });
+    expect(vi.mocked(collect).mock.calls.length).toBe(before.collect + 1);
+    expect(vi.mocked(runMetrics).mock.calls.length).toBe(before.metrics + 1);
+    expect(agentRuns(h)).toHaveLength(1);
+    expect(inputs).toHaveLength(1);
+    expect(vi.mocked(publishDataOnly)).toHaveBeenCalledTimes(1);
+    const s = subjects(h);
+    expect(s).toHaveLength(7);
+    expect(s[3]).toMatch(new RegExp(`^status: ${S} · run \\d{8}-\\d{6} started$`));
+    expect(s[4]).toBe(`edition: ${S} (full, English-only)`);
+    expect(s[5]).toBe(`issue: ${S}`);
+    expect(s[6]).toMatch(new RegExp(`^status: ${S} · run \\d{8}-\\d{6} finished \\(published_full\\)$`));
+    expect(s.filter((x) => x === `data-only: ${S}`)).toHaveLength(1);
+    expect(r).toMatchObject({ trigger: "manual", outcome: "published_full", edition: "full", late: false, error_code: null });
+    expect(r.issue).toMatchObject({ outcome: "ok", attempted: true, development_count: 2 });
+    expect(r.deploy).toMatchObject({ triggered: true, shows_edition: "full", shows_issue: S });
+    expect(dayFile(h)).toMatchObject({ format: "day", edition: "full", late: false });
+    expect(h.remoteFile(`content/metrics/${S}.json`)).not.toBeNull();
+    expectContentOnly(h);
   }, TIMEOUT);
 
   it("D114 a missing token (E_AUTH at preflight) leaves no agent to call: the filing is skipped, the issue is failed with attempted false, the run keeps E_AUTH", async () => {

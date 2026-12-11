@@ -3,7 +3,7 @@
 // The day file's prompts are read by tests/prompts.test.ts and the style guide by tests/style.test.ts; this file reads neither's text but their
 // shared rules: the variable lists, the width, the dash and link rules and the STYLE.md sections the prompt cites.
 //
-// What it does not read: SPEC.md. The variable names of section 8.5 and the numbered items of section 11 for these two files are lane G's text,
+// What it does not read: SPEC.md. The variable names of section 8.5 and the numbered items of section 11 for these two files are SPEC.md's,
 // and the one test that reads section 8.5's issue paragraph is tests/agent.test.ts (P1b). Everything here reads the files, the schema, the
 // fixtures and the rule table, so it holds whatever the spec says. New for this project; Cyber has no issue.
 import fs from "node:fs";

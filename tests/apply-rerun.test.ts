@@ -2,16 +2,14 @@
 // out first, with the Learn piece only it published and the glossary terms that piece first defined, and the filing then validates as a stored
 // record over a tree with no issue D. A plain rerun (the resume of a data-only day file, no `force`) keeps the issue, which was written from that
 // very day file, unless the new day file's Breaking finding would break the issue's own rules (`issueStandsBeside()`), and then it replaces it
-// as a forced run does. Lane B2's tests replace rollbackIssue() by a function that changes nothing; this file runs the two
-// together, so nothing here mocks `@/lib/apply-issue`. Until the issue lane's body lands the foundation's stub throws "R3: not built", and the
-// whole file is skipped; once it is in, the cases run for real.
+// as a forced run does. The tests of applyDraft() in tests/apply.test.ts replace rollbackIssue() by a function that changes nothing; this file runs
+// the two together, so nothing here mocks `@/lib/apply-issue`.
 //
 // New for this project.
 
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { rollbackIssue } from "@/lib/apply-issue";
 import { applyDraft, issueStandsBeside, paceInputOf, type ApplyInput, type StoredWorld } from "@/lib/apply";
 import { composeDataOnly } from "@/lib/data-only";
 import { issueSectionsProblems } from "@/lib/rules/issues";
@@ -60,17 +58,7 @@ function storedWithIssue(over: { piece?: LearnPiece; other?: LearnPiece; withTer
   return { first, world };
 }
 
-/** False while `rollbackIssue()` is still the foundation's stub. */
-const rollbackBuilt = ((): boolean => {
-  try {
-    rollbackIssue({ findings: [], glossary: [], corrections: [], reports: [], briefs: [], archive: null }, D);
-    return true;
-  } catch (e) {
-    return !(e instanceof Error && e.message === "R3: not built");
-  }
-})();
-
-describe.skipIf(!rollbackBuilt)("applyDraft over a stored issue D (the real rollbackIssue)", () => {
+describe("applyDraft over a stored issue D (the real rollbackIssue)", () => {
   it("takes the issue, the Learn piece only it published and that piece's term out, and files the same day as the first run did", () => {
     const { first, world } = storedWithIssue();
     const rerun = applyDraft(input(world));
@@ -156,7 +144,7 @@ const quietDraft = (): DraftDay => ({
   ...dayDraftOf(editionDraft("weekday")), date: D, items: [], new_findings: [], returning: [], rung_changes: [], corrections: [], report_decisions: [], sources: [],
 });
 
-describe.skipIf(!rollbackBuilt)("a plain rerun of a Saturday whose filing failed but whose issue published", () => {
+describe("a plain rerun of a Saturday whose filing failed but whose issue published", () => {
   it("keeps the issue, its Learn piece and the term that piece defined: nothing is dropped and the archive index still lists them", () => {
     const { world, piece } = dataOnlyWithIssue();
     const rerun = applyDraft(input(world, { draft: quietDraft(), force: undefined }));

@@ -26,7 +26,7 @@
 //
 // From R1 (SPEC §4.3, §4.16) the draft also carries the routes and checks of a rung entry, `big_if_holds`, `artefacts.released`
 // and a source's `affiliation`, all required here (the stored forms in common.ts and finding.ts read a default for a key a stored
-// record lacks); a correction's five targets; and `DraftDay`, the day file's draft, which R3 writes and nothing writes yet.
+// record lacks); a correction's five targets; and `DraftDay`, the day file's draft, which every morning's filing pass writes from R3 on (SPEC §4.5).
 //
 // Cyber's lib/schema/draft-brief.ts at the fork commit 3ced1fb, adapted: its Lead sentences, angles, region raises,
 // regional blocks, scored predictions and week in review give way to this project's refs, new and returning findings,

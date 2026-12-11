@@ -1022,7 +1022,7 @@ describe("the readers of each file", () => {
         expect(fs.existsSync(path.join(ROOT, reader)), `${f.file}: ${reader} exists`).toBe(true);
         expect(names(fs.readFileSync(path.join(ROOT, reader), "utf8"), f.file), `${f.file}: ${reader} names it`).toBe(true);
       }
-      // The readers still to come (P2's collect test, P3's agent-check) are held to the table once they exist.
+      // The `later` readers (P2's collect test, P3's agent-check) are held to the table too, where the file exists.
       for (const later of f.later) {
         if (fs.existsSync(path.join(ROOT, later))) {
           expect(names(fs.readFileSync(path.join(ROOT, later), "utf8"), f.file), `${f.file}: ${later} names it`).toBe(true);

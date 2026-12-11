@@ -167,7 +167,7 @@ export function matchPath(pathname: string): string {
  * True when `path` (in `matchPath()` form) is under the deny prefix `deny` (a prefix as a config file writes it): a plain string prefix,
  * and for a prefix that ends in a slash also the path without it, so `/issues/` denies `/issues` as well as `/issues/12`, and `/intent/`
  * denies `/intent`. A prefix that does not end in a slash stays a plain string prefix (`/articles/d41586-`, `/docs`). Every `deny_paths`
- * list is read through this (SPEC §4.11, "Conventions every list shares").
+ * list is read through this (SPEC §4.11: `deny_paths` are path prefixes in `matchPath()` form, §4.2).
  */
 export function underDenyPath(path: string, deny: string): boolean {
   const prefix = matchPath(deny);

@@ -25,7 +25,7 @@
 //
 // Cyber's lib/collect.ts at the fork commit 3ced1fb, adapted: its window, item drafts, dedupe, caps, record builders, feed states, pack
 // and Markdown for its own domain's items and records are gone. What stays is the shape: a window function, a draft step that
-// sanitises and flags, `feedState()`-style verdicts (here B1's `feedVerdict()`), `isDegraded()`, `packFeeds()`, `buildPack()`, `emptyPack()`,
+// sanitises and flags, `feedState()`-style verdicts (here `feedVerdict()` of scripts/lib/feed-cache.ts), `isDegraded()`, `packFeeds()`, `buildPack()`, `emptyPack()`,
 // `packEvidence()` and `summaryLines()`. The Markdown moved to lib/pack-md.ts and the ranking to lib/rank.ts.
 
 import { z } from "zod";

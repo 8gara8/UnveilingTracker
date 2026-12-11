@@ -8,7 +8,7 @@
 // The filing context is the weekday's context with its weekday-only keys gone and one open claim: a stored finding the context lists
 // under `open_claims` and no other list, so that a draft may name it (REF_UNKNOWN, SPEC §4.12).
 // `dayDraftInputs()` is `validateDay()`'s whole input. Nothing here is written to `fixtures/`: the builders are for tests, and the
-// lane that owns the context fixtures (SPEC §4.15, `fixtures/context/`) writes its own files from its own builder.
+// context fixtures (SPEC §4.15, `fixtures/context/day*.json`) are written by their own builder, `fixtures/src/day-inputs.ts`.
 
 import { isOpen } from "../../lib/items";
 import type { Finding } from "../../lib/schema/finding";

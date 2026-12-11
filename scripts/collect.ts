@@ -8,7 +8,7 @@
 //
 // Adapted from Cyber's scripts/collect.ts at the fork commit 3ced1fb (docs/PROVENANCE.md): the pool of 8, the two waves, the feed index, the
 // deadline conversion for fetchFeed() (`realDeadline()`), the fixture guard, `--check-feeds` and the command line are kept; the feeds,
-// the drafts and the files are this project's, built on B1's readers (scripts/lib/feeds.ts, scripts/lib/feed-cache.ts).
+// the drafts and the files are this project's, built on the feed readers (scripts/lib/feeds.ts, scripts/lib/feed-cache.ts).
 
 import fs from "node:fs";
 import path from "node:path";

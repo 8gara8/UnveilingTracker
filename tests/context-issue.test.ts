@@ -1,7 +1,7 @@
 // lib/context.ts, the issue part (SPEC §4.15 "The issue context", §8.5): `buildIssueContext()` and its parts `storedLearn()`, `learnCandidates()` and
 // `trendChartsOf()`. The fixtures `fixtures/context/issue-*.json` are built by `fixtures/src/issue-inputs.ts` from the R2 sample world by its own
 // reading of §4.15 and §4.16; the builder here, given the same stored records, must make the same context. The window's facts (`issueWindowFacts()`,
-// lane B's `lib/issue-window.ts`) come from the fixture builder's reading through the seam `deps.windowFacts` in most tests, and the last tests hold the
+// `lib/issue-window.ts`) come from the fixture builder's reading through the seam `deps.windowFacts` in most tests, and the last tests hold the
 // library's function to that reading and the context built from it (no seam) to the fixtures.
 //
 // Dates: D is the Saturday 2026-12-12 unless a test says otherwise. Findings are the stored world's first finding cloned and changed, parsed through the
@@ -580,7 +580,7 @@ describe("buildIssueContext(): refusals, inputs and the library's own facts", ()
     expect(context.deadline).toBe("2026-10-31T04:10:00+08:00");
   });
 
-  // lib/issue-window.ts is lane B's function, the one publish's applyIssue() also calls: it must read each fixture week as the builder of the fixtures does,
+  // lib/issue-window.ts holds the function that publish's applyIssue() also calls: it must read each fixture week as the builder of the fixtures does,
   // and the context built from it (no seam) is the fixture.
   it.each([...ISSUE_NAMES])("%s: the library's issueWindowFacts() and the fixture builder's reading of the week agree, and the context is built from the library's", (name) => {
     const w = issueWorld(name);

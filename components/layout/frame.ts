@@ -50,8 +50,8 @@ export function mainTabs(lang: Lang): TabBarProps {
 
 /**
  * Everything `Masthead` shows (SPEC §7 "Page frame", R2): the date and time of the newest loaded edition, a brief or a day file (none: no date, no time),
- * and the Pace sentence of the newest metrics file's `pace.sentence`, since a day file has none (§4.5). The text is the same until R3, as each morning's
- * brief stores that sentence; with no metrics file the line is left out.
+ * and the Pace sentence of the newest metrics file's `pace.sentence`, since a day file has none (§4.5). The text is the same as a weekday brief's `pace.sentence`, which stores that
+ * sentence; with no metrics file the line is left out.
  */
 export function mastheadPropsFor(content: Pick<Content, "briefs" | "metrics">, lang: Lang = "en"): MastheadProps {
   const brief = newestBrief(content);

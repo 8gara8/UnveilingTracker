@@ -120,7 +120,7 @@ describe("run records (§4.8)", () => {
   });
 
   it("the issue notes are exactly the words the chat edition's reply lines build on, each with a final full stop (SPEC §8.2, §8.8)", () => {
-    // lib/chat.ts's ISSUE_LINES (R3's chat lane) are these texts without the full stop; changing a word here changes the reply.
+    // lib/chat.ts's ISSUE_LINES are these texts without the full stop; changing a word here changes the reply.
     expect(NOTES.issueFailed("E_ISSUE")).toBe("Weekly issue not published (E_ISSUE).");
     expect(NOTES.issueFailed("E_AUTH")).toBe("Weekly issue not published (E_AUTH).");
     expect(NOTES.issueTooLate).toBe("Weekly issue not written: too late (it can be rerun from 05:30).");
@@ -385,7 +385,7 @@ describe("stage notes (§4.8: notes come only from these templates)", () => {
     expect(NOTES.issueFlag).toBe("Weekly issue not written: --no-issue or --data-only was set.");
     expect(NOTES.issueSimulated).toBe("Simulated issue failure (--simulate-issue-failure).");
     expect(NOTES.issueDue).toBe("Weekly issue due: the day file is published and the issue is not.");
-    // Lane E (the reply's one line for a failed issue) reads the code back out of this note; keep its shape exactly.
+    // lib/chat.ts (`ISSUE_NOTE_RES`, the reply's one line for a failed issue) reads the code back out of this note; keep its shape exactly.
     for (const code of ["E_TIMEOUT", "E_VALIDATION", "E_SIMULATED", "E_METRICS"]) {
       expect(/^Weekly issue not published \((E_[A-Z_]+)\)\.$/.exec(NOTES.issueFailed(code))?.[1]).toBe(code);
     }
