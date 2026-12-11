@@ -162,7 +162,13 @@ stands in every case below):
   09:45 files and then writes the issue ("Manual runs and dry runs").
 - **The filing runs to its worst case.** The day file is published by about 04:00, the issue starts at 04:00
   and publishes by about 04:21, the deploy check may end as a note and the link check does not start. Nothing
-  to do.
+  to do. The one minute before 04:00 is no guarantee: the filing's publish is bounded by the hard stop, not by
+  the issue's start-by time, so a publish that runs past 04:00 leaves the day file published and the issue
+  `skipped_late`, and the rerun from 05:30 writes it.
+- **An unexpected error in a stage before the issue stage** (`E_INTERNAL`). The run ends there and stage 9a does
+  not start. The reply says "Weekly issue not written: the run stopped before the issue stage (it can be rerun
+  from 05:30)". The rerun, from 05:30 to 09:45, files again when only the data-only day file is stored, then
+  writes the issue.
 - **The issue pass fails or runs out of time.** `E_ISSUE`; the day file stands and the reply says the issue is
   not out. A rerun from 05:30 to 09:45 writes only the issue, or, when the draft validated, the hand publish does
   (the `E_ISSUE` entry and "Manual runs and dry runs").
@@ -458,7 +464,8 @@ publish was refused or failed (a push error, or whole-tree validation failing on
 says which. A Saturday that started too late for the issue (after 04:00) is not this code: its reply says
 "Weekly issue not written: too late". A Saturday whose day file is published and whose issue is not, found
 again after 04:25 by a run without `--no-deadline` (a catch-up run, Run now), is no failure either: it skips as
-already published, and its reply is the already-published note, which does not say the issue is missing. An
+already published, and its reply is the already-published note, which does not say the issue is missing. The remedy
+is always the `--no-deadline` rerun from 05:30 to 09:45. An
 `issue_due` rerun that fails before the issue stage (the start record rejected: `E_PUSH`; an internal error before
 the issue stage: `E_INTERNAL`) is a failed run with that code and a `needs-review/DATE/` folder, exit 1, as any
 failed run; only a failure of the issue stage itself leaves the run `published_full` with exit 0, as for a Saturday
@@ -666,26 +673,26 @@ the line "UT_FIXTURE_FEEDS needs --dry-run.".
 A dry run reads its stored records from `UT_CONTENT_DIR` when it is set and from `content/` when it is not, and it
 publishes into a copy of that folder in `logs/dry-run/DATE/`, whose whole tree it then validates. It refuses a
 `UT_CONTENT_DIR` that is its own copy `logs/dry-run/DATE`, holds it or sits inside it (the copy would overlap its
-source): exit 2 and "A dry run copies the content folder into <path>, and the content folder (<path>) is that folder
-or one that holds it or sits inside it. Copy the tree elsewhere first (for example cp -R <path>
+source): exit 2 and "A dry run copies the content folder into <copy>, and the content folder (<folder>) is that folder
+or one that holds it or sits inside it. Copy the tree elsewhere first (for example cp -R <copy>
 logs/dry-run/tree-due) and point UT_CONTENT_DIR at the copy, or unset it.", before the log, the lock and any stage.
 Before this check the same mistake ended the run at its start record with `E_PUSH`. So `UT_CONTENT_DIR` must never
 name `logs/dry-run/DATE` itself: copy that folder first, as the issue-rehearsal row below does.
 
 Because the copy is validated whole, a dry run over live `content/` is not the same as one over a tree that stood
-before the week it rehearses. Once `content/` holds a day file, a rule refuses any brief of an old format dated after
-the earliest day file, so a dry run of an earlier date that adds a day file there can end `E_VALIDATION` or
-`E_PUBLISH`; and a Saturday that `content/` already stores is `issue_due` or skipped, so its filing is not
-rehearsed. That is why the failure runs and the timed runs of the R3 milestone (SPEC §10 R3) read a pre-Saturday
-tree through `UT_CONTENT_DIR`: a tree that holds no brief dated after the Saturday it rehearses, such as a copy
-of the week's dry-run tree taken before its Saturday, or a `git archive` of `content/` from the last commit before the
-first day file. A dry run publishes only into `logs/dry-run/DATE/`, never into the tree it reads, so one such tree
-serves every run that reads it.
+before the week it rehearses. A rule refuses any brief of an old format dated after the earliest day file, and live
+`content/` holds old-format briefs, so a dry run of a past date whose new day file is dated before one of them can end
+`E_VALIDATION` or `E_PUBLISH`; and a Saturday that `content/` already stores is `issue_due` or skipped, so its filing is
+not rehearsed. That is why the runs of R3's milestone (SPEC §10 R3) read a tree through `UT_CONTENT_DIR`: the failure
+runs read a tree cut before the first stored brief (a `git archive` of `content/` from the last commit before that
+brief), which holds no brief at all, and the timed runs read the week's dry-run tree as it stood before the Saturday,
+which holds no brief dated after the Saturday they rehearse. A dry run publishes only into `logs/dry-run/DATE/`, never
+into the tree it reads, so one such tree serves every run that reads it.
 
 | Job | Command |
 |---|---|
 | Rerun from the Claude app | **Run now** on the task page (before about 04:15; see "The scheduled task") |
-| Rerun a failed morning | `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --no-deadline`, started from 05:30 and by 09:45 (earlier than 05:30 it is skipped for CyberTracker's run). Before about 04:15 the morning's own clock also works: `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --trigger manual`, which is over by its 04:27 watchdog. On a Saturday whose full edition is published and whose issue is not, a start after 04:25 without `--no-deadline` skips as already published (the issue pass could only be too late): rerun with `--no-deadline` from 05:30, which writes only the issue |
+| Rerun a failed morning | `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --no-deadline`, started from 05:30 and by 09:45 (earlier than 05:30 it is skipped for CyberTracker's run). Before about 04:15 the morning's own clock also works: `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --trigger manual`, which is over by its 04:27 watchdog. On a Saturday whose full or partial edition is published and whose issue is not, a start after 04:25 without `--no-deadline` skips as already published (the issue pass could only be too late): rerun with `--no-deadline` from 05:30, which writes only the issue |
 | Replace today's full edition | add `--force` to the rerun |
 | Rerun a Saturday's issue (`E_ISSUE`) | The same `--no-deadline` rerun, from 05:30 and by 09:45, on the Saturday's own date. When the day file is full or partial and no issue is stored, the run finds the issue due: it makes no collect, filing or metrics call, writes only the issue and then runs the deploy and link checks; its note is "Weekly issue due: the day file is published and the issue is not." Its outcome is `published_full` or `published_partial` as the day file says, exit 0, not `failed`; the exception is a run whose start record is rejected (`E_PUSH`) or that throws before the issue stage (`E_INTERNAL`), which is a failed run with that code, exit 1, and a `needs-review/DATE/` folder. A stored data-only day file (after `E_METRICS`, a late start or a failed filing) is resumed instead: the rerun collects, files (up to about 30 minutes) and publishes the full edition, then writes the issue. After `E_METRICS`, push the Pace state first (the `E_METRICS` entry). A run on the morning's own clock after 04:00 and before 04:25 (Run now) also finds the issue due, but its issue stage ends `skipped_late`; a start after 04:25 without `--no-deadline` skips as already published, with no issue written. Only a run that starts the stage by 04:00 or the `--no-deadline` rerun writes the issue |
 | Data-only edition only | add `--data-only` |
@@ -694,7 +701,7 @@ serves every run that reads it.
 | Dry run of a Saturday | `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --dry-run --clock-from 03:22 --date DATE`, with DATE a Saturday: a timed rehearsal that files the day and writes the issue into `logs/dry-run/DATE/` ("A Saturday dry run" below) |
 | Test the failure path | `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --dry-run --no-deadline --date DATE --simulate-failure` (outcome `dry_run`, code `E_SIMULATED`, the data-only chat format) |
 | Test the issue's failure path | `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --dry-run --no-deadline --date DATE --simulate-issue-failure`, DATE a Saturday (outcome `dry_run`, code `E_ISSUE`: the day file is in `logs/dry-run/DATE/`, the issue is not, and the chat edition gives the issue's next step) |
-| Rehearse an `issue_due` rerun (dry run) | `cp -R logs/dry-run/DATE logs/dry-run/tree-due && UT_CONTENT_DIR=logs/dry-run/tree-due zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --dry-run --no-deadline --date DATE`, after a Saturday dry run that left the full day file and no issue (the `--simulate-issue-failure` run). The copy holds the day file and its metrics and no `issues/DATE.json`, so preflight finds the issue due and the run writes only the issue into `logs/dry-run/DATE/`. `UT_CONTENT_DIR` must never name `logs/dry-run/DATE` itself (the refusal above). The failure run that makes the copy needs a pre-Saturday tree too (the paragraph above, SPEC §10 R3's milestone) |
+| Rehearse an `issue_due` rerun (dry run) | `cp -R logs/dry-run/DATE logs/dry-run/tree-due && UT_CONTENT_DIR=logs/dry-run/tree-due zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --dry-run --no-deadline --date DATE`, after a Saturday dry run that left the full day file and no issue (the `--simulate-issue-failure` run). The copy holds the day file and its metrics and no `issues/DATE.json`, so preflight finds the issue due and the run writes only the issue into `logs/dry-run/DATE/`. `UT_CONTENT_DIR` must never name `logs/dry-run/DATE` itself (the refusal above). The failure run that makes the copy needs a tree cut before the first stored brief too (the paragraph above, SPEC §10 R3's milestone) |
 | Dry run from a worktree | `zsh <worktree>/scripts/daily.sh --dry-run --no-deadline`, after `/opt/homebrew/bin/npm ci` there. `daily.sh` runs the checkout that holds it |
 | Publish a valid draft (`E_PUBLISH`) | `PATH=/opt/homebrew/bin:$PATH npm run publish -- --date DATE`: validates `drafts/DATE.json` against the run's logs and publishes the full edition, before 11:00. `--force` replaces a full edition (after a failed `--force` rerun the earlier one stands, and publish refuses without it). `--data-only` publishes the data-only edition; `--state` the staged Pace state; `--issue` publishes a valid `drafts/DATE.issue.json` as a Saturday's weekly issue (`E_ISSUE`'s next step), checked against `logs/DATE.issue-context.json` and `logs/DATE.issue-evidence.json`, and with `--force` it replaces a stored issue; `--dry-run` writes into `logs/dry-run/DATE/` instead. The hand publish of an issue is refused off Saturdays, without a stored day file for DATE, while the run lock is held, off arm64 and after 11:00. It looks at no Chinese draft |
 | Check a draft by hand | `npm run validate -- drafts/DATE.json` (the inputs default to the run's logs, SPEC §8.6; the day draft of a filing context is judged by `validateDay()`, as the run's own check is). It reads `content/` as it stands, so on a rerun of a published day it can report DUPLICATE against the earlier edition; `PATH=/opt/homebrew/bin:$PATH npm run publish -- --date DATE --dry-run` judges the draft against the records as they stood before the earlier run. A Saturday's issue draft is the file `drafts/DATE.issue.json` with `--issue` after it, and its inputs default to `logs/DATE.issue-context.json` and `logs/DATE.issue-evidence.json` |
@@ -722,8 +729,8 @@ time (`E_TIMEOUT`, no agent call) and the issue is written from the data-only da
 `--simulate-issue-failure` to rehearse the issue's failure path (`E_ISSUE`). The run takes `logs/.lock` for the
 real time it lasts and ends by its watchdog on the moved clock, so the window above applies: start it from
 05:30 and by 01:40. Over live `content/` a past Saturday is either already stored (then it is `issue_due` or
-skipped, and the filing is not rehearsed) or fails validation, so a timed run sets `UT_CONTENT_DIR` to a
-pre-Saturday tree, as above. A second run of the same date overwrites the first's `logs/DATE.summary.md`,
+skipped, and the filing is not rehearsed) or fails validation, so a timed run sets `UT_CONTENT_DIR` to the week's
+tree as it stood before the Saturday, as above. A second run of the same date overwrites the first's `logs/DATE.summary.md`,
 `logs/DATE.status.json` and `logs/dry-run/DATE/`: copy them aside first (the stage times stay in
 `logs/DATE.daily.log`, which only appends). The milestone's full chain, seven day files and their issue, is in
 SPEC §10 R3.
@@ -742,9 +749,10 @@ UT_CONTENT_DIR=logs/dry-run/tree npm run validate:all
 
 `<fail-date>` is a past date no other dry run uses, so no run replaces another's `logs/DATE.*` files.
 The failure run gives a valid data-only edition and, as the chain writes it, sets no `UT_CONTENT_DIR`: it reads
-`content/` and stays out of the tree. That fitted P3, when `content/` held no day file. From R3 a day file added to
+`content/` and stays out of the tree. That fitted P3, when `content/` held no brief. From R3 a day file added to
 live `content/` for a past date meets the rule on old-format briefs dated after it ("Manual runs and dry runs"
-above), so R3's milestone runs its failure steps with `UT_CONTENT_DIR` set to a pre-Saturday tree (SPEC §10 R3). The last
+above), so R3's milestone runs its failure steps with `UT_CONTENT_DIR` set to a tree cut before the first stored brief
+(SPEC §10 R3). The last
 `daily.sh` line is the timed run for today: started at 03:15 without `--no-deadline`, it keeps the
 morning's clock and must end before 04:25. Run it only on a morning when no task is scheduled (before P5):
 it holds the lock, so the task would find it held and do nothing. `validate:all` on the tree must give 0
@@ -797,10 +805,11 @@ before 11:00. Publish refuses while the run lock is held, after 11:00, and off n
   chat, a PR, a file, a command's arguments or a log. `AGENTS.md` records only the date it was made.
   Claude proves the token works with `npm run agent:check`, never by reading the keychain item.
 - **The OpenAlex key** is the second secret of this kind: the keychain item `unveiling-openalex-key`,
-  read by the morning's metrics stage, by collect and by the re-check's rerun read of the fast routes (SPEC §5.8),
-  never by the agent, whose environment is built from nothing. Store or renew it with `zsh $HOME/.unveiling/store-token.zsh --openalex`, which tests the key
-  with one OpenAlex request and prints `ok`. Without a key the morning's requests go keyless, on an
-  allowance shared with whatever else runs on Kobol's address. Never paste the key anywhere else either.
+  read by the morning's metrics stage, by collect and by the morning's re-check for the fast routes' rerun read
+  (stage 4, SPEC §5.8), never by the agent, whose environment is built from nothing. Store or renew it with
+  `zsh $HOME/.unveiling/store-token.zsh --openalex`, which tests the key with one OpenAlex request and prints `ok`.
+  Without a key the morning's requests go keyless, on an allowance shared with whatever else runs on Kobol's
+  address. Never paste the key anywhere else either.
 - **What `E_AUTH` looks like:** the summary's first line ends `(E_AUTH)`; "What happened" reads "The
   agent's sign-in token was missing or expired, so no editorial pass ran." and the data-only edition
   stands. Two mornings in a row means the token is gone, not unlucky.
