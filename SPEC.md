@@ -7205,7 +7205,7 @@ started after 04:00 has no filing time either, so it ends with the data-only day
 edition, the end record), each a publish call on `main` under `content/`, subjects never holding model
 text. Each push starts a Vercel production build. A Saturday that writes the issue makes five, the same four with `issue: D`
 between the edition and the end record. The subjects are `status: D · run RUN_ID started`, `data-only: D`,
-`edition: D (full)` (`partial`, and `, English-only` after either when stage 8 did not run), `issue: D` and
+`edition: D (full)` or `(partial)`, either as `(full, English-only)` when the brief's `languages.zh` is false, `issue: D` and
 `status: D · run RUN_ID finished (OUTCOME)` (`commitTitle()`, `scripts/publish.ts`); the table writes the start and end
 records as start and end. The mornings, in order:
 
