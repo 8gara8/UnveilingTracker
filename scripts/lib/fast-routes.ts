@@ -45,7 +45,7 @@ export const CURATOR_CONCURRENCY = 4;
 /** The words that make a citing work a candidate for a rerun: OpenAlex's own title and abstract search, with its wildcard. */
 export const RERUN_WORDS = "replicat*|reproduc*|rerun";
 
-/** Works one citing search asks for: the first with a DOI or an https page is proposed, so a handful is plenty. */
+/** Works one citing search asks for: the first one with a DOI or an https page that was not proposed before is proposed, so a handful is plenty, and five works already proposed use the answer up (SPEC §5.8, Memory). */
 export const CITING_PER_PAGE = 5;
 
 // ── What a read looks for ────────────────────────────────────────────────────────────────────────

@@ -677,6 +677,23 @@ describe("buildIssueContext(): a Saturday that is already in the past", () => {
     expect(candidate.rung_history.map((r) => r.rung)).toEqual(["preprint"]);
   });
 
+  it("keeps the whole history of a finding with no entry recorded by D (a Ledger seed written later), as standingOn() reads it", () => {
+    const base = inputOf("issue-busy");
+    const target = buildIssueContext(base).context.learn.candidates.find((c) => c.id !== FELL_LATER && c.id !== WAITING)!;
+    expect(target).toBeDefined();
+    const findings = base.findings.map((f) => {
+      if (f.id !== target.id) return f;
+      const copy = clone(f) as Json;
+      for (const r of copy.rung_history) r.recorded = "2026-11-10";
+      return Finding.parse(copy);
+    });
+    const stored = findings.find((f) => f.id === target.id)!;
+    expect(stored.rung_history.every((r) => r.recorded > SAT)).toBe(true);
+    const shown = buildIssueContext({ ...base, findings }).context.learn.candidates.find((c) => c.id === target.id)!;
+    expect(shown.rung_history).toHaveLength(stored.rung_history.length);
+    expect(shown.rung_history.every((r) => r.recorded === "2026-11-10")).toBe(true);
+  });
+
   it("changes no input: the stored findings keep what was recorded after D", () => {
     const { today } = worlds();
     const frozen = { ...today, findings: deepFreeze(today.findings) };
