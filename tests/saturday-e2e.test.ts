@@ -27,7 +27,7 @@ import { issueChatFromContent } from "@/scripts/chat";
 import type { Harness } from "./helpers/harness";
 import { seedBeforeD, type PipelineFeeds } from "./helpers/pipeline-world";
 import { pipelineSaturdayDraft, pipelineSaturdayUrls } from "./helpers/pipeline-world";
-import { developmentsOf, fakeMorning, generatedAfter, issueDraftOf, issuePass, morning, probeIssueContext, rankedFindings, S, saturdayFeeds, saturdayHarness } from "./helpers/saturday-world";
+import { conceptText, developmentsOf, fakeMorning, generatedAfter, issueDraftOf, issuePass, morning, newCard, probeIssueContext, rankedFindings, S, saturdayFeeds, saturdayHarness } from "./helpers/saturday-world";
 
 vi.mock("@/scripts/lib/agent", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/scripts/lib/agent")>();
@@ -495,6 +495,69 @@ describe("the issue_due rerun", () => {
     expect(r.issue).toMatchObject({ outcome: "ok" });
     expect(statusOf(h).runs).toHaveLength(2);
     expect(Issue.parse(issueFile(h))).toMatchObject({ id: S });
+    expectDeployShowsIssue(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
+});
+
+// ── A second run on a Saturday that already has its issue ────────────────────────────────────────
+
+/** A clean first Saturday, then `after` minutes on the clock and the fake agent set for a second run. */
+async function firstSaturday(h: Harness, after = 2): Promise<void> {
+  fakeMorning(h, issuePass(issueDraftOf(ctx)));
+  expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
+  h.clock.set(h.clock() + after * MIN);
+}
+
+describe("a Saturday that already has an issue", () => {
+  it("E15 a second run finds the full day file and the issue stored and publishes nothing: one status commit and nothing else, no agent call, the issue file byte for byte as it was", async () => {
+    const h = sat();
+    await firstSaturday(h);
+    const before = { issue: h.remoteFile(`content/issues/${S}.json`), learn: h.remoteFile("content/learn/what-a-lab-notebook-is.json"), head: h.git("rev-parse", "origin/main"), calls: agentRuns(h).length };
+    expect(await morning(h, ["--trigger", "manual"]), logOf(h)).toBe(0);
+    expect(agentRuns(h).length).toBe(before.calls);
+    expect(h.remoteFile(`content/issues/${S}.json`)).toBe(before.issue);
+    expect(h.remoteFile("content/learn/what-a-lab-notebook-is.json")).toBe(before.learn);
+    expect(h.remoteLog().slice(5).map((c) => c.subject.replace(/ run \d{8}-\d{6}/, ""))).toEqual([`status: ${S} · finished (skipped)`]);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ trigger: "manual", outcome: "skipped", error_code: null, issue: null });
+    expect(statusOf(h).runs).toHaveLength(2);
+    expect(replyOf(h)).toContain(S);
+    expectWholeTree(h);
+  }, TIMEOUT);
+
+  it("E16 --force replaces both records: the edition commit drops the first issue, its Learn piece and the term that piece defined, then the issue is written again and the term is defined again with the new piece as its first_learn", async () => {
+    const h = sat();
+    const card = newCard({
+      text: `A lab notebook is a dated record of what a lab did. ${conceptText(19)}`,
+      terms: [{ new: true, term: "Lab notebook", definition: "A dated record of what a lab did and saw." }],
+    });
+    fakeMorning(h, issuePass(issueDraftOf(ctx, { learn: { id: null, new: card } })));
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
+    const first = { issue: h.remoteFile(`content/issues/${S}.json`)!, glossary: JSON.parse(h.remoteFile("content/glossary.json")!) as { terms: { id: string; first_learn?: string | null }[] } };
+    expect(first.glossary.terms.find((t) => t.id === "lab-notebook")).toMatchObject({ first_learn: "what-a-lab-notebook-is" });
+    h.clock.set(h.clock() + 2 * MIN);
+    // The first run stored the correction that answered the reader's report, so the new filing leaves it out (as daily.test.ts D110 does).
+    h.fakeAgent({
+      mode: "ok", draft: { ...pipelineSaturdayDraft(), corrections: [] }, fetches: pipelineSaturdayUrls(),
+      issue: issuePass(issueDraftOf(ctx, { generated_at: generatedAfter("03:22"), learn: { id: null, new: card } })),
+    });
+    expect(await morning(h, ["--trigger", "manual", "--force"]), logOf(h)).toBe(0);
+    expect(subjects(h).map((x) => x.replace(/ run \d{8}-\d{6}/, "")).slice(5)).toEqual([
+      `status: ${S} · started`, `edition: ${S} (full, English-only)`, `issue: ${S}`, `status: ${S} · finished (published_full)`,
+    ]);
+    const log = h.remoteLog();
+    const edition = log[6]!;
+    expect(edition.files).toEqual(expect.arrayContaining([`content/briefs/${S}.json`, "content/glossary.json", "content/archive-index.json"]));
+    expect(edition.files).toEqual(expect.arrayContaining([`content/issues/${S}.json`, "content/learn/what-a-lab-notebook-is.json"]));
+    const r = lastRun(h);
+    expect(r).toMatchObject({ trigger: "manual", outcome: "published_full", error_code: null });
+    expect(r.issue).toMatchObject({ outcome: "ok", learn: "new" });
+    expect(Issue.parse(issueFile(h))).toMatchObject({ id: S, learn: "what-a-lab-notebook-is" });
+    const glossary = JSON.parse(h.remoteFile("content/glossary.json")!) as { terms: { id: string; first_learn?: string | null }[] };
+    expect(glossary.terms.filter((t) => t.id === "lab-notebook")).toHaveLength(1);
+    expect(glossary.terms.find((t) => t.id === "lab-notebook")).toMatchObject({ first_learn: "what-a-lab-notebook-is" });
+    expect(contentOf(h).learn.find((l) => l.id === "what-a-lab-notebook-is")).toMatchObject({ first_used: S });
     expectDeployShowsIssue(h);
     expectWholeTree(h);
   }, TIMEOUT);

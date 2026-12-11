@@ -39,7 +39,7 @@ export function saturdayFeeds(): PipelineFeeds {
 }
 
 /** `n` short plain sentences in paragraphs of five: a concept card's text of about 10 n words that reads at an easy grade. */
-const conceptText = (n: number): string =>
+export const conceptText = (n: number): string =>
   Array.from({ length: n }, (_, i) => `Each small step of a careful proof is checked by hand today${i % 2 === 0 ? "" : " too"}.`)
     .reduce((out, line, i) => `${out}${i === 0 ? "" : i % 5 === 0 ? "\n\n" : " "}${line}`, "");
 
