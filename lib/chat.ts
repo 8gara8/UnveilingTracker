@@ -1232,7 +1232,7 @@ export function renderIssueChat(input: Extract<ChatInput, { kind: "issue" }>, si
     ...disclosed("trend"),
     piece === undefined ? null : `Learn: ${oneLine(piece.title.en)} ${site}/learn/${piece.id}`,
     heldUp.length > 0
-      ? `Didn't hold up: ${capped(heldShown.map((h) => h.text))}${heldShown.some((h) => h.disclosed) ? ` ${DISCLOSURE.en}` : ""}`
+      ? `Didn't hold up: ${capped(heldUp.map((h) => h.text))}${heldShown.some((h) => h.disclosed) ? ` ${DISCLOSURE.en}` : ""}`
       : issue.didnt_hold.length === 0 ? `Didn't hold up: ${NONE_FOUND.en}` : null,
     input.dryRun ? dryRunLine(D) : `Full issue: ${site}/issues/${issue.id}`,
     todayLine(input, site),
@@ -1624,8 +1624,8 @@ function decisionLines(brief: Brief, content: ChatContent, find: (id: string) =>
   return out;
 }
 
-/** Prints one finding's block into the reply, once for the whole reply; `lead` lines follow the block's heading. */
-type ReplyBlock = (label: string, s: Shown, lead?: readonly string[]) => void;
+/** One finding's block of the reply, or nothing when the reply already printed it (each finding once for the whole reply); `lead` lines follow the block's heading. */
+type ReplyBlock = (label: string, s: Shown, lead?: readonly string[]) => string[];
 
 /**
  * The stored weekly issue's part of a Saturday's reply (§8.8): the week, the Breaking block, each development with the finding's full block,
@@ -1641,15 +1641,15 @@ function issueReplyLines(issue: Issue, day: DayFile, content: ChatContent, block
     const f = find(id);
     return f === undefined ? null : { f, entry: entryOf.get(id) ?? { finding_id: id, new: true, update: null } };
   };
-  out.push("**The week**", oneLine(issue.week.en), ...disclosed("week"));
+  out.push("", "**The week**", oneLine(issue.week.en), ...disclosed("week"));
   const breaking = day.breaking === null ? null : shown(day.breaking);
-  if (breaking !== null) block("Breaking: ", breaking);
+  if (breaking !== null) out.push(...block("Breaking: ", breaking));
   let n = 0;
   issue.developments.forEach((dev, i) => {
     const s = shown(dev.finding_id);
     if (s === null || s.f.id === breaking?.f.id) return;
     n += 1;
-    block(`Development ${n}: `, s, [`${oneLine(dev.text.en)}${issue.disclosure.includes(`developments.${i}`) ? ` ${DISCLOSURE.en}` : ""}`]);
+    out.push(...block(`Development ${n}: `, s, [`${oneLine(dev.text.en)}${issue.disclosure.includes(`developments.${i}`) ? ` ${DISCLOSURE.en}` : ""}`]));
   });
   const moves = issue.ladder.flatMap((m) => {
     const f = find(m.finding_id);
@@ -1689,8 +1689,8 @@ function dayReplyLines(day: DayFile, content: ChatContent, block: ReplyBlock): s
   const breaking = day.breaking === null ? undefined : find(day.breaking);
   const breakingEntry = breaking === undefined ? null : namedOnly(breaking.id, find);
   const inItems = breaking !== undefined && items.some((s) => s.f.id === breaking.id);
-  if (breakingEntry !== null && !inItems) block("Breaking: ", breakingEntry);
-  items.forEach((s, i) => block(`Item ${i + 1}${breaking !== undefined && s.f.id === breaking.id ? " (Breaking)" : ""}: `, s));
+  if (breakingEntry !== null && !inItems) out.push(...block("Breaking: ", breakingEntry));
+  items.forEach((s, i) => out.push(...block(`Item ${i + 1}${breaking !== undefined && s.f.id === breaking.id ? " (Breaking)" : ""}: `, s)));
   const others = [
     ...day.rung_changes.map((c) => c.finding_id),
     ...day.corrections.flatMap((c) => (c.finding_id === null ? [] : [c.finding_id])),
@@ -1698,7 +1698,7 @@ function dayReplyLines(day: DayFile, content: ChatContent, block: ReplyBlock): s
   ];
   for (const id of others) {
     const s = namedOnly(id, find);
-    if (s !== null) block("Also named: ", s);
+    if (s !== null) out.push(...block("Also named: ", s));
   }
   out.push(...climbedLines(day, find), ...decisionLines(day, content, find));
   if (day.note !== null) out.push("", `Note: ${oneLine(day.note.en)}`);
@@ -1721,15 +1721,15 @@ export function renderReply(stored: Brief, content: ChatContent, siteUrl: string
   const D = stored.date;
   const find = filedLookup(content, D);
   const terms = new Map(content.terms.map((t) => [t.id, t]));
-  const out: string[] = [`**${SITE_NAME} ${D} · reply file**`, REPLY_INTRO, ""];
+  const out: string[] = [`**${SITE_NAME} ${D} · reply file**`, REPLY_INTRO];
   const seen = new Set<string>();
 
   if (isDayFile(stored)) {
     const routes: ReplyRoutes = { checkers: o.checkers ?? [], corrections: content.corrections };
-    const block = (label: string, s: Shown, lead: readonly string[] = []) => {
-      if (seen.has(s.f.id)) return;
+    const block: ReplyBlock = (label, s, lead = []) => {
+      if (seen.has(s.f.id)) return [];
       seen.add(s.f.id);
-      out.push(...replyBlock(label, s, site, terms, routes, lead));
+      return replyBlock(label, s, site, terms, routes, lead);
     };
     const issue = weekday(D) === 6 ? content.issues.find((i) => i.format === "weekly" && i.date === D) : undefined;
     if (issue !== undefined) out.push(...issueReplyLines(issue, stored, content, block));
@@ -1741,6 +1741,7 @@ export function renderReply(stored: Brief, content: ChatContent, siteUrl: string
   const brief = stored;
   const disclosed = (path: string) => (brief.disclosure.includes(path) ? [DISCLOSURE.en] : []);
   const lead = brief.lead.map((l) => oneLine(l.text.en)).filter(Boolean);
+  out.push("");
   if (lead.length) out.push("**Lead**", ...lead, "");
   out.push("**Pace**", oneLine(brief.pace.sentence.en));
 
