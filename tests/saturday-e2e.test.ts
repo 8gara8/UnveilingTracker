@@ -995,4 +995,30 @@ describe("a Saturday whose own filing adds findings", () => {
     expectContentOnly(h);
     expectWholeTree(h);
   }, TIMEOUT);
+
+  it("E33 a second Saturday with a quiet week lists no development and writes another new card, since the first card has been used (the context offers only unused pieces): both issues and both pieces stand, the tree is whole", async () => {
+    const S2 = "2026-10-24";
+    const h = sat();
+    await firstSaturday(h, 0);
+    h.clock.set(at(S2, "03:20"));
+    h.env.UT_FIXTURE_FEEDS = feedsOf(S2).dir;
+    h.siteDate(S2);
+    const quietCtx: IssueContext = { ...ctx, date: S2, findings: [], ladder: [] };
+    const draft = issueDraftOf(quietCtx, { learn: { id: null, new: newCard({ title: "What a lab record is" }) } });
+    h.fakeAgent({ mode: "ok", draft: quietDraft(S2), fetches: pipelineSaturdayUrls(), issue: issuePass(draft, { fetches: [LEARN_URL] }) });
+    expect(await morning(h, ["--trigger", "schedule"])).toBe(0);
+    const log = fs.readFileSync(path.join(h.root, "logs", `${S2}.daily.log`), "utf8");
+    const r = StatusFile.parse(JSON.parse(h.remoteFile(`content/status/${S2}.json`)!)).runs.at(-1)!;
+    expect(r, log).toMatchObject({ outcome: "published_full", error_code: null });
+    expect(r.issue).toMatchObject({ outcome: "ok", development_count: 0, learn: "new" });
+    const second = Issue.parse(JSON.parse(h.remoteFile(`content/issues/${S2}.json`)!));
+    expect(second).toMatchObject({ id: S2, learn: "what-a-lab-record-is", developments: [] });
+    expect(contentOf(h).issues.map((i) => i.id).sort()).toEqual([S, S2]);
+    expect(contentOf(h).learn.map((l) => l.id).sort()).toEqual(["what-a-lab-notebook-is", "what-a-lab-record-is"]);
+    const summary = fs.readFileSync(path.join(h.root, "logs", `${S2}.summary.md`), "utf8");
+    expect(summary).toContain("A quiet week");
+    expect(summary).not.toMatch(/^\d+\. /m);
+    expect(h.git("status", "--porcelain", "--untracked-files=all")).toBe("");
+    expect(validateAll(path.join(h.root, "content")).errors).toEqual([]);
+  }, TIMEOUT);
 });
