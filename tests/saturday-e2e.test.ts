@@ -1143,3 +1143,33 @@ describe("the hand publish of a Saturday's issue", () => {
     expect(h.git("rev-parse", "origin/main")).toBe(head);
   }, TIMEOUT);
 });
+
+// ── A Saturday whose edition is partial ──────────────────────────────────────────────────────────
+
+describe("a Saturday with a failed feed", () => {
+  it("E37 a feed that fails makes the Saturday's day file partial and the issue is still written from it: published_partial, the partial notice on the day file, the issue ok, exit 0", async () => {
+    const f = saturdayFeeds();
+    try {
+      const indexFile = path.join(f.dir, "index.json");
+      const index = JSON.parse(fs.readFileSync(indexFile, "utf8")) as Record<string, unknown>;
+      for (const key of Object.keys(index)) if (key.includes("api.biorxiv.org")) delete index[key];
+      fs.writeFileSync(indexFile, JSON.stringify(index, null, 2));
+      const h = saturdayHarness(f);
+      harnesses.push(h);
+      fakeMorning(h, issuePass(issueDraftOf(ctx)));
+      expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
+      expect(subjects(h).map((x) => x.replace(/ run \d{8}-\d{6}/, ""))).toEqual([
+        `status: ${S} · started`, `data-only: ${S}`, `edition: ${S} (partial, English-only)`, `issue: ${S}`, `status: ${S} · finished (published_partial)`,
+      ]);
+      const r = lastRun(h);
+      expect(r).toMatchObject({ outcome: "published_partial", edition: "partial", error_code: null });
+      expect(r.issue).toMatchObject({ outcome: "ok", attempted: true, development_count: ctx.findings.length });
+      expect(JSON.parse(h.remoteFile(`content/briefs/${S}.json`)!)).toMatchObject({ format: "day", edition: "partial" });
+      expect(summaryOf(h)).toContain("Today: Nothing filed today; 0 screened. Corrections: 1; reports decided: 0. Partial edition: bioRxiv API, medRxiv API failed.");
+      expectDeployShowsIssue(h);
+      expectWholeTree(h);
+    } finally {
+      f.dispose();
+    }
+  }, TIMEOUT);
+});
