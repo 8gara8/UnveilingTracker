@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
-  addDays, at, dataCutoffFor, daysBetween, inRange, isMonday, isoWeekStart, isValidDate, lastSunday, newestCompleteWeek,
+  addDays, at, dataCutoffFor, daysBetween, inRange, isMonday, isSaturday, isoWeekStart, isValidDate, lastSunday, newestCompleteWeek,
   taipeiDateOf, taipeiTime, taipeiTimestamp, taipeiToday, utcDateOf, weekday, windowEnding,
 } from "@/lib/dates";
 import { jsonText, sha256Hex } from "@/lib/json";
@@ -95,6 +95,13 @@ describe("dates", () => {
     expect(isoWeekStart("2026-11-16")).toBe("2026-11-16");
     expect(lastSunday("2026-11-20")).toBe("2026-11-15");
     expect(lastSunday("2026-11-22")).toBe("2026-11-22");
+  });
+  it("isSaturday is weekday 6 and no other day (SPEC §8.2: the weekly issue's morning)", () => {
+    const week = ["2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28"];
+    expect(week.map(isSaturday)).toEqual([false, false, false, false, false, false, true]);
+    expect(week.map((d) => weekday(d) === 6)).toEqual(week.map(isSaturday));
+    expect(isSaturday("2026-12-12")).toBe(true);
+    expect(isSaturday("2026-12-13")).toBe(false);
   });
   it("checks inclusive ranges", () => {
     expect(inRange("2026-11-15", "2026-08-17", "2026-11-15")).toBe(true);
