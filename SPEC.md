@@ -5950,8 +5950,11 @@ a morning (`FAST_PROPOSALS_MAX`, in the order the findings were chosen), and non
   first own DOI; the first merged pull request of the answer is the proposal, its `date` the Taipei day
   it was merged. For a file, a 404 is an answer of none and any other 4xx that is no limit is not an
   answer. For a search, an empty answer, an answer with open pull requests only and a 4xx that is no
-  limit (GitHub refusing the query) are an answer of none. The requests are the `mathlib-prs` feed's
-  (§4.13).
+  limit (GitHub refusing the query) are an answer of none. An answer that says `incomplete_results` true
+  (HTTP 200: GitHub's search timed out) and holds no merged pull request is no answer, since the list may
+  lack a pull request that exists: the finding is not stamped read, is in `not_reached` and keeps its turn
+  (`parseMathlibPrs()` reports the flag; a merged pull request in such an answer is a proposal as usual).
+  The requests are the `mathlib-prs` feed's (§4.13).
 - **`curator`** (kind `curator_record`). A finding has this read when one of its cited sources has an
   entry in `checkers.json` with route `curator` and `checked` among its rungs, is not blocked or local,
   and has a stored `sha256` in the archive index that is the hash of the page and not of an abstract

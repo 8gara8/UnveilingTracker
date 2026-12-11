@@ -259,6 +259,19 @@ describe("the machine_proof read: a merged mathlib pull request that names the p
     }
   });
 
+  it("is no answer of none when GitHub's search timed out (HTTP 200, incomplete_results true, no merged item): the finding is not stamped read, is not reached and keeps its turn, and a merged item in such an answer is still a hit", async () => {
+    const w = world();
+    const r = await runFast(w, feedFake(searchRoute({ [MATH_ARXIV]: fx("mathlib/search-incomplete.json") })), { findings: [finding(MATH_ID)] });
+    expect(r.proposals).toEqual([]);
+    expect(r.fast).toEqual({});
+    expect([r.read, r.not_reached, r.requests.mathlib_prs]).toEqual([[], [MATH_ID], 1]);
+    const hit = JSON.parse(fx("mathlib/search-hit.json").toString("utf8")) as Record<string, unknown>;
+    const w2 = world();
+    const r2 = await runFast(w2, feedFake(searchRoute({ [MATH_ARXIV]: JSON.stringify({ ...hit, incomplete_results: true }) })), { findings: [finding(MATH_ID)] });
+    expect(r2.proposals.map((p) => p.url)).toEqual([PR_URL]);
+    expect(r2.read).toEqual([MATH_ID]);
+  });
+
   it("takes the first item of the answer that is merged and a pull request of the repository, and one proposal for the finding", async () => {
     const w = world();
     const body = JSON.stringify({
