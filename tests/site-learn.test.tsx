@@ -98,7 +98,7 @@ describe("A Learn piece's page", () => {
     }
   });
 
-  it("says 'Not yet in an issue' with no link for a piece no issue has used", () => {
+  it("says 'Held for a later issue' with no link for a piece no issue has used", () => {
     expect(pieceOf(UNUSED).first_used).toBeNull();
     const $ = page(UNUSED);
     const line = $("h1").parent().find("p").last();
@@ -420,7 +420,7 @@ describe("/learn", () => {
     expect(ids(list(copy), "discoveries")).toEqual([PLASTIC, MALARIA, "sample-an-unused-discovery"]);
   });
 
-  it("gives each row the title linked, its first sentence and 'First used in' with the issue's link, or 'Not yet in an issue'", () => {
+  it("gives each row the title linked, its first sentence and 'First used in' with the issue's link, or 'Held for a later issue'", () => {
     const $ = list();
     for (const id of IDS) {
       const piece = pieceOf(id);
