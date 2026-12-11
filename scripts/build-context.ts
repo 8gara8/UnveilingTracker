@@ -119,11 +119,13 @@ export function readContextInput(o: { root: string; date: string; deadline: numb
 /**
  * The issue context's inputs for a Saturday (SPEC §4.15, §8.5): the config, every stored finding, correction, issue and Learn piece, the briefs
  * and day files dated D minus 6 to D (D's own file last) and `metrics/D.json`, committed else staged (an Error whose message names it when
- * neither exists). `log` gets the readers' lines. Reads files only: no clock, no network.
+ * neither exists). `contentDir` is the folder the stored records are read from, default the run's content folder (`runPaths(root, date).content`);
+ * a dry run passes its dry-run copy (`runPaths(root, date).dryRunCopy`), where stage 9 wrote D's day file and `content/` does not hold it. `log`
+ * gets the readers' lines. Reads files only: no clock, no network.
  * Seam stub (R3's foundation commit): the signature is the contract that the run's issue stage writes against; the body throws until the
  * context lane builds it.
  */
-export function readIssueContextInput(_o: { root: string; date: string; builtAt: number; deadline: number; log?: (line: string) => void }): IssueContextInput {
+export function readIssueContextInput(_o: { root: string; date: string; builtAt: number; deadline: number; contentDir?: string; log?: (line: string) => void }): IssueContextInput {
   throw new Error("R3: not built");
 }
 
