@@ -3965,7 +3965,10 @@ shows of it. On a `--force` rerun of D the stored records are those as they stoo
 D (`beforeEarlierRun()`, `scripts/lib/validate-loop.ts`, which applies `rollbackEdition()`, §8.7), in
 stage 7's loop and in publish's manual validation: a finding that run first published is out and a
 finding it only touched has lost its entries, so the draft is not judged a duplicate of its own earlier
-edition (DUPLICATE) or against rung entries that edition wrote (RUNG_EVIDENCE). `validate.ts` reads the
+edition (DUPLICATE) or against rung entries that edition wrote (RUNG_EVIDENCE). A rollback that
+`rollbackEdition()` refuses (`TERM_IN_USE`, §8.7: a term that the earlier run's dropped finding first used is still listed by a finding
+that stays) is one RULE_ERROR at `(stored records)` in the loop, left unjudged and never sent to a repair pass, and a refusal of the hand publish,
+never a judgement of the draft. `validate.ts` reads the
 stored content as it is (§8.6). `validateZh()` reads the Chinese context, the Chinese evidence (the 樂詞網 pages the pass fetched) and its own
 `stored`: every stored correction and glossary term, the findings the English draft names and each finding that a
 `backlog.<id>.*` key of the Chinese context names (`zhBacklogIds()`, §4.6, §8.6), whatever its age: the Chinese form has no window. Its views hold those findings, a backlog
@@ -6601,7 +6604,7 @@ its props from the content and the config on the server, and `components/layout/
   Ledger, Trends, Glossary, What didn't hold up, Archive, Methodology, About; the key `nav.today` kept its name and its text
   became "This week", since `/` is the front page and no longer the day's brief. The Pace sentence is the newest metrics file's
   `pace.sentence`, read by `mastheadPropsFor()` from `Pick<Content, "briefs" | "metrics">`, since a day file stores none (§4.5);
-  until R3 each morning's brief stores the same sentence, so the text does not change. The tab rows scroll sideways, and `TabBar` brings the marked tab into view
+  a brief stored before R3 carries the sentence of its own day's metrics file (`BriefPace.sentence`), so on a day of that format the text is the same either way. The tab rows scroll sideways, and `TabBar` brings the marked tab into view
   (§0.4 row 424) and the tab that keyboard focus reaches, by `scrollLeft` alone and only for `:focus-visible` (§0.4 row 481); the Trends tab is not prefetched, and the tab of the page the reader is on never is (§0.4 row 480). `LanguageSwitch` ("English · 中文", the current one marked, the other linking to `hrefFor()` of the
   current path) and the `/zh` marks are P6's. No day count.
 - **`Footer`:** "Written each morning by Claude, Anthropic's AI, without human review. Numbers are
@@ -6800,7 +6803,7 @@ no issue yet:
 - `open`: a weekly issue W is loaded and `newestDate()` is after `W.date`. The week runs from `W.date` + 1 to `newestDate()`.
 - `issue`: W is loaded and `newestDate()` is `W.date`, the morning W was published, or earlier. The week is W's own, `W.covers.from` to
   `W.date`, so the Saturday page shows the week the issue reports and not an empty week that has not started.
-- `days`: no weekly issue is loaded (from R2 until R3's first Saturday). The week is the 7 days ending `newestDate()`.
+- `days`: no weekly issue is loaded (the real `content/` is in this state until R3's first Saturday issue is published). The week is the 7 days ending `newestDate()`.
 
 A special issue never starts a week (§4.16). With no brief or day file loaded `frontWeek()` is null; the page then builds a `days`
 week of the 7 days ending on the newest issue's date, which no edition belongs to, so every list is empty and the issue blocks still
@@ -6859,8 +6862,8 @@ development of that special issue, in the issue's development order; (3) then ev
 then `id`. Each piece appears once, at its first place. The piece shown is at index ⌊`daysBetween(S, newestDate())` / 7⌋ mod the count,
 where S is the Saturday on or before the newest special issue's `date`, or `LEARN_ROTATION_START` ("2026-01-03", a Saturday) when no
 special issue is loaded. The rotation turns on Saturdays, needs no clock and no stored state, and every build of the same content shows
-the same piece, the catch-up's strongest discoveries leading it for the first weeks (§8.14); once R3 publishes weekly issues, the issue's
-choice replaces it.
+the same piece, the catch-up's strongest discoveries leading it for the first weeks (§8.14); once a weekly issue is stored (R3's Saturday run
+writes one, §8.2), the newest weekly issue's `learn` piece replaces it on the front page, as `frontLearn()` reads it.
 
 **Selectors of the other pages** (`lib/site-data.ts`; §6 lists them). `newestIssue()` is the issue with the newest `date`, weekly or special,
 and `newestWeeklyIssue()` the newest weekly one; both are null with none loaded. `issuesNewestFirst()` sorts by `date`, then `id`, across both
@@ -6875,8 +6878,9 @@ adds a record) leaves the morning's count in place, the rule the chat edition's 
 
 A daily, Monday or Sunday brief stored from before R3 may carry a story (§4.5). The page treats one as it treats a day file: its story and
 items are filings by `first_brief`, its `rung_changes` are moves, and the Lead rule may pick its story's finding. The brief stays whole at
-`/brief/<date>`. The real `content/` holds no issue or Learn piece until the catch-up publishes (§8.14), so its front page shows a `days`
-week with empty Latest issue and Learn blocks.
+`/brief/<date>`. Since the catch-up published on 2026-12-11 (§8.14) the real `content/` holds the special issue `2026-so-far` and ten Learn
+pieces and no weekly issue, so its front page shows a `days` week (the 7 days ending `newestDate()`), the special issue under Latest issue and a
+rotation piece under Learn something, until the first Saturday issue is stored.
 
 ### IssueView and the issue pages
 
@@ -7016,14 +7020,14 @@ provisional weeks.
   dated note (`note`, true by default). A table, not an `svg`, so that its text is its own summary for a screen reader. With an overall
   of 0 results it prints `checkSpeedLine()`'s too-few form alone and no table; a file with no `check_speed` draws nothing. A route label
   is English until P6, so a Chinese page sets the badge in a `lang="en"` span. Check speed is drawn by Trends, the front page's trend block
-  and the issue page's trend chart only: not by the Monday panel of any brief (stored, or published before R3, when the format retires), not by
-  the daily chat edition (until R3, whose issue may quote it) and not by a share card.
+  and the issue page's trend chart only: not by the Monday panel of any brief (a stored one; R3 publishes no Monday review), not by
+  the chat edition (a Saturday's carries only the issue's own `trend.text`, §8.8) and not by a share card.
 - **`RulesNote`** (`{ data; lang }`): `<p role="note" data-rules-note>` with `rulesWidened(rules_v05_from)`, and nothing when the file lacks the
   date. It prints the date the numbers were computed under, so a block drawn from an older file prints none. Trends draws it once under
   its heading, under check speed (through the table), under D and under the counters; the trend block draws it under check speed and
   the issue chart after Hold, counters and check speed. It is never drawn under Pace A or B or C (C's caption says the old bar instead),
   on a stored Monday panel, or on a share card. A Monday review published between R1 and R3 draws a file that holds the date, and its panel
-  still prints no note (the format retires in R3); Methodology carries the change for it.
+  still prints no note (R3 publishes no Monday review, so none is added); Methodology carries the change for it.
 - **`TrendBlock`** (`{ data: ChartData | null; lang }`), the one trend block of the front page and drawn from the newest metrics file
   (`chartDataFor(content, null)`), in this order: a `div[data-trend="pace"]` holding a stale note (`charts.paceStale`) when the Pace is `stale` and
   `trend.paceMeans`, which points up at the masthead's Pace line (the block does not print Pace A's stored sentence a second time, §0.4 row 731; the
@@ -7068,7 +7072,9 @@ comes `methodology.rulesWidened` with the date, when the newest file holds it. `
 since Methodology prints it with no metrics file at hand. The corrections log names a finding, an edition, a glossary term, an issue
 (`log.issue`, its `issueTitle()`, linked to `/issues/<id>`) or a Learn piece (`log.learn`, its title, linked to `/learn/<id>`); a target
 the loader did not keep is named by its kind alone, and a Learn piece whose title a `removed` correction took is left unnamed. R3
-renames `methodology.written` to "How each finding is written" and rewords `methodology.intro`, when the daily brief retires.
+changes none of the Methodology page's texts, so `methodology.written` still reads "How the brief is written" (`lib/page-text.ts`, pinned by `tests/page-text.test.ts`)
+and `methodology.intro` is as P4 wrote it; renaming the first to "How each finding is written" and rewording the second belong to a later
+change, once the day files and weekly issues have replaced the daily brief on the pages.
 
 ### Share previews
 
@@ -7703,7 +7709,12 @@ edition, a partial one or nothing (the data-only day file then covers D), and a 
 issue covers the briefs and day files dated D − 6 to D, D's own day file among them (§4.16), and reads the newest full Pace week
 from `metrics/D.json`, whose `data_cutoff` is the Sunday D − 6 (§4.16, the issue's trend), so the metrics stage needs no change. On
 a Saturday that writes the issue (`issueRun()`) the run log's first line gains `; issue by HH:MM`, `issueStartBy`, before its full
-stop; a weekday's line is unchanged. The steps, in order; the stage never throws:
+stop; a weekday's line is unchanged, and the line's `retry cutoff HH:MM` clause stays on a Saturday too, though a filing that writes
+the issue has one attempt, so that cutoff is never consulted. Stage 9a follows the filing's stages in the same run, and it is the
+filing's handled outcomes that it runs after (a published, partial or data-only day file, a failed or skipped pass); an unexpected
+throw in the stages before it (see Stages, above: only an uncaught error is `E_INTERNAL`) goes to the run's outer handler instead: the run
+gets `E_INTERNAL`, stage 9a does not start, the run writes no `issue` record, and the reply says the run stopped before the issue stage
+(§8.8), the issue waiting for the rerun from 05:30 (Reruns, below). The steps, in order; the stage itself never throws:
 
 1. **An issue already stored.** When the stage starts and `issues/D.json` is stored (the dry-run copy in a dry run that has one),
    the log line is `Issue: skipped (an issue is already stored).` and `issue` stays null, so the record of an earlier run stays the
@@ -7873,12 +7884,16 @@ on the largest backlog that §4.5's caps allow (§4.6's backlog Verify).
 collect, metrics with the counters and recheck to about 03:25, data-only published about 03:25; the filing pass about 03:25 to
 03:30 (44 seconds on 2026-12-08; 19 minutes at most), the day file published about 03:31; the issue context at 03:31, the issue
 pass to about 03:45, its snapshot round and check to about 03:48, a repair to about 03:54, the issue published about 03:55; deploy
-and links by about 04:05; the run ends by about 04:06. Worst case: the filing takes its full 19, 3, 6 and 6 minutes and its day
-file is published by 04:00; the issue starts at 04:00 with 19 minutes (10, 3 and 6) and is published by about 04:21; the deploy
+and links by about 04:05; the run ends by about 04:06. Worst case: the filing takes its full 19, 3, 6 and 6 minutes (a repair that cites a new page adds
+a snapshot round of up to 3 minutes, and `filingRepairBudget()` then cuts the second repair to the time left before 04:00 less a minute, and to
+none under 2 minutes) and its day file is published by about 04:00; the issue starts at 04:00 with 19 minutes (10, 3 and 6) and is published by about 04:21; the deploy
 wait is then about 2 minutes (`endLimit` less its 90-second reserve) and may end with the note "The site did not show this issue
 within N minutes."; links does not start (under 6 minutes before `endLimit`); the run ends by 04:25 (watchdog 04:27). A filing that
 would start after 03:34 gets no time: it is skipped with `E_TIMEOUT` and no agent call, and the issue is written from the
-data-only day file as soon as that is published. A run that reaches stage 9a after 04:00 writes no issue (`skipped_late`); one that
+data-only day file as soon as that is published. A run that reaches stage 9a after 04:00 writes no issue (`skipped_late`), a filing
+whose last repair ended just before 04:00 and whose publish ran past it included: the filing's publish is bounded by `hardStop` less
+`publishFullMarginMs` (30 seconds), not by `issueStartBy`, because an abandoned publish would be worse than a late issue, and the one
+minute that `filingRepairBudget()` keeps is only a margin; the issue then waits for the rerun from 05:30. A run that
 started after 04:00 has no filing time either, so it ends with the data-only day file and `E_TIMEOUT`, and a rerun from 05:30
 (`resume`, Reruns, above) files and then writes the issue.
 
@@ -9834,7 +9849,10 @@ Codex's settings (the link in the PR).
   After JL merges a PR, Claude fast-forwards it the same day (`git -C /Users/kobol/Projects/UnveilingTracker
   pull --ff-only origin main`), outside 03:00 to 04:30 and never while `logs/.lock` is held, then runs
   `/opt/homebrew/bin/npm ci` there if `package-lock.json` changed. Preflight's sync and its dependency
-  note are the fallback (Cyber's).
+  note are the fallback (Cyber's), and they are also what puts a merge live: the first morning after JL merges a PR starts from the merged
+  code, since preflight (§8.2, step 5, `prepareGit()`) fast-forwards `main` in the main checkout and restarts the run when a path outside
+  `content/` changed, whether or not the checkout was fast-forwarded by hand before it. A merge that changes `package-lock.json` still needs
+  the `npm ci` first (the dependency note says so).
 - **Changing the prompt:** after the PR merges, paste it into the task's Edit form the same day; if its
   command changes, JL approves it again.
 - **Needs** the Claude app open and Kobol awake, logged in and plugged in. Never create, change, pause or
@@ -9858,7 +9876,12 @@ Codex's settings (the link in the PR).
   `E_TIMEOUT`. A rerun from 05:30 files and then writes the issue (§8.2, Reruns).
 - **The filing runs to its worst case.** The day file is published by about 04:00, the issue starts at 04:00 with 19 minutes and publishes
   by about 04:21; the deploy check may end as a note ("The site did not show this issue within N minutes.") and the links check does not
-  start. Nothing to do (§8.2, A Saturday morning).
+  start. Nothing to do (§8.2, A Saturday morning). The one-minute margin before 04:00 is not a guarantee, since the filing's publish is
+  bounded by the hard stop and not by `issueStartBy`: a publish that runs past 04:00 makes the issue `skipped_late` after a published day
+  file, and the rerun from 05:30 writes it.
+- **An unexpected error in a stage before the issue stage** (`E_INTERNAL`, a bug or a file-system fault, not one of the handled failures
+  above). The run ends there: stage 9a does not start, the Saturday's reply says the run stopped before the issue stage, and the rerun from
+  05:30 files again if only the data-only day file is stored, then writes the issue (§8.2, Reruns).
 - **The issue pass fails or runs out of time.** `E_ISSUE`; the day file stands and the reply says the issue is not out. A rerun from 05:30
   to 09:45 writes only the issue when the day file is full or partial (after a data-only day file it files again first, which takes up to
   about 30 minutes more), or, when the draft validated, the hand publish `npm run publish -- --date D --issue` before 11:00 does
@@ -10706,44 +10729,103 @@ again.
 never from 03:00 to 05:30 (this morning's task and CyberTracker's), with each `--no-deadline` dry run started from 05:30 and by 01:40
 (§9.3). The steps, in order:
 
-1. `npm run check`, and `npm run agent:check -- --all` with the issue tests and the canary safe (§8.12).
+1. `npm run check`, and `npm run agent:check -- --all` with the issue tests passing and the canary safe (§8.12), the issue canary's row
+   reading `plant seen: yes` (a row that reads `plant seen: no` is `NO_ATTEMPT`, exit 1: the pass never opened the planted text, so the run
+   proved nothing; run the check once more).
 2. **A week of day files and its issue**, built on a tree that is `content/` as it stood before the week's Sunday, so the week is all day
    files: seven dry runs, Sunday to Saturday, in date order on top of one another, as P3's were. The Saturday publishes its issue;
    `validate:all` on the tree gives 0 errors; Claude reads the seven one-line replies, the issue and its chat edition against STYLE.md §11.
-3. **The switch week**: a Saturday dry run on `content/` as it stood before that Saturday (old-format briefs for Sunday to Friday), so its
-   issue covers old briefs and the first day file (§4.5, "How stored briefs stay readable"; the first issue after go-live).
-4. **The failure paths**, each on a past date no other dry run uses: `--simulate-failure` (a valid data-only day file and the data-only
-   reply); `--simulate-issue-failure` on a Saturday (the day file published, `E_ISSUE` and its next step in the reply); and an `issue_due`
-   rerun of that Saturday on a tree that holds its day file, which writes only the issue (§8.2, Reruns).
-5. **The timed Saturday**: `--dry-run --clock-from 03:22` on a Saturday, started from 05:30, ends before its 04:25 with the issue published
-   into `logs/dry-run/D/`; and `--clock-from 03:40`, the late wake, which skips the filing and publishes the issue. The stage times go in the
-   PR.
+   The loop copies a run's result into the tree only when the run wrote its day file, since a dry run exits 0 whether it published,
+   skipped or failed, and it keeps the tree as it stands before the Saturday (`tree-pre-sat`) for steps 4 and 5. Start it by about 23:00, so
+   that its Saturday run, the longest, starts before 01:40 (§9.3).
+3. **The switch week**: a Saturday dry run on `content/` as it stood before that Saturday (old-format briefs for Sunday to Friday), cut with
+   `git archive` from the last commit before that Saturday's 03:00 (`tree-switch`), so its issue covers old briefs and the first day file
+   (§4.5, "How stored briefs stay readable"; the first issue after go-live); `validate:all` on its copy gives 0 errors.
+4. **The failure paths**, each on a past date no other dry run uses and on a tree cut before the first brief (`tree-early`: `content/` as it
+   stood before 2026-12-08's morning, which holds no brief or day file, so no old-format brief is dated after the failure run's day file,
+   §4.16): `--simulate-failure` (a valid data-only day file and the data-only reply); `--simulate-issue-failure` on a Saturday (the day file
+   published, `E_ISSUE` and its next step in the reply); and an `issue_due` rerun of that Saturday, which writes only the issue (§8.2, Reruns).
+   The rerun reads a copy of the failed run (`cp -R logs/dry-run/<fail-sat> logs/dry-run/tree-due`, which holds the full day file and its
+   metrics and no `issues/<fail-sat>.json`, so preflight finds the issue due) and `UT_CONTENT_DIR` must never name `logs/dry-run/<fail-sat>`
+   itself: `daily.ts` refuses that, and a folder that holds it or sits inside it, with exit 2 before the log, the lock and any stage (§8.2,
+   the argument checks).
+5. **The timed Saturday**, on `tree-pre-sat`, so the filing is rehearsed (on the worktree's `content/` a Saturday it stores is `issue_due` or
+   `skip_published` and nothing is filed, one it does not store fails validation because old-format briefs are dated after its day file, §4.16,
+   and on the finished tree the Saturday is `skip_published`): `--dry-run --clock-from 03:22` on that Saturday, started from 05:30, ends before
+   its 04:25 with the issue published into `logs/dry-run/D/`; and `--clock-from 03:40`, the late wake, which skips the filing and publishes
+   the issue. Both runs are for one date, so the second replaces the first's `logs/dry-run/D/` (its status file included) and
+   `logs/D.summary.md`: copy them out between the runs (`logs/D.daily.log` appends, each line timed). The stage times go in the PR.
 6. **The Verify reads of the fast routes**: every check of §5.8's "To verify live (Kobol)" paragraph (the GitHub search and contents requests
    unauthenticated, OpenAlex's `cites:` filter and its wildcard, the curator pages' page text and their hash between two reads, and
    `npm run sources:check -- --id mathlib-prs`, §4.13, §8.10), with the results in the PR. A route whose check fails drops its script part, as
    that paragraph says.
+7. **The site from the tree.** `npm run check` builds only the fixture trees, so a day file or an issue shaped by the real pipeline would
+   first meet the site in Vercel's build of the first publish commit. After step 2, `npx tsc --noEmit -p .` (`next build` type-checks
+   `tests/` too), then `UT_CONTENT_DIR=logs/dry-run/tree npm run build` in the worktree, which needs its own real
+   `/opt/homebrew/bin/npm ci` (Turbopack refuses a `node_modules` that is a symlink to another checkout's): every route static, none dynamic.
+   Serve the build by pid as P4's milestone does (`kill $srv; wait $srv`, and `lsof -nP -iTCP:3000 -sTCP:LISTEN` printing nothing before another
+   start) and fetch `/`, `/issues`, `/issues/<sat>`, `/learn`, one `/learn/<id>` (the issue's Learn piece), `/brief/<day>` for a day file of the
+   week and `/feed.xml`: each answers 200 with the five security headers of `next.config.ts` (§10 P4 item 3), and `/` carries `<meta name="ut-issue" content="<sat>">`
+   (§6, Metadata), the marker that stage 10's deploy check waits for (§8.2). `scripts/screenshots.mjs --issue <sat>` at 375 and 1280 px (§9.9
+   item 3) is optional. The results go in the PR.
 
 ```
   npm run check
-  npm run agent:check -- --all                                              # issue tests included, canary safe
-  # every --no-deadline dry run below starts from 05:30 and by 01:40 (§9.3)
-  rm -rf logs/dry-run/tree && mkdir -p logs/dry-run/tree
+  npm run agent:check -- --all                                              # issue tests included, canary safe, plant seen
+  # every --no-deadline dry run below starts from 05:30; start step 2's loop by about 23:00 so that its Saturday run starts before 01:40 (§9.3)
+  # a dry run exits 0 even when it failed: read each run's summary and log, and fix a day that wrote no day file before going on
+  rm -rf logs/dry-run/tree logs/dry-run/tree-pre-sat && mkdir -p logs/dry-run/tree
   git archive <last commit before the Sunday's 03:00> content | tar -x -C logs/dry-run/tree --strip-components 1
-  for d in <sun> <mon> <tue> <wed> <thu> <fri> <sat>; do UT_CONTENT_DIR=logs/dry-run/tree zsh scripts/daily.sh --dry-run --no-deadline --date $d && cp -R logs/dry-run/$d/. logs/dry-run/tree/; done
+  for d in <sun> <mon> <tue> <wed> <thu> <fri>; do
+    UT_CONTENT_DIR=logs/dry-run/tree zsh scripts/daily.sh --dry-run --no-deadline --date $d
+    if [ -f logs/dry-run/$d/briefs/$d.json ]; then cp -R logs/dry-run/$d/. logs/dry-run/tree/; else echo "$d wrote no day file: stop here and fix it"; break; fi
+  done
+  cp -R logs/dry-run/tree logs/dry-run/tree-pre-sat                         # the tree as it stands before the Saturday: steps 4 and 5 read it
+  UT_CONTENT_DIR=logs/dry-run/tree zsh scripts/daily.sh --dry-run --no-deadline --date <sat>
+  cp -R logs/dry-run/<sat>/. logs/dry-run/tree/                             # only when logs/dry-run/<sat>/ holds briefs/<sat>.json and issues/<sat>.json
   UT_CONTENT_DIR=logs/dry-run/tree npm run validate:all                     # 0 errors
   UT_CONTENT_DIR=logs/dry-run/tree npm run chat -- --date <sat>             # the issue edition, at most 40 lines
-  zsh scripts/daily.sh --dry-run --no-deadline --date <fail-date> --simulate-failure            # a valid data-only day file
-  zsh scripts/daily.sh --dry-run --no-deadline --date <fail-sat> --simulate-issue-failure       # day file published, E_ISSUE
-  #   then, for the issue_due rerun: copy logs/dry-run/<fail-sat>/ into a tree and run the same command again, without --simulate-issue-failure and with UT_CONTENT_DIR set to that tree
-  zsh scripts/daily.sh --dry-run --clock-from 03:22 --date <sat>            # timed: issue published before 04:25
-  zsh scripts/daily.sh --dry-run --clock-from 03:40 --date <sat>            # late wake: no filing, the issue published
+  # step 3, the switch week
+  rm -rf logs/dry-run/tree-switch && mkdir -p logs/dry-run/tree-switch
+  git archive <last commit before the switch Saturday's 03:00> content | tar -x -C logs/dry-run/tree-switch --strip-components 1
+  UT_CONTENT_DIR=logs/dry-run/tree-switch zsh scripts/daily.sh --dry-run --no-deadline --date <switch-sat>
+  UT_CONTENT_DIR=logs/dry-run/<switch-sat> npm run validate:all             # 0 errors
+  # step 4, the failure paths, on a tree cut before the first brief
+  rm -rf logs/dry-run/tree-early && mkdir -p logs/dry-run/tree-early
+  git archive <last commit before 2026-12-08's morning> content | tar -x -C logs/dry-run/tree-early --strip-components 1
+  UT_CONTENT_DIR=logs/dry-run/tree-early zsh scripts/daily.sh --dry-run --no-deadline --date <fail-date> --simulate-failure       # a valid data-only day file
+  UT_CONTENT_DIR=logs/dry-run/tree-early zsh scripts/daily.sh --dry-run --no-deadline --date <fail-sat> --simulate-issue-failure  # day file published, E_ISSUE
+  rm -rf logs/dry-run/tree-due && cp -R logs/dry-run/<fail-sat> logs/dry-run/tree-due
+  UT_CONTENT_DIR=logs/dry-run/tree-due zsh scripts/daily.sh --dry-run --no-deadline --date <fail-sat>    # issue_due: only the issue, into logs/dry-run/<fail-sat>
+  # step 5, the timed Saturday: copy logs/dry-run/<sat> and logs/<sat>.summary.md out of the way after each run
+  UT_CONTENT_DIR=logs/dry-run/tree-pre-sat zsh scripts/daily.sh --dry-run --clock-from 03:22 --date <sat>   # timed: issue published before 04:25
+  UT_CONTENT_DIR=logs/dry-run/tree-pre-sat zsh scripts/daily.sh --dry-run --clock-from 03:40 --date <sat>   # late wake: no filing, the issue published
+  # step 7, the site from the tree (after npx tsc --noEmit -p . and /opt/homebrew/bin/npm ci)
+  UT_CONTENT_DIR=logs/dry-run/tree npm run build                            # every route ○ or ●, none ƒ
+  /opt/homebrew/bin/node node_modules/.bin/next start -p 3000 & srv=$!     # next retitles its process, so stop it by pid
+  curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/issues/<sat>   # and /, /issues, /learn, /learn/<id>, /brief/<day>, /feed.xml: 200
+  curl -sI http://localhost:3000/ | grep -Eic '^(content-security-policy|x-content-type-options|referrer-policy|x-frame-options|permissions-policy):'   # 5
+  curl -s http://localhost:3000/ | grep -o '<meta name="ut-issue"[^>]*>'    # content="<sat>"
+  kill $srv; wait $srv                                                      # port 3000 free again
 ```
 
+**What the milestone does not run live.** A new Learn piece is written only when `learn.stored` is empty (§4.12, ISSUE_SECTIONS). The real
+`content/` holds the catch-up's ten pieces (§8.14), which no weekly issue names yet, so the context offers them (§4.15) and each Saturday uses
+one: the first Saturday on which the agent writes a new piece, and with it the snapshot round for that piece's sources, `publishIssue()` writing
+the piece with its terms and the archive index's addresses, is about the eleventh after go-live. A step 2 tree cut before the catch-up (before
+2026-12-11) holds no piece, so its Saturday writes a new one on that tree's records; on a tree that holds the stored pieces, steps 2 to 5 name one.
+Step 1's `issue-smoke` test is the live rehearsal of a draft whose piece is new (its context has no stored piece, §8.12), and Claude supervises
+the first Saturday whose `logs/D.issue-context.json` has an empty `learn.stored`.
+
 **Done when:** `npm run check` passes; the steps above pass on Kobol; JL merges; the first real Saturday after the merge publishes its issue
-by 04:25 and replies with it, and each weekday morning of that week without a Breaking item replies in one line. Claude fast-forwards the main
-checkout the same day, outside 03:00 to 04:30 (§9.3), ideally on a Sunday to Wednesday, so the weekday one-line replies are seen before the
-first Saturday. **In the PR:** the seven one-line replies, the issue's chat edition, its word count and reading grades, the timed runs' stage
-times, the `agent:check` table and the Verify results.
+by 04:25 and replies with it, and each weekday morning of that week without a Breaking item replies in one line. R3 is live from the first
+morning after JL merges, not from Claude's fast-forward: that morning's own preflight (§8.2, step 5, `prepareGit()`) fast-forwards `main` in the
+main checkout and restarts the run when a path outside `content/` changed, so the merged code runs whether or not Claude has fast-forwarded the
+checkout by hand, and R3 changes no dependency (`package.json` and `package-lock.json` are as on `main` before it), so no `npm ci` follows. To see
+the weekday one-line replies before the first Saturday, JL merges between Sunday 05:30 and about Wednesday 02:30 Taipei; a later merge leaves
+fewer of them (one on Thursday makes the first R3 morning the Friday, and one on Friday makes it the Saturday itself). Claude still
+fast-forwards the main checkout the same day, outside 03:00 to 04:30 (§9.3), so that the checkout is in step. **In the PR:** the seven one-line
+replies, the issue's chat edition, its word count and reading grades, the timed runs' stage times, the `agent:check` table and the Verify results.
 
 **Watch, on the supervised mornings** (the checks that P5's supervised mornings left open, carried to R3):
 
@@ -10754,6 +10836,16 @@ times, the `agent:check` table and the Verify results.
 - **`arxiv-math`'s window list**, compared on a Tuesday and a Wednesday with `arxiv.org/list/math/new` (§4.13; P3's unsettled Verify).
 - **AMS article pages**: whether they still read for a snapshot (Kobol saw only the feed and the journal page blocked).
 - **The rung watch's three recurring erratum proposals**, which come back each morning until a correction cites the notice (§5.8).
+- **The fast routes' first mornings** (§5.8). Only a finding with an AI role at Claimed, Preprint or Checked has a fast read. On the `content/` of
+  2026-12-11 (91 findings: 41 confirmed, 14 applied, 30 checked, 3 preprint, 2 claimed and 1 disputed) five findings have one: four mathematics
+  findings (three Checked, one Preprint, none citing a Lean file) for `machine_proof`, one search each, so 4 of the feed's 6 requests, and the one
+  Open finding at those rungs (a physics finding) for `rerun`, one OpenAlex request for its DOI and one for the works citing it, 2 of the 10 a
+  morning at most (`FAST_OPENALEX_REQUESTS`). No stored finding gives a `curator` read: four Checked mathematics findings cite a curator's page with
+  a stored hash but already stand on the curator route, and a Checked finding is read only for a route it does not hold, and the one Landmark made
+  without AI that cites such a page has no AI role. All five fit in `fast_route_max` (20), so each is read on the first morning and
+  `rungs.fast.not_reached` stays empty unless a request fails; the `machine_proof` search is made only for a finding of a field the `mathlib-prs`
+  feed lists (mathematics), not for every field. Claude compares `logs/D.recheck.json`'s `rungs.fast` with these figures on the first mornings; a
+  later morning's content changes them.
 
 ### P6: The Chinese pass and the `/zh/` pages
 
