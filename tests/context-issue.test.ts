@@ -411,8 +411,8 @@ describe("buildIssueContext(): refusals, inputs and the library's own facts", ()
     expect(() => buildIssueContext({ ...base, date: "2026-10-28", metrics: { ...base.metrics, date: "2026-10-28" } }, undefined, seam)).toThrow("An issue context is built for a Saturday, and 2026-10-28 is not one.");
     expect(() => buildIssueContext({ ...base, date: "2026-11-01", metrics: { ...base.metrics, date: "2026-11-01" } }, undefined, seam)).toThrow(/is not one/);
     expect(() => buildIssueContext({ ...base, metrics: { ...base.metrics, date: "2026-10-30" } }, undefined, seam)).toThrow("The metrics are for 2026-10-30, not 2026-10-31.");
-    expect(() => buildIssueContext({ ...base, builtAt: base.deadline }, undefined, seam)).toThrow("The issue context is built before its deadline.");
-    expect(() => buildIssueContext({ ...base, builtAt: base.deadline + 1 }, undefined, seam)).toThrow("The issue context is built before its deadline.");
+    expect(() => buildIssueContext({ ...base, builtAt: base.deadline }, undefined, seam)).toThrow("The issue context must be built before its deadline.");
+    expect(() => buildIssueContext({ ...base, builtAt: base.deadline + 1 }, undefined, seam)).toThrow("The issue context must be built before its deadline.");
     expect(() => buildIssueContext({ ...base, builtAt: base.deadline - 1 }, undefined, seam)).not.toThrow();
   });
 

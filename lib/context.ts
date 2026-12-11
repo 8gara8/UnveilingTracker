@@ -1,35 +1,42 @@
-// The English agent's context (SPEC §4.15, §8.5): `buildContext()` builds `drafts/context.json` in memory for each attempt from the
-// pack, the day's metrics, the config and the stored records, parses it with `AgentContext` and prints it with `printJson()`.
-// The validator uses only this in-memory copy (or the one the stage keeps in `logs/`), never the file the agent can write.
-// Pure: every input is passed in, nothing is read or written here (`lib/run-inputs.ts` and `scripts/build-context.ts` read).
+// The English agent's contexts (SPEC §4.15, §8.5). `buildContext()` builds the filing context of a morning, `drafts/context.json`, in memory for each
+// attempt from the pack, the day's metrics, the config and the stored records, parses it with `FilingContext` and prints it with `printJson()`.
+// `buildIssueContext()` builds the issue context of a Saturday, `drafts/issue-context.json`, the same way from the stored records alone, parses it with
+// `IssueContext` and prints it. The validator uses only these in-memory copies (or the ones the stages keep in `logs/`), never the files the agent can
+// write. Pure: every input is passed in, nothing is read or written here (`lib/run-inputs.ts` and `scripts/build-context.ts` read).
 // Everything that came from a feed is data, already sanitised by collect and wrapped here (`wrapUntrusted()`): a candidate's title and
 // abstract (SPEC §4.15) and also its journal and article types, which are a feed's words too (STYLE.md §13: "in the source pack and
 // the context, every untrusted string is wrapped", as `lib/pack-md.ts` wraps them in the Markdown).
 //
-// The parts, each with the sentence of §4.15 it implements:
+// The parts of the filing context, each with the sentence of §4.15 it implements:
 //   - `recentFindings()`: the findings whose `briefs` hold a date from D - 30 to D - 1, in id order, each as `filedAs()` files it on D.
-//   - `ledgerForSunday()` (Sundays): the deep dive candidates, their reasons (`news`, `anniversary`, `rotation`), the order and the
-//     first 10, each with its stored record in English (`storedFindingOf()`).
-//   - `weekOf()` (Mondays): the findings in the story or items of the seven editions D - 7 to D - 1, the rung entries recorded in
-//     those days on any stored finding, the week's setbacks and its `field_counts`. Publish writes the review's `field_counts`,
-//     `fell` and `setbacks` with its own reading of the same sentences (`weekReview()` in lib/apply.ts, which this file does not call:
-//     it needs no context), so the two agree only as long as both are changed together; `tests/context.test.ts` ("agrees with the
-//     Monday review publish writes") fails if only one moves.
+//   - `openClaims()`: the AI-role findings still at a claimed rung, big claims first, then the newest checked ones, cut to `open_claims_max`: the
+//     stored findings a second route may lift, each with its sources and artefacts (`filingConfig()` is the config the filing context carries).
 //   - `contextReports()`: every report JL upheld that has no correction yet, and at most `reports_max` open ones, `dangerous` first.
 //   - `contextConfig()`: the word lists, `field_cap`, the fields with their subfields, the source kinds and the allowlist summary.
+// The parts of the issue context:
+//   - `buildIssueContext()`: the week's findings, Breaking ids, ladder and waiting big claims (the facts of `issueWindowFacts()`, the function
+//     publish's `applyIssue()` also calls, given their text here), the trend figures (`trendChartsOf()`), the Learn pieces (`storedLearn()`) and
+//     candidates (`learnCandidates()`), the budgets and the config.
+// The weekday formats' parts stay for the Ledger seeder and for the contexts stored before R3 (SPEC §4.15 "LegacyAgentContext"); no morning builds them:
+//   - `ledgerForSunday()`: the deep dive candidates, their reasons (`news`, `anniversary`, `rotation`), the order and the first 10, each with its
+//     stored record in English (`storedFindingOf()`); `learnCandidates()` ranks the same way for a Saturday (`rankCandidates()` is the one core).
+//   - `weekOf()`: the findings in the story or items of the seven editions D - 7 to D - 1, the rung entries recorded in those days on any stored
+//     finding, the week's setbacks and its `field_counts`. Publish writes the review's `field_counts`, `fell` and `setbacks` with its own reading of
+//     the same sentences (`weekReview()` in lib/apply.ts, which this file does not call: it needs no context), so the two agree only as long as both
+//     are changed together; `tests/context.test.ts` ("agrees with the Monday review publish writes") fails if only one moves.
 //
-// A stored finding the context lists but cannot find (a report, a brief's story or a deep dive names it, and no readable file holds
+// A stored finding a context lists but cannot find (a report, a brief's story, a deep dive or the window's facts name it, and no readable file holds
 // it) is left out and reported as a note (`BuiltContext.notes`, also passed to `log`), never invented. §4.15 sets no size limit on the
 // context, so none is enforced here.
 //
-// P6 adds `buildZhContext()` (SPEC §4.6, the Chinese pass's context) to this file; P3 builds the English context only. The seams it
+// P6 adds `buildZhContext()` (SPEC §4.6, the Chinese pass's context) to this file; the English contexts are all that is built now. The seams it
 // plugs into are `storedFindingOf()` (the Chinese context's backlog reads the same stored records) and `recentFindings()`.
 //
 // Cyber's lib/context.ts at the fork commit 3ced1fb, adapted: `buildContext(i, log?)` returning `{ context, text }`, the pure
-// `assemble()` and the final `AgentContext.parse()` and `printJson()` are Cyber's, and so is the `ContextInput` that carries every
+// `assemble()` and the final schema `parse()` and `printJson()` are Cyber's, and so is the `ContextInput` that carries every
 // input; its three trims, its size limit and its line limit are not kept (§4.15 has none), and its domain parts (its metrics
 // quotable rows, regions preview, watch windows, recent items, yesterday, claims and tier config) give way to this project's Pace
-// values, recent findings, Sunday candidates, week, reports and config.
+// values, recent findings, open claims, reports and config.
 
 import type { LoadedConfig } from "./config";
 import type { Checker } from "./schema/config";
@@ -771,7 +778,7 @@ export interface IssueContextDeps {
 export function buildIssueContext(i: IssueContextInput, log?: (line: string) => void, deps: IssueContextDeps = {}): BuiltIssueContext {
   if (!isSaturday(i.date)) throw new Error(`An issue context is built for a Saturday, and ${i.date} is not one.`);
   if (i.metrics.date !== i.date) throw new Error(`The metrics are for ${i.metrics.date}, not ${i.date}.`);
-  if (!(i.builtAt < i.deadline)) throw new Error("The issue context is built before its deadline.");
+  if (!(i.builtAt < i.deadline)) throw new Error("The issue context must be built before its deadline.");
   const notes: string[] = [];
   const note: NoteSink = (line) => {
     notes.push(line);
