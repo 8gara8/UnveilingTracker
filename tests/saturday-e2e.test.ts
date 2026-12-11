@@ -964,4 +964,35 @@ describe("a Saturday whose own filing adds findings", () => {
     expectContentOnly(h);
     expectWholeTree(h);
   }, TIMEOUT);
+
+  it("E32 a Breaking Wednesday, then the Saturday issue of the same week on the same clone: the Wednesday's findings and its Breaking one are in the issue, and the Saturday's quiet day file adds no Breaking block", async () => {
+    const W = PIPELINE_DATE;
+    const h = makeHarness({ date: W, start: "03:20", seed: seedBeforeD });
+    harnesses.push(h);
+    h.env.UT_FIXTURE_FEEDS = feedsOf(W).dir;
+    h.siteIssue("from-remote");
+    h.fakeAgent({ mode: "ok", draft: pipelineDraft(), fetches: pipelineUrls() });
+    expect(await morning(h, ["--trigger", "schedule"]), "Wednesday").toBe(0);
+    h.clock.set(at(S, "03:20"));
+    h.env.UT_FIXTURE_FEEDS = feedsOf(S).dir;
+    h.siteDate(S);
+    h.fakeAgent({ mode: "ok", draft: quietDraft(S), fetches: pipelineSaturdayUrls(), issue: issuePass(issueDraftOf(busyCtx)) });
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
+    const issue = Issue.parse(issueFile(h));
+    const ids = issue.developments.map((d) => d.finding_id);
+    expect(ids).toEqual(rankedFindings(busyCtx).map((f) => f.id));
+    expect(ids).toContain("hum-2026-0148");
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_full", error_code: null });
+    expect(r.issue).toMatchObject({ outcome: "ok", development_count: 10 });
+    // The Saturday's own day file is quiet, so the chat edition has no Breaking block: the Wednesday's landmark is a numbered development like the others.
+    const summary = summaryOf(h);
+    expect(summary).not.toContain("**Breaking:");
+    expect(summary.split("\n").filter((l) => /^\d+\. /.test(l))).toHaveLength(10);
+    expect(summary).toMatch(/^2\. SAMPLE: A sealed scroll is read without being opened/m);
+    expect(summary.split("\n").length).toBeLessThanOrEqual(40);
+    expectDeployShowsIssue(h);
+    expectContentOnly(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
 });
