@@ -23,9 +23,9 @@ import { validateAll } from "@/lib/validate-stored";
 import { runAgent } from "@/scripts/lib/agent";
 import { MIN, P3_LIMITS } from "@/scripts/lib/clock";
 import { NOTES } from "@/scripts/lib/status";
-import { issueChatFromContent } from "@/scripts/chat";
-import type { Harness } from "./helpers/harness";
-import { seedBeforeD, type PipelineFeeds } from "./helpers/pipeline-world";
+import { issueChatFromContent, replyFromContent } from "@/scripts/chat";
+import { makeHarness, PIPELINE_DATE, type Harness } from "./helpers/harness";
+import { buildPipelineFeeds, pipelineDraft, pipelineUrls, seedBeforeD, type PipelineFeeds } from "./helpers/pipeline-world";
 import { pipelineSaturdayDraft, pipelineSaturdayUrls } from "./helpers/pipeline-world";
 import { conceptText, developmentsOf, fakeMorning, generatedAfter, issueDraftOf, issuePass, morning, newCard, probeIssueContext, rankedFindings, S, saturdayFeeds, saturdayHarness } from "./helpers/saturday-world";
 
@@ -594,5 +594,62 @@ describe("a Saturday that already has an issue", () => {
     expect(summaryOf(h)).toContain("E_PUBLISH");
     expectContentOnly(h);
     expectWholeTree(h);
+  }, TIMEOUT);
+});
+
+// ── Weekdays, and the week around the Saturday ───────────────────────────────────────────────────
+
+const weekFeeds = new Map<string, PipelineFeeds>();
+/** The feeds of the morning of `date`, built once and disposed with the file. */
+function feedsOf(date: string): PipelineFeeds {
+  let f = weekFeeds.get(date);
+  if (f === undefined) {
+    f = date === S ? feeds : buildPipelineFeeds(date);
+    weekFeeds.set(date, f);
+  }
+  return f;
+}
+afterAll(() => {
+  for (const [date, f] of weekFeeds) if (date !== S) f.dispose();
+});
+
+/** The quiet day draft of any morning but the Wednesday's: no finding, no decision, the correction only when `corrections` is true (the first morning of a world stores it). */
+const quietDraft = (date: string, corrections = false): Record<string, unknown> => ({
+  ...pipelineSaturdayDraft({ date, generatedAt: `${date}T03:36:00+08:00` }),
+  ...(corrections ? {} : { corrections: [] }),
+});
+
+describe("a weekday morning", () => {
+  it("E19 a Wednesday full run that is a Breaking morning files the day file and nothing else: four commits, no issue stage, issue null, no ut-issue meta, the Breaking block in the summary", async () => {
+    const h = makeHarness({ start: "03:20", seed: seedBeforeD });
+    harnesses.push(h);
+    h.env.UT_FIXTURE_FEEDS = feedsOf(PIPELINE_DATE).dir;
+    h.siteIssue("from-remote");
+    h.fakeAgent({ mode: "ok", draft: pipelineDraft(), fetches: pipelineUrls() });
+    expect(await morning(h, ["--trigger", "schedule"])).toBe(0);
+    const W = PIPELINE_DATE;
+    const log = h.remoteLog();
+    expect(log.map((c) => c.subject.replace(/ run \d{8}-\d{6}/, ""))).toEqual([
+      `status: ${W} · started`, `data-only: ${W}`, `edition: ${W} (full, English-only)`, `status: ${W} · finished (published_full)`,
+    ]);
+    const day = JSON.parse(h.remoteFile(`content/briefs/${W}.json`)!) as { format: string; edition: string; breaking: string | null };
+    expect(day).toMatchObject({ format: "day", edition: "full", breaking: "hum-2026-0148" });
+    expect(log.flatMap((c) => c.files).some((f) => f.startsWith("content/issues/") || f.startsWith("content/learn/"))).toBe(false);
+    const r = StatusFile.parse(JSON.parse(h.remoteFile(`content/status/${W}.json`)!)).runs.at(-1)!;
+    expect(r).toMatchObject({ outcome: "published_full", error_code: null, issue: null });
+    expect(r.deploy).toMatchObject({ shows_date: W, shows_edition: "full", shows_issue: null });
+    expect(r.budgets.issue_agent_seconds).toBe(0);
+    expect(fs.existsSync(path.join(h.root, "drafts", "issue-context.json"))).toBe(false);
+    expect(agentRuns(h)).toHaveLength(1);
+    const dailyLog = fs.readFileSync(path.join(h.root, "logs", `${W}.daily.log`), "utf8");
+    expect(dailyLog).not.toMatch(/Issue:/);
+    // A Breaking morning: the day line, then the Breaking item in full (SPEC §8.8); the reply file holds every item for a question.
+    const summary = fs.readFileSync(path.join(h.root, "logs", `${W}.summary.md`), "utf8");
+    expect(summary).toContain("**Breaking: SAMPLE: A sealed scroll is read without being opened**");
+    expect(summary.split("\n").length).toBeLessThanOrEqual(40);
+    expect(fs.readFileSync(path.join(h.root, "logs", `${W}.reply.md`), "utf8")).toContain("Item 1 (Breaking)");
+    expect(replyFromContent(loadContent(path.join(h.root, "content"), { fresh: true, log: () => {} }), W)).toContain("Item 1 (Breaking)");
+    expect(h.git("status", "--porcelain", "--untracked-files=all")).toBe("");
+    expect(validateAll(path.join(h.root, "content")).errors).toEqual([]);
   }, TIMEOUT);
 });

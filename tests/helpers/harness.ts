@@ -167,6 +167,11 @@ export interface Harness {
    * and the default "from-remote" writes the date of the newest `content/issues/DATE.json` of the remote's main (none: no meta).
    */
   siteIssue(date: string | null | "from-remote"): void;
+  /**
+   * The date whose `content/briefs/DATE.json` the "from-remote" site shows as its `ut-edition` meta (default the harness's date). A case that runs the
+   * morning of more than one date on one clone (a Friday, then the Saturday) moves it with the clock.
+   */
+  siteDate(date: string): void;
   /** Every request the router answered or refused, in order. */
   requests(): { method: string; url: string }[];
   /** A commit on remote main through a scratch clone (e.g. a code commit touching scripts/); the hook is not run. Returns its sha. */
@@ -273,6 +278,7 @@ export function makeHarness(o: HarnessOptions = {}): Harness {
   let issueList: unknown[] | "fail" = [];
   let siteMode: EditionMeta | null | "from-remote" = "from-remote";
   let issueMode: string | null | "from-remote" = "from-remote";
+  let routeDate = date;
   let seedSha = "";
   const seen: { method: string; url: string }[] = [];
   const waits: number[] = [];
@@ -321,7 +327,7 @@ export function makeHarness(o: HarnessOptions = {}): Harness {
     if (method === "GET" && url === `${siteUrl()}/`) {
       let meta: EditionMeta | null = null;
       if (siteMode === "from-remote") {
-        const text = remoteFile(`content/briefs/${date}.json`);
+        const text = remoteFile(`content/briefs/${routeDate}.json`);
         if (text !== null) {
           try {
             const b = JSON.parse(text) as { date?: unknown; edition?: unknown; published_at?: unknown };
@@ -399,6 +405,9 @@ export function makeHarness(o: HarnessOptions = {}): Harness {
     },
     siteIssue(d) {
       issueMode = d;
+    },
+    siteDate(d) {
+      routeDate = d;
     },
     requests: () => seen.map((r) => ({ ...r })),
     commitOnRemote(files, subject) {
