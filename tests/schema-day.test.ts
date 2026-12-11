@@ -1,4 +1,4 @@
-// The R1 draft forms (SPEC §12.3 "The draft forms"): `DraftDay`, the day file's draft; `DraftIssue` and `DraftLearn`, the
+// The R1 draft forms (SPEC §4.5): `DraftDay`, the day file's draft; `DraftIssue` and `DraftLearn`, the
 // Saturday file; and the correction paths of an issue and a Learn piece. Built by hand, with a failing value for each
 // constraint the schemas hold themselves; the day file and the stored issue have their own test files; inline data.
 

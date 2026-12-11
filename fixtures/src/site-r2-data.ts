@@ -1,7 +1,7 @@
 // The findings the R2 sample adds (SPEC §7 "Site tests (R2)", §4.12 routes): one table of invented sources and one of finding specs,
 // kept apart from `site-r2.ts` (the builder) and `site-r2-text.ts` (the issues' and Learn pieces' prose). Every finding is invented and
 // says so: a title starts with SAMPLE, a person's name ends with (SAMPLE), and each address is on an invented path of a host the allow
-// lists hold for its kind. Everything here is English only (`zh` null): the R2 records are written by the English morning (§12.1).
+// lists hold for its kind. Everything here is English only (`zh` null): the R2 records are written by the English morning, and the Chinese comes with P6 (§10 P6).
 //
 // The findings are filed in day files (`first_brief` the filing date), never seeded, so a rung entry is `by` "agent" and a source is
 // seen as pack, fetched or search. The two catch-up findings are the exception (`catch_up` true, `first_brief` null, entries `by`

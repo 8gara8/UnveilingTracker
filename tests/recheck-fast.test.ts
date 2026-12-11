@@ -2,7 +2,7 @@
 // claim: a merged mathlib pull request or a file on `master` (`machine_proof`), a curator's page that changed (`curator`) and a work citing an Open finding that names a reproduction
 // (`rerun`, OpenAlex). Each gives a proposal, never a script change. No test reaches GitHub, OpenAlex or a curator's page (tests/setup/offline.ts): every answer is a saved one from
 // fixtures/recheck/{mathlib,openalex,curator}/ or is built here, through a fake fetcher or a fake OpenAlex client that records what it was asked, and time is a test clock. What the live
-// services answer is the Kobol Verify's (SPEC §5.8, "Verify before relying on it").
+// services answer is the Kobol Verify's (SPEC §5.8, "To verify live (Kobol)").
 
 import fs from "node:fs";
 import path from "node:path";
