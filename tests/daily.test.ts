@@ -969,7 +969,7 @@ describe("daily.ts end to end", () => {
   }, TIMEOUT);
 
   it("D69 a retry is refused for want of time when attempt 2's own budget is under 10 minutes, even though attempt 1's was not", async () => {
-    // With zh_start_by moved to 04:20 (and the retry cutoff to 04:19), a 03:52 start gives attempt 1 12 minutes (04:20 - 03:52 - 16) but
+    // With zh_start_by moved to 04:20 (and the retry cutoff to 04:18, issue_start_by between them at 04:19), a 03:52 start gives attempt 1 12 minutes (04:20 - 03:52 - 16) but
     // attempt 2 only 9 (04:25 - 03:52 - 14 - 10): the retry's own budget decides.
     const h = harness({
       start: "03:52",
@@ -978,7 +978,8 @@ describe("daily.ts end to end", () => {
         const file = path.join(x.root, "config", "run.json");
         const j = JSON.parse(fs.readFileSync(file, "utf8")) as { schedule: Record<string, string> };
         j.schedule.zh_start_by = "04:20";
-        j.schedule.retry_cutoff = "04:19";
+        j.schedule.issue_start_by = "04:19";
+        j.schedule.retry_cutoff = "04:18";
         fs.writeFileSync(file, `${JSON.stringify(j, null, 2)}\n`);
       },
     });
@@ -987,7 +988,7 @@ describe("daily.ts end to end", () => {
     near(vi.mocked(runAgent).mock.calls[0]![2]!.timeoutMs!, 12 * MIN, 30_000);
     expect(agentRuns(h)).toHaveLength(1);
     expect(statusOn(h)!.runs).toHaveLength(1);
-    expect(dailyLog(h)).toContain(LINES.noRetry("too_little_time", "04:19"));
+    expect(dailyLog(h)).toContain(LINES.noRetry("too_little_time", "04:18"));
     expect(runsJsonl(h)).toMatchObject([{ attempts: 1, outcome: "published_data_only", error_code: "E_AGENT" }]);
   }, TIMEOUT);
 
@@ -2543,7 +2544,7 @@ describe("daily.ts end to end", () => {
     expect(await run(g, ["--trigger", "schedule"])).toBe(0);
     r = statusOn(g)!.runs[0]!;
     expect(stageOf(r, "deploy")).toMatchObject({ status: "failed" });
-    expect(r.deploy).toEqual({ triggered: true, ready_at: null, shows_date: null, shows_edition: null });
+    expect(r.deploy).toEqual({ triggered: true, ready_at: null, shows_date: null, shows_edition: null, shows_issue: null });
     expect(dailyLog(g)).toContain("site check broke");
   }, TIMEOUT);
 

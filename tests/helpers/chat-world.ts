@@ -113,7 +113,7 @@ export function runRecord(date: string, over: Partial<RunRecord> = {}): RunRecor
     validation: { errors: 0, warnings: 0, codes: [] },
     soft_gates: { checked: 3, dropped: 0, by_code: {} },
     zh: { attempted: true, repair_rounds: 0, strings: 17, backlog: 0, outcome: "ok" },
-    deploy: { triggered: true, ready_at: at(date, "03:58", "53"), shows_date: date, shows_edition: "full" },
+    deploy: { triggered: true, ready_at: at(date, "03:58", "53"), shows_date: date, shows_edition: "full", shows_issue: null },
     recheck: { findings_checked: 4, rung_changes: 0, proposals: 0, reports_new: 0, reports_decided: 0, flagged: [] },
     links: { checked_at: at(date, "04:01", "13"), checked: 4, ok: 4, unknown: 0, broken: [] },
     ...over,

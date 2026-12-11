@@ -649,6 +649,7 @@
       "budgets": {
         "agent_seconds": 1219,
         "zh_agent_seconds": 720,
+        "issue_agent_seconds": 0,
         "web_fetches": 23,
         "web_searches": 7,
         "repair_rounds": 0,
@@ -679,11 +680,13 @@
         "backlog": 0,
         "outcome": "failed"
       },
+      "issue": null,
       "deploy": {
         "triggered": true,
         "ready_at": "2026-10-13T03:56:50+08:00",
         "shows_date": "2026-10-13",
-        "shows_edition": "full"
+        "shows_edition": "full",
+        "shows_issue": null
       },
       "recheck": {
         "findings_checked": 10,

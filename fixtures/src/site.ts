@@ -1152,14 +1152,15 @@ export function runOf(f: RunFacts): RunRecord {
     }),
     feeds,
     budgets: {
-      agent_seconds: morning.agentSeconds, zh_agent_seconds: morning.zhAgentSeconds, web_fetches: 22 + index, web_searches: 6 + (index % 3),
+      agent_seconds: morning.agentSeconds, zh_agent_seconds: morning.zhAgentSeconds, issue_agent_seconds: 0, web_fetches: 22 + index, web_searches: 6 + (index % 3),
       repair_rounds: morning.repairRounds, tokens_in: null, tokens_out: null, usage: null, safety_stops: 0,
     },
     candidates: { ranked: 40, kept: 16 + index, deep_read: 8 + (index % 4) },
     validation: dataOnly ? { errors: 2, warnings: 0, codes: ["WORDS", "QUOTE_VERBATIM"] } : { errors: 0, warnings: 0, codes: [] },
     soft_gates: dataOnly ? null : { checked: 3, dropped: 0, by_code: {} },
     zh: f.zhRecord,
-    deploy: { triggered: true, ready_at: deployEnd, shows_date: date, shows_edition: brief.edition },
+    issue: null,
+    deploy: { triggered: true, ready_at: deployEnd, shows_date: date, shows_edition: brief.edition, shows_issue: null },
     recheck: { findings_checked: f.findingsChecked, rung_changes: f.scriptChanges, proposals: f.proposals, reports_new: f.reportsNew, reports_decided: brief.reports.length, flagged: [] },
     links: { checked_at: linksEnd, checked: f.newUrls, ok: f.newUrls, unknown: 0, broken: [] },
   };

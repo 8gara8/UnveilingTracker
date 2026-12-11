@@ -48,14 +48,15 @@ const run = () => ({
     id: "openalex", status: "ok", newest: "2026-11-22T20:00:00Z", checked_at: "2026-11-23T03:15:40+08:00", stale_since: null, records: 120, note: null,
   }],
   budgets: {
-    agent_seconds: 1500, zh_agent_seconds: 600, web_fetches: 40, web_searches: 12, repair_rounds: 0, tokens_in: null, tokens_out: null,
-    usage: null, safety_stops: 0,
+    agent_seconds: 1500, zh_agent_seconds: 600, issue_agent_seconds: 0, web_fetches: 40, web_searches: 12, repair_rounds: 0, tokens_in: null,
+    tokens_out: null, usage: null, safety_stops: 0,
   },
   candidates: { ranked: 80, kept: 30, deep_read: 8 },
   validation: { errors: 0, warnings: 2, codes: ["WORDS", "ZH_NO_DASH"] },
   soft_gates: { checked: 30, dropped: 1, by_code: { PRIMARY_ONLY: 1 } },
   zh: { attempted: true, repair_rounds: 0, strings: 120, backlog: 3, outcome: "ok" },
-  deploy: { triggered: true, ready_at: "2026-11-23T04:12:00+08:00", shows_date: "2026-11-23", shows_edition: "full" },
+  issue: null,
+  deploy: { triggered: true, ready_at: "2026-11-23T04:12:00+08:00", shows_date: "2026-11-23", shows_edition: "full", shows_issue: null },
   recheck: { findings_checked: 40, rung_changes: 1, proposals: 0, reports_new: 0, reports_decided: 0, flagged: [] },
   links: {
     checked_at: "2026-11-23T04:20:00+08:00", checked: 25, ok: 24, unknown: 0,
@@ -217,7 +218,7 @@ describe("RunRecord", () => {
     expect(Object.keys(RunRecord.shape)).toEqual([
       "run_id", "trigger", "attempt", "started_at", "finished_at", "outcome", "edition", "error_code", "code_commit", "pace_status",
       "data_only_published_at", "full_published_at", "late", "stages", "feeds", "budgets", "candidates", "validation", "soft_gates",
-      "zh", "deploy", "recheck", "links",
+      "zh", "issue", "deploy", "recheck", "links",
     ]);
     expect(Object.keys(RunRecord.parse(Object.fromEntries(Object.entries(run()).reverse())))).toEqual(Object.keys(RunRecord.shape));
   });
@@ -227,13 +228,32 @@ describe("RunRecord", () => {
       ...run(), outcome: "failed", edition: null, error_code: "E_AUTH", pace_status: null, finished_at: null, data_only_published_at: null,
       full_published_at: null, candidates: null, validation: null, soft_gates: null, zh: null, recheck: null, links: null,
       stages: RUN_STAGES.map((id, i) => stage(id, i === 0 ? "failed" : "skipped")),
-      deploy: { triggered: false, ready_at: null, shows_date: null, shows_edition: null },
+      deploy: { triggered: false, ready_at: null, shows_date: null, shows_edition: null, shows_issue: null },
     });
   });
 
-  it("needs every key", () => {
-    for (const key of Object.keys(run())) expectMutationFails(RunRecord, run(), (r) => delete r[key], key);
+  it("needs every key, but `issue`, which R3 added and a record written before R3 leaves out (SPEC §4.8)", () => {
+    const readAsDefault = ["issue"];
+    for (const key of Object.keys(run())) {
+      if (readAsDefault.includes(key)) continue;
+      expectMutationFails(RunRecord, run(), (r) => delete r[key], key);
+    }
     expectMutationFails(RunRecord, run(), (r) => { r.extra = 1; }, "", "Unrecognized key");
+  });
+
+  it("reads a record written before R3 with the issue record null, no issue seconds and no issue date shown (SPEC §4.8)", () => {
+    const old: Record<string, any> = run();
+    delete old.issue;
+    delete old.budgets.issue_agent_seconds;
+    delete old.deploy.shows_issue;
+    const parsed = RunRecord.parse(old);
+    expect(parsed.issue).toBeNull();
+    expect(parsed.budgets.issue_agent_seconds).toBe(0);
+    expect(parsed.deploy.shows_issue).toBeNull();
+    // Parsing writes the keys in the schema's order, defaults included, which is what the fixtures' status files show.
+    expect(Object.keys(parsed)).toEqual(Object.keys(RunRecord.shape));
+    expect(Object.keys(parsed.budgets)).toEqual(Object.keys(RunRecord.shape.budgets.shape));
+    expect(Object.keys(parsed.deploy)).toEqual(Object.keys(RunRecord.shape.deploy.shape));
   });
 
   it("refuses null where the spec has none", () => {
@@ -242,7 +262,7 @@ describe("RunRecord", () => {
     }
     for (const key of [
       "finished_at", "outcome", "edition", "error_code", "pace_status", "data_only_published_at", "full_published_at", "candidates",
-      "validation", "soft_gates", "zh", "recheck", "links",
+      "validation", "soft_gates", "zh", "issue", "recheck", "links",
     ]) expectValid(RunRecord, { ...run(), [key]: null });
   });
 
@@ -278,12 +298,16 @@ describe("RunRecord", () => {
     expectMutationFails(RunRecord, run(), (r) => { r.feeds = null; }, "feeds");
   });
 
-  it("has the budgets the spec gives, with the Chinese pass's own", () => {
+  it("has the budgets the spec gives, with the Chinese pass's own and the issue pass's own", () => {
     expect(Object.keys(RunRecord.shape.budgets.shape)).toEqual([
-      "agent_seconds", "zh_agent_seconds", "web_fetches", "web_searches", "repair_rounds", "tokens_in", "tokens_out", "usage", "safety_stops",
+      "agent_seconds", "zh_agent_seconds", "issue_agent_seconds", "web_fetches", "web_searches", "repair_rounds", "tokens_in", "tokens_out",
+      "usage", "safety_stops",
     ]);
-    for (const key of Object.keys(run().budgets)) expectMutationFails(RunRecord, run(), (r) => delete r.budgets[key], `budgets.${key}`);
-    for (const key of ["agent_seconds", "zh_agent_seconds", "web_fetches", "web_searches", "repair_rounds", "safety_stops"]) {
+    for (const key of Object.keys(run().budgets)) {
+      if (key === "issue_agent_seconds") continue; // R3's key: absent on an older record and read as 0
+      expectMutationFails(RunRecord, run(), (r) => delete r.budgets[key], `budgets.${key}`);
+    }
+    for (const key of ["agent_seconds", "zh_agent_seconds", "issue_agent_seconds", "web_fetches", "web_searches", "repair_rounds", "safety_stops"]) {
       expectMutationFails(RunRecord, run(), (r) => { r.budgets[key] = -1; }, `budgets.${key}`);
       expectMutationFails(RunRecord, run(), (r) => { r.budgets[key] = null; }, `budgets.${key}`);
     }
@@ -298,7 +322,7 @@ describe("RunRecord", () => {
     expect(Object.keys(shape.candidates.unwrap().shape)).toEqual(["ranked", "kept", "deep_read"]);
     expect(Object.keys(shape.validation.unwrap().shape)).toEqual(["errors", "warnings", "codes"]);
     expect(Object.keys(shape.soft_gates.unwrap().shape)).toEqual(["checked", "dropped", "by_code"]);
-    expect(Object.keys(shape.deploy.shape)).toEqual(["triggered", "ready_at", "shows_date", "shows_edition"]);
+    expect(Object.keys(shape.deploy.shape)).toEqual(["triggered", "ready_at", "shows_date", "shows_edition", "shows_issue"]);
     expect(Object.keys(shape.zh.unwrap().shape)).toEqual(Object.keys(ZhRecord.shape));
     expect(Object.keys(shape.recheck.unwrap().shape)).toEqual(Object.keys(Recheck.shape));
     expect(Object.keys(LinkCheck.shape.broken.element.shape)).toEqual(["url", "ref", "result", "http"]);
@@ -338,6 +362,9 @@ describe("RunRecord", () => {
     expectMutationFails(RunRecord, run(), (r) => { r.deploy.triggered = null; }, "deploy.triggered");
     expectMutationFails(RunRecord, run(), (r) => { r.deploy.shows_edition = "english_only"; }, "deploy.shows_edition");
     expectMutationFails(RunRecord, run(), (r) => { r.deploy.shows_date = "2026-02-30"; }, "deploy.shows_date");
+    expectMutationFails(RunRecord, run(), (r) => { r.deploy.shows_issue = "2026-02-30"; }, "deploy.shows_issue");
+    expectMutationFails(RunRecord, run(), (r) => { r.deploy.shows_issue = 5; }, "deploy.shows_issue");
+    expectValid(RunRecord, { ...run(), deploy: { ...run().deploy, shows_issue: "2026-11-21" } });
     expectMutationFails(RunRecord, run(), (r) => { r.deploy.ready_at = "soon"; }, "deploy.ready_at");
     expectMutationFails(RunRecord, run(), (r) => { delete r.deploy.ready_at; }, "deploy.ready_at");
     expectMutationFails(RunRecord, run(), (r) => { r.deploy.extra = 1; }, "deploy", "Unrecognized key");

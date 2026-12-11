@@ -13,7 +13,7 @@
 // private), and none of Cyber's domain notes (its flood, block and hiding texts).
 
 import run from "../../config/run.json";
-import { ERROR_CODES, STAGE_NOTES, whatHappened, type WhatFacts } from "../../lib/chat";
+import { ERROR_CODES, RERUN_FROM, STAGE_NOTES, whatHappened, type WhatFacts } from "../../lib/chat";
 import type { CandidateLogFile } from "../../lib/collect";
 import type { LoadedConfig } from "../../lib/config";
 import { addDays, taipeiTimestamp } from "../../lib/dates";
@@ -23,7 +23,7 @@ import { readStatus } from "../../lib/run-inputs";
 import type { Pack } from "../../lib/schema/pack";
 import {
   RUN_STAGES, StatusFile,
-  type FeedRecord, type RunOutcome, type RunRecord, type RunStage, type RunTrigger, type StageRecord, type StageStatus, type ZhRecord,
+  type FeedRecord, type IssueRecord, type RunOutcome, type RunRecord, type RunStage, type RunTrigger, type StageRecord, type StageStatus, type ZhRecord,
 } from "../../lib/schema/status";
 import type { Edition } from "../../lib/vocab";
 import { MIN, P3_LIMITS } from "./clock";
@@ -87,6 +87,17 @@ export interface Notes {
   failure(code: string, facts: WhatFacts): string;
   /** Preflight step 5: pushPending() refused or failed; the commits stay local for the next run. */
   pendingNotPushed: string;
+  // A Saturday's issue stage (R3, §8.2); the text of `IssueRecord.note`. The chat edition's own Notes line is lib/chat.ts's.
+  /** The issue was not published: `code` is `E_ISSUE`, or the cause of the issue pass (`E_SANDBOX`, `E_AUTH`, `E_LIMIT`, `E_TIMEOUT`, `E_METRICS` or `E_SIMULATED`). */
+  issueFailed(code: string): string;
+  /** The stage could not start by `issueStartBy` (`skipped_late`). */
+  issueTooLate: string;
+  /** No day file D is stored when the stage would start (`not_run`). */
+  issueNoDay: string;
+  /** `--no-issue` or `--data-only` (`skipped_flag`). */
+  issueFlag: string;
+  /** `--simulate-issue-failure`: the stage ran, then failed with `E_ISSUE` although the draft was valid. */
+  issueSimulated: string;
 }
 
 /** Every stage note text; each ends with a full stop. */
@@ -132,6 +143,11 @@ export const NOTES: Notes = {
   },
   failure: (code, facts) => whatHappened(code, facts),
   pendingNotPushed: "Commits left unpushed by an earlier run could not be pushed; the next run tries again.",
+  issueFailed: (code) => `Weekly issue not published (${code}).`,
+  issueTooLate: `Weekly issue not written: too late (it can be rerun from ${RERUN_FROM}).`,
+  issueNoDay: "Weekly issue not written: no day file is stored for this date.",
+  issueFlag: "Weekly issue not written: --no-issue or --data-only.",
+  issueSimulated: "Simulated issue failure (--simulate-issue-failure).",
 };
 
 /** StageRecord.note's limit (§4.8). */
@@ -188,14 +204,15 @@ export function newRunRecord(o: { runId: string; trigger: RunTrigger; attempt: n
     stages: RUN_STAGES.map((id): StageRecord => ({ id, status: "skipped", started_at: null, ended_at: null, note: null })),
     feeds: [],
     budgets: {
-      agent_seconds: 0, zh_agent_seconds: 0, web_fetches: 0, web_searches: 0, repair_rounds: 0, tokens_in: null, tokens_out: null, usage: null,
-      safety_stops: 0,
+      agent_seconds: 0, zh_agent_seconds: 0, issue_agent_seconds: 0, web_fetches: 0, web_searches: 0, repair_rounds: 0, tokens_in: null, tokens_out: null,
+      usage: null, safety_stops: 0,
     },
     candidates: null,
     validation: null,
     soft_gates: null,
     zh: null,
-    deploy: { triggered: false, ready_at: null, shows_date: null, shows_edition: null },
+    issue: null,
+    deploy: { triggered: false, ready_at: null, shows_date: null, shows_edition: null, shows_issue: null },
     recheck: null,
     links: null,
   };
@@ -207,6 +224,15 @@ export function newRunRecord(o: { runId: string; trigger: RunTrigger; attempt: n
  */
 export function zhNotRun(outcome: "not_run" | "skipped_flag"): ZhRecord {
   return { attempted: false, repair_rounds: 0, strings: 0, backlog: 0, outcome };
+}
+
+/**
+ * The `issue` record of a Saturday whose issue stage was skipped (§4.8, §8.2): `skipped_late` (it could not start by `issueStartBy`),
+ * `skipped_flag` (`--no-issue` or `--data-only`) or `not_run` (no day file D is stored). No agent call, no repair, no times. `note` is
+ * one of `NOTES`' issue templates, or null. A run that is no Saturday has `issue` null, not this record.
+ */
+export function issueNotRun(outcome: "not_run" | "skipped_flag" | "skipped_late", note: string | null): IssueRecord {
+  return { attempted: false, repair_rounds: 0, outcome, started_at: null, ended_at: null, development_count: null, learn: null, note };
 }
 
 function stageOf(rec: RunRecord, id: RunStage): StageRecord {
@@ -346,10 +372,11 @@ export type BudgetTranscript = Pick<Transcript, "toolUses" | "usage" | "rateLimi
 /**
  * RunRecord.budgets over an attempt's transcripts (the first call and its repairs, §8.2 stage 6): WebFetch and WebSearch calls
  * counted, tokens summed from the result events' usage (null when none has one), `usage` the last rate_limit_event's window,
- * `safety_stops` summed. `agentSeconds` is rounded. `zhAgentSeconds` (the Chinese pass's time, P6) is 0 unless given.
+ * `safety_stops` summed. `agentSeconds` is rounded. `zhAgentSeconds` (the Chinese pass's time, P6) and `issueAgentSeconds` (a Saturday's
+ * issue pass and its repair, §8.2) are 0 unless given.
  */
 export function budgetsFrom(
-  transcripts: readonly BudgetTranscript[], o: { agentSeconds: number; repairRounds: number; zhAgentSeconds?: number },
+  transcripts: readonly BudgetTranscript[], o: { agentSeconds: number; repairRounds: number; zhAgentSeconds?: number; issueAgentSeconds?: number },
 ): RunRecord["budgets"] {
   const sum = (f: (t: BudgetTranscript) => number) => transcripts.reduce((n, t) => n + f(t), 0);
   const withUsage = transcripts.filter((t) => t.usage !== null);
@@ -357,6 +384,7 @@ export function budgetsFrom(
   return {
     agent_seconds: Math.max(0, Math.round(o.agentSeconds)),
     zh_agent_seconds: Math.max(0, Math.round(o.zhAgentSeconds ?? 0)),
+    issue_agent_seconds: Math.max(0, Math.round(o.issueAgentSeconds ?? 0)),
     web_fetches: sum((t) => t.toolUses.WebFetch ?? 0),
     web_searches: sum((t) => t.toolUses.WebSearch ?? 0),
     repair_rounds: Math.max(0, Math.round(o.repairRounds)),

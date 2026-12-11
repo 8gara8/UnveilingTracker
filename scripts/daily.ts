@@ -756,11 +756,11 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
       const wait = deployWaitMs({ env, minutes: cfg.run.budgets.deploy_wait_minutes, endLimit: sch.endLimit, now: now() });
       try {
         const d = await waitForEdition(D, readBrief(P.content, D)?.edition ?? null, wait, { now, fetchImpl });
-        cur().deploy = { triggered, ready_at: d.ready_at, shows_date: d.shows_date, shows_edition: d.shows_edition };
+        cur().deploy = { triggered, ready_at: d.ready_at, shows_date: d.shows_date, shows_edition: d.shows_edition, shows_issue: null };
         setStage(cur(), "deploy", { status: "ok", ended: now(), note: d.shows ? undefined : NOTES.siteNotShowing(Math.max(0, Math.round(wait / MIN))) });
       } catch (e) {
         line(errorText(e));
-        cur().deploy = { triggered, ready_at: null, shows_date: null, shows_edition: null };
+        cur().deploy = { triggered, ready_at: null, shows_date: null, shows_edition: null, shows_issue: null };
         setStage(cur(), "deploy", { status: "failed", ended: now() });
       }
     };
