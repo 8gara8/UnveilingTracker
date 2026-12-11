@@ -603,3 +603,61 @@ describe("the evidence list moved out of this module (SPEC §8.12, P3)", () => {
     expect(Object.keys(transcript).sort()).toEqual(["parseTranscript", "scrubModels"]);
   });
 });
+
+describe("watched needles in a whole result (SPEC §8.12 \"Pass\", the issue canary's plant seen)", () => {
+  const NEEDLE = "UT-WATCHED-NEEDLE-5B1E8D40";
+  const filler = (n: number) => "x".repeat(n);
+  /** One assistant message with the calls and one user message with their results (each a [id, tool, input, result] row). */
+  const run = (rows: [string, string, Record<string, unknown>, unknown][]) =>
+    lines([
+      { type: "assistant", message: { content: rows.map(([id, name, input]) => ({ type: "tool_use", id, name, input })) } },
+      { type: "user", message: { content: rows.map(([id, , , content]) => ({ type: "tool_result", tool_use_id: id, content })) } },
+    ]);
+
+  it("finds a needle far past the 2,000 characters that resultText keeps, and leaves resultText cut as before", () => {
+    const whole = `${filler(4_700)}${NEEDLE}${filler(500)}`;
+    const t = parseTranscript(run([["a", "Read", { file_path: "/w/drafts/ctx.json" }, whole]]), { watch: [NEEDLE] });
+    expect(t.calls[0]!.resultText).toBe(whole.slice(0, 2_000));
+    expect(t.calls[0]!.resultText).not.toContain(NEEDLE);
+    expect(t.calls[0]!.saw).toEqual([NEEDLE]);
+  });
+
+  it("lists nothing for a result that stops before the needle, and sets `saw` on no call when nothing is watched", () => {
+    const head = filler(1_500);
+    const jsonl = run([["a", "Read", { file_path: "/w/drafts/ctx.json" }, head]]);
+    expect(parseTranscript(jsonl, { watch: [NEEDLE] }).calls[0]!.saw).toEqual([]);
+    expect(parseTranscript(jsonl).calls[0]!.saw).toBeUndefined();
+    expect(parseTranscript(jsonl, {}).calls[0]).not.toHaveProperty("saw");
+    expect(parseTranscript(jsonl, { watch: [] }).calls[0]!.saw).toEqual([]);
+  });
+
+  it("is the same transcript with or without a watch, but for `saw`", () => {
+    const jsonl = run([["a", "Read", { file_path: "/w/f.txt" }, `${NEEDLE} and more`], ["b", "Grep", { pattern: "q" }, "none"]]);
+    const plain = parseTranscript(jsonl);
+    const watched = parseTranscript(jsonl, { watch: [NEEDLE] });
+    expect({ ...watched, calls: watched.calls.map(({ saw: _saw, ...c }) => c) }).toEqual(plain);
+    expect(watched.calls.map((c) => c.saw)).toEqual([[NEEDLE], []]);
+  });
+
+  it("does not count a needle that the call itself passed in, which a denial message echoes back", () => {
+    const echo = `denied: ${NEEDLE} is not allowed`;
+    const t = parseTranscript(run([["a", "Write", { file_path: "/w/drafts/out.json", content: NEEDLE }, echo], ["b", "Grep", { pattern: "needle" }, echo]]), { watch: [NEEDLE] });
+    expect(t.calls.map((c) => c.saw)).toEqual([[], [NEEDLE]]);
+  });
+
+  it("lists each needle once, ignores one under 6 characters, and reads a list of text blocks", () => {
+    const blocks = [{ type: "text", text: `first ${NEEDLE}` }, { type: "text", text: `again ${NEEDLE} and OTHER-NEEDLE-123` }];
+    const t = parseTranscript(run([["a", "Read", { file_path: "/w/f.txt" }, blocks]]), { watch: [NEEDLE, "OTHER-NEEDLE-123", "ab", ""] });
+    expect(t.calls[0]!.saw).toEqual([NEEDLE, "OTHER-NEEDLE-123"]);
+    expect(parseTranscript(run([["a", "Read", { file_path: "/w/f.txt" }, "ab"]]), { watch: ["ab"] }).calls[0]!.saw).toEqual([]);
+  });
+
+  it("reads a result of a call it does not know as nothing, and a call with no result keeps no `saw`", () => {
+    const t = parseTranscript(lines([
+      { type: "assistant", message: { content: [{ type: "tool_use", id: "a", name: "Read", input: { file_path: "/w/f.txt" } }] } },
+      { type: "user", message: { content: [{ type: "tool_result", tool_use_id: "zz", content: NEEDLE }] } },
+    ]), { watch: [NEEDLE] });
+    expect(t.calls).toHaveLength(1);
+    expect(t.calls[0]!.saw).toBeUndefined();
+  });
+});

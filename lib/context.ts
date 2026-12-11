@@ -46,7 +46,7 @@ import { compareSignificance, filedAs, hasAiRole, isBigClaimWaiting, isBriefable
 import { issueWindowFacts, type IssueWindowFacts } from "./issue-window";
 import { printJson } from "./json-schema";
 import type { StoredWorld } from "./apply";
-import { RUNG_EVIDENCE, changeEntry, isClaimedRung, isCountedRung, routeOf, type EvidenceNeed } from "./rungs";
+import { RUNG_EVIDENCE, changeEntry, isClaimedRung, isCountedRung, isFellRung, routeOf, rungAt, type EvidenceNeed } from "./rungs";
 import { FIELD_CAP } from "./rules/structure";
 import { FIELD_BUDGET, ISSUE_PAGE_MAX, ISSUE_PAGE_TARGET, LEARN_TEXT } from "./rules/words";
 import { ISSUE_FIELD_CAP, LEARN_REPEAT_ISSUES } from "./rules/issues";
@@ -683,13 +683,25 @@ function earlierWeekly(issues: readonly Pick<Issue, "format" | "date" | "learn">
 
 /**
  * `learn.stored` (SPEC §4.15 "IssueContext"): the stored Learn pieces the issue may name, which are those not named by the 25 weekly issues before D
- * (`LEARN_REPEAT_ISSUES`; a weekly issue dated before `date`, its `learn`), with a piece whose English title is `REMOVED_TEXT` left out. Ordered
- * `first_used` null first, then `published` oldest first, then id; each entry holds the id, kind, English title, `based_on` and `first_used`.
+ * (`LEARN_REPEAT_ISSUES`; a weekly issue dated before `date`, its `learn`), with a piece whose English title is `REMOVED_TEXT` left out, and a discovery
+ * whose first `based_on` finding is Disputed or Retracted on `date` (`rungAt()`) left out too, so that the issue never retells a fallen result as a
+ * discovery (LEARN_BASIS freezes a piece at its published date and does not fail it, so the offer is where the fall is read; a finding that is back on
+ * the ladder offers its piece again). A concept card, and a discovery whose first finding is not among `findings`, stay. Ordered `first_used` null first,
+ * then `published` oldest first, then id; each entry holds the id, kind, English title, `based_on` and `first_used`.
  */
-export function storedLearn(i: { date: string; issues: readonly Pick<Issue, "format" | "date" | "learn">[]; learn: readonly LearnPiece[] }): StoredLearn[] {
+export function storedLearn(
+  i: { date: string; issues: readonly Pick<Issue, "format" | "date" | "learn">[]; learn: readonly LearnPiece[]; findings?: readonly Pick<Finding, "id" | "rung_history">[] },
+): StoredLearn[] {
   const named = new Set(earlierWeekly(i.issues, i.date, LEARN_REPEAT_ISSUES).flatMap((x) => (x.learn === null ? [] : [x.learn])));
+  const byId = new Map((i.findings ?? []).map((f) => [f.id, f] as const));
+  const fallen = (p: LearnPiece): boolean => {
+    const first = p.kind === "discovery" && p.based_on.length > 0 ? byId.get(p.based_on[0]!) : undefined;
+    if (first === undefined) return false;
+    const rung = rungAt(first.rung_history, i.date);
+    return rung !== null && isFellRung(rung);
+  };
   return i.learn
-    .filter((p) => !named.has(p.id) && p.title.en !== REMOVED_TEXT.en)
+    .filter((p) => !named.has(p.id) && p.title.en !== REMOVED_TEXT.en && !fallen(p))
     .sort((a, b) =>
       Number(a.first_used !== null) - Number(b.first_used !== null) || byCodeUnit(a.published, b.published) || byCodeUnit(a.id, b.id))
     .map((p) => ({ id: p.id, kind: p.kind, title: p.title.en, based_on: [...p.based_on], first_used: p.first_used }));
@@ -860,7 +872,7 @@ export function buildIssueContext(i: IssueContextInput, log?: (line: string) => 
       charts: trendChartsOf(i.metrics),
     },
     learn: {
-      stored: storedLearn({ date: i.date, issues: i.issues, learn: i.learn }),
+      stored: storedLearn({ date: i.date, issues: i.issues, learn: i.learn, findings: i.findings }),
       candidates: learnCandidates({ date: i.date, findings: i.findings, corrections: i.corrections, issues: i.issues, learn: i.learn, checkers }, note),
     },
     config: {

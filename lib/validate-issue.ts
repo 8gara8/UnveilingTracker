@@ -22,7 +22,7 @@ import { termIdOf } from "./ids";
 import { articleTypeFits, primaryProblem } from "./primary";
 import { rungAt } from "./rungs";
 import {
-  issueFieldCapProblems, issueLearnChoiceProblems, issueOrderProblems, issueSectionsProblems, learnBasisProblems, learnFirstFacts,
+  issueFieldCapProblems, issueLearnChoiceProblems, issueOrderProblems, issueSectionsProblems, issueTrendChartProblems, learnBasisProblems, learnFirstFacts,
   type Problem,
 } from "./rules/issues";
 import { RULES } from "./rules/index";
@@ -195,6 +195,7 @@ function structureIssues(draft: DraftIssue, inputs: IssueDraftInputs, facts: Fac
   out.push(...problemIssues("ISSUE_SECTIONS", issueLearnChoiceProblems(
     { id: draft.learn.id, isNew: draft.learn.new !== null }, context.learn.stored.map((l) => l.id), [],
   )));
+  out.push(...problemIssues("ISSUE_SECTIONS", issueTrendChartProblems(draft.trend.chart, context.trend.charts)));
 
   const known: number[] = [];
   draft.developments.forEach((d, i) => { if (facts.context.has(d.finding_id)) known.push(i); });

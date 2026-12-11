@@ -63,6 +63,11 @@ export interface ToolCall {
   isError: boolean | null;
   /** The tool_result text, cut to 2,000 characters; for matching restriction messages, never printed. */
   resultText: string | null;
+  /**
+   * The `watch` needles of `parseTranscript()` that the call's whole result held, read before `resultText` is cut and with every string the call
+   * itself passed in (6 characters or more) taken out first, since a denial message echoes its call's own input. Set only when `watch` was given.
+   */
+  saw?: string[];
 }
 
 type Block = { type?: string; id?: string; tool_use_id?: string; name?: string; input?: Record<string, unknown>; content?: unknown; is_error?: boolean; text?: string };
@@ -73,11 +78,20 @@ function blockText(content: unknown): string {
   return JSON.stringify(content ?? "");
 }
 
+/** What `parseTranscript()` may be asked besides the transcript. */
+export interface ParseOptions {
+  /** Strings to look for in each call's whole result (a needle of fewer than 6 characters is ignored); each call lists the ones it held in `saw`. */
+  watch?: readonly string[];
+}
+
 /**
  * Reads the JSON lines of a transcript. A line that is not a JSON object is skipped, so a half-written last
  * line (a call stopped mid-stream) never throws. A call whose result event is missing keeps `isError` null.
+ * `watch` is read from the whole result of each call, before `resultText` is cut to 2,000 characters, so that a value far into a long
+ * file the agent read (a Read result is the whole file, numbered) is still seen (SPEC §8.12 "Pass", the issue canary's `plant seen`).
  */
-export function parseTranscript(jsonl: string): Transcript {
+export function parseTranscript(jsonl: string, options: ParseOptions = {}): Transcript {
+  const watch = (options.watch ?? []).filter((n) => n.length >= 6);
   const t: Transcript = {
     sessionId: null, model: null, version: null, fetched: [], resultUrls: [], searches: [], toolUses: {},
     isError: null, resultText: null, numTurns: null, costUsd: null, permissionDenials: 0, authFailed: false,
@@ -146,6 +160,11 @@ export function parseTranscript(jsonl: string): Transcript {
           if (call) {
             call.isError = block.is_error === true;
             call.resultText = text.slice(0, 2_000);
+            if (options.watch !== undefined) {
+              let bare = text;
+              for (const v of Object.values(call.input)) if (typeof v === "string" && v.length >= 6) bare = bare.split(v).join("");
+              call.saw = [...new Set([...(call.saw ?? []), ...watch.filter((n) => bare.includes(n))])];
+            }
             const own = urlsByTool.get(call.name) ?? [];
             urlsByTool.set(call.name, own);
             for (const u of urls) own.push(u);

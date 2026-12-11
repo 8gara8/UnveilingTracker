@@ -27,7 +27,7 @@ import { ISSUE_DEVELOPMENTS_MAX, ISSUE_WAITING_MAX, type Issue } from "../lib/sc
 import type { LearnPiece } from "../lib/schema/learn";
 import { MetricsFile } from "../lib/schema/metrics";
 import { REMOVED_TEXT, TREND_CHARTS, FIELDS, FIELD_CODE_OF, type FieldId, type Rung } from "../lib/vocab";
-import { ISSUE_NAMES, issueContextOf, issueFactsFromWorld, issueWorld, type IssueName } from "../fixtures/src/issue-inputs";
+import { ISSUE_NAMES, issueContextOf, issueFactsFromWorld, issueWorld, storedLearnOf, type IssueName } from "../fixtures/src/issue-inputs";
 import { fixtureConfig } from "../fixtures/src/inputs";
 import { PROTEIN, clone, deepFreeze, findingOf, issueOf, learnOf, storedWorld, type Json } from "./helpers/stored-world";
 
@@ -109,6 +109,50 @@ describe("storedLearn(): the pieces the issue may name (SPEC §4.15)", () => {
     const [row] = storedLearn({ date: D, issues: [], learn: [withBase] });
     row!.based_on.push("x");
     expect(withBase.based_on).toEqual([PROTEIN]);
+  });
+
+  describe("a discovery whose first finding has fallen (SPEC §4.15 learn.stored)", () => {
+    /** A stored finding whose rung history is `entries` (each [rung, recorded]), parsed through the schema. */
+    const finding = (id: string, entries: [Rung, string][]): Finding =>
+      hist(id, "2025-05-05", { rung: entries.at(-1)![0], rung_history: entries.map(([r, d]) => entry(r, d)) });
+    const discovery = (id: string, first: string, over: Json = {}): LearnPiece => piece(id, { kind: "discovery", based_on: [first, "bio-2025-0009"], ...over });
+    const ids = (rows: { id: string }[]): string[] => rows.map((r) => r.id);
+
+    it("is not offered when its first finding is Retracted or Disputed on D, and is offered while it stands on the ladder", () => {
+      const findings = [
+        finding("bio-2025-0001", [["checked", "2025-06-01"], ["retracted", "2026-11-01"]]),
+        finding("bio-2025-0002", [["checked", "2025-06-01"], ["disputed", "2026-11-01"]]),
+        finding("bio-2025-0003", [["checked", "2025-06-01"]]),
+      ];
+      const learn = [discovery("p-retracted", "bio-2025-0001"), discovery("p-disputed", "bio-2025-0002"), discovery("p-standing", "bio-2025-0003")];
+      expect(ids(storedLearn({ date: D, issues: [], learn, findings }))).toEqual(["p-standing"]);
+    });
+
+    it("reads the rung on D: a fall recorded after D is not yet known, and a recovery puts the piece back by itself", () => {
+      const later = finding("bio-2025-0001", [["checked", "2025-06-01"], ["retracted", "2026-12-13"]]);
+      const recovered = finding("bio-2025-0002", [["checked", "2025-06-01"], ["disputed", "2026-11-01"], ["checked", "2026-12-01"]]);
+      const learn = [discovery("p-later", "bio-2025-0001"), discovery("p-recovered", "bio-2025-0002")];
+      expect(ids(storedLearn({ date: D, issues: [], learn, findings: [later, recovered] }))).toEqual(["p-later", "p-recovered"]);
+      // The fall of the same Saturday counts: an entry recorded on D is the rung on D.
+      expect(ids(storedLearn({ date: D, issues: [], learn, findings: [finding("bio-2025-0001", [["checked", "2025-06-01"], ["retracted", D]]), recovered] }))).toEqual(["p-recovered"]);
+    });
+
+    it("keeps a concept card on a fallen finding, a discovery whose first finding is not stored, and every piece when no findings are given", () => {
+      const fallen = finding("bio-2025-0001", [["checked", "2025-06-01"], ["retracted", "2026-11-01"]]);
+      const learn = [
+        piece("p-concept", { kind: "concept", based_on: ["bio-2025-0001"] }), discovery("p-missing", "bio-2025-0099"), discovery("p-fallen", "bio-2025-0001"),
+        piece("p-nobase", { kind: "discovery", based_on: [] }),
+      ];
+      expect(ids(storedLearn({ date: D, issues: [], learn, findings: [fallen] })).sort()).toEqual(["p-concept", "p-missing", "p-nobase"]);
+      expect(ids(storedLearn({ date: D, issues: [], learn })).sort()).toEqual(["p-concept", "p-fallen", "p-missing", "p-nobase"]);
+    });
+
+    it("judges only the first based_on: a fallen second finding leaves the piece offered", () => {
+      const standing = finding("bio-2025-0003", [["checked", "2025-06-01"]]);
+      const fallen = finding("bio-2025-0001", [["checked", "2025-06-01"], ["retracted", "2026-11-01"]]);
+      const learn = [piece("p-second", { kind: "discovery", based_on: ["bio-2025-0003", "bio-2025-0001"] })];
+      expect(ids(storedLearn({ date: D, issues: [], learn, findings: [standing, fallen] }))).toEqual(["p-second"]);
+    });
   });
 });
 
@@ -405,6 +449,67 @@ describe("buildIssueContext(): the fixture Saturdays", () => {
     const fc = filingConfig(config);
     expect(busy.config).toEqual({ hype_words: fc.hype_words, jargon: fc.jargon, fields: fc.fields, source_kinds: fc.source_kinds, allowlist: fc.allowlist, routes: fc.routes });
     expect(Object.keys(busy.config)).toEqual(["hype_words", "jargon", "fields", "source_kinds", "allowlist", "routes"]);
+  });
+
+  it("does not offer a stored discovery whose first finding has since fallen, and still offers a concept card on one (the context reads the stored findings)", () => {
+    const w = issueWorld("issue-busy");
+    const fall = (id: string, to: Rung): Finding => {
+      const f = clone(w.findings.find((x) => x.id === id)!) as Json;
+      f.rung_history = [...f.rung_history, { ...clone(f.rung_history.at(-1)), rung: to, date: "2026-10-25", recorded: "2026-10-25", note: null }];
+      f.rung = to;
+      return Finding.parse(f);
+    };
+    const offered = (findings: Finding[]): string[] => build("issue-busy", { findings }).context.learn.stored.map((p) => p.id);
+    const swap = (changed: Finding): Finding[] => w.findings.map((f) => (f.id === changed.id ? changed : f));
+    const MALARIA = "sample-how-an-ai-predicted-a-malaria-protein-s-shape";
+    const CONCEPT = "sample-what-a-preprint-is-and-why-it-needs-checking";
+    expect(offered(w.findings)).toEqual([CONCEPT, MALARIA]);
+    // The malaria piece is based on bio-2026-0161: once that finding is Retracted the piece is not offered; Disputed does the same.
+    expect(offered(swap(fall("bio-2026-0161", "retracted")))).toEqual([CONCEPT]);
+    expect(offered(swap(fall("bio-2026-0161", "disputed")))).toEqual([CONCEPT]);
+    // The concept card is based on math-2026-0153 as an example only: its fall does not hide the card.
+    expect(offered(swap(fall("math-2026-0153", "retracted")))).toEqual([CONCEPT, MALARIA]);
+    // The pieces and findings stored are not changed by the read.
+    expect(w.learn.map((p) => p.id)).toContain(MALARIA);
+  });
+
+  it("the library and the fixture builder's own reading make the same learn.stored cut over a world with fallen first findings", () => {
+    const w = issueWorld("issue-busy");
+    const MALARIA_FIRST = "bio-2026-0161";
+    const moved = (to: Rung, recorded: string): Finding[] => w.findings.map((f) => {
+      if (f.id !== MALARIA_FIRST) return f;
+      const copy = clone(f) as Json;
+      copy.rung_history = [...copy.rung_history, { ...clone(copy.rung_history.at(-1)), rung: to, date: recorded, recorded, note: null }];
+      copy.rung = to;
+      return Finding.parse(copy);
+    });
+    const ids = (rows: { id: string }[]): string[] => rows.map((r) => r.id);
+    const both = (findings: Finding[]): [string[], string[]] => [
+      ids(storedLearn({ date: w.date, issues: w.issues, learn: w.learn, findings })),
+      ids(storedLearnOf({ ...w, findings }, w.date)),
+    ];
+    // The cut must exist for the comparison to mean anything: the retracted world offers one piece fewer than the standing one.
+    const [standing] = both(w.findings);
+    expect(standing).toHaveLength(2);
+    for (const [label, findings, offered] of [
+      ["standing", w.findings, 2], ["retracted", moved("retracted", "2026-10-25"), 1], ["disputed", moved("disputed", "2026-10-25"), 1],
+      ["a fall recorded after D", moved("retracted", "2026-11-05"), 2],
+    ] as const) {
+      const [library, fixture] = both(findings);
+      expect([label, library]).toEqual([label, fixture]);
+      expect([label, library.length]).toEqual([label, offered]);
+    }
+    // A recovery: retracted, then back at Checked, offers the piece again.
+    const recovered = moved("retracted", "2026-10-20").map((f) => {
+      if (f.id !== MALARIA_FIRST) return f;
+      const copy = clone(f) as Json;
+      copy.rung_history = [...copy.rung_history, { ...clone(copy.rung_history.at(-1)), rung: "checked", date: "2026-10-25", recorded: "2026-10-25", note: null }];
+      copy.rung = "checked";
+      return Finding.parse(copy);
+    });
+    const [library, fixture] = both(recovered);
+    expect(library).toEqual(fixture);
+    expect(library).toHaveLength(2);
   });
 
   it("reads a quiet week: no finding, no Breaking, no rung move, and the stored piece nothing has named", () => {

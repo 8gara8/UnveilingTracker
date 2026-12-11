@@ -13,6 +13,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApplyError, type StoredWorld } from "@/lib/apply";
 import { applyIssue } from "@/lib/apply-issue";
+import { storedLearn } from "@/lib/context";
 import { normalizeUrl } from "@/lib/urls";
 import { issueDraftCodes } from "@/lib/rules/index";
 import type { StoredRecords, ValidationIssue } from "@/lib/rules/types";
@@ -366,6 +367,45 @@ describe("the Learn choice (ISSUE_SECTIONS)", () => {
   it("L3: a stored id when the context lists none is ISSUE_SECTIONS at learn.id", () => {
     const e = only(run(draftOf(), { context: newPieceContext, evidence: newPieceEvidence }), "ISSUE_SECTIONS", "learn.id");
     expect(e.message).toContain("(none)");
+  });
+
+  it("L4: a discovery whose first finding has fallen is not in the context's learn.stored, so naming it is ISSUE_SECTIONS at learn.id", () => {
+    const piece = NAMED();
+    const first = world.learn!.find((p) => p.id === piece)!.based_on[0]!;
+    const findings = world.findings.map((f) => (f.id !== first ? f : {
+      ...structuredClone(f), rung: "retracted" as const, rung_history: [...f.rung_history, { ...structuredClone(f.rung_history.at(-1)!), rung: "retracted" as const, date: "2026-10-25", recorded: "2026-10-25", note: null }],
+    }));
+    // The context as the real builder lists the pieces over the stored findings: the fallen piece is not offered.
+    const stored = storedLearn({ date: SATURDAY, issues: world.issues!, learn: world.learn!, findings });
+    expect(stored.map((p) => p.id)).not.toContain(piece);
+    const offered = issueContextOf(world, SATURDAY, { learn: { stored, candidates: [] } });
+    const e = only(run(draftOf(), { context: offered }), "ISSUE_SECTIONS", "learn.id");
+    expect(e.message).toContain(`learn.id is ${piece}`);
+    // The piece that stays offered is still a valid choice.
+    expect(run(draftOf({ learn: { id: stored[0]!.id, new: null } }), { context: offered }).ok).toBe(true);
+  });
+});
+
+describe("the trend chart (ISSUE_SECTIONS)", () => {
+  /** The sample issue's chart is check_speed; a context whose metrics file draws only the Pace and the counters does not offer it. */
+  const offering = (charts: IssueContext["trend"]["charts"]) => issueContextOf(world, SATURDAY, { trend: { ...context.trend, charts } });
+
+  it("C1: a chart the context does not offer is ISSUE_SECTIONS at trend.chart, naming the offered ones", () => {
+    expect(draftOf().trend.chart).toBe("check_speed");
+    const e = only(run(draftOf(), { context: offering(["pace", "counters"]) }), "ISSUE_SECTIONS", "trend.chart");
+    expect(e.message).toContain("trend.chart is check_speed");
+    expect(e.message).toContain("offers pace, counters");
+  });
+
+  it("C2: a chart the context offers passes, and so does no chart at all", () => {
+    expect(run(draftOf(), { context: offering(["check_speed"]) }).ok).toBe(true);
+    expect(run(draftOf({ trend: { ...draftOf().trend, chart: null } }), { context: offering([]) }).ok).toBe(true);
+  });
+
+  it("C3: with no chart offered, any named chart fails; the Pace missing leaves out the Pace chart", () => {
+    const e = only(run(draftOf({ trend: { ...draftOf().trend, chart: "pace" } }), { context: offering(["landmarks", "hold"]) }), "ISSUE_SECTIONS", "trend.chart");
+    expect(e.message).toContain("offers landmarks, hold");
+    expect(only(run(draftOf(), { context: offering([]) }), "ISSUE_SECTIONS", "trend.chart").message).toContain("offers none");
   });
 });
 
