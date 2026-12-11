@@ -591,8 +591,9 @@ export function writeRungWatch(root: string, state: RungWatchState | Readonly<Re
 
 /**
  * Takes a morning's fast-route proposals back (§5.8): removes each proposal's address from `proposed` for its finding, and the finding's `fast` stamp, so the finding is read first the next
- * morning and the address can be proposed again. For a morning whose filing pass did not see the proposals (it failed, the run is `--data-only`, or an `issue_due` rerun replaces the
- * morning's edition): `proposed` is written at the recheck stage, before the filing pass, so without this a proposal the agent never saw would never return. Only the keys it names are changed;
+ * morning and the address can be proposed again. For a morning whose filing pass did not hand them to a published full edition (it failed, the run is `--data-only`, or the run was stopped before its
+ * finish): `proposed` is written at the recheck stage, before the filing pass, so without this a proposal the agent never saw would never return.
+ * `scripts/daily.ts` calls it at a run's finish and at the start of the next run's stage 4 (SPEC §8.2 "The re-check's memory"). Only the keys it names are changed;
  * a missing or invalid file is left as it is. Returns the number of addresses removed.
  */
 export function forgetProposed(root: string, proposals: readonly Pick<RungProposal, "finding_id" | "url">[], log: (line: string) => void = noop): number {

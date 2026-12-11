@@ -199,7 +199,7 @@ export const RungProposal = z.strictObject({
   kind: ProposalKind,
   to: Rung.nullable().describe("The rung the record would move the finding to, or null when it shows none"),
   date: IsoDate.nullable().describe("The notice's, paper's or record's own date, or null when it has no full date"),
-  url: Text.nullable().describe("The notice, paper, record or page that shows it, to fetch and cite, or null when there is none"),
+  url: Text.max(2000).nullable().describe("The notice, paper, record or page that shows it, to fetch and cite, or null when there is none"),
   note: Text.max(300).describe("A fixed template saying what was found and why the script left it to you, never raw text from the record"),
 });
 

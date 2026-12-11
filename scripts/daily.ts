@@ -81,10 +81,10 @@ import {
   takeRunLock, windowWait, type ClockState, type IdempotencyState, type Schedule,
 } from "./preflight";
 import {
-  PublishError, publishDataOnly, publishFull, publishIssue, publishStatus, failedFeedNames, realSleep, type PublishOptions, type Sleep, type StatusEvent,
+  PublishError, dryRunOverlap, publishDataOnly, publishFull, publishIssue, publishStatus, failedFeedNames, realSleep, type PublishOptions, type Sleep, type StatusEvent,
 } from "./publish";
 import {
-  applyLinkResults, checkLinks, intakeReports, recheckFindings, recheckRecord, safetyFlags, writeRecheckLog, type IntakeResult,
+  applyLinkResults, checkLinks, forgetProposed, intakeReports, readRecheckLog, recheckFindings, recheckRecord, safetyFlags, writeRecheckLog, type IntakeResult,
   type LinkResult, type LinksOutcome, type RungWatchResult,
 } from "./recheck";
 import type { FlaggedRecord } from "../lib/schema/misc";
@@ -249,9 +249,10 @@ export interface ZhSeamInput {
 export const zhSeamP3 = async (i: ZhSeamInput): Promise<ZhSeamResult> => ({ status: "skipped", zh: zhNotRun(i.validDraft ? "skipped_flag" : "not_run") });
 
 /**
- * The OpenAlex key stage 3 passes to `runMetrics()` (a library call never reads the keychain itself, §5.1): `read` when a reader is given
- * (the tests' seam), else none in a fixture run (`UT_FIXTURE_FEEDS` set, as collect decides the same for its DOI lookup) and the keychain's
- * `readOpenAlexKey()` otherwise. The key goes to the client and no further: it is never logged or recorded.
+ * The OpenAlex key stage 3 reads once and passes to `runMetrics()` and, at stage 4, to the rung watch's rerun read (a library call never reads the
+ * keychain itself, §5.1): `read` when a reader is given (the tests' seam), else none in a fixture run (`UT_FIXTURE_FEEDS` set, as collect decides
+ * the same for its DOI lookup) and the keychain's `readOpenAlexKey()` otherwise. The key goes to those two clients and no further: it is never
+ * logged or recorded.
  */
 export function metricsKey(env: NodeJS.ProcessEnv, read?: () => string | null): string | null {
   if (read) return read();
@@ -544,6 +545,11 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     console.error("--simulate-issue-failure needs --dry-run.");
     return 2;
   }
+  // The stage runs on a Saturday only (§8.2 stage 9a): on any other date the flag would run a plain day and never reach the failure it asks for.
+  if (a.simulateIssueFailure && !isSaturday(D)) {
+    console.error(`--simulate-issue-failure needs a Saturday date; ${D} is not one.`);
+    return 2;
+  }
   if (a.clockFrom !== null && !a.dryRun) {
     console.error("--clock-from needs --dry-run.");
     return 2;
@@ -576,6 +582,12 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
   const zhSeam = deps.zhSeam ?? zhSeamP3;
 
   const P = runPaths(root, D);
+  // A dry run copies the content folder into `logs/dry-run/D` (§8.7); a `UT_CONTENT_DIR` that is that folder, or holds it or sits in it, would make the copy overlap
+  // its source. Publish refuses that at its first call (the start record), and the run would end `E_PUSH`, a code that blames GitHub: say it plainly, before the log, the lock and any stage.
+  if (dryRun && dryRunOverlap(P.content, P.dryRunCopy)) {
+    console.error(`A dry run copies the content folder into ${P.dryRunCopy}, and the content folder (${P.content}) is that folder or one that holds it or sits inside it. Copy the tree elsewhere first (for example cp -R ${P.dryRunCopy} logs/dry-run/tree-due) and point UT_CONTENT_DIR at the copy, or unset it.`);
+    return 2;
+  }
   // The run's log is the first file it opens. A `logs/` that is a file, or cannot be written, leaves nowhere to put a record, a summary or a
   // runs.jsonl line: one plain line on stderr and exit 1 (§8.2 step 2), never a stack trace.
   let log: RunLog;
@@ -726,9 +738,20 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
    */
   const failedFeedsNow = (): string[] => {
     try {
-      const rec = [...state.records].reverse().find((r) => r.feeds.length > 0)
-        ?? [...(readStatus(outDir(), D)?.runs ?? [])].reverse().find((r) => r.feeds.length > 0);
-      return rec && config ? failedFeedNames(rec.feeds, config) : [];
+      const rows = [...state.records].reverse().find((r) => r.feeds.length > 0)?.feeds ?? storedFeedRows();
+      return rows.length > 0 && config ? failedFeedNames(rows, config) : [];
+    } catch (e) {
+      line(errorText(e));
+      return [];
+    }
+  };
+  /**
+   * The feed rows of the stored status file's newest record that holds some (an `issue_due` rerun collects nothing, so its own records hold none): the fallback of
+   * `failedFeedsNow()`, and the chat edition's `feeds stale:` note on such a run (`ChatSource.priorFeeds`, §8.8). Never throws.
+   */
+  const storedFeedRows = (): RunRecord["feeds"] => {
+    try {
+      return [...(readStatus(outDir(), D)?.runs ?? [])].reverse().find((r) => r.feeds.length > 0)?.feeds ?? [];
     } catch (e) {
       line(errorText(e));
       return [];
@@ -790,14 +813,20 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     // 3. Metrics.
     const metricsStart = now();
     setStage(cur(), "metrics", { status: "ok", started: metricsStart });
+    // The Pace's requests carry the OpenAlex key when the keychain holds one (§5.1), so the morning draws on the key's daily budget, not the keyless
+    // one shared with whatever else runs on Kobol's address; the rung watch's rerun read at stage 4 draws on the same key. It is read once, here, for
+    // both, and a fixture run (UT_FIXTURE_FEEDS) is keyless and never reads the keychain. A reader that throws is a keyless morning, never a failed one.
+    let apiKey: string | null = null;
+    try {
+      apiKey = metricsKey(env, deps.readOpenAlexKey);
+    } catch (e) {
+      line(errorText(e));
+    }
     const committed = fs.existsSync(path.join(P.content, "metrics", `${D}.json`));
     if (committed) {
       addNote(cur(), "metrics", NOTES.reusedMetrics(D));
     } else {
       try {
-        // The Pace's requests carry the OpenAlex key when the keychain holds one (§5.1), so the morning draws on the key's daily budget, not the
-        // keyless one shared with whatever else runs on Kobol's address. A fixture run (UT_FIXTURE_FEEDS) is keyless and never reads the keychain.
-        const apiKey = metricsKey(env, deps.readOpenAlexKey);
         const m = await runMetrics({ date: D, root, deadline: realDeadline(now, now() + P3_LIMITS.metricsMs), now: new Date(now()), apiKey });
         writeFile(P.metricsLog, m.lines.length ? `${m.lines.join("\n")}\n` : "");
       } catch (e) {
@@ -811,6 +840,17 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     const mf = state.mf;
 
     // 4. The re-check (at least 6 min before the run's end limit): the rung watch, the safety flags and the reports intake.
+    // An earlier run of this morning that was stopped before its finish (a signal, the watchdog) left its proposals remembered with no edition that
+    // carries them: the proposals its log lists are taken back first, so this run proposes them again (§8.2 stage 4). Only a morning with no full
+    // edition stored can have such a log, and a dry run remembered nothing.
+    if (!dryRun && (idem.state === "new" || idem.state === "resume")) {
+      try {
+        const earlier = readRecheckLog(root, D);
+        if (earlier) forgetProposed(root, earlier.proposals, line);
+      } catch (e) {
+        line(errorText(e));
+      }
+    }
     fs.rmSync(P.recheck, { force: true });
     if (sch.endLimit - now() < P3_LIMITS.linksMinLeftMs) {
       setStage(cur(), "recheck", { status: "skipped", note: NOTES.tooLittleTime(hhmm(sch.endLimit)) });
@@ -821,11 +861,11 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
       try {
         watch = await recheckFindings({
           // An `issue_due` rerun publishes nothing the rung watch finds, so it leaves the watch's memory as the morning's own run wrote it (§8.2 "Reruns").
-          root, date: D, contentDir: P.content, config: cfg, now, endLimit: sch.endLimit, log: line, writeState: !dryRun && !issueDue,
+          root, date: D, contentDir: P.content, config: cfg, now, endLimit: sch.endLimit, log: line, writeState: !dryRun && !issueDue, openalexKey: apiKey,
         });
         part.script = watch.script;
         part.proposals = watch.proposals;
-        part.rungs = { listed: watch.listed, findings_checked: watch.findings_checked, not_reached: watch.not_reached };
+        part.rungs = { listed: watch.listed, findings_checked: watch.findings_checked, not_reached: watch.not_reached, fast: watch.fast };
       } catch (e) {
         line(errorText(e));
         recheckFailed = true;
@@ -1373,9 +1413,22 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
   const finish = async (): Promise<number> => {
     if (state.noRecordCode || state.records.length === 0) return finishNoRecord(state.noRecordCode ?? "E_INTERNAL");
     const rec = cur();
-    // An `issue_due` rerun published no edition itself; the stored day file's edition (full or partial) is the run's outcome (§8.2 "Reruns").
-    const dueEdition = idem.state === "issue_due" && (idem.existing?.edition === "full" || idem.existing?.edition === "partial") ? idem.existing.edition : null;
+    // An `issue_due` rerun published no edition itself; the stored day file's edition (full or partial) is the run's outcome (§8.2 "Reruns"), but only
+    // when the issue stage had a chance to carry the failure: a code set with no issue record (the start record refused, `E_PUSH`, or a throw before
+    // stage 9a, `E_INTERNAL`) is a failed run with that code. A code beside an issue record (`E_AUTH`, `E_CLI`, `E_METRICS` fail the issue) stays `E_ISSUE`.
+    const issueCarries = state.code === null || rec.issue !== null;
+    const dueEdition = idem.state === "issue_due" && issueCarries && (idem.existing?.edition === "full" || idem.existing?.edition === "partial") ? idem.existing.edition : null;
     const outcome = outcomeFor({ dryRun, skipped: state.skipped, full: state.full, dataOnly: state.dataOnly, issueDue: dueEdition });
+    // The rung watch remembered its fast proposals at stage 4, before the filing pass. A run that published no full edition (the pass failed, `--data-only`,
+    // too late) did not hand them to an edition, so they are taken back: the next run, or the next morning, reads those findings first and proposes
+    // them again (§8.2 stage 4). A dry run and an `issue_due` rerun wrote no memory, and a published full edition carried them.
+    if (!dryRun && idem.state !== "issue_due" && watch !== null && !state.full) {
+      try {
+        forgetProposed(root, watch.proposals, line);
+      } catch (e) {
+        line(errorText(e));
+      }
+    }
     // The code stages 4 to 9 raised, else `E_ISSUE` when the issue failed and the run has no other; a full or partial edition whose issue failed keeps
     // `E_ISSUE` too (a code that does not fail the run: the edition is out, exit 0). §8.2 "Finish", "E_ISSUE".
     let errorCode = runErrorCode({ outcome, code: state.code, issue: rec.issue });
@@ -1427,7 +1480,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
       }
       summary = renderChat(chatInputFor({
         date: D, content, runs: state.records, notes: state.notes, issues: state.issues, siteShows: newestEdition(content as never, D),
-        unremovedSeeds: seeds, needsReview: !!errorCode && !dryRun, checkers: config?.checkers.checkers, failedFeeds: failedFeedsNow(),
+        unremovedSeeds: seeds, needsReview: !!errorCode && !dryRun, checkers: config?.checkers.checkers, failedFeeds: failedFeedsNow(), priorFeeds: storedFeedRows(),
       }), siteUrl());
     } catch (e) {
       line(errorText(e));

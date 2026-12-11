@@ -55,7 +55,7 @@ import type { DraftIssue } from "@/lib/schema/draft-issue";
 import type { Evidence } from "@/lib/schema/misc";
 import type { ValidationResult } from "@/lib/validate";
 import { taipeiTimestamp } from "@/lib/dates";
-import { checkLinks, intakeReports, recheckFindings, safetyFlags, writeRecheckLog } from "@/scripts/recheck";
+import { checkLinks, forgetProposed, intakeReports, readRecheckLog, readRungWatchState, recheckFindings, safetyFlags, writeRecheckLog, writeRungWatch, type RungWatchResult } from "@/scripts/recheck";
 import { inRoot, makeHarness, PIPELINE_DATE, REPO, type Harness, type HarnessOptions } from "./helpers/harness";
 import {
   buildPipelineFeeds, PIPELINE_SATURDAY, pipelineDraft, pipelineInvalidDraft, pipelineSaturdayDraft, pipelineSaturdayUrls, pipelineUrls, seedBeforeD, type PipelineFeeds,
@@ -125,6 +125,7 @@ vi.mock("@/scripts/recheck", async (importOriginal) => {
   return {
     ...actual,
     recheckFindings: vi.fn(actual.recheckFindings),
+    forgetProposed: vi.fn(actual.forgetProposed),
     safetyFlags: vi.fn(actual.safetyFlags),
     intakeReports: vi.fn(actual.intakeReports),
     checkLinks: vi.fn(actual.checkLinks),
@@ -150,7 +151,7 @@ let errSpy: ReturnType<typeof vi.spyOn> | null = null;
 beforeEach(() => {
   logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
   errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-  for (const fn of [runMetrics, collect, runAgent, snapshotUrls, waitForEdition, publishDataOnly, publishFull, publishIssue, publishStatus, recheckFindings, safetyFlags, intakeReports, checkLinks, writeRecheckLog, releaseLock, buildContext, buildIssueContext, runIssueStage, readOpenAlexKey]) {
+  for (const fn of [runMetrics, collect, runAgent, snapshotUrls, waitForEdition, publishDataOnly, publishFull, publishIssue, publishStatus, recheckFindings, forgetProposed, safetyFlags, intakeReports, checkLinks, writeRecheckLog, releaseLock, buildContext, buildIssueContext, runIssueStage, readOpenAlexKey]) {
     vi.mocked(fn).mockClear();
   }
 });
@@ -219,6 +220,29 @@ const runsJsonl = (h: Harness): Record<string, unknown>[] => {
 /** The daily log read back through the parser: each LINES form as its parts. */
 const parsedLog = (h: Harness) => dailyLog(h).split("\n").map((l) => parseRunLine(l)).filter((x) => x !== null);
 const statuses = (r: RunRecord): Record<string, string> => Object.fromEntries(r.stages.map((s) => [s.id, s.status]));
+
+/**
+ * A stand-in for the rung watch's stage as a morning with a fast proposal runs it: with `writeState` it remembers the address in `cache/rung-watch.json`
+ * (`proposed` and the finding's `fast` stamp) as the real one does, and it hands the proposal back. Everything else is empty.
+ */
+const FAST_ID = "math-2026-0003";
+const FAST_URL = "https://github.com/leanprover-community/mathlib4/pull/12345";
+const fastWatchStandIn = (fast: RungWatchResult["fast"] = null) => {
+  vi.mocked(recheckFindings).mockImplementation(async (o): Promise<RungWatchResult> => {
+    if (o.writeState) {
+      const st = readRungWatchState(o.root);
+      st.proposed[FAST_ID] = [...(st.proposed[FAST_ID] ?? []), FAST_URL];
+      st.fast[FAST_ID] = o.date;
+      writeRungWatch(o.root, st);
+    }
+    const proposal = { finding_id: FAST_ID, kind: "proof_accepted", to: "checked", date: null, url: FAST_URL, note: "A merged pull request names this finding's paper." } as const;
+    return { script: [], proposals: [proposal], listed: 1, findings_checked: 1, not_reached: [], checked: {}, fast };
+  });
+};
+const watchFile = (h: Harness) => path.join(h.root, "cache", "rung-watch.json");
+const remembered = (h: Harness) => readRungWatchState(h.root).proposed[FAST_ID] ?? [];
+const stamped = (h: Harness) => readRungWatchState(h.root).fast[FAST_ID] ?? null;
+
 
 /** Every case: no pushed commit touches a path outside content/ (`except`: commits the test itself put on the remote). */
 function expectContentOnly(h: Harness, except: readonly string[] = []): void {
@@ -898,6 +922,37 @@ describe("daily.ts failures before a record exists", () => {
     expect(runsJsonl(g)).toMatchObject([{ trigger: "dry_run", outcome: "dry_run", edition: "full" }]);
     expect(fs.existsSync(path.join(g.root, "logs", "dry-run", D, "briefs", `${D}.json`))).toBe(true);
     expect(g.remoteLog()).toEqual([]);
+  }, TIMEOUT);
+
+  it("E4c a dry run whose content folder is its own copy, holds it or sits in it is refused with exit 2 and a plain line before the log, the lock and any stage (SPEC §8.2, §8.7)", async () => {
+    const listing = (dir: string): string[] => fs.readdirSync(dir, { recursive: true, withFileTypes: true }).map((e) => path.join(e.parentPath, e.name)).sort();
+    for (const value of [`logs/dry-run/${D}`, "logs/dry-run", "logs", `logs/dry-run/${D}/briefs`, `./logs/dry-run/${D}/`]) {
+      const h = harness();
+      okAgent(h);
+      const before = listing(h.root);
+      errSpy!.mockClear();
+      expect(await run(h, ["--dry-run", "--no-deadline", "--trigger", "manual"], {}, value), value).toBe(2);
+      const err = errSpy!.mock.calls.flat().join("\n");
+      expect(err, value).toContain(`A dry run copies the content folder into ${path.join(h.root, "logs", "dry-run", D)}`);
+      expect(err, value).toContain("cp -R");
+      // nothing was written: no log, no lock, no summary, no runs.jsonl line, no E_PUSH record, no call of any stage
+      expect(listing(h.root), value).toEqual(before);
+      expect(fs.existsSync(path.join(h.root, "logs", ".lock"))).toBe(false);
+      expect(runsJsonl(h)).toEqual([]);
+      expect(h.remoteLog()).toEqual([]);
+      for (const fn of [collect, runMetrics, runAgent, publishStatus, publishDataOnly, publishFull]) expect(vi.mocked(fn), value).not.toHaveBeenCalled();
+      drop(h);
+    }
+    // a copy of the tree under another name, and another date's copy, are no overlap: the run goes through
+    for (const value of ["logs/dry-run/tree-due", "logs/dry-run/2026-10-01", "logs/dry-run/tree"]) {
+      const g = harness();
+      okAgent(g);
+      fs.mkdirSync(path.join(g.root, value), { recursive: true });
+      errSpy!.mockClear();
+      expect(await run(g, ["--dry-run", "--no-deadline", "--trigger", "manual"], {}, value), value).toBe(0);
+      expect(errSpy!.mock.calls.flat().join("\n"), value).not.toContain("A dry run copies");
+      drop(g);
+    }
   }, TIMEOUT);
 
   it("E1 an Intel build gives E_ARCH before the lock is taken: failed, exit 1, a summary and a runs.jsonl line, no commit; a stale reply file is removed", async () => {
@@ -2728,6 +2783,119 @@ describe("daily.ts end to end", () => {
     expect(vi.mocked(publishDataOnly).mock.calls[0]![0].intake).not.toBeNull();
   }, TIMEOUT);
 
+  it("D55c a morning whose filing pass failed takes its fast proposals back, so the rerun proposes them again; a published full edition keeps them", async () => {
+    const real = await vi.importActual<typeof import("../scripts/recheck")>("../scripts/recheck");
+    try {
+      const h = harness();
+      h.fakeAgent({ mode: "nodraft" });
+      fastWatchStandIn();
+      expect(await run(h, ["--trigger", "schedule"])).toBe(3);
+      expect(vi.mocked(recheckFindings).mock.calls[0]![0].writeState).toBe(true);
+      // The pass wrote no draft, so no edition carried the proposal: neither its address nor the finding's stamp is remembered.
+      expect(remembered(h)).toEqual([]);
+      expect(stamped(h)).toBeNull();
+      expect(vi.mocked(forgetProposed)).toHaveBeenCalledTimes(1);
+      // The rerun reads the finding again and proposes it again, and this time the full edition goes out and carries it.
+      okAgent(h);
+      h.clock.set(h.clock() + 2 * MIN);
+      expect(await run(h, ["--trigger", "manual"])).toBe(0);
+      expect(JSON.parse(fs.readFileSync(path.join(h.root, "logs", `${D}.recheck.json`), "utf8")).proposals).toHaveLength(1);
+      expect(remembered(h)).toEqual([FAST_URL]);
+      expect(stamped(h)).toBe(D);
+      expect(statusOn(h)!.runs.at(-1)!.outcome).toBe("published_full");
+      drop(h);
+    } finally {
+      vi.mocked(recheckFindings).mockImplementation(real.recheckFindings);
+    }
+  }, TIMEOUT);
+
+  it("D55d a data-only run and an attempt-1 failure that the retry fixes: --data-only takes the proposals back, a retry that publishes the full edition keeps them", async () => {
+    const real = await vi.importActual<typeof import("../scripts/recheck")>("../scripts/recheck");
+    try {
+      const h = harness();
+      h.fakeAgent({ mode: "nodraft" });
+      fastWatchStandIn();
+      expect(await run(h, ["--trigger", "manual", "--data-only"])).toBe(3);
+      expect(remembered(h)).toEqual([]);
+      expect(stamped(h)).toBeNull();
+      drop(h);
+
+      // A retry: attempt 1 fails and attempt 2 publishes the full edition, which carried the proposal.
+      vi.mocked(forgetProposed).mockClear();
+      const g = harness({ start: "03:30" });
+      g.fakeAgent({ mode: "ok", attemptModes: ["nodraft", "ok"], draft: pipelineDraft(), fetches: pipelineUrls() });
+      expect(await run(g, ["--trigger", "schedule"])).toBe(0);
+      expect(statusOn(g)!.runs.at(-1)!).toMatchObject({ trigger: "retry", outcome: "published_full" });
+      expect(remembered(g)).toEqual([FAST_URL]);
+      expect(stamped(g)).toBe(D);
+      expect(vi.mocked(forgetProposed)).not.toHaveBeenCalled();
+    } finally {
+      vi.mocked(recheckFindings).mockImplementation(real.recheckFindings);
+    }
+  }, TIMEOUT * 2);
+
+  it("D55e a dry run writes no memory and takes none back; a run stopped before its finish is made up for at the next run's re-check", async () => {
+    const real = await vi.importActual<typeof import("../scripts/recheck")>("../scripts/recheck");
+    try {
+      // A dry run: the file the morning left is byte for byte what it was.
+      const h = harness();
+      h.fakeAgent({ mode: "nodraft" });
+      fastWatchStandIn();
+      writeRungWatch(h.root, { checked: {}, proposed: { [FAST_ID]: [FAST_URL] }, fast: { [FAST_ID]: "2026-10-13" } });
+      const before = fs.readFileSync(watchFile(h), "utf8");
+      expect(await run(h, ["--trigger", "manual", "--dry-run"])).toBe(0);
+      expect(vi.mocked(recheckFindings).mock.calls[0]![0].writeState).toBe(false);
+      expect(fs.readFileSync(watchFile(h), "utf8")).toBe(before);
+      expect(vi.mocked(forgetProposed)).not.toHaveBeenCalled();
+      drop(h);
+
+      // A run that a signal or the watchdog stopped left its log and its memory and never reached finish(): the next run of the morning, at its re-check,
+      // takes back what that log lists before it reads again.
+      const k = harness();
+      okAgent(k);
+      writeRungWatch(k.root, { checked: {}, proposed: { [FAST_ID]: [FAST_URL] }, fast: { [FAST_ID]: D } });
+      const stopped = { date: D, script: [], proposals: [{ finding_id: FAST_ID, kind: "proof_accepted", to: "checked", date: null, url: FAST_URL, note: "A merged pull request names this finding's paper." }], flagged: [], reports: null, rungs: null, intake: null, links: null };
+      fs.mkdirSync(path.join(k.root, "logs"), { recursive: true });
+      fs.writeFileSync(path.join(k.root, "logs", `${D}.recheck.json`), `${JSON.stringify(stopped)}\n`);
+      vi.mocked(recheckFindings).mockImplementation(async () => {
+        // At this call the earlier run's memory is already gone.
+        expect(remembered(k)).toEqual([]);
+        expect(stamped(k)).toBeNull();
+        return { script: [], proposals: [], listed: 0, findings_checked: 0, not_reached: [], checked: {}, fast: null };
+      });
+      expect(await run(k, ["--trigger", "schedule"])).toBe(0);
+      expect(vi.mocked(forgetProposed).mock.calls.map((c) => c[1].length)).toContain(1);
+    } finally {
+      vi.mocked(recheckFindings).mockImplementation(real.recheckFindings);
+    }
+  }, TIMEOUT * 2);
+
+  it("D55f the morning's re-check log carries the fast routes' account (rungs.fast), whole when they ran and null when they did not", async () => {
+    const real = await vi.importActual<typeof import("../scripts/recheck")>("../scripts/recheck");
+    const logOf = (h: Harness) => JSON.parse(fs.readFileSync(path.join(h.root, "logs", `${D}.recheck.json`), "utf8")) as { rungs: { listed: number; fast?: unknown } | null };
+    try {
+      const summary = { read: [FAST_ID], not_reached: ["bio-2026-0002", "chem-2026-0019"], proposals: 1, requests: { mathlib_prs: 2, openalex: 1, curator: 0 } };
+      const h = harness();
+      okAgent(h);
+      fastWatchStandIn(summary);
+      expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+      expect(logOf(h).rungs).toEqual({ listed: 1, findings_checked: 1, not_reached: [], fast: summary });
+      expect(readRecheckLog(h.root, D)!.rungs!.fast).toEqual(summary);
+      drop(h);
+
+      // The fast routes did not run (fast_route_max 0 or no time): the log is as valid with a null.
+      const g = harness();
+      okAgent(g);
+      fastWatchStandIn(null);
+      expect(await run(g, ["--trigger", "schedule"])).toBe(0);
+      expect(logOf(g).rungs).toEqual({ listed: 1, findings_checked: 1, not_reached: [], fast: null });
+      expect(readRecheckLog(g.root, D)!.rungs!.fast).toBeNull();
+      expect(statusOn(g)!.runs[0]!.recheck).not.toBeNull();
+    } finally {
+      vi.mocked(recheckFindings).mockImplementation(real.recheckFindings);
+    }
+  }, TIMEOUT * 2);
+
   it("D56 a report intake that throws is noted as unavailable and the data-only edition carries no reports", async () => {
     const h = harness();
     okAgent(h);
@@ -3117,7 +3285,7 @@ describe("daily.ts: a run that is stopped (M1-02, M1-05)", () => {
 
 // ── The OpenAlex key ─────────────────────────────────────────────────────────────────────────────────
 
-describe("daily.ts: the OpenAlex key reaches the metrics and nothing else (M1-03)", () => {
+describe("daily.ts: the OpenAlex key reaches the metrics and the rung watch's rerun read, and nothing else (M1-03)", () => {
   const KEY = "oa-key-SENTINEL-0123456789abcdef";
 
   it("K1 metricsKey: a given reader decides, a fixture run has no key and never reads the keychain, any other run reads it", () => {
@@ -3150,14 +3318,41 @@ describe("daily.ts: the OpenAlex key reaches the metrics and nothing else (M1-03
     expect(h.remoteLog().length).toBeGreaterThan(0);
   }, TIMEOUT);
 
-  it("K3 a fixture run with no reader gives runMetrics no key and reads no keychain", async () => {
+  it("K3 a fixture run with no reader gives runMetrics and the rung watch no key and reads no keychain", async () => {
     const h = harness();
     okAgent(h);
     expect(await run(h, ["--trigger", "schedule"])).toBe(0);
     expect(vi.mocked(runMetrics).mock.calls).toHaveLength(1);
     expect(vi.mocked(runMetrics).mock.calls[0]![0].apiKey).toBeNull();
+    expect(vi.mocked(recheckFindings).mock.calls[0]![0].openalexKey).toBeNull();
     expect(vi.mocked(readOpenAlexKey)).not.toHaveBeenCalled();
   }, TIMEOUT);
+
+  it("K4 the key is read once and the rung watch's rerun read gets it; the key is in no log, file or record; a reader that throws is a keyless morning", async () => {
+    const h = harness();
+    okAgent(h);
+    let reads = 0;
+    // The re-check runs keyless here (the fixture feeds answer no keyed request): the case is what main() hands over.
+    const real = await vi.importActual<typeof import("../scripts/recheck")>("../scripts/recheck");
+    vi.mocked(recheckFindings).mockImplementationOnce((o) => real.recheckFindings({ ...o, openalexKey: null }));
+    expect(await run(h, ["--trigger", "schedule"], { readOpenAlexKey: () => { reads += 1; return KEY; } })).toBe(0);
+    expect(reads).toBe(1);
+    expect(vi.mocked(recheckFindings).mock.calls[0]![0].openalexKey).toBe(KEY);
+    expect(vi.mocked(runMetrics).mock.calls[0]![0].apiKey).toBe(KEY);
+    expect(holding(h, KEY)).toEqual([]);
+    expect(JSON.stringify([logSpy!.mock.calls, errSpy!.mock.calls])).not.toContain(KEY);
+    expect(JSON.stringify(statusOn(h))).not.toContain(KEY);
+    drop(h);
+
+    // A reader that throws: no key for either, the morning goes on and publishes.
+    const g = harness();
+    okAgent(g);
+    expect(await run(g, ["--trigger", "schedule"], { readOpenAlexKey: () => { throw new Error("keychain unreadable"); } })).toBe(0);
+    expect(vi.mocked(runMetrics).mock.calls.at(-1)![0].apiKey).toBeNull();
+    expect(vi.mocked(recheckFindings).mock.calls.at(-1)![0].openalexKey).toBeNull();
+    expect(dailyLog(g)).toContain("keychain unreadable");
+    expect(statusOn(g)!.runs[0]!.outcome).toBe("published_full");
+  }, TIMEOUT * 2);
 });
 
 // ── An unusable logs/ ────────────────────────────────────────────────────────────────────────────────
@@ -3880,6 +4075,27 @@ describe("daily.ts: a Saturday and its weekly issue (SPEC §8.2 stage 9a)", () =
     expect(g.remoteLog()).toEqual([]);
   }, TIMEOUT);
 
+  it("D107a --simulate-issue-failure on a date that is not a Saturday is refused with exit 2 and the date, before the log, the lock and any stage (SPEC §8.2)", async () => {
+    const h = sat();
+    satAgent(h);
+    for (const argv of [["--dry-run", "--trigger", "schedule", "--simulate-issue-failure", "--date", D], ["--dry-run", "--no-deadline", "--simulate-issue-failure", "--date", "2026-10-14"]]) {
+      errSpy!.mockClear();
+      expect(await run(h, argv), argv.join(" ")).toBe(2);
+      const err = errSpy!.mock.calls.map((c: unknown[]) => String(c[0])).join("\n");
+      expect(err).toContain(`--simulate-issue-failure needs a Saturday date; ${argv.at(-1)} is not one.`);
+      expect(fs.existsSync(path.join(h.root, "logs", `${argv.at(-1)}.daily.log`))).toBe(false);
+      expect(fs.existsSync(path.join(h.root, "logs", ".lock"))).toBe(false);
+      expect(runsJsonl(h)).toEqual([]);
+      expect(vi.mocked(runIssueStage)).not.toHaveBeenCalled();
+      for (const fn of [collect, runMetrics, runAgent]) expect(vi.mocked(fn)).not.toHaveBeenCalled();
+    }
+    // Without --dry-run the older refusal is the one printed, whatever the date.
+    errSpy!.mockClear();
+    expect(await run(h, ["--simulate-issue-failure", "--date", D])).toBe(2);
+    expect(errSpy!.mock.calls.map((c: unknown[]) => String(c[0])).join("\n")).toContain("--simulate-issue-failure needs --dry-run.");
+    // The Saturday case is D107's.
+  }, TIMEOUT);
+
   it("D108 --clock-from needs --dry-run and a time like 03:22; with both the run reads that time on its clock, and the lock keeps the real one", async () => {
     const h = sat({ start: "14:05" });
     satAgent(h);
@@ -3953,6 +4169,110 @@ describe("daily.ts: a Saturday and its weekly issue (SPEC §8.2 stage 9a)", () =
     expect(rf).toEqual([true, false]);
     expect(dayFile(h)).toMatchObject({ format: "day", edition: "full", late: false });
     expectContentOnly(h);
+  }, TIMEOUT);
+
+  it("D109a an issue_due rerun whose start record is rejected (E_PUSH) is failed with the code and a needs-review bundle, not a published_full with no code", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    const inputs = stage(issueOk());
+    expect(await run(h, ["--trigger", "schedule", "--no-issue"])).toBe(0);
+    expect(subjects(h)).toHaveLength(4);
+    h.clock.set(h.clock() + 2 * MIN);
+    h.pushes("reject");
+    expect(await run(h, ["--trigger", "manual"])).toBe(1);
+    // The stage never ran: no issue record, no call, nothing past the refused start record.
+    expect(inputs).toEqual([]);
+    expect(subjects(h)).toHaveLength(4);
+    const last = runsJsonl(h).at(-1)!;
+    expect(last).toMatchObject({ outcome: "failed", error_code: "E_PUSH" });
+    expect(satLog(h)).toContain("Run ended: failed.");
+    expect(satSummary(h).split("\n")[0]).toBe(`**Unveiling Tracker ${S} · failed** (E_PUSH)`);
+    expect(fs.existsSync(path.join(h.root, "needs-review", S, `${S}.daily.log`))).toBe(true);
+  }, TIMEOUT);
+
+  it("D109b an issue_due rerun that throws before stage 9a (E_INTERNAL) is failed with the code and a bundle, while one whose issue stage fails (E_AUTH) stays published_full with E_ISSUE", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    stage(issueOk());
+    expect(await run(h, ["--trigger", "schedule", "--no-issue"])).toBe(0);
+    h.clock.set(h.clock() + 2 * MIN);
+    // The rerun's re-check runs after the preflight's own reads and before stage 9a: the next read of the stored issue after it throws once.
+    const real = await vi.importActual<typeof import("@/lib/stored-records")>("@/lib/stored-records");
+    const recheck = vi.mocked(recheckFindings).getMockImplementation()!;
+    let armed = false;
+    vi.mocked(recheckFindings).mockImplementationOnce(async (...args) => {
+      armed = true;
+      return recheck(...args);
+    });
+    vi.mocked(readIssue).mockImplementation((...args) => {
+      if (armed) {
+        armed = false;
+        throw new Error("stored issue unreadable");
+      }
+      return real.readIssue(...args);
+    });
+    expect(await run(h, ["--trigger", "manual"])).toBe(1);
+    expect(satLog(h)).toContain("stored issue unreadable");
+    expect(runsJsonl(h).at(-1)).toMatchObject({ outcome: "failed", error_code: "E_INTERNAL" });
+    expect(lastRun(h)).toMatchObject({ outcome: "failed", error_code: "E_INTERNAL", issue: null });
+    expect(fs.existsSync(path.join(h.root, "needs-review", S, `${S}.daily.log`))).toBe(true);
+    drop(h);
+
+    // An issue that fails inside the stage carries the failure itself: the day file stands, the run keeps exit 0 and E_ISSUE (§8.2 "Reruns").
+    vi.mocked(readIssue).mockReset();
+    const g = sat();
+    satAgent(g);
+    standInPublishIssue(g);
+    stage(issueOk());
+    expect(await run(g, ["--trigger", "schedule", "--no-issue"])).toBe(0);
+    g.clock.set(g.clock() + 2 * MIN);
+    g.token(null);
+    expect(await run(g, ["--trigger", "manual"])).toBe(0);
+    expect(lastRun(g)).toMatchObject({ outcome: "published_full", error_code: "E_ISSUE" });
+    expect(lastRun(g).issue).toMatchObject({ outcome: "failed", attempted: false });
+  }, TIMEOUT * 2);
+
+  it("D109c an issue_due rerun's re-check writes no state and takes none back: the memory the morning left is byte for byte what it was", async () => {
+    const real = await vi.importActual<typeof import("../scripts/recheck")>("../scripts/recheck");
+    try {
+      const h = sat();
+      satAgent(h);
+      standInPublishIssue(h);
+      stage(issueOk());
+      fastWatchStandIn();
+      expect(await run(h, ["--trigger", "schedule", "--no-issue"])).toBe(0);
+      expect(remembered(h)).toEqual([FAST_URL]);
+      const kept = fs.readFileSync(watchFile(h), "utf8");
+      vi.mocked(forgetProposed).mockClear();
+      h.clock.set(h.clock() + 2 * MIN);
+      // The rerun reuses the stored metrics, and the key is read all the same: the rerun read draws on it.
+      expect(await run(h, ["--trigger", "manual"], { readOpenAlexKey: () => "oa-key-D109C-SENTINEL" })).toBe(0);
+      expect(vi.mocked(recheckFindings).mock.calls.map((c) => c[0].writeState)).toEqual([true, false]);
+      expect(vi.mocked(recheckFindings).mock.calls.map((c) => c[0].openalexKey)).toEqual([null, "oa-key-D109C-SENTINEL"]);
+      expect(fs.readFileSync(watchFile(h), "utf8")).toBe(kept);
+      expect(vi.mocked(forgetProposed)).not.toHaveBeenCalled();
+    } finally {
+      vi.mocked(recheckFindings).mockImplementation(real.recheckFindings);
+    }
+  }, TIMEOUT);
+
+  it("D109d an issue_due rerun keeps the morning's feeds-stale note: its records collected nothing, so the note reads the stored status file's feed rows", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    stage(issueOk());
+    expect(await run(h, ["--trigger", "schedule", "--no-issue"])).toBe(0);
+    const stale = (text: string) => text.match(/feeds stale: (.+?)(?: · |\. https?:|\n|$)/)?.[1];
+    const morning = stale(satSummary(h));
+    expect(morning).toMatch(/^arxiv-math, /);
+    h.clock.set(h.clock() + 2 * MIN);
+    expect(await run(h, ["--trigger", "manual"])).toBe(0);
+    const r = lastRun(h);
+    expect(r.feeds).toEqual([]);
+    expect(statuses(r).collect).toBe("skipped");
+    expect(stale(satSummary(h))).toBe(morning);
   }, TIMEOUT);
 
   it("D110 --force on a Saturday replaces the day file and then writes the issue again: publishIssue is told to replace, the issue stage runs after the new day file", async () => {

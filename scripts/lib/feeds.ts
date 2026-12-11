@@ -1866,10 +1866,11 @@ const MATHLIB_PR_URL = new RegExp(`^https://github\\.com/${MATHLIB_REPO.replace(
 
 /**
  * The first merged pull request of a search answer: an item whose `state` is `closed`, whose `pull_request.merged_at` is a timestamp and whose `html_url` is a pull
- * request of the repository (anything else in the answer is never read). `total` is `total_count` (0 when the answer has none), `items` the length of the list. An answer with
- * no `items` list is a `schema` failure; a list with no such item gives `first: null`.
+ * request of the repository (anything else in the answer is never read). `total` is `total_count` (0 when the answer has none), `items` the length of the list and `incomplete` GitHub's
+ * `incomplete_results` (true: the search timed out and the list may lack what exists; only a literal true counts). An answer with no `items` list is a `schema` failure; a list with no such
+ * item gives `first: null`.
  */
-export function parseMathlibPrs(body: Buffer): { total: number; items: number; first: MathlibPr | null } {
+export function parseMathlibPrs(body: Buffer): { total: number; items: number; first: MathlibPr | null; incomplete: boolean } {
   const root = jsonObject(body, "mathlib-prs");
   if (!Array.isArray(root.items)) throw new FeedParseError("schema", "mathlib-prs: the answer has no items list");
   let first: MathlibPr | null = null;
@@ -1882,7 +1883,7 @@ export function parseMathlibPrs(body: Buffer): { total: number; items: number; f
     break;
   }
   const total = typeof root.total_count === "number" && Number.isSafeInteger(root.total_count) && root.total_count >= 0 ? root.total_count : 0;
-  return { total, items: root.items.length, first };
+  return { total, items: root.items.length, first, incomplete: root.incomplete_results === true };
 }
 
 /** What a search or file read of mathlib gives. */
@@ -1935,8 +1936,16 @@ export async function readMathlibPrs(entry: FeedEntry, ctx: FeedCtx, spend: Spen
       continue;
     }
     try {
-      found.set(id, parseMathlibPrs(r.body).first);
+      const parsed = parseMathlibPrs(r.body);
       t.keep(r, r.body);
+      // GitHub answers HTTP 200 with `incomplete_results: true` when its search timed out, and the list may then lack a pull request that exists: with no merged item in it, that is no answer
+      // of none (the id is left out of `found`, so its finding keeps its turn); a merged item in it is a hit all the same.
+      if (parsed.incomplete && parsed.first === null) {
+        ctx.log(`${entry.id}: GitHub's answer for ${JSON.stringify(id.slice(0, 40))} is incomplete (its search timed out), so the id is not answered`);
+        error = "schema";
+        continue;
+      }
+      found.set(id, parsed.first);
     } catch (e) {
       ctx.log(`${entry.id}: ${url} did not parse: ${(e as Error).message.slice(0, 300)}`);
       error = parseClass(e);

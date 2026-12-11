@@ -12,6 +12,7 @@ import type { LoadedConfig } from "../../lib/config";
 import { pool } from "../../lib/feeds/http";
 import { byCodeUnit, compareFindingIds } from "../../lib/ids";
 import { filedAs, hasAiRole, isBigClaimWaiting, isOpen } from "../../lib/items";
+import { primaryTest } from "../../lib/primary";
 import {
   FAST_PROPOSAL_NOTES, FAST_READS, FAST_ROUTE_ROUTE, checkerEntryFor, fastRouteFindings, isCountedRung, routeOf,
   type FastCandidate, type FastRead,
@@ -154,9 +155,15 @@ interface Outcome {
 
 // ── The plan for each finding ────────────────────────────────────────────────────────────────────
 
-function planFor(f: Finding, o: FastWatchOptions, hasMathlibFeed: boolean, held: FastCandidate["held"]): Plan {
+/**
+ * What one finding is read for. `mathlibFields` is the `mathlib-prs` feed's own `fields` list, null when the registry has no such feed: the search names an arXiv id or a DOI, so it is made
+ * only for a finding of a field the feed covers (a mathlib pull request naming a biology paper does not exist, and the feed's 6 requests are for the findings that can have one); a finding
+ * that cites a `.lean` file under the repository is read for the file in any field.
+ */
+function planFor(f: Finding, o: FastWatchOptions, mathlibFields: readonly string[] | null, held: FastCandidate["held"]): Plan {
   const checkers = o.config.checkers.checkers;
   const mathlibId = (() => {
+    if (mathlibFields === null || !mathlibFields.includes(f.field)) return null;
     const arxiv = firstArxivId(f);
     if (arxiv !== null && isSearchableId(arxiv)) return arxiv;
     return ownDoisOf(f).find((d) => isSearchableId(d)) ?? null;
@@ -178,7 +185,7 @@ function planFor(f: Finding, o: FastWatchOptions, hasMathlibFeed: boolean, held:
     return doi !== null && !/[,|]/.test(doi) ? doi : null;
   })();
   const reads: FastRead[] = [];
-  if (hasMathlibFeed && (mathlibId !== null || paths.length > 0)) reads.push("machine_proof");
+  if (mathlibFields !== null && (mathlibId !== null || paths.length > 0)) reads.push("machine_proof");
   if (curator !== null) reads.push("curator");
   if (o.openalex !== null && rerunDoi !== null) reads.push("rerun");
   // A finding already Checked is read only for a route it does not hold (§5.8): a curator's page for one that already stands on a curator's record would give a proposal that is no second route.
@@ -261,7 +268,7 @@ async function run(o: FastWatchOptions, counts: FastWatchResult["requests"]): Pr
   for (const f of o.findings) {
     if (f.rung !== "claimed" && f.rung !== "preprint" && f.rung !== "checked") continue;
     const held = heldRoutes(f, o);
-    const plan = planFor(f, o, mathlibFeed !== undefined, held);
+    const plan = planFor(f, o, mathlibFeed?.fields ?? null, held);
     plans.set(f.id, plan);
     candidates.push({
       id: f.id, rung: f.rung, first_published: f.first_published, big_if_holds: isBigClaimWaiting(f), ai: hasAiRole(filedAs(f, corrections, date)),
@@ -398,7 +405,9 @@ async function run(o: FastWatchOptions, counts: FastWatchResult["requests"]): Pr
         const cited = typeof w.doi === "string" ? normalizeDoi(w.doi) : null;
         if (cited !== null && own.has(cited)) continue;
         const landing = isObj(w.primary_location) && typeof w.primary_location.landing_page_url === "string" ? w.primary_location.landing_page_url : null;
-        const url = cited !== null ? doiUrl(cited) : landing;
+        // A citing work's DOI is a pattern-checked identifier, so its resolver address is safe to give. Its landing page is a free address that whoever published the work chose, and the filing pass is
+        // told to fetch and cite a proposal's `url`: it is proposed only when it passes the URL test of §4.11 (a primary host), else the next citing work is looked at.
+        const url = cited !== null ? doiUrl(cited) : landing !== null && primaryTest(landing, config).refusal === null ? landing : null;
         if (url === null || !requestable(url)) continue;
         hit(p, { kind: "rerun_candidate", url, date: typeof w.publication_date === "string" && isValidDate(w.publication_date) ? w.publication_date : null });
         break;

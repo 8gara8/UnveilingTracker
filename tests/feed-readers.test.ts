@@ -2467,7 +2467,7 @@ describe("parseMathlibPrs()", () => {
   const body = (items: unknown[], total = items.length) => Buffer.from(JSON.stringify({ total_count: total, items }));
 
   it("takes the first closed, merged pull request of the repository, with its merge day in Taipei time", () => {
-    expect(parseMathlibPrs(body([item()]))).toEqual({ total: 1, items: 1, first: { url: PR, merged: "2026-10-20" } });
+    expect(parseMathlibPrs(body([item()]))).toEqual({ total: 1, items: 1, first: { url: PR, merged: "2026-10-20" }, incomplete: false });
     // 2026-10-20 17:00 UTC is already 2026-10-21 in Taipei
     expect(parseMathlibPrs(body([item({ pull_request: { merged_at: "2026-10-20T17:00:00Z" } })])).first).toEqual({ url: PR, merged: "2026-10-21" });
   });
@@ -2494,9 +2494,17 @@ describe("parseMathlibPrs()", () => {
   });
 
   it("gives none for a list with no such item, and the count of results when the answer has one", () => {
-    expect(parseMathlibPrs(body([]))).toEqual({ total: 0, items: 0, first: null });
-    expect(parseMathlibPrs(body([item({ state: "open" })], 7))).toEqual({ total: 7, items: 1, first: null });
+    expect(parseMathlibPrs(body([]))).toEqual({ total: 0, items: 0, first: null, incomplete: false });
+    expect(parseMathlibPrs(body([item({ state: "open" })], 7))).toEqual({ total: 7, items: 1, first: null, incomplete: false });
     expect(parseMathlibPrs(Buffer.from(JSON.stringify({ items: [] }))).total).toBe(0);
+  });
+
+  it("reports GitHub's `incomplete_results` when it is a literal true, and no other value", () => {
+    const withFlag = (v: unknown) => Buffer.from(JSON.stringify({ total_count: 0, incomplete_results: v, items: [] }));
+    expect(parseMathlibPrs(withFlag(true)).incomplete).toBe(true);
+    for (const v of [false, "true", 1, null]) expect(parseMathlibPrs(withFlag(v)).incomplete, String(v)).toBe(false);
+    expect(parseMathlibPrs(Buffer.from(JSON.stringify({ items: [] }))).incomplete).toBe(false);
+    expect(parseMathlibPrs(Buffer.from(JSON.stringify({ incomplete_results: true, items: [item()] }))).first).toEqual({ url: PR, merged: "2026-10-20" });
   });
 
   it("fails as `schema` for an answer with no items list and as `parse` for one that is not a JSON object", () => {
@@ -2551,6 +2559,20 @@ describe("readMathlibPrs() and readMathlibFiles()", () => {
     expect(r.ok).toBe(false);
     expect(r.data!.limited).toBe(false);
     expect([...r.data!.found.entries()]).toEqual([["2601.99001", null], ["2601.99002", null], ["2601.99003", null]]);
+    expect(f.calls).toHaveLength(3);
+  });
+
+  it("leaves an id out of the answers when GitHub's search timed out (incomplete_results true, no merged item), with one log line; a merged item in such an answer is a hit", async () => {
+    const incomplete = JSON.stringify({ total_count: 0, incomplete_results: true, items: [] });
+    const partial = JSON.stringify({ total_count: 1, incomplete_results: true, items: [{ state: "closed", html_url: PR, pull_request: { merged_at: "2026-10-20T03:15:00Z" } }] });
+    const f = fakeFetch((url) => answer(searchOf(url).includes('"2601.99001"') ? incomplete : searchOf(url).includes('"2601.99002"') ? partial : none, json));
+    const lines: string[] = [];
+    const r = await readMathlibPrs(entry(), ctxFor({ fetch: f.fetch, log: (l: string) => lines.push(l) }), spendOf(entry()), ["2601.99001", "2601.99002", "2601.99003"]);
+    expect(r.ok).toBe(false);
+    expect(r.error).toBe("schema");
+    expect(r.data!.limited).toBe(false);
+    expect([...r.data!.found.entries()]).toEqual([["2601.99002", { url: PR, merged: "2026-10-20" }], ["2601.99003", null]]);
+    expect(lines.filter((l) => l.includes("is incomplete"))).toHaveLength(1);
     expect(f.calls).toHaveLength(3);
   });
 

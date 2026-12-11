@@ -4651,7 +4651,8 @@ is:merged "<id>"&per_page=5` (`mathlibSearchUrl()`), and for a file `GET
 https://api.github.com/repos/leanprover-community/mathlib4/contents/<path>?ref=master` (`mathlibContentsUrl()`), each with `Accept:
 application/vnd.github+json` and no credentials. The reader takes the first of the at most 5 items that is `closed`, has a `pull_request.merged_at`
 timestamp and an `html_url` that is a pull request of that repository, and keeps that address and the merge day in Taipei time; it reads no other
-field. A request is serial, the feed's budget counts every request and retry of the morning, and an answer of HTTP 403 or 429 ends every
+field but `total_count` and `incomplete_results`: a search answer that says `incomplete_results` true (GitHub's search timed out) and holds no such item
+is no answer for its id (§5.8, `machine_proof`). A request is serial, the feed's budget counts every request and retry of the morning, and an answer of HTTP 403 or 429 ends every
 GitHub read of the morning. `sources:check` asks the fixed query `repo:leanprover-community/mathlib4 is:pr is:merged` with `per_page=1` and keeps the
 answer as `cache/check/feeds/mathlib-prs.json`.
 
@@ -4917,7 +4918,7 @@ null, and the artefacts hold `released`, so the agent sees what each finding sta
 check), `open_claims` (below), `rung_proposals` (§5.8: `finding_id`, `kind` (one of the ten of `PROPOSAL_KINDS`, in the
 order the rung watch sorts them: `retraction`, `expression_of_concern`, `journal_version`, `proof_accepted`,
 `curator_record`, `rerun_candidate`, `correction`, `trial_change`, `source_missing` or `source_changed`), `to` (the rung
-the record would give, or null), `date` (or null), `url` (or null) and `note`, a fixed template of at most 300 characters
+the record would give, or null), `date` (or null), `url` (or null, at most 2,000 characters) and `note`, a fixed template of at most 300 characters
 that says what was found and why the script left it to the agent, never text from the record; the three kinds the fast
 routes add (§5.8) have these notes: `proof_accepted`, "A merged mathlib pull request names this finding's paper. Check that
 it proves the stated result before any rung change."; `curator_record`, "A curator's page this finding cites has changed.
@@ -5972,9 +5973,9 @@ RUNG_EVIDENCE then checks against the cited source (§4.12). The journal-version
 | Route | What the watch reads (script) | Proposal kind | What the filing pass does |
 |---|---|---|---|
 | `peer_review` | The journal-version check above | Script change, as above | Unchanged |
-| `machine_proof` | The merged pull requests of `leanprover-community/mathlib4` that name the finding's arXiv id or DOI, and the `artefacts.lean` files the finding cites under that repository, on `master` (the feed `mathlib-prs`, §4.13) | `proof_accepted` (`url` the pull request or the file) | Opens it, and records `machine_proof` only when the proof states the finding's result |
+| `machine_proof` | The merged pull requests of `leanprover-community/mathlib4` that name the arXiv id or DOI of a finding of a field the feed covers (its `fields`, mathematics), and the `artefacts.lean` files a finding of any field cites under that repository, on `master` (the feed `mathlib-prs`, §4.13) | `proof_accepted` (`url` the pull request or the file) | Opens it, and records `machine_proof` only when the proof states the finding's result |
 | `curator` | A cited source with a `curator` entry in `checkers.json` (§4.11), read again and compared with the archive index's `sha256` for that URL | `curator_record` (`url` the page) | Reads the page and records `curator` only when the curator lists the result as solved, verified or recorded |
-| `rerun` | For an Open finding (`isOpen()`) with a DOI or an arXiv id (as `10.48550/arxiv.<id>`): the works OpenAlex lists as citing it since its `first_published`, whose title or abstract names a reproduction or replication | `rerun_candidate` (`url` the citing work) | Reads it and records `rerun` only when another team reports rerunning the result with the released code, data or weights |
+| `rerun` | For an Open finding (`isOpen()`) with a DOI or an arXiv id (as `10.48550/arxiv.<id>`): the works OpenAlex lists as citing it since its `first_published`, whose title or abstract names a reproduction or replication | `rerun_candidate` (`url` the citing work: its DOI's address, else its landing page when that passes the URL test of §4.11) | Reads it and records `rerun` only when another team reports rerunning the result with the released code, data or weights |
 | `experts` | Nothing: no platform on `config/post-hosts.json` offers a search without signing in, and the run never signs in (§0.2) | None | Searches for named researchers' posts about each `open_claims` finding, `big_if_holds` first, and records `experts` on two outside posts from different affiliations, each snapshotted (SOURCE_SEEN) |
 | `two_routes` | Nothing new: a proposal above on a finding already Checked is its second route | As above | Records `two_routes` when a second Checked route from another party holds |
 
@@ -6013,8 +6014,13 @@ record is not read for a curator, nor one Checked on a rerun for a rerun. A find
 a morning (`FAST_PROPOSALS_MAX`, in the order the findings were chosen), and none for an address already in the finding's
 `proposed`.
 
-- **`machine_proof`** (kind `proof_accepted`). A finding has this read when it has an arXiv id or a DOI
-  that can stand inside the quotes of a search, or a `.lean` file under `leanprover-community/mathlib4`.
+- **`machine_proof`** (kind `proof_accepted`). A finding has this read when it is of a field the `mathlib-prs`
+  feed lists in its `fields` (`config/sources.yaml`: mathematics) and has an arXiv id or a DOI that can stand
+  inside the quotes of a search, or when it cites a `.lean` file under `leanprover-community/mathlib4`, in
+  any field. A finding of another field with no such file has no `machine_proof` read, makes no search
+  and takes no place in the morning's cap, since a mathlib pull request that names a biology paper does not
+  exist and the feed's 6 requests are for the findings that can have one; a finding of another field that
+  cites such a file is read for the file alone.
   The files come first: for each of at most 2 paths of the finding's `artefacts.lean` that sit under
   the repository (`mathlibFilePath()`: a `.lean` path in an address
   `github.com/<repo>/blob/<ref>/<path>` or `raw.githubusercontent.com/<repo>/<ref>/<path>`, with
@@ -6025,8 +6031,11 @@ a morning (`FAST_PROPOSALS_MAX`, in the order the findings were chosen), and non
   first own DOI; the first merged pull request of the answer is the proposal, its `date` the Taipei day
   it was merged. For a file, a 404 is an answer of none and any other 4xx that is no limit is not an
   answer. For a search, an empty answer, an answer with open pull requests only and a 4xx that is no
-  limit (GitHub refusing the query) are an answer of none. The requests are the `mathlib-prs` feed's
-  (§4.13).
+  limit (GitHub refusing the query) are an answer of none. An answer that says `incomplete_results` true
+  (HTTP 200: GitHub's search timed out) and holds no merged pull request is no answer, since the list may
+  lack a pull request that exists: the finding is not stamped read, is in `not_reached` and keeps its turn
+  (`parseMathlibPrs()` reports the flag; a merged pull request in such an answer is a proposal as usual).
+  The requests are the `mathlib-prs` feed's (§4.13).
 - **`curator`** (kind `curator_record`). A finding has this read when one of its cited sources has an
   entry in `checkers.json` with route `curator` and `checked` among its rungs, is not blocked or local,
   and has a stored `sha256` in the archive index that is the hash of the page and not of an abstract
@@ -6044,7 +6053,9 @@ a morning (`FAST_PROPOSALS_MAX`, in the order the findings were chosen), and non
   `works?filter=cites:<W id>,from_publication_date:<first_published>,title_and_abstract.search:replicat*|reproduc*|rerun&select=id,doi,title,publication_date,primary_location&per-page=5`
   (`citingWorksUrl()`, the words `RERUN_WORDS`). The first work of the answer that is not the
   finding's own DOI and has an https address (`https://doi.org/<doi>` when it has a DOI, else its landing
-  page) is the proposal, its `date` the work's `publication_date` when that is a date, else null. At
+  page, which is a free address whoever published the work chose, so it counts only when `primaryTest()`
+  (§4.11) passes it for some source kind: a work whose only address is a blog or an unlisted host is
+  passed over for the next) is the proposal, its `date` the work's `publication_date` when that is a date, else null. At
   most 10 requests a morning (`FAST_OPENALEX_REQUESTS`, `scripts/lib/feeds.ts`), each carrying the run's
   key when it has one, and a search filter costs 10 credits (`requestCredits()`, §5.1); an answer
   that says the budget is spent (HTTP 402 or 429) ends the OpenAlex reads of the morning. A 4xx other
@@ -6102,8 +6113,9 @@ asked, so a morning with no rerun read makes none. The result's `fast` and the l
 reach, `proposals` the number made, and `requests` the requests made to each source (`mathlib_prs` counts
 requests and retries against the feed's budget of 6, `curator` page requests, and
 `openalex` requests asked of the client, failures included). The standalone `npm run recheck` passes
-no key and fills `rungs.fast`. The morning run (§8.2, stage 4) passes no key either, copies no `fast`
-into its log and does not call `forgetProposed()`.
+no key and fills `rungs.fast`. The morning run (§8.2, stage 4) passes the key its stage 3 read as `openalexKey` (a fixture run, which
+reads none, passes null), copies the result's `fast` into the log's `rungs.fast` (null when the fast routes did not run) and takes its
+proposals back with `forgetProposed()` (§8.2, "The re-check's memory").
 
 **To verify live (Kobol).** The GitHub search `search/issues?q=repo:leanprover-community/mathlib4 is:pr
 is:merged "<arXiv id>"&per_page=5` and the contents request for a known file answer unauthenticated
@@ -7478,7 +7490,9 @@ rerun that must end quickly.
 **`--simulate-issue-failure`** (only with `--dry-run`, else "--simulate-issue-failure needs --dry-run." and exit 2, with no
 lock, no file and no record): stage 9a runs and, after a draft that validated, ends `E_SIMULATED`, which the run records as a
 failed issue noted "Simulated issue failure (--simulate-issue-failure)." and logs as `Issue: failed (E_SIMULATED).`; the dry
-run's `error_code` is `E_ISSUE`, and nothing is published.
+run's `error_code` is `E_ISSUE`, and nothing is published. Only a Saturday has the stage, so on any other date the flag is
+refused with exit 2 and "--simulate-issue-failure needs a Saturday date; D is not one.", with no lock, no file and no record
+(a plain day would otherwise run to its end with no `E_ISSUE` to read).
 
 **`--clock-from HH:MM`** (only with `--dry-run`, else "--clock-from needs --dry-run." and exit 2; the value is two digits, a
 colon and two digits on a 24-hour clock, else "--clock-from needs a time like 03:22." and exit 2): the run's clock is the real
@@ -7494,8 +7508,12 @@ run that a past-date dry run without `--clock-from` is.
 **The argument checks** run in this order, before the lock, and each ends with exit 2 and no record: a parse error, which
 prints the one-line usage after its sentence (an unknown flag, a positional argument, a flag without its value, a `--trigger`
 other than `schedule` or `manual`, a malformed `--clock-from` value), an invalid date ("Invalid --date D"), `--simulate-zh-failure`, `--simulate-issue-failure`
-without `--dry-run`, `--clock-from` without `--dry-run`, a date other than today without `--dry-run`, `UT_FIXTURE_FEEDS` and
-`UT_CONTENT_DIR`.
+without `--dry-run`, `--simulate-issue-failure` on a date that is not a Saturday, `--clock-from` without `--dry-run`, a date other than today
+without `--dry-run`, `UT_FIXTURE_FEEDS`, `UT_CONTENT_DIR` on a real run, and, once the run's paths are known, a dry run whose content folder
+(`UT_CONTENT_DIR`) is its own copy `logs/dry-run/D`, holds it or sits inside it, which would make the copy overlap its source: exit 2 and "A dry run
+copies the content folder into <logs/dry-run/D>, and the content folder (<path>) is that folder or one that holds it or sits inside it. Copy the tree
+elsewhere first (for example cp -R <logs/dry-run/D> logs/dry-run/tree-due) and point UT_CONTENT_DIR at the copy, or unset it." (`dryRunOverlap()` in
+`publish.ts` is the test, the one the dry-run copy itself refuses on; without this check the run would end at its start record with `E_PUSH`, a code that blames GitHub).
 
 **Clock rules** (`config/run.json`, read once; every limit from the clock, never from the scheduled
 time):
@@ -7590,7 +7608,7 @@ is stored as two notes, each kept or dropped whole by that cap.
 |---|---|---|---|
 | 1 | `preflight` | Cyber's, with step 6's state `issue_due` (Reruns, below) | Cyber's codes |
 | 2 | `collect` | `collect({ date, deadline: now + 5 min })` (§8.3): `packs/D.json` and `.md`, `cache/feeds/` | Empty degraded pack; the run goes on |
-| 3 | `metrics` | `runMetrics()` (§8.4), given the OpenAlex key that the keychain holds as its `apiKey` (§5.1, §9.6; none in a fixture run, never logged or recorded; §0.4 row 399): A and B from OpenAlex (36 requests, and up to 52 more for older weeks after a backfill or missed mornings, §5.4), counters on Saturdays (`countersDue()`, §5.7), C and D from the findings; staged in `cache/staged/D/` | `status: "stale"` (last good state reused) or `missing`, with `metrics/D.json` written either way (§8.4); `E_METRICS` only for a version mismatch, which stages no file (§4.7), after which the data-only edition still goes out with the Pace missing |
+| 3 | `metrics` | `runMetrics()` (§8.4), given the OpenAlex key that the keychain holds as its `apiKey` (§5.1, §9.6; none in a fixture run, never logged or recorded; §0.4 row 399; the key is read once, before the metrics are reused or run, and stage 4's rung-watch rerun read gets the same key; a reader that throws is a keyless morning): A and B from OpenAlex (36 requests, and up to 52 more for older weeks after a backfill or missed mornings, §5.4), counters on Saturdays (`countersDue()`, §5.7), C and D from the findings; staged in `cache/staged/D/` | `status: "stale"` (last good state reused) or `missing`, with `metrics/D.json` written either way (§8.4); `E_METRICS` only for a version mismatch, which stages no file (§4.7), after which the data-only edition still goes out with the Pace missing |
 | 4 | `recheck` | `recheckFindings()` (the rung watch: its usual checks inside 3 minutes, then the fast routes inside at most 2 more, and on Saturdays the Retraction Watch match, §5.8), the safety flags and `intakeReports()` (§8.9): script rung changes, proposals, flagged records, new reports and JL's closes. Both parts are cut by `endLimit` | Notes; flags skipped |
 | 5 | `data_only` | `composeDataOnly()` and `publishDataOnly()`: a data-only day file (§4.5: no Pace sentence, `note` null, `DAY_DATA_ONLY_NOTICE`), the script's rung changes each with its route, `breaking` when a script fall qualifies (`breakingOf()`, §4.12), the reports intake; commits `data-only: D` with the metrics files the stage staged | `E_DATA_ONLY`; the run goes on to the draft |
 | 6 | `draft` | `buildContext()` (§4.15) builds the filing context (`format` `day`), its `deadline` being the end of the call's time less 5 minutes (`contextReserveMs` of `TIMEOUTS`, kept for writing the file), then the English agent (§9.4) writes a `DraftDay` (§4.5) to `drafts/D.json` | `E_AGENT`, `E_TIMEOUT`, `E_LIMIT`, `E_SANDBOX`, `E_AUTH`. `E_SANDBOX`, `E_AUTH` and `E_LIMIT` are decided first, before the draft is looked for, never from the exit code, and are never retried; a call that shows more than one stops with the first of `E_SANDBOX` (the sandbox guard stopped the call: its init event showed tools, an MCP server or a permission mode other than §9.4's), `E_AUTH` (the transcript shows a lost sign-in) and `E_LIMIT` (it shows the usage limit), in that order, so that a sandbox stop that also leaves an auth or limit marker is `E_SANDBOX`. With none of them and no draft: `E_TIMEOUT` when the call timed out or too little time was left to start it, else `E_AGENT` |
@@ -7601,6 +7619,15 @@ is stored as two notes, each kept or dropped whole by that cap.
 | 10 | `deploy` | Cyber's `waitForEdition()`: the site's `ut-edition` meta tag shows D's edition, and on a Saturday whose issue published its `ut-issue` meta shows D too (Deploy check, below). It compares the date and the edition, not `published_at`, so when a `--force` run replaces an edition with one of the same kind, the replaced edition's page already matches: the check is a note, not a gate | A note |
 | 11 | `links` | Cyber's post-publish link check on the URLs first cited today (a new Learn piece's own sources included) | A note |
 | | finish | End record, the run's summary and reply file (§8.8: a day's one line, or on a Saturday the issue as the chat edition), `pruneRunFiles()` (the run's own date stays, however old it is, §0.4 row 401), `needs-review/D/` on an `error_code` | Cyber's |
+
+**The re-check's memory (§5.8).** The rung watch remembers the fast routes' proposals when stage 4 runs, before the filing pass sees them,
+so a run that hands them to no published full edition takes them back: `finish()` calls `forgetProposed(root, proposals)` with the
+re-check's proposals when the run is not a dry run or an `issue_due` rerun (neither wrote any memory), the re-check ran, and no full
+edition was published by this run (`state.full` is null: the filing pass failed, `--data-only`, or the run was too late; a retry
+whose attempt 2 publishes the full edition keeps them). The function takes back only the addresses it finds in the remembered list, so
+the proposals of every kind are passed. A run a signal or the watchdog stopped never reaches `finish()`, so a run of a morning with no
+full edition stored (`new` or `resume`) takes back, at the start of its stage 4 and before it removes `logs/D.recheck.json`, the
+proposals that file lists. The weekly issue's context carries no proposals, so stage 9a takes none back.
 
 **Repairs and soft gates.** Each attempt has one validate loop, so its repair rounds are numbered from 1
 (`logs/D.agent-N-repair-K.jsonl`) and counted against `repair_rounds` for that attempt alone. Round 1 runs
@@ -7735,11 +7762,13 @@ or not an issue is stored); a full or partial one is `skip_published`, unless it
   file's feed rows), metrics is the normal stage and finds the committed `metrics/D.json` (reused with `NOTES.reusedMetrics(D)`, so no
   metrics call), the re-check runs with `writeState: false` (the rung watch's memory stays as the morning's own run left it, and the
   reader-report intake still runs), stages 5 to 9 are `skipped` with no note, and `late` is false. Then stage 9a, deploy (waiting for
-  `ut-issue`) and links. Its outcome is `published_full` or `published_partial` as the stored day file says, never `failed`, with exit
-  0, and `full_published_at` is untouched; its `error_code` is `E_ISSUE` only when the issue failed. After the hard stop (a start without
-  `--no-deadline` after 04:25, the clock state `after_hard_stop`) a full or partial day file with no issue is `skip_published` as on any
-  day: the issue pass could only end `skipped_late`, after two status commits and the re-check's reads, so the run does none of that; the
-  remedy is the `--no-deadline` rerun from 05:30, whose clock is `normal`.
+  `ut-issue`) and links. Its outcome is `published_full` or `published_partial` as the stored day file says, with exit 0, and
+  `full_published_at` is untouched; its `error_code` is `E_ISSUE` only when the issue failed. The one exception is a run that failed
+  before the issue stage could carry the failure: when the start record's push is refused (`E_PUSH`) or something throws before stage 9a
+  (`E_INTERNAL`) the run has a code and no issue record, so it is `failed` with that code, exit 1, and the failure bundle. After the hard
+  stop (a start without `--no-deadline` after 04:25, the clock state `after_hard_stop`) a full or partial day file with no issue is
+  `skip_published` as on any day: the issue pass could only end `skipped_late`, after two status commits and the re-check's reads, so the
+  run does none of that; the remedy is the `--no-deadline` rerun from 05:30, whose clock is `normal`.
 - `--no-issue` or `--data-only` on a Saturday with a published day file and no issue leaves nothing to do, so the state stays
   `skip_published`.
 - A Saturday whose `issues/D.json` cannot be read reads as having no issue, so it is `issue_due`; `publishIssue()` then refuses (the
@@ -7769,8 +7798,10 @@ not show this issue within N minutes.", when the site showed D's edition and onl
 `failed` stage with `deploy` all null.
 
 **Finish.** The outcome is `outcomeFor({ dryRun, skipped, full, dataOnly, issueDue })`: `issueDue` is the stored day file's edition on an
-`issue_due` run, which published no edition itself, and makes the outcome `published_full` or `published_partial`, never `failed`; a run's
-own `full` wins, and a dry run and a skip win over both. The run's `error_code` is `runErrorCode({ outcome, code, issue })`, before the
+`issue_due` run, which published no edition itself, and makes the outcome `published_full` or `published_partial`; `finish()` passes it
+null when the run has a code and no issue record (the start record refused, or a throw before stage 9a), so that run is `failed` with its
+code, while an issue that fails inside stage 9a (`E_AUTH`, `E_CLI`, `E_METRICS` at the issue stage, or its own cause) leaves it
+`published_full` with `E_ISSUE`; a run's own `full` wins, and a dry run and a skip win over both. The run's `error_code` is `runErrorCode({ outcome, code, issue })`, before the
 fallbacks: `failed`, `published_data_only` and `dry_run` carry the stage's code, else `E_ISSUE` when the issue record's outcome is `failed`;
 `published_full` and `published_partial` carry `E_ISSUE` when the issue failed and otherwise none (the filing's own code is dropped on a
 published edition); `skipped` carries none. So a published edition whose issue failed keeps `E_ISSUE` with exit 0, which also starts the
@@ -8609,7 +8640,7 @@ skipped** and **dry-run** formats are Cyber's (a dry run of a full or partial ed
 sentence as the data line and the script rung changes in place of the KEV line. `NEXT_STEP` and
 `WHAT_HAPPENED` are Cyber's texts with
 this project's times. Notes, in order, when they apply: `N findings dropped (unverified)`, `feeds stale:
-<ids>` (the first 5 ids, then `and N more`, as the partial notice does, §4.2), `Pace stale: data to <d Mon>`, `Chinese edition not ready (E_ZH)`, `links: N broken, M changed`,
+<ids>` (the first 5 ids, then `and N more`, as the partial notice does, §4.2; read from the first of the run's records that holds feed rows, and, when none does, from the stored status file's newest record that does, which `ChatSource.priorFeeds` carries, so an `issue_due` rerun, which collects nothing, keeps its morning's note), `Pace stale: data to <d Mon>`, `Chinese edition not ready (E_ZH)`, `links: N broken, M changed`,
 `site not yet showing this edition` (or, in the same place, `site not yet showing this issue`: printed on the issue edition, outside a dry run, when the newest run record that holds an `issue` record says `ok` and its `deploy.shows_issue` is not D, §8.2), `usage NN% of <window> limit`, `status not saved`, `replaced the
 HH:MM edition (--force)`, `Dependencies changed since the last npm ci`, one `seed/ledger/<file> still
 holds removed text` for each file `unremovedSeeds()` lists (§8.13), one `term first used in <finding id>
@@ -8618,6 +8649,8 @@ fails in its own name, with the term's `first_finding` as `<finding id>` (a term
 piece <id>` from its `first_learn`), since its id holds the name
 (§8.9), and one `report R-NNNN (upheld by JL) has no correction yet` for each report in `reports.json`
 as committed that JL upheld (`upheld`, `decided_by: "jl"`) and that has no `correction_id` (§8.9).
+The notes that count a run's own work (dropped findings, usage, the replaced edition) read that run's own records only, so an `issue_due` rerun, which
+files and drafts nothing, does not repeat them; `feeds stale:` is the one read from an earlier record of the day.
 
 **The day line** (`renderDayLine()`, `lib/chat.ts`): a published full or partial day file, not a Saturday with its issue out, with no
 Breaking item, is one line, its pieces joined by single spaces in this order.
@@ -8870,7 +8903,7 @@ proposals go to the context and name no route, which the agent chooses when it w
   `mathlib-prs` (6) and `openalex` (the rerun read's 10, §5.8); a curator page is one request for a finding. The stage's
   log record (`logs/D.recheck.json`) holds the usual part as `rungs` (`listed`, `findings_checked`, `not_reached`) and the
   fast part as `rungs.fast` (`read`, `not_reached`, `proposals` and `requests`: `mathlib_prs`, `openalex` and `curator`,
-  §5.8), which the standalone command fills and the morning's stage 4 does not copy (§5.8, What a caller passes); the
+  §5.8), which the standalone command and the morning's stage 4 both fill (§5.8, What a caller passes); the
   key is absent in a log written before the fast routes and null on a morning they did not run.
   - **Tests** (`tests/recheck.test.ts`): the order (the 14 days' findings, then a waiting big claim, then never checked, then least
     recently checked, ties by id); every finding, one first briefed 200 days ago and a history entry
