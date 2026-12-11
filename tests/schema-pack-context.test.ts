@@ -21,7 +21,7 @@ import {
   type StoredFinding as StoredFindingType, type WeekContext as WeekContextType,
 } from "@/lib/schema/context";
 import {
-  Candidate, Pack, PackFeed, PackFlag, RungWatchFile, TimeWindow,
+  Candidate, PROPOSED_MAX, Pack, PackFeed, PackFlag, RungWatchFile, TimeWindow,
   type Candidate as CandidateType, type Pack as PackType, type PackFeed as PackFeedType,
   type RungWatchFile as RungWatchFileType, type TimeWindow as TimeWindowType,
 } from "@/lib/schema/pack";
@@ -106,6 +106,8 @@ const pack = () => ({
 const rungWatch = () => ({
   schema_version: 1,
   checked: { "bio-2026-0001": "2026-11-20", "math-2026-0002": "2026-11-21", "phys-2026-0003": "2026-11-21" } as Record<string, string>,
+  proposed: { "math-2026-0002": ["https://github.com/leanprover-community/mathlib4/pull/1001", "https://example.org/a#0123456789ab"] } as Record<string, string[]>,
+  fast: { "bio-2026-0001": "2026-11-22", "math-2026-0002": "2026-11-23" } as Record<string, string>,
 });
 
 describe("TimeWindow", () => {
@@ -381,20 +383,33 @@ describe("Pack", () => {
 describe("RungWatchFile (SPEC §5.8)", () => {
   it("accepts a file of several findings, and an empty one", () => {
     expectValid(RungWatchFile, rungWatch());
+    expectValid(RungWatchFile, { schema_version: 1, checked: {}, proposed: {}, fast: {} });
     expectValid(RungWatchFile, { schema_version: 1, checked: {} });
   });
 
+  it("reads a file written before R3, which has `checked` alone, with `proposed` and `fast` empty", () => {
+    const old = { schema_version: 1, checked: { "bio-2026-0001": "2026-11-20" } };
+    expectValid(RungWatchFile, old);
+    expect(RungWatchFile.parse(old)).toEqual({ schema_version: 1, checked: { "bio-2026-0001": "2026-11-20" }, proposed: {}, fast: {} });
+    expect(Object.keys(RungWatchFile.parse(old))).toEqual(["schema_version", "checked", "proposed", "fast"]);
+  });
+
   it("keeps the keys in the spec's order and has the types the spec gives", () => {
-    expect(Object.keys(RungWatchFile.shape)).toEqual(["schema_version", "checked"]);
+    expect(Object.keys(RungWatchFile.shape)).toEqual(["schema_version", "checked", "proposed", "fast"]);
     const shuffled = Object.fromEntries(Object.entries(rungWatch()).reverse());
-    expect(Object.keys(RungWatchFile.parse(shuffled))).toEqual(["schema_version", "checked"]);
+    expect(Object.keys(RungWatchFile.parse(shuffled))).toEqual(["schema_version", "checked", "proposed", "fast"]);
     expectTypeOf<RungWatchFileType["checked"]>().toEqualTypeOf<Record<string, string>>();
+    expectTypeOf<RungWatchFileType["proposed"]>().toEqualTypeOf<Record<string, string[]>>();
+    expectTypeOf<RungWatchFileType["fast"]>().toEqualTypeOf<Record<string, string>>();
     expectTypeOf<RungWatchFileType["schema_version"]>().toEqualTypeOf<1>();
   });
 
-  it("needs both keys and refuses any other", () => {
+  it("needs `schema_version` and `checked`, lets `proposed` and `fast` be absent, and refuses any other key", () => {
     expectMutationFails(RungWatchFile, rungWatch(), (f) => delete f.checked, "checked");
     expectMutationFails(RungWatchFile, rungWatch(), (f) => delete f.schema_version, "schema_version");
+    expectValid(RungWatchFile, (() => { const f: any = rungWatch(); delete f.proposed; delete f.fast; return f; })());
+    expectMutationFails(RungWatchFile, rungWatch(), (f) => { f.proposed = null; }, "proposed");
+    expectMutationFails(RungWatchFile, rungWatch(), (f) => { f.fast = null; }, "fast");
     expectMutationFails(RungWatchFile, rungWatch(), (f) => { f.checked = null; }, "checked");
     expectMutationFails(RungWatchFile, rungWatch(), (f) => { f.schema_version = 2; }, "schema_version");
     expectMutationFails(RungWatchFile, rungWatch(), (f) => { f.extra = 1; }, "", "Unrecognized key");
@@ -423,6 +438,39 @@ describe("RungWatchFile (SPEC §5.8)", () => {
       { schema_version: 1, checked: { "bio-2027-0001": "2026-11-20", "bio-2026-0009": "2026-11-20" } },
       "checked.bio-2026-0009", "id order",
     );
+  });
+
+  it("lists `proposed` and `fast` in id order too, each with its own words", () => {
+    expectIssue(
+      RungWatchFile,
+      { schema_version: 1, checked: {}, proposed: { "math-2026-0002": ["https://example.org/a"], "bio-2026-0001": ["https://example.org/b"] } },
+      "proposed.bio-2026-0001", "proposed is in id order",
+    );
+    expectIssue(
+      RungWatchFile,
+      { schema_version: 1, checked: {}, fast: { "math-2026-0002": "2026-11-21", "bio-2026-0001": "2026-11-20" } },
+      "fast.bio-2026-0001", "fast is in id order",
+    );
+    expectValid(RungWatchFile, { schema_version: 1, checked: {}, proposed: { "bio-2026-0009": ["https://example.org/a"], "bio-2027-0001": ["https://example.org/a"] }, fast: { "bio-2026-0009": "2026-11-20", "hum-2026-0001": "2026-11-20" } });
+  });
+
+  it("keys `proposed` and `fast` by finding id and gives `fast` a real date", () => {
+    expectMutationFails(RungWatchFile, rungWatch(), (f) => { f.proposed["new-1"] = ["https://example.org/a"]; }, "proposed.new-1", "Invalid key");
+    expectMutationFails(RungWatchFile, rungWatch(), (f) => { f.fast["new-1"] = "2026-11-21"; }, "fast.new-1", "Invalid key");
+    expectMutationFails(RungWatchFile, rungWatch(), (f) => { f.fast["bio-2026-0001"] = "2026-11-31"; }, "fast.bio-2026-0001");
+    expectMutationFails(RungWatchFile, rungWatch(), (f) => { f.fast["bio-2026-0001"] = "2026-11-20T03:00:00+08:00"; }, "fast.bio-2026-0001");
+  });
+
+  it("holds https addresses in `proposed`, none twice for a finding and at most 50 of them", () => {
+    expectMutationFails(RungWatchFile, rungWatch(), (f) => { f.proposed["math-2026-0002"].push("http://example.org/a"); }, "proposed.math-2026-0002.2", "https");
+    expectMutationFails(RungWatchFile, rungWatch(), (f) => { f.proposed["math-2026-0002"].push("not a url"); }, "proposed.math-2026-0002.2");
+    expectMutationFails(RungWatchFile, rungWatch(), (f) => { f.proposed["math-2026-0002"].push(f.proposed["math-2026-0002"][0]); }, "proposed.math-2026-0002.2", "once");
+    // The same address under two findings is two findings' own proposals.
+    expectValid(RungWatchFile, { ...rungWatch(), proposed: { "bio-2026-0001": ["https://example.org/a"], "math-2026-0002": ["https://example.org/a"] } });
+    const fifty = Array.from({ length: PROPOSED_MAX }, (_, i) => `https://example.org/p${i}`);
+    expect(PROPOSED_MAX).toBe(50);
+    expectValid(RungWatchFile, { ...rungWatch(), proposed: { "math-2026-0002": fifty } });
+    expectMutationFails(RungWatchFile, { ...rungWatch(), proposed: { "math-2026-0002": fifty } }, (f) => { f.proposed["math-2026-0002"].push("https://example.org/more"); }, "proposed.math-2026-0002");
   });
 });
 

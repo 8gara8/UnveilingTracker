@@ -489,28 +489,62 @@ export interface RungWatchResult {
   not_reached: string[];
   /** The last-check file as this morning leaves it (written only with `writeState`). */
   checked: Record<string, string>;
+  /** What the fast routes did (§5.8, "Fast routes"); null when they did not run this morning. */
+  fast: FastWatchSummary | null;
+}
+
+/** The fast routes' part of a morning, as the run's log shows it: the findings whose reads were all sent, the ones a budget or the time did not reach, and the requests made. */
+export interface FastWatchSummary {
+  /** Ids whose reads were all sent this morning, in id order. */
+  read: string[];
+  /** Ids chosen for this morning that a budget or the time did not reach, in id order. */
+  not_reached: string[];
+  /** How many proposals the fast routes made. */
+  proposals: number;
+  /** Requests made, by what they asked of. */
+  requests: { mathlib_prs: number; openalex: number; curator: number };
 }
 
 const emptyWatch = (checked: Record<string, string>, listed = 0, notReached: string[] = []): RungWatchResult =>
-  ({ script: [], proposals: [], listed, findings_checked: 0, not_reached: notReached, checked });
+  ({ script: [], proposals: [], listed, findings_checked: 0, not_reached: notReached, checked, fast: null });
 
-/** `cache/rung-watch.json`'s `checked`; empty (every finding never checked) when the file is missing or fails its schema. */
-export function readRungWatch(root: string, log: (line: string) => void = noop): Record<string, string> {
+/** What `cache/rung-watch.json` holds (§5.8): the last complete check of each followed finding, the addresses the fast routes proposed, and the last morning a finding's fast reads were all sent. */
+export interface RungWatchState {
+  checked: Record<string, string>;
+  proposed: Record<string, string[]>;
+  fast: Record<string, string>;
+}
+
+const EMPTY_STATE = (): RungWatchState => ({ checked: {}, proposed: {}, fast: {} });
+
+/** `cache/rung-watch.json` read whole; empty (every finding never checked, no proposal remembered) when the file is missing or fails its schema. */
+export function readRungWatchState(root: string, log: (line: string) => void = noop): RungWatchState {
   const file = path.join(root, "cache", "rung-watch.json");
   let text: string;
   try {
     text = fs.readFileSync(file, "utf8");
   } catch {
-    return {};
+    return EMPTY_STATE();
   }
   try {
     const parsed = RungWatchFile.safeParse(JSON.parse(text));
-    if (parsed.success) return { ...parsed.data.checked };
+    if (parsed.success) {
+      return {
+        checked: { ...parsed.data.checked },
+        proposed: Object.fromEntries(Object.entries(parsed.data.proposed).map(([id, urls]) => [id, [...urls]])),
+        fast: { ...parsed.data.fast },
+      };
+    }
   } catch {
     // not JSON
   }
   log("rung watch: cache/rung-watch.json is not valid; every finding counts as never checked.");
-  return {};
+  return EMPTY_STATE();
+}
+
+/** `cache/rung-watch.json`'s `checked`; empty (every finding never checked) when the file is missing or fails its schema. */
+export function readRungWatch(root: string, log: (line: string) => void = noop): Record<string, string> {
+  return readRungWatchState(root, log).checked;
 }
 
 function writeFileAtomic(file: string, text: string): void {
@@ -520,10 +554,23 @@ function writeFileAtomic(file: string, text: string): void {
   fs.renameSync(tmp, file);
 }
 
-/** Writes `cache/rung-watch.json` in code-unit id order, through its schema. */
-export function writeRungWatch(root: string, checked: Readonly<Record<string, string>>): void {
-  const ids = Object.keys(checked).sort(byCodeUnit);
-  const file = { schema_version: 1 as const, checked: Object.fromEntries(ids.map((id) => [id, checked[id]!])) };
+/** True for a whole state, false for the plain `checked` map older callers pass: a state's `checked` is an object, a map's value for such an id is a date. */
+const isWatchState = (x: RungWatchState | Readonly<Record<string, string>>): x is RungWatchState => typeof (x as { checked?: unknown }).checked === "object" && (x as { checked?: unknown }).checked !== null;
+
+/**
+ * Writes `cache/rung-watch.json` in code-unit id order, through its schema. A plain map is the `checked` of a state with nothing proposed and
+ * no fast read remembered (what every caller before R3 meant); a whole state is written as it is. The caller prunes ids that are no longer
+ * stored findings (`recheckFindings()` does, so the file never keeps a retired id's list).
+ */
+export function writeRungWatch(root: string, state: RungWatchState | Readonly<Record<string, string>>): void {
+  const whole: RungWatchState = isWatchState(state) ? state : { checked: { ...state }, proposed: {}, fast: {} };
+  const ordered = <T>(m: Readonly<Record<string, T>>): Record<string, T> => Object.fromEntries(Object.keys(m).sort(byCodeUnit).map((id) => [id, m[id]!]));
+  const file = {
+    schema_version: 1 as const,
+    checked: ordered(whole.checked),
+    proposed: ordered(Object.fromEntries(Object.entries(whole.proposed).filter(([, urls]) => urls.length > 0))),
+    fast: ordered(whole.fast),
+  };
   writeFileAtomic(path.join(root, "cache", "rung-watch.json"), jsonText(file, RungWatchFile));
 }
 
@@ -727,7 +774,8 @@ export async function recheckFindings(o: RungWatchOptions): Promise<RungWatchRes
   const findings = readFindings(o.contentDir, log);
   const byId = new Map(findings.map((f) => [f.id, f]));
   const followed = findings.filter((f) => isFollowed(f.rung));
-  const checked = readRungWatch(o.root, log);
+  const watchState = readRungWatchState(o.root, log);
+  const checked = watchState.checked;
   const order = rungWatchOrder(
     findings.map((f) => ({ id: f.id, rung: f.rung, first_brief: f.briefs[0] ?? null, big_if_holds: isBigClaimWaiting(f) })),
     checked, date, config.run.budgets.rung_watch_max,
@@ -880,12 +928,15 @@ export async function recheckFindings(o: RungWatchOptions): Promise<RungWatchRes
   for (const id of complete) if (!withChange.has(id)) next[id] = date;
   const notReached = order.filter((id) => incomplete.has(id)).sort(compareFindingIds);
   if (o.writeState === true) {
-    writeRungWatch(o.root, next);
+    // `proposed` and `fast` are kept as they were, less the ids that are no longer stored findings (§5.8).
+    const stored = new Set(findings.map((f) => f.id));
+    const kept = <T>(m: Readonly<Record<string, T>>): Record<string, T> => Object.fromEntries(Object.entries(m).filter(([id]) => stored.has(id)));
+    writeRungWatch(o.root, { checked: next, proposed: kept(watchState.proposed), fast: kept(watchState.fast) });
     const seen = Object.keys(newBaseline).length > 0 || Object.keys(trialBaseline).length > 0;
     if (seen) writeFileAtomic(trialBaselinePath(o.root), jsonText({ schema_version: 1, trials: Object.fromEntries(Object.keys(newBaseline).sort(byCodeUnit).map((k) => [k, newBaseline[k]!])) }, TrialBaselineFile));
   }
   log(`rung watch: ${complete.length} of ${order.length} findings checked, ${script.length} script change${script.length === 1 ? "" : "s"}, ${valid.length} proposal${valid.length === 1 ? "" : "s"}${notReached.length > 0 ? `, ${notReached.length} not reached` : ""}.`);
-  return { script, proposals: valid, listed: order.length, findings_checked: complete.length, not_reached: notReached, checked: next };
+  return { script, proposals: valid, listed: order.length, findings_checked: complete.length, not_reached: notReached, checked: next, fast: null };
 }
 
 /**
@@ -1445,7 +1496,14 @@ export const RecheckLog = z.strictObject({
   proposals: z.array(RungProposal),
   flagged: z.array(FlaggedRecord),
   reports: z.array(Report).nullable(),
-  rungs: z.strictObject({ listed: z.int().min(0), findings_checked: z.int().min(0), not_reached: z.array(FindingId) }).nullable(),
+  rungs: z.strictObject({
+    listed: z.int().min(0), findings_checked: z.int().min(0), not_reached: z.array(FindingId),
+    // The fast routes' part (§5.8); absent or null when they did not run, and absent in a log written before R3.
+    fast: z.strictObject({
+      read: z.array(FindingId), not_reached: z.array(FindingId), proposals: z.int().min(0),
+      requests: z.strictObject({ mathlib_prs: z.int().min(0), openalex: z.int().min(0), curator: z.int().min(0) }),
+    }).nullable().optional(),
+  }).nullable(),
   intake: z.strictObject({
     ok: z.boolean(), added: z.int().min(0), decided: z.int().min(0), ignored: z.array(z.int()), duplicates: z.array(z.int()), requests: z.int().min(0),
   }).nullable(),

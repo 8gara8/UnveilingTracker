@@ -31,7 +31,7 @@ import { snapshotFile } from "../scripts/lib/snapshot";
 import { cachePaths } from "../lib/feeds/cache";
 import {
   FORM_LABELS, INTAKE_LIMITS, LOCK_HELD_LINE, NO_RESPONSE, PROPOSAL_NOTES, RUNGS_LIMITS, RecheckLog, intakeReports, intakeSince, intakeUrl, issueUrl, main, parseCrossrefRecord,
-  parseReportForm, readRecheckLog, readRungWatch, recheckFindings, recheckRecord, safetyFlags, withoutTerms, writeRecheckLog, writeRungWatch,
+  parseReportForm, readRecheckLog, readRungWatch, readRungWatchState, recheckFindings, recheckRecord, safetyFlags, withoutTerms, writeRecheckLog, writeRungWatch,
   type TermWorld,
 } from "../scripts/recheck";
 import { SAMPLE_DIR, SampleCopy, sampleConfig } from "./helpers/sample-copy";
@@ -1257,12 +1257,14 @@ describe("the rung watch: the morning's list and the state file", () => {
       seen.push(Object.keys(state).filter((id) => state[id] === date));
       expect(w.listed, date).toBe(5);
     }
-    expect(seen[0]).toEqual(["bio-2026-0143", "chem-2026-0142", "earth-2026-0141", "math-2026-0131", "math-2026-0140"]);
-    expect(seen[1]).toEqual(["hum-2026-0148", "phys-2026-0147", "soc-2026-0144", "soc-2026-0145", "soc-2026-0146"]);
-    // The four never checked, then the finding checked longest ago with the lowest id (the first morning's math-2026-0131).
-    expect(seen[2]).toEqual(["bio-2026-0149", "chem-2026-0150", "hum-2026-0152", "math-2026-0131", "math-2026-0151"]);
-    // The fourth morning: the first morning's four that are left, then the second morning's lowest id.
-    expect(seen[3]).toEqual(["bio-2026-0143", "chem-2026-0142", "earth-2026-0141", "math-2026-0140", "soc-2026-0144"]);
+    // The sample's one waiting big claim, math-2026-0151, sits in the watch's second group (SPEC §5.8): it is listed every morning ahead of
+    // the others, so four places a morning are left for them, taken never-checked first and then least recently checked, by id number.
+    // Each list is in code-unit order, as the state file writes its keys.
+    expect(seen[0]).toEqual(["chem-2026-0142", "earth-2026-0141", "math-2026-0131", "math-2026-0140", "math-2026-0151"]);
+    expect(seen[1]).toEqual(["bio-2026-0143", "math-2026-0151", "soc-2026-0144", "soc-2026-0145", "soc-2026-0146"]);
+    expect(seen[2]).toEqual(["bio-2026-0149", "chem-2026-0150", "hum-2026-0148", "math-2026-0151", "phys-2026-0147"]);
+    // The fourth morning: the one finding never checked (hum-2026-0152), then the three checked longest ago with the lowest ids.
+    expect(seen[3]).toEqual(["earth-2026-0141", "hum-2026-0152", "math-2026-0131", "math-2026-0140", "math-2026-0151"]);
   });
 
   it("covers hundreds of findings in ceil(N / 300) mornings, one briefed long ago and one with a long history among them", async () => {
@@ -1283,9 +1285,10 @@ describe("the rung watch: the morning's list and the state file", () => {
       expect(w.not_reached, date).toEqual([]);
       expect(r.lines.filter((l) => l.startsWith("run-inputs: left out")), date).toEqual([]);
     }
-    // 300 a morning, and on the third the 54 never checked come first, then the 246 checked longest ago.
+    // 300 a morning. math-2026-0151, a waiting big claim, is listed every morning (SPEC §5.8), so the second morning reaches 299 findings
+    // not yet known and the third the 55 never checked, then the 244 checked longest ago.
     expect(listed).toEqual([300, 300, 300]);
-    expect(known).toEqual([300, 600, 654]);
+    expect(known).toEqual([300, 599, 654]);
     expect([...done].sort(compareFindingIds)).toEqual([...all].sort(compareFindingIds));
     expect(Object.keys(readRungWatch(r.root))).toHaveLength(654);
   });
@@ -1362,6 +1365,87 @@ describe("the rung watch: the morning's list and the state file", () => {
     expect(Object.keys(state)).not.toContain("phys-2026-0134");
     expect(Object.keys(state)).not.toContain("bio-2026-0143");
     expect(Object.keys(state)).toHaveLength(13);
+  });
+
+  describe("the state file `cache/rung-watch.json`: `checked`, `proposed` and `fast` (§5.8)", () => {
+    const stateFile = (root: string): string => path.join(root, "cache", "rung-watch.json");
+    const writeText = (root: string, text: string): void => { fs.mkdirSync(path.join(root, "cache"), { recursive: true }); fs.writeFileSync(stateFile(root), text); };
+
+    it("reads a file written before R3, `checked` alone, as a state with nothing proposed and no fast read remembered", () => {
+      const root = tempDir("ut-recheck-");
+      writeText(root, `${JSON.stringify({ schema_version: 1, checked: { "bio-2026-0143": "2026-10-03" } })}\n`);
+      expect(readRungWatchState(root)).toEqual({ checked: { "bio-2026-0143": "2026-10-03" }, proposed: {}, fast: {} });
+      expect(readRungWatch(root)).toEqual({ "bio-2026-0143": "2026-10-03" });
+    });
+
+    it("reads a missing file, and a file that is not JSON or breaks its schema, as an empty state, and says so for the last two", () => {
+      const root = tempDir("ut-recheck-");
+      const lines: string[] = [];
+      expect(readRungWatchState(root, (l) => lines.push(l))).toEqual({ checked: {}, proposed: {}, fast: {} });
+      expect(lines).toEqual([]);
+      for (const text of ["{ nope", JSON.stringify({ schema_version: 1, checked: {}, proposed: { "bio-2026-0143": ["http://example.org/a"] } }), JSON.stringify({ schema_version: 1, checked: {}, fast: { "bio-2026-0143": "yesterday" } })]) {
+        writeText(root, text);
+        expect(readRungWatchState(root, (l) => lines.push(l)), text).toEqual({ checked: {}, proposed: {}, fast: {} });
+      }
+      expect(lines).toEqual(Array(3).fill("rung watch: cache/rung-watch.json is not valid; every finding counts as never checked."));
+    });
+
+    it("writes a whole state in code-unit order, through its schema, leaving out a finding's empty list, and reads it back as it was", () => {
+      const root = tempDir("ut-recheck-");
+      writeRungWatch(root, {
+        checked: { "soc-2026-0144": "2026-10-01", "bio-2026-0143": "2026-10-02" },
+        proposed: { "soc-2026-0144": ["https://example.org/b", "https://example.org/a"], "bio-2026-0143": ["https://example.org/c"], "math-2026-0140": [] },
+        fast: { "soc-2026-0144": "2026-10-03", "bio-2026-0143": "2026-10-04" },
+      });
+      const text = fs.readFileSync(stateFile(root), "utf8");
+      const parsed = RungWatchFile.parse(JSON.parse(text));
+      expect(text).toBe(jsonText(parsed, RungWatchFile));
+      expect(Object.keys(JSON.parse(text))).toEqual(["schema_version", "checked", "proposed", "fast"]);
+      expect(Object.keys(parsed.checked)).toEqual(["bio-2026-0143", "soc-2026-0144"]);
+      expect(Object.keys(parsed.proposed)).toEqual(["bio-2026-0143", "soc-2026-0144"]);
+      expect(Object.keys(parsed.fast)).toEqual(["bio-2026-0143", "soc-2026-0144"]);
+      // The order a list was sent in is kept: it is the memory of what went first.
+      expect(readRungWatchState(root)).toEqual({
+        checked: { "bio-2026-0143": "2026-10-02", "soc-2026-0144": "2026-10-01" },
+        proposed: { "bio-2026-0143": ["https://example.org/c"], "soc-2026-0144": ["https://example.org/b", "https://example.org/a"] },
+        fast: { "bio-2026-0143": "2026-10-04", "soc-2026-0144": "2026-10-03" },
+      });
+      expect(fs.readdirSync(path.join(root, "cache")).filter((n) => n.includes(".tmp"))).toEqual([]);
+    });
+
+    it("writes a plain map of dates, as every caller before R3 did, as a state with nothing proposed and no fast read remembered", () => {
+      const root = tempDir("ut-recheck-");
+      writeRungWatch(root, { "soc-2026-0144": "2026-10-01", "bio-2026-0143": "2026-10-02" });
+      expect(JSON.parse(fs.readFileSync(stateFile(root), "utf8"))).toEqual({
+        schema_version: 1, checked: { "bio-2026-0143": "2026-10-02", "soc-2026-0144": "2026-10-01" }, proposed: {}, fast: {},
+      });
+    });
+
+    it("keeps `proposed` and `fast` through a morning that writes its state, drops the ids that are no longer findings, and leaves them alone without `writeState`", async () => {
+      const r = rig();
+      const proposed = { "bio-2026-0143": ["https://example.org/a"], "phys-2026-0134": ["https://example.org/b"], "chem-2026-0001": ["https://example.org/c"] };
+      const fast = { "bio-2026-0143": "2026-10-01", "chem-2026-0001": "2026-10-02", "math-2026-0140": "2026-10-03" };
+      writeRungWatch(r.root, { checked: { "bio-2026-0143": "2026-10-03" }, proposed, fast });
+      r.copy.remove("findings/math-2026-0140.json");
+      const before = fs.readFileSync(stateFile(r.root), "utf8");
+      const w = await watch(r, quiet(), { writeState: false });
+      expect(w.fast).toBeNull();
+      expect(fs.readFileSync(stateFile(r.root), "utf8")).toBe(before);
+      await watch(r, quiet(), { writeState: true });
+      const state = readRungWatchState(r.root);
+      // phys-2026-0134 is stored but retracted: its list stays (a finding is dropped from `proposed` and `fast` when it is no longer stored, not when it falls); chem-2026-0001 and math-2026-0140 are not stored.
+      expect(state.proposed).toEqual({ "bio-2026-0143": ["https://example.org/a"], "phys-2026-0134": ["https://example.org/b"] });
+      expect(state.fast).toEqual({ "bio-2026-0143": "2026-10-01" });
+      expect(Object.keys(state.checked)).toHaveLength(13);
+    });
+
+    it("gives the result no fast part until the fast routes run, and an empty state when the file is unreadable", async () => {
+      const r = rig();
+      writeText(r.root, "{ nope");
+      const w = await watch(r, quiet(), { writeState: true });
+      expect(w.fast).toBeNull();
+      expect(readRungWatchState(r.root).proposed).toEqual({});
+    });
   });
 
   it("reads a finding that fails its schema as no finding: it is left out and said so", async () => {
