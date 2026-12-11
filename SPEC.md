@@ -4571,7 +4571,8 @@ is:merged "<id>"&per_page=5` (`mathlibSearchUrl()`), and for a file `GET
 https://api.github.com/repos/leanprover-community/mathlib4/contents/<path>?ref=master` (`mathlibContentsUrl()`), each with `Accept:
 application/vnd.github+json` and no credentials. The reader takes the first of the at most 5 items that is `closed`, has a `pull_request.merged_at`
 timestamp and an `html_url` that is a pull request of that repository, and keeps that address and the merge day in Taipei time; it reads no other
-field. A request is serial, the feed's budget counts every request and retry of the morning, and an answer of HTTP 403 or 429 ends every
+field but `total_count` and `incomplete_results`: a search answer that says `incomplete_results` true (GitHub's search timed out) and holds no such item
+is no answer for its id (§5.8, `machine_proof`). A request is serial, the feed's budget counts every request and retry of the morning, and an answer of HTTP 403 or 429 ends every
 GitHub read of the morning. `sources:check` asks the fixed query `repo:leanprover-community/mathlib4 is:pr is:merged` with `per_page=1` and keeps the
 answer as `cache/check/feeds/mathlib-prs.json`.
 
@@ -8798,7 +8799,7 @@ proposals go to the context and name no route, which the agent chooses when it w
   `mathlib-prs` (6) and `openalex` (the rerun read's 10, §5.8); a curator page is one request for a finding. The stage's
   log record (`logs/D.recheck.json`) holds the usual part as `rungs` (`listed`, `findings_checked`, `not_reached`) and the
   fast part as `rungs.fast` (`read`, `not_reached`, `proposals` and `requests`: `mathlib_prs`, `openalex` and `curator`,
-  §5.8), which the standalone command fills and the morning's stage 4 does not copy (§5.8, What a caller passes); the
+  §5.8), which the standalone command and the morning's stage 4 both fill (§5.8, What a caller passes); the
   key is absent in a log written before the fast routes and null on a morning they did not run.
   - **Tests** (`tests/recheck.test.ts`): the order (the 14 days' findings, then a waiting big claim, then never checked, then least
     recently checked, ties by id); every finding, one first briefed 200 days ago and a history entry
