@@ -206,8 +206,8 @@ export interface FindingView {
   /** First published in this edition: a new finding of a draft, or a stored finding whose first brief is D. */
   readonly isNew: boolean;
   /**
-   * True in draft mode and for a finding first briefed on the date being published, which is judged whole (SPEC §4.12 "Stored records").
-   * A returning finding that the date gave text is false: only its new entries are being published, which `RungView.publishing` and
+   * True in draft mode and for a finding first briefed on the date being published, which is judged whole (SPEC §4.12 "Stored records"), a Ledger seed
+   * and a catch-up finding excepted. A returning finding that the date gave text, such as one of those two, is false: only its new entries are being published, which `RungView.publishing` and
    * `SourceView.publishing` say, and the inventory's strings each.
    */
   readonly publishing: boolean;

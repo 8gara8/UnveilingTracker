@@ -4536,7 +4536,7 @@ data-only and full commits only (as Cyber's), and the records D adds: the findin
 An issue is being published on its own date and a Learn piece on the day it was published (`BeingPublished.issues` and `.learn`, `lib/rules/run.ts`), and each is judged
 against `config/` as a finding being published is; every other stored issue and piece is an archived record. The 2026 catch-up's push names
 another target, `validateAll(dir, { publishing: { issue: id }, config })` (`PublishingIssue`, §8.7, §8.14): the records being published are the special issue, each
-catch-up finding it lists (judged whole, as a finding first briefed on the issue's date that is no seed: the push is what stores them, so it is the one run that judges their text), the terms whose `first_finding` or
+catch-up finding it lists (judged whole, as a finding first briefed on the issue's date that is no seed: the push is what stores them, so it is the publishing run that judges their text whole), the terms whose `first_finding` or
 `first_learn` is one of those findings or one of the pieces, and the Learn pieces published on the issue's date (as built, also a catch-up finding with no AI role whose
 `catch_up` entries are recorded on that date, of which JL's Drop leaves none, §8.14); no brief, correction or report is being published, and every
 other record is archived. An issue the folder does not hold publishes nothing: `validateAll()` says so with one XREF at `(publishing)`, as it does for a date with no brief.
