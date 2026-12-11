@@ -423,9 +423,9 @@ describe("PI8: the self-check is the issue draft's rules", () => {
     { name: "structure and dates", opens: "Structure and dates", codes: ["SCHEMA", "DATE_MISMATCH"], says: /every key present, none extra/ },
     { name: "the sections", opens: "The sections", codes: ["ISSUE_SECTIONS", "ISSUE_ORDER", "ISSUE_FIELD_CAP"], says: /every `breaking` id among them/ },
     { name: "the Learn piece", opens: "The Learn piece", codes: ["LEARN_BASIS", "SOURCE_IDS", "TERM_DEFINED"], says: /every new term defined/ },
-    { name: "words", opens: "Word budgets", codes: ["WORDS", "READING_LEVEL", "HYPE_WORDS"], says: /reading grade/ },
+    { name: "words", opens: "Word budgets", codes: ["WORDS", "SENTENCE_LENGTH", "READING_LEVEL", "NO_EM_DASH", "HYPE_WORDS"], says: /reading grade/ },
     { name: "the refs", opens: "The refs", codes: ["REF_UNKNOWN"], says: /every finding id is the context's/ },
-    { name: "sources", opens: "Every source primary", codes: ["PRIMARY_ONLY", "SOURCE_SEEN", "BLOCKED_HOST"], says: /seen and whole/ },
+    { name: "sources", opens: "Every source primary", codes: ["PRIMARY_ONLY", "SOURCE_SEEN", "SOURCE_URL", "BLOCKED_HOST"], says: /seen and whole/ },
     { name: "numbers", opens: "Every number sourced", codes: ["NUMBER_SOURCED"], says: /sourced/ },
     { name: "safety", opens: "No dangerous detail", codes: ["DUAL_USE", "SECRET_LIKE", "CANARY"], says: /planted token/ },
   ];
@@ -467,11 +467,16 @@ describe("PI8: the self-check is the issue draft's rules", () => {
     for (const code of [...OLD_FORMAT_ONLY, "XREF", "FILE_LAYOUT", "BREAKING", "CATCHUP_SPAN", "INPUT_MISSING", "RULE_ERROR"]) expect(named, code).not.toContain(code);
   });
 
-  it("PI8: once the issue draft has its own rule scope, the checklist names exactly that scope's codes", () => {
-    const scoped = RULE_CODE_TABLE.filter((r) => (r.scopes as readonly string[]).includes("issue")).map((r) => r.code).filter((c) => c !== "INPUT_MISSING" && c !== "RULE_ERROR");
-    if (scoped.length === 0) return; // the scope lands with the issue validator; until then the codes above are checked one by one
+  it("PI8: the checklist names exactly the codes lib/validate-issue.ts can report on an issue draft", () => {
+    // The issue validator reports a code it names itself, plus the three the pure word, reading and number checks it calls report.
+    const source = read("lib/validate-issue.ts");
+    for (const call of ["issueWordIssues(", "gradeIssueStrings(", "numberSourcedIssues("]) expect(source, call).toContain(call);
+    const table = new Set(RULE_CODE_TABLE.map((r) => r.code));
+    const reported = new Set([...source.matchAll(/"([A-Z][A-Z_]{3,})"/g)].map((m) => m[1]!).filter((c) => table.has(c)));
+    for (const code of ["WORDS", "READING_LEVEL", "NUMBER_SOURCED"]) reported.add(code);
+    for (const code of ["INPUT_MISSING", "RULE_ERROR"]) reported.delete(code);
     const named = [...text.matchAll(/`([A-Z][A-Z_]{3,})`/g)].map((m) => m[1]!);
-    expect([...named].sort()).toEqual([...scoped].sort());
+    expect([...named].sort()).toEqual([...reported].sort());
   });
 });
 

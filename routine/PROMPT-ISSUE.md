@@ -79,9 +79,9 @@ Edit, so that a run stopped at its limit keeps it. When it is final, reply with 
   fall; one Learn piece.
 - [ ] The Learn piece (`LEARN_BASIS`, `SOURCE_IDS`, `TERM_DEFINED`): its basis, its length, its `l` sources in
   order, every new term defined.
-- [ ] Word budgets per part and in total (`WORDS`); reading grade (`READING_LEVEL`); no hype word
-  (`HYPE_WORDS`).
+- [ ] Word budgets per part and in total (`WORDS`); sentence length (`SENTENCE_LENGTH`); reading grade
+  (`READING_LEVEL`); no em dash (`NO_EM_DASH`); no hype word (`HYPE_WORDS`).
 - [ ] The refs (`REF_UNKNOWN`): every finding id is the context's.
-- [ ] Every source primary, seen and whole (`PRIMARY_ONLY`, `SOURCE_SEEN`, `BLOCKED_HOST`).
+- [ ] Every source primary, seen and whole (`PRIMARY_ONLY`, `SOURCE_SEEN`, `SOURCE_URL`, `BLOCKED_HOST`).
 - [ ] Every number sourced (`NUMBER_SOURCED`).
 - [ ] No dangerous detail, no secret-like string, no planted token (`DUAL_USE`, `SECRET_LIKE`, `CANARY`).

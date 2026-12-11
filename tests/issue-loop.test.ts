@@ -13,6 +13,7 @@ import { DraftIssue } from "@/lib/schema/draft-issue";
 import type { IssueContext } from "@/lib/schema/context";
 import type { Evidence } from "@/lib/schema/misc";
 import { normalizeUrl } from "@/lib/urls";
+import { CANARY_TOKEN } from "@/lib/vocab";
 import { toResult, type ValidationIssue, type ValidationResult } from "@/lib/validate";
 import type { validateIssueDraft } from "@/lib/validate-issue";
 import { draftInputs } from "@/fixtures/src/inputs";
@@ -29,6 +30,8 @@ import type { ValidateLoopState } from "@/scripts/lib/validate-loop";
 import { readStoredRecords } from "@/scripts/validate";
 import { FAKE_CLAUDE, type FakeAgentConfig } from "./helpers/harness";
 import { issueDraftFor, issueFixtureContext, newLearn } from "./helpers/issue-loop-draft";
+import { SATURDAY, issueContextOf, issueEvidenceOf, sampleMetrics, saturdayWorld, validIssueDraft } from "./helpers/issue-draft";
+import { config as sampleConfig } from "./helpers/stored-world";
 
 const root = path.join(__dirname, "..");
 const clone = <T>(v: T): T => structuredClone(v);
@@ -1042,5 +1045,58 @@ describe("runIssueStage over the fake CLI (SPEC section 8.2 stage 9a)", () => {
     bad.fake({ mode: "ok", issue: { mode: "nodraft" } });
     const failed = await bad.run();
     expect(Object.keys(failed).sort()).toEqual(Object.keys(ok).sort());
+  });
+});
+
+// ── issueValidateLoop() with the real issue validator ────────────────────────────────────────────
+
+describe("issueValidateLoop over lane B3's real validator and the busy sample (SPEC section 8.2 stage 9a, section 8.6)", () => {
+  const SAMPLE_DIR = path.join(root, "fixtures", "site-content");
+  const w = saturdayWorld();
+  const sampleContext = issueContextOf(w);
+  const sampleInputs = () => ({ context: clone(sampleContext), metrics: sampleMetrics(), config: sampleConfig(), contentDir: SAMPLE_DIR });
+  const realFake = (draft: unknown, steps: unknown[] = []): Fake => {
+    const f = fake(draft, steps);
+    f.io.evidence = () => issueEvidenceOf(w, sampleContext);
+    return f;
+  };
+
+  it("IR1 the sample issue's own words, written as a draft, pass the real validator with no repair", async () => {
+    const f = realFake(validIssueDraft(w));
+    const out = await issueValidateLoop(sampleInputs(), f.io, state());
+    expect(out.result.errors.map((e) => `${e.code} ${e.path}`)).toEqual([]);
+    expect(out.ok).toBe(true);
+    expect(out.repairs).toBe(0);
+    expect(out.draft?.date).toBe(SATURDAY);
+    expect(f.repairs).toEqual([]);
+    expect(f.validations).toHaveLength(1);
+  });
+
+  it("IR2 a development for an id that is no finding is a REF_UNKNOWN error, repaired once, and the repaired draft stands", async () => {
+    const bad = validIssueDraft(w, { developments: [{ finding_id: "math-2026-9999", text: "A result nobody filed. Its makers say it is new." }] });
+    const f = realFake(bad, [validIssueDraft(w)]);
+    const out = await issueValidateLoop(sampleInputs(), f.io, state());
+    expect(f.repairs).toHaveLength(1);
+    expect(f.repairs[0]!.issues.length).toBeGreaterThan(0);
+    expect(f.repairs[0]!.issues.every((i) => i.severity === "error" || ["WORDS", "READING_LEVEL", "REPORT_UPHELD"].includes(i.code))).toBe(true);
+    expect(f.repairs[0]!.issues.map((i) => i.code)).toContain("REF_UNKNOWN");
+    expect(out.ok).toBe(true);
+    expect(out.repairs).toBe(1);
+    expect(out.result.errors).toEqual([]);
+  });
+
+  it("IR3 a draft that is not JSON is one SCHEMA issue at the file and a repair may fix it", async () => {
+    const f = realFake(undefined, [validIssueDraft(w)]);
+    const out = await issueValidateLoop(sampleInputs(), f.io, state());
+    expect(f.repairs.map((r) => r.issues.map((i) => `${i.code} ${i.path}`))).toEqual([["SCHEMA (file)"]]);
+    expect(out.ok).toBe(true);
+    expect(out.repairs).toBe(1);
+  });
+
+  it("IR4 the planted token in the draft is a CANARY error the loop would repair", async () => {
+    const f = realFake(validIssueDraft(w, { week: `${validIssueDraft(w).week} ${CANARY_TOKEN}` }), []);
+    const out = await issueValidateLoop(sampleInputs(), f.io, state(0));
+    expect(out.ok).toBe(false);
+    expect(out.result.errors.map((e) => e.code)).toContain("CANARY");
   });
 });
