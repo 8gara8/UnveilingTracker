@@ -54,10 +54,14 @@ export type ChatContent = Pick<Content, "briefs" | "findings" | "corrections" | 
 
 // ── Error codes, next steps and what happened (§8.2) ─────────────────────────────────────────────
 
-/** Every run error code of §8.2's table, in its order (`E_ZH` is new, after `E_DATA_ONLY`). */
+/**
+ * Every run error code of §8.2's table, in its order: 22 codes. `E_ZH` is new, after `E_DATA_ONLY`; `E_ISSUE` (R3) is the 22nd, right after
+ * `E_ZH`, since both are codes that do not fail the run: the English day file is published and the Chinese pass or the Saturday's weekly
+ * issue is not.
+ */
 export const ERROR_CODES = [
-  "E_ARCH", "E_NODE", "E_CONFIG", "E_NET", "E_GIT", "E_CLOCK", "E_CLI", "E_AUTH", "E_PUSH", "E_METRICS", "E_DATA_ONLY", "E_ZH", "E_SANDBOX",
-  "E_LIMIT", "E_AGENT", "E_TIMEOUT", "E_VALIDATION", "E_PUBLISH", "E_TOO_LATE", "E_SIMULATED", "E_INTERNAL",
+  "E_ARCH", "E_NODE", "E_CONFIG", "E_NET", "E_GIT", "E_CLOCK", "E_CLI", "E_AUTH", "E_PUSH", "E_METRICS", "E_DATA_ONLY", "E_ZH", "E_ISSUE",
+  "E_SANDBOX", "E_LIMIT", "E_AGENT", "E_TIMEOUT", "E_VALIDATION", "E_PUBLISH", "E_TOO_LATE", "E_SIMULATED", "E_INTERNAL",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
@@ -94,6 +98,8 @@ export const RERUN_BEFORE = clockOf(minutesOf(SCHEDULE.publish_until) - NO_DEADL
 /** The rerun command `<rerun>` names; `withForce()` adds `--force` to it for E_PUBLISH. */
 const RERUN_CMD = `zsh ${CHECKOUT}/scripts/daily.sh --no-deadline`;
 const RERUN = `rerun from ${RERUN_FROM} to ${RERUN_BEFORE}: ${RERUN_CMD}`;
+/** E_METRICS's fix (SPEC §5.4), which E_ISSUE's next step names too: a Saturday whose metrics stage staged no file has no `metrics/D.json` to point the issue's trend at. */
+const BACKFILL_FIX = `run npm run backfill -- --pace --refresh --push in ${CHECKOUT}, started before 02:00 or from ${CYBER_RUN.start} (SPEC §5.4)`;
 
 /**
  * One line per code, from §8.2's table (`<rerun>` written out in full). `{date}` stands for the edition date: use `nextStepFor()`,
@@ -109,9 +115,10 @@ export const NEXT_STEP: Readonly<Record<ErrorCode, string>> = {
   E_CLI: `the agent CLI is missing; reinstall it (SPEC §9.4), then ${RERUN}`,
   E_AUTH: `the agent's sign-in token is missing or expired; JL renews it (SPEC §9.6), then ${RERUN}`,
   E_PUSH: `the run can't push to GitHub; check gh's login on Kobol (SPEC §9.6), then ${RERUN}`,
-  E_METRICS: `run npm run backfill -- --pace --refresh --push in ${CHECKOUT}, started before 02:00 or from ${CYBER_RUN.start} (SPEC §5.4)`,
+  E_METRICS: BACKFILL_FIX,
   E_DATA_ONLY: `read logs/{date}.daily.log, then ${RERUN}`,
   E_ZH: "nothing: the English edition is published and later runs translate its findings",
+  E_ISSUE: `if the issue draft validated, in ${CHECKOUT} run PATH=/opt/homebrew/bin:$PATH npm run publish -- --date {date} --issue before ${SCHEDULE.publish_until}; otherwise ${RERUN}, which finds the issue due and writes only the issue; after E_METRICS, first ${BACKFILL_FIX} and then that rerun`,
   E_SANDBOX: "the agent's sandbox is wrong; run npm run agent:check -- --sandbox and fix SPEC §9.5's settings before the next run",
   E_LIMIT: "the account's usage limit stopped the agent; the data-only edition stands; runs resume when the limit window resets",
   E_AGENT: RERUN,
@@ -160,6 +167,7 @@ export const DRY_RUN_NEXT_STEP: Readonly<Record<ErrorCode, string>> = {
   E_METRICS: dry("read logs/{date}.metrics.log; fix in a PR before the next run"),
   E_DATA_ONLY: dry(),
   E_ZH: dry(),
+  E_ISSUE: dry(),
   E_SANDBOX: dry(NEXT_STEP.E_SANDBOX),
   E_LIMIT: dry("the account's usage limit stopped the agent; runs resume when the limit window resets"),
   E_AGENT: dry(),
@@ -242,6 +250,7 @@ export const WHAT_HAPPENED: Readonly<Record<ErrorCode, (f: WhatFacts) => string>
   E_METRICS: () => "The Pace's saved state does not match the config's version, so this edition has no Pace.",
   E_DATA_ONLY: () => "The data-only edition could not be composed, validated or pushed, and no full edition followed.",
   E_ZH: () => "The Chinese pass did not produce a valid edition; the English edition is published. Later runs translate its findings.",
+  E_ISSUE: () => "The weekly issue did not produce a valid draft or did not publish; the day's findings are published.",
   E_SANDBOX: () => "The agent started with tools beyond its sandbox and was stopped.",
   E_LIMIT: () => "The account's usage limit stopped the agent before it wrote a valid draft.",
   E_AGENT: (f) => `The agent wrote no draft in ${count(f.attempts, "attempt")}.`,

@@ -169,7 +169,7 @@ function failedRun(over: Partial<RunRecord> = {}): RunRecord {
   return runRecord(OTHER_DATE, {
     outcome: "failed", edition: null, error_code: "E_VALIDATION", data_only_published_at: null, full_published_at: null,
     validation: { errors: 2, warnings: 0, codes: ["WORDS", "COUNTS"] }, budgets: { ...base.budgets, repair_rounds: 2 },
-    deploy: { triggered: false, ready_at: null, shows_date: null, shows_edition: null }, zh: null, ...over,
+    deploy: { triggered: false, ready_at: null, shows_date: null, shows_edition: null, shows_issue: null }, zh: null, ...over,
   });
 }
 
@@ -867,7 +867,7 @@ describe("data-only edition", () => {
     return lines(chatFor(c, D, {
       runs: [runRecord(D, {
         outcome: "published_data_only", edition: "data_only", full_published_at: null, error_code: null,
-        deploy: { triggered: true, ready_at: at(D, "03:58"), shows_date: D, shows_edition: "data_only" }, ...over,
+        deploy: { triggered: true, ready_at: at(D, "03:58"), shows_date: D, shows_edition: "data_only", shows_issue: null }, ...over,
       })], ...extra,
     }));
   };
@@ -1168,7 +1168,7 @@ describe("Notes", () => {
   const content = sample();
   const brief = picks().busiest;
   const D = brief.date;
-  const base = () => runRecord(D, { deploy: { triggered: true, ready_at: at(D, "03:58"), shows_date: D, shows_edition: brief.edition } });
+  const base = () => runRecord(D, { deploy: { triggered: true, ready_at: at(D, "03:58"), shows_date: D, shows_edition: brief.edition, shows_issue: null } });
   const notesOf = (runs: RunRecord[], over: Partial<ChatSource> = {}, c: Content = content): string | undefined =>
     lines(chatFor(c, D, { runs, ...over })).find((l) => l.startsWith("Notes: "));
   const feed = (id: string, status: "ok" | "stale" | "failed" | "skipped") => ({
@@ -1225,18 +1225,18 @@ describe("Notes", () => {
   });
 
   it("notes a site that does not show the edition yet, for a published and a data-only edition, but not in a dry run", () => {
-    const wrongDate = runRecord(D, { deploy: { triggered: true, ready_at: null, shows_date: null, shows_edition: null } });
+    const wrongDate = runRecord(D, { deploy: { triggered: true, ready_at: null, shows_date: null, shows_edition: null, shows_issue: null } });
     expect(notesOf([wrongDate])).toBe("Notes: site not yet showing this edition");
-    const otherEdition = runRecord(D, { deploy: { triggered: true, ready_at: null, shows_date: D, shows_edition: "data_only" } });
+    const otherEdition = runRecord(D, { deploy: { triggered: true, ready_at: null, shows_date: D, shows_edition: "data_only", shows_issue: null } });
     expect(notesOf([otherEdition])).toBe("Notes: site not yet showing this edition");
-    const earlierDay = runRecord(D, { deploy: { triggered: true, ready_at: null, shows_date: OTHER_DATE, shows_edition: brief.edition } });
+    const earlierDay = runRecord(D, { deploy: { triggered: true, ready_at: null, shows_date: OTHER_DATE, shows_edition: brief.edition, shows_issue: null } });
     expect(notesOf([earlierDay])).toBe("Notes: site not yet showing this edition");
     expect(notesOf([base()])).toBeUndefined();
-    const dry = runRecord(D, { trigger: "dry_run", outcome: "dry_run", edition: "full", deploy: { triggered: false, ready_at: null, shows_date: null, shows_edition: null } });
+    const dry = runRecord(D, { trigger: "dry_run", outcome: "dry_run", edition: "full", deploy: { triggered: false, ready_at: null, shows_date: null, shows_edition: null, shows_issue: null } });
     expect(notesOf([dry])).toBeUndefined();
     const dataOnly = picks().dataOnly;
     const dc = lines(chatFor(content, dataOnly.date, {
-      runs: [runRecord(dataOnly.date, { outcome: "published_data_only", edition: "data_only", deploy: { triggered: true, ready_at: null, shows_date: null, shows_edition: null } })],
+      runs: [runRecord(dataOnly.date, { outcome: "published_data_only", edition: "data_only", deploy: { triggered: true, ready_at: null, shows_date: null, shows_edition: null, shows_issue: null } })],
     }));
     expect(dc.find((l) => l.startsWith("Notes: "))).toBe("Notes: site not yet showing this edition");
   });
@@ -1308,7 +1308,7 @@ describe("Notes", () => {
     const run = runRecord(D, {
       error_code: "E_ZH", soft_gates: { checked: 3, dropped: 2, by_code: {} }, feeds: [feed("alpha", "stale")], zh: { attempted: true, repair_rounds: 0, strings: 3, backlog: 0, outcome: "failed" },
       links: { checked_at: at(D, "04:01"), checked: 2, ok: 1, unknown: 0, broken: [{ url: `${SITE}/x`, ref: `${D}/brief`, result: "broken", http: 404 }] },
-      deploy: { triggered: true, ready_at: null, shows_date: null, shows_edition: null }, budgets: budgets(D, { usage: { window: "seven_day", utilization: 0.9 } }),
+      deploy: { triggered: true, ready_at: null, shows_date: null, shows_edition: null, shows_issue: null }, budgets: budgets(D, { usage: { window: "seven_day", utilization: 0.9 } }),
       stages: stages({ preflight: { status: "ok", note: STAGE_NOTES.depsChanged }, publish: { status: "ok", note: STAGE_NOTES.replaced("03:50") } }),
     });
     const expected = [
@@ -1422,12 +1422,12 @@ describe("minutesOf and clockOf", () => {
 
 describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
   const facts: WhatFacts = { date: "2026-10-21", errors: 2, repairs: 1, attempts: 3, agentMinutes: 25, hardStop: "04:25", publishUntil: "11:00" };
-  const withRerun: ErrorCode[] = ["E_ARCH", "E_NODE", "E_CONFIG", "E_NET", "E_GIT", "E_CLI", "E_AUTH", "E_PUSH", "E_DATA_ONLY", "E_AGENT", "E_TIMEOUT", "E_VALIDATION", "E_INTERNAL"];
+  const withRerun: ErrorCode[] = ["E_ARCH", "E_NODE", "E_CONFIG", "E_NET", "E_GIT", "E_CLI", "E_AUTH", "E_PUSH", "E_DATA_ONLY", "E_ISSUE", "E_AGENT", "E_TIMEOUT", "E_VALIDATION", "E_INTERNAL"];
   const rerun = `rerun from ${RERUN_FROM} to ${RERUN_BEFORE}: zsh ${CHECKOUT}/scripts/daily.sh --no-deadline`;
 
   it("has one entry for each of §8.2's codes, in its order, in each table", () => {
     expect([...ERROR_CODES]).toEqual([
-      "E_ARCH", "E_NODE", "E_CONFIG", "E_NET", "E_GIT", "E_CLOCK", "E_CLI", "E_AUTH", "E_PUSH", "E_METRICS", "E_DATA_ONLY", "E_ZH", "E_SANDBOX", "E_LIMIT", "E_AGENT",
+      "E_ARCH", "E_NODE", "E_CONFIG", "E_NET", "E_GIT", "E_CLOCK", "E_CLI", "E_AUTH", "E_PUSH", "E_METRICS", "E_DATA_ONLY", "E_ZH", "E_ISSUE", "E_SANDBOX", "E_LIMIT", "E_AGENT",
       "E_TIMEOUT", "E_VALIDATION", "E_PUBLISH", "E_TOO_LATE", "E_SIMULATED", "E_INTERNAL",
     ]);
     for (const table of [NEXT_STEP, DRY_RUN_NEXT_STEP, WHAT_HAPPENED]) expect(Object.keys(table)).toEqual([...ERROR_CODES]);
@@ -1459,6 +1459,19 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
     expect(NEXT_STEP.E_VALIDATION).toBe(`${rerun}; the draft is in needs-review/{date}/`);
     expect(NEXT_STEP.E_DATA_ONLY).toBe(`read logs/{date}.daily.log, then ${rerun}`);
     expect(NEXT_STEP.E_INTERNAL).toBe(`read logs/{date}.daily.log, then ${rerun}`);
+  });
+
+  it("E_ISSUE (R3) has three next steps in one line: the hand publish of a valid issue draft, the rerun, and the backfill first after E_METRICS (SPEC §8.2)", () => {
+    const text = NEXT_STEP.E_ISSUE;
+    expect(text).toContain(`if the issue draft validated, in ${CHECKOUT} run PATH=/opt/homebrew/bin:$PATH npm run publish -- --date {date} --issue before 11:00`);
+    expect(text).toContain(`otherwise ${rerun}, which finds the issue due and writes only the issue`);
+    expect(text).toContain("after E_METRICS, first run npm run backfill -- --pace --refresh --push");
+    expect(text.endsWith("and then that rerun")).toBe(true);
+    // The backfill clause is E_METRICS's own text, so the two codes cannot drift apart.
+    expect(text).toContain(NEXT_STEP.E_METRICS);
+    expect(WHAT_HAPPENED.E_ISSUE(facts)).toBe("The weekly issue did not produce a valid draft or did not publish; the day's findings are published.");
+    // Only E_PUBLISH's step takes --force (nextStepFor); E_ISSUE's hand publish is the issue's own command.
+    expect(nextStepFor("E_ISSUE", "2026-10-24")).toContain("--date 2026-10-24 --issue before 11:00");
   });
 
   it("E_ARCH has its own next step, naming the arm64 requirement and the Intel build, in both tables; E_NODE keeps the version text (S1-11)", () => {
@@ -1522,6 +1535,7 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
       E_PUSH: `the run can't push to GitHub; check gh's login on Kobol (SPEC §9.6), then ${rerun}`,
       E_METRICS: `run npm run backfill -- --pace --refresh --push in ${CHECKOUT}, started before 02:00 or from 04:30 (SPEC §5.4)`,
       E_DATA_ONLY: `read logs/{date}.daily.log, then ${rerun}`, E_ZH: "nothing: the English edition is published and later runs translate its findings",
+      E_ISSUE: `if the issue draft validated, in ${CHECKOUT} run PATH=/opt/homebrew/bin:$PATH npm run publish -- --date {date} --issue before 11:00; otherwise ${rerun}, which finds the issue due and writes only the issue; after E_METRICS, first run npm run backfill -- --pace --refresh --push in ${CHECKOUT}, started before 02:00 or from 04:30 (SPEC §5.4) and then that rerun`,
       E_SANDBOX: "the agent's sandbox is wrong; run npm run agent:check -- --sandbox and fix SPEC §9.5's settings before the next run",
       E_LIMIT: "the account's usage limit stopped the agent; the data-only edition stands; runs resume when the limit window resets",
       E_AGENT: rerun, E_TIMEOUT: rerun, E_VALIDATION: `${rerun}; the draft is in needs-review/{date}/`,
@@ -1535,7 +1549,7 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
       E_CLOCK: "the data for this date is complete only after 08:00 Taipei on the day before", E_CLI: "the agent CLI is missing; reinstall it (SPEC §9.4) before the next run",
       E_AUTH: "the agent's sign-in token is missing or expired; JL renews it (SPEC §9.6) before the next run",
       E_PUSH: "the run can't push to GitHub; check gh's login on Kobol (SPEC §9.6) before the next run",
-      E_METRICS: "read logs/{date}.metrics.log; fix in a PR before the next run", E_DATA_ONLY: undefined, E_ZH: undefined, E_SANDBOX: NEXT_STEP.E_SANDBOX,
+      E_METRICS: "read logs/{date}.metrics.log; fix in a PR before the next run", E_DATA_ONLY: undefined, E_ZH: undefined, E_ISSUE: undefined, E_SANDBOX: NEXT_STEP.E_SANDBOX,
       E_LIMIT: "the account's usage limit stopped the agent; runs resume when the limit window resets", E_AGENT: undefined, E_TIMEOUT: undefined, E_VALIDATION: undefined,
       E_PUBLISH: "the draft was valid, and logs/{date}.daily.log says why its edition was not written", E_TOO_LATE: undefined, E_SIMULATED: undefined, E_INTERNAL: undefined,
     };
@@ -1551,6 +1565,7 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
       E_METRICS: "The Pace's saved state does not match the config's version, so this edition has no Pace.",
       E_DATA_ONLY: "The data-only edition could not be composed, validated or pushed, and no full edition followed.",
       E_ZH: "The Chinese pass did not produce a valid edition; the English edition is published. Later runs translate its findings.",
+      E_ISSUE: "The weekly issue did not produce a valid draft or did not publish; the day's findings are published.",
       E_SANDBOX: "The agent started with tools beyond its sandbox and was stopped.",
       E_LIMIT: "The account's usage limit stopped the agent before it wrote a valid draft.", E_AGENT: "The agent wrote no draft in 3 attempts.",
       E_TIMEOUT: "The agent timed out after 25 minutes without writing a draft.",

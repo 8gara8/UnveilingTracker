@@ -183,8 +183,8 @@ describe("the P3 contract", () => {
 
   it("PC2: the config's budgets and times are the ones §8.2's clock table and the runbook name", () => {
     expect(run.schedule).toEqual({
-      timezone: "Asia/Taipei", start: "03:15", data_only_target: "03:35", full_target: "04:15", retry_cutoff: "03:50", zh_start_by: "04:05",
-      hard_stop: "04:25", stale_after: "08:00", publish_until: "11:00",
+      timezone: "Asia/Taipei", start: "03:15", data_only_target: "03:35", full_target: "04:15", retry_cutoff: "03:50", issue_start_by: "04:00",
+      zh_start_by: "04:05", hard_stop: "04:25", stale_after: "08:00", publish_until: "11:00",
     });
     const b = run.budgets;
     expect([b.agent_minutes, b.zh_minutes, b.zh_reserve_minutes, b.repair_rounds, b.zh_repair_rounds, b.attempts_max, b.publish_reserve_minutes, b.deploy_wait_minutes, b.web_fetches, b.reports_max])
@@ -685,7 +685,7 @@ describe("docs/RUNBOOK.md against the code", () => {
   it("RB3: it has one entry for every error code, in the code's own order, each with what it means, why and the next step", () => {
     const headings = [...RUNBOOK.matchAll(/^### `(E_[A-Z_]+)`$/gm)].map((m) => m[1]);
     expect(headings).toEqual([...ERROR_CODES]);
-    expect(ERROR_CODES).toHaveLength(21);
+    expect(ERROR_CODES).toHaveLength(22);
     for (const code of ERROR_CODES) {
       const sec = entry(code);
       const labels = [...sec.matchAll(/^\*\*([A-Za-z ]+)\.\*\*/gm)].map((m) => m[1]);
@@ -1082,7 +1082,7 @@ describe("docs/RUNBOOK.md against the code", () => {
       return [...para.matchAll(/\b(\d\d:\d\d)\b/g)].map((m) => m[1]!);
     };
     const allowed = new Set<string>([
-      sch.start, sch.data_only_target, sch.retry_cutoff, sch.zh_start_by, sch.full_target, sch.hard_stop, sch.stale_after, sch.publish_until,
+      sch.start, sch.data_only_target, sch.retry_cutoff, sch.issue_start_by, sch.zh_start_by, sch.full_target, sch.hard_stop, sch.stale_after, sch.publish_until,
       CYBER_RUN.start, CYBER_RUN.end, RERUN_FROM, RERUN_BEFORE, run.pack.window_end,
       // The watchdog and the task's reply, the 15 minutes' wait before the window, and the dry run's latest start (SPEC §9.3, §10 P3).
       "04:27", "04:28", "03:00", "01:40",

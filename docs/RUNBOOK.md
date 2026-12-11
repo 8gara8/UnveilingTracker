@@ -355,6 +355,30 @@ raises it, and `--simulate-zh-failure` is refused with exit 2 and no record.
 **Next step.** Nothing: the English edition is published and later runs translate its findings. Once P6
 exists, this entry is where its recovery goes.
 
+### `E_ISSUE`
+
+**What it means.** The weekly issue did not produce a valid draft or did not publish; the day's findings are
+published. It is raised on a Saturday only, and it does not fail the run: the day file stands as published,
+the exit code is 0 after a full or partial day file and 3 after a data-only one, and the reply says the
+issue is not out. It is the run's own `error_code` only when the run has no other; otherwise the issue's
+record in the status file and the reply's Notes carry it, and the issue's note names the cause when a
+sandbox, sign-in or usage-limit code (`E_SANDBOX`, `E_AUTH`, `E_LIMIT`) stopped the pass.
+
+**Why it usually happens.** The issue pass wrote no valid draft within its time or after its one repair; the
+agent's sandbox, sign-in or usage limit stopped it; the Saturday's metrics stage staged no file (`E_METRICS`),
+so the issue had no Pace week to point its trend at; the issue's context could not be built; or the issue's
+publish was refused or failed (a push error, or whole-tree validation failing on the issue). `logs/DATE.daily.log`
+says which. A Saturday that started too late for the issue (after 04:00) is not this code: its reply says
+"Weekly issue not written: too late".
+
+**Next step.** If the issue draft validated, in `/Users/kobol/Projects/UnveilingTracker` run
+`PATH=/opt/homebrew/bin:$PATH npm run publish -- --date DATE --issue` before 11:00; otherwise rerun from 05:30 to
+09:45 with `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --no-deadline`, which finds the issue due
+and writes only the issue; after `E_METRICS`, first run `npm run backfill -- --pace --refresh --push` in
+`/Users/kobol/Projects/UnveilingTracker`, started before 02:00 or from 04:30 (SPEC §5.4) and then that rerun.
+The hand publish is refused off Saturdays, without a stored day file for DATE, while the run lock is held, off
+arm64 and after 11:00.
+
 ### `E_SANDBOX`
 
 **What it means.** The agent started with tools beyond its sandbox and was stopped. A repair call can
