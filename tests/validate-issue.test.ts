@@ -564,14 +564,24 @@ describe("TERM_DEFINED on the new piece", () => {
     expect(only(twice, "TERM_DEFINED", "learn.new.terms[1]").message).toContain('already the id of the new term at learn.new.terms[0]');
   });
 
-  it("E6: a new term whose id is already in the glossary is TERM_DEFINED, even when the issue's own date first defined it", () => {
+  it("E6: a new term whose id is already in the glossary is TERM_DEFINED, unless a Learn piece of the issue's own date first defined it (a rerun)", () => {
     const plasma = { new: true as const, term: "plasma", definition: "A hot gas of charged particles." };
     const r = runNew(pieceDraft({ text: `${text} It is a plasma.`, terms: [plasma] }));
     expect(only(r, "TERM_DEFINED", "learn.new.terms[0]").message).toContain('whose id "plasma" is already in the glossary');
-    // A term that the world defined on the issue's own date is the issue's rerun: its own entry is no clash.
-    const rerun: StoredWorld = { ...world, glossary: world.glossary.map((t) => (t.id === "plasma" ? { ...t, first_date: SATURDAY } : t)) };
+    // A term that a Learn piece defined on the issue's own date is the issue's rerun: its own entry is no clash.
+    const rerun: StoredWorld = { ...world, glossary: world.glossary.map((t) => (t.id === "plasma" ? { ...t, first_date: SATURDAY, first_learn: world.learn![0]!.id } : t)) };
     const again = runNew(pieceDraft({ text: `${text} It is a plasma.`, terms: [plasma] }), { stored: storedOf(rerun), world: null });
     expect(withCode(again.errors, "TERM_DEFINED")).toEqual([]);
+  });
+
+  it("E9: a new term whose id the day file of the issue's own date defined is TERM_DEFINED, with the world or without it: it is no Learn piece's, so a rerun does not take it out", () => {
+    const plasma = { new: true as const, term: "plasma", definition: "A hot gas of charged particles." };
+    const byDayFile: StoredWorld = { ...world, glossary: world.glossary.map((t) => (t.id === "plasma" ? { ...t, first_date: SATURDAY, first_learn: null } : t)) };
+    const draft = pieceDraft({ text: `${text} It is a plasma.`, terms: [plasma] });
+    for (const w of [null, byDayFile]) {
+      const r = runNew(draft, { stored: storedOf(byDayFile), world: w });
+      expect(only(r, "TERM_DEFINED", "learn.new.terms[0]").message).toContain('whose id "plasma" is already in the glossary');
+    }
   });
 
   it("E7: a glossary term the text uses is listed by its id and passes when the glossary holds it", () => {
@@ -802,6 +812,18 @@ describe("NUMBER_SOURCED", () => {
     only(run(d), "NUMBER_SOURCED", "week");
     const anywhere = evidenceWithText(evidence, { [phys()]: "A 37% rise." });
     expect(run(d, { evidence: anywhere }).ok).toBe(true);
+  });
+
+  it("U7: the week is held to the sources of the ladder's findings too, a climb that is no development included, and to no other finding's", () => {
+    const d = draftOf();
+    d.developments = d.developments.filter((x) => x.finding_id !== "math-2026-0153");
+    d.week = `${d.week} Output rose 37%.`;
+    expect(context.ladder.map((m) => m.finding_id)).toContain("math-2026-0153");
+    const math = context.findings.find((f) => f.id === "math-2026-0153")!.sources.map((s) => s.url);
+    expect(run(d, { evidence: evidenceWithText(evidence, { [math[0]!]: "A 37% rise." }) }).ok).toBe(true);
+    // A finding that is neither a development nor in the ladder (a waiting claim) is no source of the week.
+    const waiting = world.findings.find((f) => f.id === "math-2026-0151")!.sources[0]!.url;
+    only(run(d, { evidence: evidenceWithText(evidence, { [waiting]: "A 37% rise." }) }), "NUMBER_SOURCED", "week");
   });
 
   it("U3: the trend note is held to the quotable figures alone: the context's, and the metrics file's, and a source's page does not help", () => {
@@ -1086,6 +1108,17 @@ describe("issueCitedUrls()", () => {
     const urls = issueCitedUrls(d, context, storedOf());
     expect(urls.every((u) => u.startsWith("https://"))).toBe(true);
     expect(JSON.stringify({ context, world })).toBe(before);
+  });
+});
+
+describe("issueCitedUrls() and the ladder", () => {
+  it("X6: a finding of the ladder that is no development has its sources listed too, after the didn't-hold findings', since the week is held to them", () => {
+    const d = draftOf();
+    d.developments = d.developments.filter((x) => x.finding_id !== "math-2026-0153");
+    const urls = issueCitedUrls(d, context, storedOf());
+    const math = context.findings.find((f) => f.id === "math-2026-0153")!.sources.map((s) => s.url);
+    for (const u of math) expect(urls).toContain(u);
+    expect(urls.filter((u) => math.includes(u))).toEqual(math);
   });
 });
 
