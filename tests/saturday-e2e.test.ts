@@ -15,7 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadContent } from "@/lib/content";
-import { at } from "@/lib/dates";
+import { at, taipeiTimestamp } from "@/lib/dates";
 import { Issue } from "@/lib/schema/issue";
 import type { IssueContext } from "@/lib/schema/context";
 import { StatusFile, type RunRecord } from "@/lib/schema/status";
@@ -1020,5 +1020,54 @@ describe("a Saturday whose own filing adds findings", () => {
     expect(summary).not.toMatch(/^\d+\. /m);
     expect(h.git("status", "--porcelain", "--untracked-files=all")).toBe("");
     expect(validateAll(path.join(h.root, "content")).errors).toEqual([]);
+  }, TIMEOUT);
+});
+
+// ── The clock across the filing and the issue ────────────────────────────────────────────────────
+
+describe("a filing that hangs, then the issue, on one clock", () => {
+  it("E34 a filing call that uses its whole budget leaves the data-only day file (E_TIMEOUT) and the issue is written after it: the issue's budgets are cut from the clock the filing left, and the run ends before 04:25", async () => {
+    const h = sat();
+    h.fakeAgent({ mode: "hang", draft: pipelineSaturdayDraft(), fetches: pipelineSaturdayUrls(), issue: issuePass(issueDraftOf(ctx)) });
+    const call = vi.mocked(runAgent).getMockImplementation()!;
+    const seen: { kind: string; at: number; budget: number }[] = [];
+    vi.mocked(runAgent).mockImplementation(async (prompt, cfg, opts) => {
+      const at0 = h.clock();
+      if (isIssueCall(prompt)) {
+        // The issue's draft is stamped now: a time between the context's built_at and its deadline, whatever minute the filing left the clock at.
+        h.fakeAgent({ mode: "hang", draft: pipelineSaturdayDraft(), fetches: pipelineSaturdayUrls(), issue: issuePass(issueDraftOf(ctx, { generated_at: taipeiTimestamp(new Date(at0)) })) });
+        seen.push({ kind: "issue", at: at0, budget: opts.timeoutMs! });
+        return call(prompt, cfg, opts);
+      }
+      seen.push({ kind: "filing", at: at0, budget: opts.timeoutMs! });
+      const r = await call(prompt, cfg, { ...opts, timeoutMs: Math.min(opts.timeoutMs!, 1_500) });
+      h.clock.set(at0 + opts.timeoutMs!);
+      return r;
+    });
+    let code = -1;
+    try {
+      code = await morning(h, ["--trigger", "schedule"]);
+    } finally {
+      vi.mocked(runAgent).mockImplementation(call);
+    }
+    expect(code, logOf(h)).toBe(3);
+    // The filing's one call is offered the time to 03:44 (24 minutes from a 03:20 start); the issue starts then, before issueStartBy (04:00), with its 25 minute
+    // pass (to 04:09) and its 16 minute first call, so the publish reserve and the hard stop (04:25) are kept.
+    expect(seen.map((x) => x.kind)).toEqual(["filing", "issue"]);
+    expect(seen[0]!.budget).toBeGreaterThan(23 * MIN);
+    expect(seen[0]!.budget).toBeLessThanOrEqual(24 * MIN);
+    // (The test clock runs on with real time after each `set`, by a few milliseconds.)
+    expect(Math.abs(seen[1]!.at - at(S, "03:44"))).toBeLessThan(5_000);
+    expect(Math.abs(seen[1]!.budget - 16 * MIN)).toBeLessThan(5_000);
+    expect(Math.abs(h.clock() - at(S, "03:44"))).toBeLessThan(5_000);
+    expect(subjects(h).map((x) => x.split(":")[0])).toEqual(["status", "data-only", "issue", "status"]);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_data_only", error_code: "E_TIMEOUT" });
+    expect(r.issue).toMatchObject({ outcome: "ok", attempted: true, development_count: ctx.findings.length });
+    expect(logOf(h)).toContain("Attempt 1: timed out after 24 min");
+    expect(logOf(h)).toContain("Issue: starting, to be started by 04:00; pass 25 min to 04:09, first call 16 min.");
+    expect(Date.parse(r.issue!.ended_at!)).toBeLessThan(at(S, "04:25"));
+    expectDeployShowsIssue(h);
+    expectWholeTree(h);
   }, TIMEOUT);
 });
