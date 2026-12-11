@@ -3,6 +3,7 @@
 // test of a prompt's variables needs no fixture file; the generated fixtures (`fixtures/context/day*.json`, `issue-*.json`) are the context
 // builders' own and are read by their tests. Nothing here is a claim about a real finding: every record is invented.
 import { FilingContext, IssueContext, LegacyAgentContext, type OpenClaim } from "../../lib/schema/context";
+import { DraftDay } from "../../lib/schema/draft";
 import { weekdayContext } from "./rule-world";
 
 /** An invented open claim: a waiting preprint with a big claim, from one source of kind preprint. */
@@ -38,6 +39,16 @@ export function dayContextFrom(legacy: LegacyAgentContext = weekdayContext(), op
   const { ledger_for_sunday: _sunday, week: _week, config, format: _format, ...rest } = structuredClone(legacy);
   const { field_cap: _cap, ...filingConfig } = config;
   return FilingContext.parse({ ...rest, format: "day", open_claims: structuredClone([...openClaims]), config: filingConfig });
+}
+
+/**
+ * The day file's draft (`schema_version` 2, SPEC §4.5) derived from one of the legacy valid drafts: the story, when there is one, joins the items as their
+ * first, and the keys of the reader-facing prose (`lead`, `story`, `ideas`, `also`, `deep_dive`, `review`) are gone. It is a valid
+ * `DraftDay` for the prompt tests, which judge its keys and times and no rule; the generated day drafts are the fixture builders' own.
+ */
+export function dayDraftFrom(legacy: Record<string, unknown>): DraftDay {
+  const { lead: _lead, story, ideas: _ideas, also: _also, deep_dive: _deep, review: _review, items, ...rest } = structuredClone(legacy);
+  return DraftDay.parse({ ...rest, schema_version: 2, items: story === null ? items : [story, ...(items as unknown[])] });
 }
 
 /** The Saturday the issue helpers use, 2026-11-28, and the Friday before it. */
