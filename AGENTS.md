@@ -325,9 +325,11 @@ before the first Saturday.
   settled, which the code now does: a plain rerun of a Saturday keeps its stored issue (only `--force`, or a new day file that would make
   the stored issue fail its own rules, rolls it back; SPEC §8.7); after the hard stop a Saturday with a published day file and no issue
   skips as published, and the remedy is the `--no-deadline` rerun from 05:30 (SPEC §8.2, Reruns); the fast routes' `machine_proof` search
-  covers mathematics findings (the `mathlib-prs` feed's own field) and the OpenAlex key reaches the rerun read (SPEC §5.8); and the issue
+  covers mathematics findings (the `mathlib-prs` feed's own field) and the OpenAlex key reaches the rerun read (SPEC §5.8); a catch-up
+  finding that a day file first files is judged like a Ledger seed, in the text the edition gives it, so a word added to the hype list
+  after the catch-up cannot refuse the morning over text the catch-up judged (SPEC §4.12); and the issue
   canary must read `plant seen: yes`, since `plant seen: no` is `NO_ATTEMPT` and exit 1 (SPEC §8.12). Spec changes: §0.4 rows 761 to
-  853. Checked in the container: the lanes' tests and `npx tsc --noEmit -p .`; the full `npm run check` result is in the PR.
+  862. Checked in the container: the lanes' tests and `npx tsc --noEmit -p .`; the full `npm run check` result is in the PR.
   **What waits:** Kobol's milestone (SPEC §10, R3; it needs JL's typed go), JL's merge (the morning's own preflight then fast-forwards
   `main`, so R3 is live at the first morning after it: rule 4), Kobol's same-day housekeeping and the first supervised Saturday, which
   also confirms the 90-minute wait (SPEC §9.3). Until the merge the morning runs the old way. Known and unfixed, all rare and none
@@ -337,9 +339,9 @@ before the first Saturday.
   Big claims waiting may count more than the site shows (L5-04, L5-10); a curator page's noisy first difference can use up that
   page's one proposal (L6-02), the `rerun` read's OpenAlex filter is unverified live (L6-07), and a few fast-route counts and
   guards are loose (L6-08); a dry run counts as forced, so it cannot rehearse a plain rerun that keeps a stored issue, a plain rerun's
-  guard does not ask `LEARN_BASIS`, the `TERM_IN_USE` refusal looks at findings and not at Learn pieces' terms, `lib/rules/run.ts` judges
-  a catch-up finding whose `first_brief` is D as new in full, and the reply to the skip after the hard stop does not say the issue is
-  missing (the fix authors' notes); and the new-Learn path is unrehearsed on real pieces until about the eleventh Saturday.
+  guard does not ask `LEARN_BASIS`, the `TERM_IN_USE` refusal looks at findings and not at Learn pieces' terms, a catch-up finding's
+  first filing still counts as a first showing for the Hold rate, for the Chinese parity rule (P6) and for three first-showing tests
+  (row 862), and the reply to the skip after the hard stop does not say the issue is missing (the fix authors' notes); and the new-Learn path is unrehearsed on real pieces until about the eleventh Saturday.
 - **Decisions by JL (do not reopen; design v0.5 of 2026-12-08, on cards, over design v0.4):**
   - Scan every morning, publish weekly: one issue on Saturday morning, ready by about 04:25 Taipei, covering Saturday to
     Friday; its Pace figures come from the newest full Pace week, which ends the Sunday before. Between issues the chat gets
