@@ -2691,13 +2691,14 @@ interface Term {
 }
 ```
 
-A term is added the first time a published finding, or a Learn piece's concept card (§4.16; the 2026 catch-up's
-code lets either kind of piece define one, §8.14), defines it, under the id that §4.3 makes of its English term. Exactly one of `first_finding` and `first_learn` is
+A term is added the first time a published finding, or a Learn piece (§4.16: a discovery or a concept card, in the 2026
+catch-up's pieces, §8.14, and in a new piece of a Saturday's issue draft, §4.5, §8.7), defines it, under the id that §4.3 makes of its English term. Exactly one of `first_finding` and `first_learn` is
 non-null (SCHEMA), and a stored term without `first_learn` reads it as null. A term never changes after, except by a `removed` correction (§4.10), by the backlog's Chinese
 while its `zh` is null (§4.6), or by a `--force` rerun of the edition that added it: a term whose
 `first_date` is D and whose `first_finding` is set can only come from an earlier run of edition D, which
 the rerun replaces by id and never adds twice (§8.7, TERM_DEFINED); a term with a `first_learn` is never
-dropped by a rerun; a PR deletes one that fails `DUAL_USE` or `BLOCKED_HOST` in its own name
+dropped by the rerun of an edition (`rollbackEdition()`), while a rerun of a Saturday that replaces its issue takes out
+the terms that a piece first published in that issue defined, with the piece (`rollbackIssue()`, §8.7); a PR deletes one that fails `DUAL_USE` or `BLOCKED_HOST` in its own name
 (§8.9). A term whose `official` is null keeps an `official_url` of null or an http or https address on
 terms.naer.edu.tw, as written (ZH_OFFICIAL, §4.12); BLOCKED_HOST reads it for the addresses it holds, as
 it reads each of a term's Chinese texts (§4.12).
@@ -2793,14 +2794,15 @@ interface ArchiveLearn {          // one per stored Learn piece, in the archive 
   runs:
   - the site, for its newest edition's date (§6);
   - the chat edition and the reply file, for D (§8.8);
-  - the English context's `recent_findings`, `week` and `ledger_for_sunday` (§4.15), for D, and the
-    Chinese context's `fixed` keys (§4.6), with each string's field read as the rules below read it, the
-    English draft's corrections included;
-  - publish, for D with the draft's own corrections: the Monday review's `field_counts` and `setbacks`
-    (§4.5);
+  - the English contexts (§4.15), for D: the filing context's `recent_findings`, `open_claims` and its
+    reports' findings, the issue context's `findings`, `waiting` and `learn.candidates` (and a legacy context's
+    `week` and `ledger_for_sunday`), and the Chinese context's `fixed` keys (§4.6), with each string's field
+    read as the rules below read it, the English draft's corrections included;
+  - publish, for D with the draft's own corrections: each issue development's `field` and `significance`
+    (§4.16) and the day file's Breaking pick (`breakingOf()`, §4.5);
   - the metrics of D, for D − 1: C, the Hold rate D and `ancient_texts_ai` (§5.5 to §5.7). Stage 3
     computes them before publish writes D's corrections (§8.2), so a correction counts in C and the Hold
-    rate from the next morning's file and in `ancient_texts_ai` from the first Monday reading after its
+    rate from the next morning's file and in `ancient_texts_ai` from the first Saturday reading after its
     date, and `--recompute` reads what the morning read.
 
   The rules apply a draft's own corrections too, and read each value for a stored finding as filed on the
@@ -2824,7 +2826,7 @@ interface ArchiveLearn {          // one per stored Learn piece, in the archive 
 
   Tests: in `tests/ledger-stats.test.ts`, a finding raised to `landmark` by a correction dated D counts
   in C in D + 1's metrics and not in D's; in `tests/counters.test.ts`, one whose `subfield` becomes
-  `ancient-texts` counts from the first Monday reading after the correction's date; in
+  `ancient-texts` counts from the first Saturday reading after the correction's date; in
   `tests/chat.test.ts`, a returning finding raised to `major` shows MAJOR in its More line; in
   `tests/context.test.ts`, the "plasma" → 電漿 entry of `fixed` lists the `backlog.<id>.explainer.found`
   key of a backlog finding first published in `earth`, whose `found` holds "plasma", after a correction
