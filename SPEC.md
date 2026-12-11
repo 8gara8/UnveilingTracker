@@ -5036,7 +5036,9 @@ first $1 at most $0.10 every 5 minutes. A list, or a group-by on a list, costs 1
 filter, or a group-by on one, costs 10. So a week of the four requests below costs 22 credits
 (`leading_total` and `all_total` 1 each, `leading_ai` and `all_ai` 10 each). The morning's 9 weeks (36
 requests, 198 credits) and collect's DOI lookups fit the keyless budget, narrowly (it is shared with
-everything else on Kobol's address, a browser on openalex.org included), but the backfill (about 13,600
+everything else on Kobol's address, a browser on openalex.org included), and so does the rung watch's
+rerun read (§5.8), at most 10 requests, the first a batched `filter=doi:` list (1 credit) and each other a
+citing search (10 credits, `requestCredits()`), so at most 91 credits. But the backfill (about 13,600
 credits, §5.4) and the precision and recall samples (10 credits a request, §10 P2 step 2) do not, and
 paging past a first page needs a key. So JL signs up for the free key in P2 and stores it with the helper
 (§0.3, §9.6, `unveiling-openalex-key`); the client reads it from the keychain, adds `api_key=` to every
@@ -5220,7 +5222,10 @@ A morning run between the merge and the push publishes with the Pace missing (`E
 `NEXT_STEP` line, §8.2, names this push, its checkout and its hours instead of Cyber's
 `fix in a PR, then <rerun>`): the metrics stage ends without staging `metrics/D.json` (§4.7), so its
 brief's `pace.status` is `missing`, and XREF's check that the edition's metrics file exists passes such a
-brief (§4.12). The first run after the push has the Pace again.
+brief (§4.12). The first run after the push has the Pace again. On a Saturday the weekly issue's trend
+note needs `metrics/D.json`, so stage 9a ends `failed` with `E_METRICS` without calling the agent
+(§8.2): the day stays a data-only edition, and the rerun after the push resumes from it, files the
+day and then writes the issue.
 
 **A week's counts are not even** (K1a, 2026-11-28). OpenAlex gives a work that is dated only to a month,
 or only to a year, a `publication_date` on the 1st of the month, or on 1 January. So a normal week holds
@@ -5854,8 +5859,8 @@ in an `ok`, a `stale` and a `missing` file.
 ---
 ## 6. Routes
 
-Since R2 (design v0.5, §12.1) `/` is the front page and no longer the newest brief; the newest brief or day file is one click
-away at `/brief/<date>`, and four routes are new: `/issues`, `/issues/[id]`, `/learn` and `/learn/[id]`. Every route stays static.
+`/` is the front page, not the newest brief; the newest brief or day file is one click away at `/brief/<date>`, and four routes
+serve the weekly records: `/issues`, `/issues/[id]`, `/learn` and `/learn/[id]`. Every route is static.
 
 Cyber's §6 rules hold: every page is generated at build time from the content folder, re-checked with
 the site's own schemas and rendered as plain text; no API routes that run per request, no runtime data
@@ -6000,8 +6005,9 @@ separated by single spaces, the newest loaded brief's or day file's `date`, `edi
 the first such tag of `${siteUrl()}/` (§8.2 stage 10). Beside it the layout writes one `<meta name="ut-issue" content="DATE">`
 (`ISSUE_META_NAME` and `issueMarker()`, from `newestWeeklyIssue()`): DATE is the newest weekly issue's `date`, its id and a
 Saturday, one word. A special issue never sets it, however new it is, and no tag is written when no weekly issue is loaded,
-including when only the special issue is stored. R3's deploy check reads it on Saturdays (§12.6). Like `ut-edition`, it is
-absent from the 404 that `app/global-not-found.tsx` draws.
+including when only the special issue is stored. The deploy check reads it on a Saturday whose issue the run published (§8.2
+stage 10): the one GET of `${siteUrl()}/` carries both metas, and the site matches only when `ut-edition` shows D's edition and
+`ut-issue` shows D. Like `ut-edition`, it is absent from the 404 that `app/global-not-found.tsx` draws.
 
 **"Report an error"** on every finding page and every finding block links to
 `https://github.com/<repos.repo>/issues/new?template=error-report.yml&finding_id=<id>`, which pre-fills
@@ -6549,7 +6555,7 @@ provisional weeks.
   `chartDataFor(content, trend.metrics_file)` and skips the component for a file the loader skipped.
 
 The Monday review shows `PaceSmallMultiples` (monthly) inside the one dark panel (Appendix A), with C and
-D beneath, then `CounterRows` (without `erdos_ai`, which is a frozen historical figure and not a Monday
+D beneath, then `CounterRows` (without `erdos_ai`, which is a frozen historical figure and not a weekly
 counter); the Trends page shows all of them on paper, `erdos_ai` as a dated line ("69 problems, as of
 2026-06-30; its source is no longer updated"), built from `config/counters.json` and from the metrics file's reading
 only when the config holds none (§0.4 row 451). The Monday panel is `night night-panel column`, the 640 px reading
@@ -7281,6 +7287,16 @@ check speed (§5.10) is computed from them as C and D are. The files of 2026-12-
 `rules_v05_from` recompute byte-identical, with no `check_speed` and no `rules_v05_from` key. Every run of `computeMetrics()` is
 given `config/run.json`'s `pace` block with `rules_v05_from` (`metricsSettings()`; none in a replay of a config older than R1, which
 reads as no check speed and no note) and `config/checkers.json`'s entries, which C's old bar and check speed read through `routeOf()` (§5.5).
+  The stage asks OpenAlex for at most 88 requests (§5.4) out of `openalex`'s `budget` of 110 (§4.13): collect, which runs before it,
+  makes at most 12 for its candidates' topics (§8.3), and the rung watch's rerun read, which runs after it, at most 10
+  (`FAST_OPENALEX_REQUESTS`, `scripts/lib/feeds.ts`, §5.8).
+- **`--recompute` and the counters.** `--recompute` does not test the weekday. `recomputeWith()` takes the ledger counter
+  (`ancient_texts_ai`) as read on D only when the file's stored reading has `as_of` D − 1
+  (`readToday = ledger !== undefined && ledger.as_of === addDays(D, -1)`): a read always stamps D − 1 and a carried reading is
+  always older, so the stamp alone tells a read day from a carried one. A Monday file written when the counters were read on
+  Mondays (read that day), a Saturday file written then (carried), a Saturday file written since (read that day), a day forced
+  with `metrics --counters`, and a Monday whose reading was carried from the Saturday all recompute byte-identical. A live run reads the counters when
+  `countersDue(date, forced)` (`lib/metrics/counters.ts`) is true: on a Saturday, or when `--counters` forces it (§5.7).
 - **Reading an older config.** `recomputeWith()` (`scripts/metrics.ts`) reads the commit's `config/` only through
   `loadConfig(dir, { replay: true })`. What replay mode fills in when an older commit's config lacks it is the list of
   §4.11's "Reading an older config", the one place for it, and each later phase that adds a config file or a required key
@@ -7821,20 +7837,29 @@ a live process and is under 2 hours old, the test `agent:check` makes) and `--dr
 and a `--dry-run`, which writes nothing, may run beside one. The morning's own stages call the library and are not refused.
 
 - **Rung watch** (`recheckFindings()`, §5.8): script changes and proposals for at most `rung_watch_max`
-  findings, chosen as §5.8 says (the last 14 days' findings, then the others least recently checked
-  first, from `cache/rung-watch.json`), and on Mondays the Retraction Watch match for every finding not
-  retracted; Crossref, arXiv, bioRxiv and ClinicalTrials.gov through the pool, 3 minutes in all or until the run's `endLimit`,
-  if that comes first; the stage does not start with under 6 minutes before `endLimit` (§8.2), and the data-only
-  target (§8.2) is not enforced, so it does not cut the watch short. The
-  notice checks' Crossref requests use `crossref-updates`' budget of 10 (§4.13): on Mondays first the
+  findings, chosen as §5.8 says (the last 14 days' findings, then the waiting big claims, then the others, each of
+  those two groups least recently checked first, from `cache/rung-watch.json`), and on Saturdays the Retraction Watch match
+  for every finding not retracted; Crossref, arXiv, bioRxiv and ClinicalTrials.gov through the pool, 3 minutes for these
+  usual checks or until the run's `endLimit`, if that comes first; then the fast routes (§5.8), which have at most 2 minutes
+  of their own after the usual checks, also cut by `endLimit`, and are skipped when under 5 seconds are left
+  (`RUNGS_LIMITS`: `roundMs` 3 minutes and `fastMs` 2 minutes, `scripts/recheck.ts`); the stage does not start with under 6
+  minutes before `endLimit` (§8.2), and the data-only target (§8.2) is not enforced, so it does not cut the watch short. The
+  Retraction Watch match follows the weekday, not a forced counters read: it runs on a Saturday, against the file the
+  `ai_retractions` counter fetched that morning, and is skipped with a log line when that file was not fetched or cannot be read
+  back (the changes return with the next Saturday's match). The
+  notice checks' Crossref requests use `crossref-updates`' budget of 10 (§4.13): on Saturdays first the
   record of each matched Retraction Watch notice not yet among its finding's sources, then the update
   checks, 50 DOIs a request (`works?filter=updates:<doi1>,updates:<doi2>,…&rows=1000`; Crossref joins a
   repeated filter with OR), so up to 500 DOIs a morning; DOIs past the budget wait, their findings
   keeping their dates. Changes are applied by the data-only publish, each as a rung entry with its `route` and no `checks` (`scriptRungEntry()`, §5.8);
 proposals go to the context and name no route, which the agent chooses when it writes the entry (RUNG_EVIDENCE, §4.12). A DOI goes into a lookup's
   path escaped as a URL component, its `/` and `:` kept, so a `?`, `#` or `%` in it stays in the path, for Crossref's record
-  lookups and bioRxiv's `pubs` lookup alike (§0.4 row 407).
-  - **Tests** (`tests/recheck.test.ts`): the order (the 14 days' findings, then never checked, then least
+  lookups and bioRxiv's `pubs` lookup alike (§0.4 row 407). The fast routes' requests count against their own feeds,
+  `mathlib-prs` (6) and `openalex` (the rerun read's 10, §5.8); a curator page is one request for a finding. The stage's
+  log record (`logs/D.recheck.json`) holds the usual part as `rungs` (`listed`, `findings_checked`, `not_reached`) and the
+  fast part as `rungs.fast` (`read`, `not_reached`, `proposals` and `requests`: `mathlib_prs`, `openalex` and `curator`,
+  §5.8); the key is absent in a log written before the fast routes and null on a morning they did not run.
+  - **Tests** (`tests/recheck.test.ts`): the order (the 14 days' findings, then a waiting big claim, then never checked, then least
     recently checked, ties by id); every finding, one first briefed 200 days ago and a history entry
     among them, checked within (N − R) / (300 − R) mornings, rounded up, from a missing or invalid state
     file, for N findings followed of which R were first briefed in the last 14 days; a `disputed` finding
@@ -7847,7 +7872,13 @@ proposals go to the context and name no route, which the agent chooses when it w
     found the same morning as a climb, gives a proposal and no change; a climb whose DOI another stored
     finding holds in its `artefacts.doi` gives a proposal and no change; a finding with a script change,
     or one the deadline cut off, keeping its date and so coming before those checked that morning; a dry
-    run and a manual `recheck` leave the file as it was.
+    run and a manual `recheck` leave the file as it was; the Retraction Watch match on a Saturday, none on
+    a Monday, and a fortnight of mornings that match on exactly the days `countersDue()` reads (§5.7), a
+    forced Monday read excepted, since the match follows the weekday. `tests/rungs-fast.test.ts` checks
+    `fastRouteFindings()`, `rungWatchOrder()`'s second group and the fixed notes against §5.8;
+    `tests/schema-pack-context.test.ts` the schema of `cache/rung-watch.json`; `tests/recheck-fast.test.ts` the reads,
+    the caps, the memory and the time limits, with GitHub and the curator pages answered by a fake fetcher and
+    OpenAlex by a fake client.
 - **Report intake** (`intakeReports()`, Cyber's dispute intake, adapted): `GET
   https://api.github.com/repos/<repos.repo>/issues?state=all&labels=error-report&since=…`, at most 3
   pages, unauthenticated, `since` being the newest stored report's `received` (D − 30 days at 00:00 UTC with none
@@ -7969,7 +8000,10 @@ proposals go to the context and name no route, which the agent chooses when it w
 Cyber's: `tsx scripts/collect.ts --check-feeds [--id ID] [--json]` fetches every registry entry with
 collect's harness and parsers, prints one row each (status, items, newest date, bytes, time, problem),
 keeps bodies in `cache/check/`, and exits 1 on a priority-1 problem. P2 runs it on Kobol and records the
-table in the PR.
+table in the PR. The feed `mathlib-prs` (§4.13), which collect never reads, is read by its own probe: one GET of
+`https://api.github.com/search/issues` with the fixed query `repo:leanprover-community/mathlib4 is:pr is:merged` and
+`per_page=1` (`mathlibProbeUrl()`, with no id), which must answer a list holding a result; the body is kept as
+`cache/check/feeds/mathlib-prs.json`.
 
 ### 8.11 Post-publish link check
 
@@ -7998,7 +8032,8 @@ after the check. Only the morning a URL is first cited is checked, so its `last_
 result: a proposal can be made for 13 days after the check, and a page that breaks later is not found. The link check reads
 the sources of a `learn/<id>` ref (a Learn piece's own, §4.10) from the Learn file (`linkTargets()`), as it reads a brief's from
 the brief; only the link check reads them, so a Learn piece's `broken` or `changed` address makes no proposal, the rung watch's
-being about findings.
+being about findings. The stage runs after the weekly issue's stage (§8.2), so the link check of a Saturday reads a Learn
+piece that the issue's pass published that morning, and an issue has no sources of its own to check.
 
 ### 8.12 agent:check
 
