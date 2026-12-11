@@ -231,7 +231,7 @@ describe("the structure group", () => {
       const info = codeInfo(rule.codes[0])!;
       expect(info.severity, rule.codes[0]).toBe("H");
       expect(rule.severity, rule.codes[0]).toBe("error");
-      expect([...rule.scope].sort(), rule.codes[0]).toEqual([...info.scopes].sort());
+      expect([...rule.scope].sort(), rule.codes[0]).toEqual(info.scopes.filter((s) => s !== "issue").sort());
       expect(rule.needs, rule.codes[0]).toEqual([]);
       expect(rule.uses ?? [], rule.codes[0]).toEqual([]);
     }

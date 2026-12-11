@@ -236,7 +236,8 @@ describe("the grounding rules", () => {
       const info = codeInfo(r.codes[0])!;
       expect(info.severity).toBe("H");
       expect(r.severity).toBe("error");
-      expect(r.scope).toEqual(info.scopes);
+      // `issue` is no engine mode: the Saturday draft is judged by validateIssueDraft(), which composes the registry's rules (SPEC §4.12 "Modes")
+      expect(r.scope).toEqual(info.scopes.filter((s) => s !== "issue"));
       expect(r.scope).not.toContain("zh");
     }
     expect(rule("ARTEFACT_FORMAT").scope).toEqual(["draft", "published"]);

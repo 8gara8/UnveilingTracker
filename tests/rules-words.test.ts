@@ -263,7 +263,8 @@ describe("the words rules", () => {
       const info = codeInfo(r.codes[0])!;
       expect(r.severity).toBe("error");
       expect(r.scope).toEqual(["draft", "published"]);
-      expect(info.scopes).toEqual(["draft", "published"]);
+      // the table adds the `issue` scope of the Saturday draft (SPEC §4.12 "Modes"), which is no engine mode
+      expect(info.scopes.filter((s) => s !== "issue")).toEqual(["draft", "published"]);
       expect(r.needs).toEqual([]);
       expect(r.uses).toEqual([]);
     }

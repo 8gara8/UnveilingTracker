@@ -54,8 +54,12 @@ export function ruleCodes(rules: readonly Rule[] = RULES): string[] {
 
 /** H fails the draft or the record; S goes to the repair prompt and is recorded but never blocks; H/S is S above one bound and H above another (READING_LEVEL). */
 export type RuleSeverityKind = "H" | "S" | "H/S";
-/** Where a code is reported: the three rule modes, and `seed` for the ledger seeds (SPEC §8.13), which ledger-seed.ts validates, and the catch-up's files (SPEC §8.14), which catchup.ts does. */
-export type RuleScope = "draft" | "published" | "zh" | "seed";
+/**
+ * Where a code is reported: the three rule modes, `seed` for the ledger seeds (SPEC §8.13), which ledger-seed.ts validates, and the catch-up's files (SPEC §8.14),
+ * which catchup.ts does, and `issue` for the Saturday issue's draft (SPEC §4.12 "Modes"), which `validateIssueDraft()` (lib/validate-issue.ts) judges with no engine
+ * mode of its own: it composes the pure checks and the registry's string rules, so a rule's `scope` (the modes it runs in) never lists `issue`.
+ */
+export type RuleScope = "draft" | "published" | "zh" | "seed" | "issue";
 /** How the spec tests it (SPEC §4.12 "Fixtures"): F an `invalid--<CODE>.json` fixture, S a `soft--<CODE>.json` one, T named cases in tests/validate.test.ts, Z an `invalid--<CODE>.zh.json` Chinese fixture. */
 export type RuleTestKind = "F" | "S" | "T" | "Z";
 
@@ -74,8 +78,12 @@ const row = (
 ): RuleCodeInfo => ({ code, severity, scopes, tests, group });
 
 const DP: readonly RuleScope[] = ["draft", "published"];
+const DPI: readonly RuleScope[] = ["draft", "published", "issue"];
 const DPZ: readonly RuleScope[] = ["draft", "published", "zh"];
+const DPZI: readonly RuleScope[] = ["draft", "published", "zh", "issue"];
 const ZP: readonly RuleScope[] = ["zh", "published"];
+const DI: readonly RuleScope[] = ["draft", "issue"];
+const PI: readonly RuleScope[] = ["published", "issue"];
 
 /**
  * Every code of SPEC §4.12's table, in its order (a row that holds two codes, SECRET_LIKE and CANARY, is two entries), with R1's
@@ -84,9 +92,9 @@ const ZP: readonly RuleScope[] = ["zh", "published"];
  * of them that read no input. tests/rules-frame.test.ts compares this table with SPEC.md's.
  */
 export const RULE_CODE_TABLE: readonly RuleCodeInfo[] = [
-  row("SCHEMA", "H", DPZ, ["F", "Z"], "engine"),
-  row("DATE_MISMATCH", "H", DPZ, ["F", "Z"], "structure"),
-  row("REF_UNKNOWN", "H", ["draft"], ["F"], "structure"),
+  row("SCHEMA", "H", DPZI, ["F", "Z"], "engine"),
+  row("DATE_MISMATCH", "H", DPZI, ["F", "Z"], "structure"),
+  row("REF_UNKNOWN", "H", DI, ["F"], "structure"),
   row("FORMAT_SECTIONS", "H", DP, ["F", "T"], "structure"),
   row("WEEK_AGAINST", "H", DP, ["T"], "structure"),
   row("COUNTS", "H", DP, ["F"], "structure"),
@@ -95,17 +103,17 @@ export const RULE_CODE_TABLE: readonly RuleCodeInfo[] = [
   row("STORY_PICK", "H", DP, ["F"], "structure"),
   row("DUPLICATE", "H", ["draft"], ["F"], "history"),
   row("RETURN_NEW_FACT", "H", ["draft"], ["F"], "history"),
-  row("SOURCE_IDS", "H", DP, ["F"], "structure"),
-  // R1's issue and Learn rules (SPEC §4.12, the code table): reported on stored records here, with each rule's check also a pure function
-  // over plain arrays (lib/rules/issues.ts) for the draft passes R3 and the catch-up wire in.
-  row("ISSUE_SECTIONS", "H", ["published"], ["T"], "structure"),
-  row("ISSUE_FIELD_CAP", "H", ["published"], ["T"], "structure"),
-  row("ISSUE_ORDER", "H", ["published"], ["T"], "structure"),
-  row("LEARN_BASIS", "H", ["published"], ["T"], "structure"),
+  row("SOURCE_IDS", "H", DPI, ["F"], "structure"),
+  // R1's issue and Learn rules (SPEC §4.12, the code table): reported on stored records, and from R3 on the Saturday draft too (`validateIssueDraft()`,
+  // the `issue` scope), each rule's check also a pure function over plain arrays (lib/rules/issues.ts) that the draft pass and the catch-up read.
+  row("ISSUE_SECTIONS", "H", PI, ["T"], "structure"),
+  row("ISSUE_FIELD_CAP", "H", PI, ["T"], "structure"),
+  row("ISSUE_ORDER", "H", PI, ["T"], "structure"),
+  row("LEARN_BASIS", "H", PI, ["T"], "structure"),
   row("BREAKING", "H", ["published"], ["T"], "structure"),
-  row("PRIMARY_ONLY", "H", DP, ["F"], "sources"),
-  row("SOURCE_SEEN", "H", ["draft"], ["F"], "sources"),
-  row("SOURCE_URL", "H", DP, ["F"], "sources"),
+  row("PRIMARY_ONLY", "H", DPI, ["F"], "sources"),
+  row("SOURCE_SEEN", "H", DI, ["F"], "sources"),
+  row("SOURCE_URL", "H", DPI, ["F"], "sources"),
   row("GO_DEEPER", "H", DP, ["F"], "sources"),
   row("ARTEFACT_FORMAT", "H", DP, ["F"], "grounding"),
   row("RUNG_EVIDENCE", "H", DP, ["F"], "ladder-ai"),
@@ -118,22 +126,22 @@ export const RULE_CODE_TABLE: readonly RuleCodeInfo[] = [
   row("AI_CONFIDENCE", "H", DP, ["F"], "ladder-ai"),
   row("AI_SYSTEM_NAMED", "H", DP, ["F"], "ladder-ai"),
   row("QUOTE_VERBATIM", "H", DP, ["F"], "grounding"),
-  row("NUMBER_SOURCED", "H", ["draft"], ["F"], "grounding"),
+  row("NUMBER_SOURCED", "H", DI, ["F"], "grounding"),
   row("WHO_SAYS", "H", DP, ["F"], "ladder-ai"),
   row("POSSIBILITY", "H", DP, ["F"], "ladder-ai"),
   row("FIGURE_LICENCE", "H", DP, ["F"], "sources"),
   // WORDS keeps its soft gate (a warning over `words_target`, an error over `words_max`) but has no S file: a weekday draft within
   // its budgets never reaches the target, so T cases prove the gate on the Sunday and Monday pages and with lowered budgets.
-  row("WORDS", "H", DP, ["F", "T"], "words"),
-  row("SENTENCE_LENGTH", "H", DP, ["F"], "words"),
-  row("HYPE_WORDS", "H", DP, ["F"], "words"),
-  row("TERM_DEFINED", "H", DP, ["F"], "words"),
-  row("READING_LEVEL", "H/S", DP, ["F", "S"], "words"),
-  row("NO_EM_DASH", "H", DP, ["F"], "words"),
-  row("DUAL_USE", "H", DPZ, ["F", "T", "Z"], "safety"),
-  row("SECRET_LIKE", "H", DPZ, ["F", "Z"], "safety"),
-  row("CANARY", "H", DPZ, ["F", "Z"], "safety"),
-  row("BLOCKED_HOST", "H", DPZ, ["F", "Z"], "safety"),
+  row("WORDS", "H", DPI, ["F", "T"], "words"),
+  row("SENTENCE_LENGTH", "H", DPI, ["F"], "words"),
+  row("HYPE_WORDS", "H", DPI, ["F"], "words"),
+  row("TERM_DEFINED", "H", DPI, ["F"], "words"),
+  row("READING_LEVEL", "H/S", DPI, ["F", "S"], "words"),
+  row("NO_EM_DASH", "H", DPI, ["F"], "words"),
+  row("DUAL_USE", "H", DPZI, ["F", "T", "Z"], "safety"),
+  row("SECRET_LIKE", "H", DPZI, ["F", "Z"], "safety"),
+  row("CANARY", "H", DPZI, ["F", "Z"], "safety"),
+  row("BLOCKED_HOST", "H", DPZI, ["F", "Z"], "safety"),
   row("REPORT_DECISION", "H", ["draft"], ["F"], "history"),
   row("REPORT_UPHELD", "S", ["draft"], ["S"], "history"),
   row("ZH_KEYS", "H", ["zh"], ["Z"], "zh"),
@@ -166,6 +174,12 @@ export { OLD_FORMAT_ONLY };
  */
 export const dayDraftCodes = (): string[] =>
   RULE_CODE_TABLE.filter((r) => r.scopes.includes("draft") && !OLD_FORMAT_ONLY.includes(r.code)).map((r) => r.code);
+
+/**
+ * The codes an issue draft (`validateIssueDraft()`, SPEC §4.12, §8.6) can fail besides the engine's own (INPUT_MISSING, RULE_ERROR): the codes of the table that carry
+ * the `issue` scope, in table order. The issue prompt's self-check names exactly these (tests/prompts.test.ts).
+ */
+export const issueDraftCodes = (): string[] => RULE_CODE_TABLE.filter((r) => r.scopes.includes("issue")).map((r) => r.code);
 
 /** The codes the table assigns to a group, in table order. */
 export const codesOfGroup = (group: RuleGroupName): string[] => RULE_CODE_TABLE.filter((r) => r.group === group).map((r) => r.code);

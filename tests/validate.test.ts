@@ -1426,7 +1426,8 @@ describe("the code table is covered by cases that run", () => {
     expect(EXEMPT).toEqual(["T:SEED_SOURCES", "T:CATCHUP_SPAN", "T:ISSUE_SECTIONS", "T:ISSUE_FIELD_CAP", "T:ISSUE_ORDER", "T:LEARN_BASIS", "T:BREAKING"]);
     for (const code of ISSUE_CODES) {
       const issue = RULE_CODE_TABLE.find((r) => r.code === code)!;
-      expect(issue.scopes, code).toEqual(["published"]);
+      // BREAKING judges the day file (a stored record in every mode); the other four also judge the Saturday issue's draft (the `issue` scope)
+      expect(issue.scopes, code).toEqual(code === "BREAKING" ? ["published"] : ["published", "issue"]);
       expect(issue.tests, code).toEqual(["T"]);
     }
     const row = RULE_CODE_TABLE.find((r) => r.code === "SEED_SOURCES")!;
