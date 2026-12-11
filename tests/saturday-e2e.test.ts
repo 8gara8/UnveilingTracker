@@ -27,7 +27,7 @@ import { issueChatFromContent, replyFromContent } from "@/scripts/chat";
 import { makeHarness, PIPELINE_DATE, type Harness } from "./helpers/harness";
 import { buildPipelineFeeds, pipelineDraft, pipelineUrls, seedBeforeD, type PipelineFeeds } from "./helpers/pipeline-world";
 import { pipelineSaturdayDraft, pipelineSaturdayUrls } from "./helpers/pipeline-world";
-import { conceptText, developmentsOf, fakeMorning, generatedAfter, issueDraftOf, issuePass, morning, newCard, probeIssueContext, rankedFindings, S, saturdayFeeds, saturdayHarness } from "./helpers/saturday-world";
+import { conceptText, developmentsOf, fakeMorning, generatedAfter, issueDraftOf, issuePass, LEARN_URL, morning, newCard, probeIssueContext, rankedFindings, S, saturdayFeeds, saturdayHarness } from "./helpers/saturday-world";
 
 vi.mock("@/scripts/lib/agent", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/scripts/lib/agent")>();
@@ -788,5 +788,41 @@ describe("two clean Saturdays", () => {
     expect(a.summary).toBe(b.summary);
     expect(a.reply).toBe(b.reply);
     expect(Object.keys(a.tree)).toContain(`content/issues/${S}.json`);
+  }, TIMEOUT);
+});
+
+// ── Every way the issue pass itself can end ──────────────────────────────────────────────────────
+
+describe("the causes of a failed issue pass, with the real fake agent", () => {
+  const modes = [
+    ["mcp", "E_SANDBOX"], ["auth", "E_AUTH"], ["limit", "E_LIMIT"], ["nodraft", "E_AGENT"],
+  ] as const;
+  it.each(modes)("E24 the issue pass in mode %s ends as %s: the day file stands, the issue is failed with that cause's note, the run's code is E_ISSUE, and the bundle holds the issue's files", async (mode, cause) => {
+    const h = sat();
+    fakeMorning(h, { mode, draft: issueDraftOf(ctx), fetches: [LEARN_URL] });
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
+    const r = lastRun(h);
+    expect(r, mode).toMatchObject({ outcome: "published_full", error_code: "E_ISSUE" });
+    expect(r.issue, mode).toMatchObject({ outcome: "failed", attempted: true, development_count: null, learn: null, note: NOTES.issueFailed(cause) });
+    expect(subjects(h).map((x) => x.split(":")[0]), mode).toEqual(["status", "data-only", "edition", "status"]);
+    expect(logOf(h), mode).toContain(`Issue: failed (${cause}).`);
+    expect(summaryOf(h), mode).toContain("Weekly issue not published (E_ISSUE)");
+    const bundle = fs.readdirSync(path.join(h.root, "needs-review", S));
+    for (const f of ["issue-context.json", `${S}.issue-context.json`, `${S}.daily.log`]) expect(bundle, `${mode} ${f}`).toContain(f);
+    // The context copies are one file's bytes.
+    expect(fs.readFileSync(path.join(h.root, "needs-review", S, "issue-context.json"), "utf8")).toBe(fs.readFileSync(path.join(h.root, "needs-review", S, `${S}.issue-context.json`), "utf8"));
+    expectNoIssueFiles(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
+
+  it("E25 a pass that dies after its draft is on disk (the fake's crash: exit 1, no result event) is judged by the draft: valid, it is published and the run is clean", async () => {
+    const h = sat();
+    fakeMorning(h, { mode: "crash", draft: issueDraftOf(ctx), fetches: [LEARN_URL] });
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
+    expect(lastRun(h)).toMatchObject({ outcome: "published_full", error_code: null });
+    expect(lastRun(h).issue).toMatchObject({ outcome: "ok", attempted: true });
+    expect(Issue.parse(issueFile(h))).toMatchObject({ id: S });
+    expectDeployShowsIssue(h);
+    expectWholeTree(h);
   }, TIMEOUT);
 });
