@@ -20,6 +20,7 @@ import { addDays } from "../../lib/dates";
 import { byCodeUnit, compareFindingIds } from "../../lib/ids";
 import { compareSignificance, filedAs, isBigClaimWaiting, isBriefable, type FilingCorrection } from "../../lib/items";
 import { jsonText } from "../../lib/json";
+import type { IssueWindowFacts } from "../../lib/issue-window";
 import { changeEntry, routeOf } from "../../lib/rungs";
 import { Brief, type DayFile } from "../../lib/schema/brief";
 import { IssueContext, type IssueFinding, type LearnCandidate, type StoredLearn } from "../../lib/schema/context";
@@ -68,13 +69,20 @@ const DEADLINE = "04:10:00";
 
 // ── The world of a Saturday morning ──────────────────────────────────────────────────────────────
 
-interface World {
+export interface World {
   findings: Finding[];
   corrections: Correction[];
   briefs: Brief[];
   issues: Issue[];
   learn: LearnPiece[];
   metrics: MetricsFile;
+}
+
+/** What the window's facts read of a stored world. */
+export interface WindowWorld {
+  readonly findings: readonly Finding[];
+  readonly corrections: readonly Correction[];
+  readonly briefs: readonly Brief[];
 }
 
 function filesOf(sample: "busy" | "quiet"): Map<string, string> {
@@ -111,10 +119,11 @@ function worldOf(plan: Plan): World {
  * `recorded` and `route`, newest recorded first; `waiting` is the big claims still waiting, newest first published and then id, at most 10; `breaking`
  * is the day files' Breaking ids, oldest first.
  */
-function windowFacts(w: World, date: string): { ids: string[]; shownOn: Map<string, string[]>; ladder: IssueRungMove[]; waiting: string[]; total: number; breaking: string[] } {
+function windowFacts(w: WindowWorld, date: string): { ids: string[]; shownOn: Map<string, string[]>; ladder: IssueRungMove[]; waiting: string[]; total: number; breaking: string[] } {
   const byId = new Map(w.findings.map((f) => [f.id, f] as const));
   const checkers = fixtureConfig().checkers.checkers;
-  const days = [...w.briefs].sort((a, b) => byCodeUnit(a.date, b.date));
+  const from = addDays(date, -6);
+  const days = w.briefs.filter((b) => b.date >= from && b.date <= date).sort((a, b) => byCodeUnit(a.date, b.date));
   const shownOn = new Map<string, string[]>();
   const show = (id: string, d: string): void => {
     const list = shownOn.get(id) ?? [];
@@ -141,7 +150,6 @@ function windowFacts(w: World, date: string): { ids: string[]; shownOn: Map<stri
   ladder.sort((a, b) => byCodeUnit(b.recorded, a.recorded) || compareFindingIds(a.finding_id, b.finding_id) || byCodeUnit(a.date, b.date));
   const waiting = w.findings.filter((f) => isBigClaimWaiting(f))
     .sort((a, b) => byCodeUnit(b.first_published, a.first_published) || compareFindingIds(a.id, b.id));
-  void date;
   return { ids: [...shownOn.keys()].sort(compareFindingIds), shownOn, ladder, waiting: waiting.slice(0, 10).map((f) => f.id), total: waiting.length, breaking };
 }
 
@@ -263,8 +271,26 @@ export function issueWorld(name: IssueName): World & { date: string } {
 }
 
 /** The facts of an issue edition's week as this builder reads them (`tests/context.test.ts` compares `issueWindowFacts()` with them). */
-export function issueFactsOf(name: IssueName): ReturnType<typeof windowFacts> {
-  return windowFacts(worldOf(PLANS[name]), PLANS[name].date);
+export function issueFactsOf(name: IssueName): IssueWindowFacts {
+  return issueFactsFromWorld(worldOf(PLANS[name]), PLANS[name].date);
+}
+
+/**
+ * This builder's reading of a week's facts over any stored world, in the shape of `lib/issue-window.ts`'s `IssueWindowFacts`: the test seam that
+ * stands in for `issueWindowFacts()` where a test runs `buildIssueContext()` before the library function is the one to trust, and the second reader
+ * the parity test holds it to.
+ */
+export function issueFactsFromWorld(w: WindowWorld, date: string): IssueWindowFacts {
+  const f = windowFacts(w, date);
+  return {
+    covers: { from: addDays(date, -6), to: date },
+    findingIds: f.ids,
+    shownOn: Object.fromEntries(f.ids.map((id) => [id, [...f.shownOn.get(id)!].sort(byCodeUnit)])),
+    ladder: f.ladder,
+    waiting: f.waiting,
+    waiting_total: f.total,
+    breaking: f.breaking,
+  };
 }
 
 // ── Metrics and evidence ─────────────────────────────────────────────────────────────────────────

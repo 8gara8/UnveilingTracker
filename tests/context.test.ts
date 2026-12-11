@@ -1747,6 +1747,103 @@ describe("buildContext(): the keys and the parts", () => {
   });
 });
 
+// ── open_claims (SPEC §4.15 "The filing context") ────────────────────────────────────────────────
+
+describe("openClaims(): the findings the filing agent may look at for a second route", () => {
+  /** A finding at `rung` with an AI role, first published on `published`; the history ends on the rung. */
+  const at$ = (id: string, rung: Rung, published: string, over: Json = {}): Finding => {
+    const history = rung === "claimed" ? [entry("claimed", "2026-01-12")] : rung === "preprint" ? [entry("preprint", "2026-01-12")] : [entry("preprint", "2026-01-12"), entry(rung, "2026-02-01")];
+    return mk(id, { rung, rung_history: history, first_published: published, ...over });
+  };
+  const BIG = { big_if_holds: { en: "If it holds, it changes the field.", zh: null } };
+  const ids = (rows: { id: string }[]): string[] => rows.map((r) => r.id);
+  const open = (findings: Finding[], over: Partial<{ date: string; corrections: Correction[]; max: number }> = {}) =>
+    openClaims({ date: MON, findings, corrections: [], max: 15, ...over });
+
+  it("lists the big claims waiting first, then the newest first_published, then id, and after them the checked ones, newest first and then id", () => {
+    const plainNew = at$("bio-2026-0110", "preprint", "2026-11-20");
+    const plainOld = at$("bio-2026-0111", "claimed", "2026-11-02");
+    const bigOld = at$("math-2026-0112", "claimed", "2026-10-01", BIG);
+    const bigNew = at$("phys-2026-0113", "preprint", "2026-11-10", BIG);
+    const bigNewTie = at$("chem-2026-0114", "preprint", "2026-11-10", BIG);
+    const tieA = at$("bio-2026-0115", "claimed", "2026-11-20");
+    const checkedOld = at$("soc-2026-0116", "checked", "2026-09-01");
+    const checkedNew = at$("earth-2026-0117", "checked", "2026-11-25");
+    const checkedTie = at$("bio-2026-0118", "checked", "2026-11-25");
+    const all = [checkedOld, plainOld, tieA, checkedTie, bigOld, plainNew, checkedNew, bigNewTie, bigNew];
+    // Ties on first_published break by id (year, counter, field code): 0113 before 0114, 0110 before 0115, 0117 before 0118.
+    const expected = [
+      "phys-2026-0113", "chem-2026-0114", "math-2026-0112", "bio-2026-0110", "bio-2026-0115", "bio-2026-0111", "earth-2026-0117", "bio-2026-0118", "soc-2026-0116",
+    ];
+    expect(ids(open(all))).toEqual(expected);
+    expect(ids(open([...all].reverse()))).toEqual(expected);
+  });
+
+  it("leaves out a finding with no AI role, and one that is disputed, retracted, confirmed or applied", () => {
+    const kept = [at$("bio-2026-0100", "claimed", "2026-11-01"), at$("bio-2026-0101", "preprint", "2026-11-02"), at$("bio-2026-0102", "checked", "2026-11-03")];
+    const out = [
+      at$("bio-2026-0103", "checked", "2026-11-04", NO_AI),
+      at$("bio-2026-0104", "claimed", "2026-11-05", NO_AI),
+      at$("bio-2026-0105", "disputed", "2026-11-06"),
+      at$("bio-2026-0106", "retracted", "2026-11-07"),
+      at$("bio-2026-0107", "confirmed", "2026-11-08"),
+      at$("bio-2026-0108", "applied", "2026-11-09"),
+    ];
+    expect(ids(open([...out, ...kept]))).toEqual(["bio-2026-0101", "bio-2026-0100", "bio-2026-0102"]);
+  });
+
+  it("cuts to max, a lower max too, and 0 lists none", () => {
+    const many = Array.from({ length: 20 }, (_, k) => at$(`bio-2026-${String(200 + k).padStart(4, "0")}`, "claimed", `2026-11-${String(1 + k).padStart(2, "0")}`));
+    expect(open(many)).toHaveLength(15);
+    expect(open(many, { max: 3 }).map((c) => c.id)).toEqual(["bio-2026-0219", "bio-2026-0218", "bio-2026-0217"]);
+    expect(open(many, { max: 0 })).toEqual([]);
+    // The claimed group fills the cap before any checked finding is listed.
+    const withChecked = [...many.slice(0, 15), at$("bio-2026-0300", "checked", "2026-12-01")];
+    expect(ids(open(withChecked))).not.toContain("bio-2026-0300");
+    expect(ids(open(withChecked, { max: 16 }))).toContain("bio-2026-0300");
+  });
+
+  it("reads each finding as filedAs() files it on D: a correction on or before D counts, a later one does not", () => {
+    const f = at$("bio-2026-0100", "claimed", "2026-11-01", { significance: "major" });
+    const refiled = [correction(f.id, "field", "earth", addDays(MON, -2)), correction(f.id, "significance", "notable", MON)];
+    expect(open([f], { corrections: refiled })[0]).toMatchObject({ field: "earth", significance: "notable" });
+    const later = [correction(f.id, "field", "earth", addDays(MON, 1))];
+    expect(open([f], { corrections: later })[0]).toMatchObject({ field: "biology", significance: "major" });
+  });
+
+  it("carries each entry's id, title, field, kind, significance, rung, big claim, first_published, ai, artefacts, Open mark and the sources' kind, publisher and URL", () => {
+    const f = at$("math-2026-0100", "preprint", "2026-11-01", {
+      ...BIG, artefacts: { ...clone(BASE.artefacts as Json), doi: ["10.1234/abcd"], arxiv: ["2611.00001"], lean: ["https://example.org/proof"], released: ["https://example.org/code"], pdb: ["1ABC"], trial: ["NCT00000001"] },
+    });
+    const [row] = open([f]);
+    expect(row).toEqual({
+      id: f.id, title: f.title.en, field: "mathematics", kind: f.kind, significance: f.significance, rung: "preprint", big_if_holds: "If it holds, it changes the field.",
+      first_published: "2026-11-01", ai: f.ai, artefacts: { doi: ["10.1234/abcd"], arxiv: ["2611.00001"], lean: ["https://example.org/proof"], released: ["https://example.org/code"] },
+      open: true, sources: f.sources.map((x) => ({ kind: x.kind, publisher: x.publisher, url: x.url })),
+    });
+    expect(Object.keys(row!)).toEqual(["id", "title", "field", "kind", "significance", "rung", "big_if_holds", "first_published", "ai", "artefacts", "open", "sources"]);
+    expect(row!.ai.systems.length).toBeGreaterThan(0);
+    expect(Object.keys(row!.artefacts)).toEqual(["doi", "arxiv", "lean", "released"]);
+    const plain = open([at$("math-2026-0101", "claimed", "2026-11-02")])[0]!;
+    expect(plain).toMatchObject({ big_if_holds: null, open: false });
+  });
+
+  it("parses with OpenClaim, shares no node with the findings and changes none", () => {
+    const f = deepFreeze(at$("bio-2026-0100", "claimed", "2026-11-01", BIG));
+    const rows = openClaims({ date: MON, findings: deepFreeze([f]), corrections: deepFreeze([]), max: 15 });
+    expect(rows).toHaveLength(1);
+    const walk = (v: unknown, where: string, out: string[]): string[] => {
+      if (v !== null && typeof v === "object") {
+        if (Object.isFrozen(v)) out.push(where);
+        for (const [k, x] of Object.entries(v)) walk(x, `${where}.${k}`, out);
+      }
+      return out;
+    };
+    expect(walk(rows, "rows", [])).toEqual([]);
+    expect(FilingContext.shape.open_claims.parse(rows)).toEqual(rows);
+  });
+});
+
 describe("buildContext(): the finding ids a context lists (REF_UNKNOWN, SPEC §4.15)", () => {
   it("are those of recent_findings, open_claims, reports, proposals, standing stories, flagged records and each candidate's stored_finding", () => {
     const recent = mk("bio-2026-0101", { briefs: [addDays(MON, -20)], first_brief: addDays(MON, -20) });
