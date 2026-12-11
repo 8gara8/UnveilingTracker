@@ -129,7 +129,7 @@ export const NEXT_STEP: Readonly<Record<ErrorCode, string>> = {
   E_METRICS: BACKFILL_FIX,
   E_DATA_ONLY: `read logs/{date}.daily.log, then ${RERUN}`,
   E_ZH: "nothing: the English edition is published and later runs translate its findings",
-  E_ISSUE: `if the issue draft validated, in ${CHECKOUT} run PATH=/opt/homebrew/bin:$PATH npm run publish -- --date {date} --issue before ${SCHEDULE.publish_until}; otherwise ${RERUN}, which finds the issue due and writes only the issue; after E_METRICS, first ${BACKFILL_FIX} and then that rerun`,
+  E_ISSUE: `if the issue draft validated, in ${CHECKOUT} run PATH=/opt/homebrew/bin:$PATH npm run publish -- --date {date} --issue before ${SCHEDULE.publish_until}; otherwise ${RERUN}, which finds the issue due and writes only the issue when the day file is full or partial; after a data-only day file (E_METRICS, a late start or a failed filing) it redoes the filing first, which takes up to about 30 minutes; after E_METRICS, first ${BACKFILL_FIX} and then that rerun`,
   E_SANDBOX: "the agent's sandbox is wrong; run npm run agent:check -- --sandbox and fix SPEC §9.5's settings before the next run",
   E_LIMIT: "the account's usage limit stopped the agent; the data-only edition stands; runs resume when the limit window resets",
   E_AGENT: RERUN,
@@ -305,7 +305,8 @@ export const ISSUE_NOTE_RES = { failed: /^Weekly issue not published \((E_[A-Z_]
 
 /**
  * The next step of a failed issue (§8.2): a dry run's `DRY_RUN_NEXT_STEP.E_ISSUE`. Otherwise `NEXT_STEP.E_ISSUE`, which holds all three branches
- * (the hand publish, the rerun that finds the issue due, and §5.4's fix after `E_METRICS`), except for the three causes with a fix of their own:
+ * (the hand publish, the rerun, which writes only the issue after a full or partial day file and files first after a data-only one, and §5.4's fix
+ * after `E_METRICS`), except for the three causes with a fix of their own:
  * `E_AUTH` (its own step, which ends in the rerun), `E_LIMIT` (the window resets, then the rerun: the day file stands) and `E_SANDBOX` (the
  * settings, then the rerun). `{date}` is filled.
  */

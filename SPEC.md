@@ -7665,7 +7665,10 @@ or not an issue is stored); a full or partial one is `skip_published`, unless it
 - A Saturday whose filing failed but whose issue published has an `issue: D` commit and a data-only day file; its rerun is `resume`:
   the filing, then stage 9a, which finds the issue stored and logs that. The full day file then stands beside the issue.
 - A Saturday whose stage 3 ended `E_METRICS` has only a data-only day file, so its rerun after the state push (§5.4) is `resume`, not
-  `issue_due`: the filing, then stage 9a from stage 3's fresh metrics.
+  `issue_due`: collect, the filing (at most 30 minutes before the issue pass under `--no-deadline`), the full edition with the staged
+  metrics, then stage 9a from stage 3's fresh metrics; the whole rerun can take most of the 75 minutes. The same holds for a Saturday that
+  started too late to file or whose filing failed. `tests/daily.test.ts` covers the first run (`published_data_only`, three commits) and
+  `tests/preflight.test.ts` the state (a data-only day file on a Saturday is `resume`).
 - `--force` on a Saturday is `replace`. When the new edition publishes, `applyDraft()` (§8.7) takes the stored issue D out first
   (`rollbackIssue()`, before `rollbackEdition()`), so stage 9a finds none and writes a new one with `force` true; when the filing fails,
   the earlier edition and its issue stand and stage 9a logs that an issue is stored.
@@ -7775,8 +7778,11 @@ above); the `issue` record's `failed` outcome and its note always carry the caus
 not publish; the day's findings are published." Its next step, word for word (`NEXT_STEP.E_ISSUE`, `{date}` filled by `nextStepFor()`): "if
 the issue draft validated, in /Users/kobol/Projects/UnveilingTracker run PATH=/opt/homebrew/bin:$PATH npm run publish -- --date {date}
 --issue before 11:00; otherwise rerun from 05:30 to 09:45: zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --no-deadline, which
-finds the issue due and writes only the issue; after E_METRICS, first run npm run backfill -- --pace --refresh --push in
-/Users/kobol/Projects/UnveilingTracker, started before 02:00 or from 04:30 (SPEC §5.4) and then that rerun". `E_AUTH`, `E_LIMIT` and
+finds the issue due and writes only the issue when the day file is full or partial; after a data-only day file (E_METRICS, a late start or a
+failed filing) it redoes the filing first, which takes up to about 30 minutes; after E_METRICS, first run npm run backfill -- --pace --refresh
+--push in /Users/kobol/Projects/UnveilingTracker, started before 02:00 or from 04:30 (SPEC §5.4) and then that rerun". The two rerun
+sentences are one rule: a stored data-only day file is `resume` (Reruns, above), so the rerun files again and then writes the issue, and only a
+stored full or partial day file is `issue_due`, which writes the issue alone. `E_AUTH`, `E_LIMIT` and
 `E_SANDBOX` in the issue pass have a step of their own in the reply (`issueNextStep()`, §8.8): the token renewal, the window's reset or
 the settings, each ending in the rerun, the day's findings being published. A dry run's next step is the default dry-run line, as
 `E_ZH`'s. There is no `NOTE_ORDER` or `CHAT_NOTES` entry for it: the reply's issue line, "Weekly issue not published (E_ISSUE):
@@ -8633,7 +8639,8 @@ from the newest run record that holds an `issue` record (`IssueRecord`, §4.8):
 | `ok` with no stored issue | no line (it cannot happen: publish stores the issue first) |
 
 The line names `E_ISSUE` whatever the cause; the cause shows in the next step (`issueNextStep()`): `NEXT_STEP.E_ISSUE` for an `E_ISSUE` or any
-other cause (its three branches: the hand publish, the rerun that finds the issue due, and the backfill after `E_METRICS`); for `E_AUTH`, its
+other cause (its three branches: the hand publish, the rerun, which writes only the issue after a full or partial day file and files first after a
+data-only one, and the backfill after `E_METRICS`); for `E_AUTH`, its
 own step (JL renews the token, then the rerun); for `E_LIMIT`, `the account's usage limit stopped the agent, but the day's findings are
 published; when the limit window resets, <the rerun>`; for `E_SANDBOX`, its step then the rerun; in a dry run `DRY_RUN_NEXT_STEP.E_ISSUE`.
 The cause is read from the record's `note` (`ISSUE_NOTE_RES.failed`, the text `NOTES.issueFailed(code)` writes), so there is no Notes entry
@@ -9647,7 +9654,8 @@ Codex's settings (the link in the PR).
   by about 04:21; the deploy check may end as a note ("The site did not show this issue within N minutes.") and the links check does not
   start. Nothing to do (§8.2, A Saturday morning).
 - **The issue pass fails or runs out of time.** `E_ISSUE`; the day file stands and the reply says the issue is not out. A rerun from 05:30
-  to 09:45 writes only the issue, or, when the draft validated, the hand publish `npm run publish -- --date D --issue` before 11:00 does
+  to 09:45 writes only the issue when the day file is full or partial (after a data-only day file it files again first, which takes up to
+  about 30 minutes more), or, when the draft validated, the hand publish `npm run publish -- --date D --issue` before 11:00 does
   (the manual runs above; §8.7).
 - **`E_LIMIT` or `E_AUTH` during the issue pass.** The issue is not published and the day file stands; the issue record's note names the
   cause, and the run's code is `E_ISSUE` when it has no other. The usage window resets, or JL renews the token (§9.6), and then the

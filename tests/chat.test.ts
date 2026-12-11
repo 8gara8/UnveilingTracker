@@ -1492,9 +1492,14 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
   it("E_ISSUE (R3) has three next steps in one line: the hand publish of a valid issue draft, the rerun, and the backfill first after E_METRICS (SPEC §8.2)", () => {
     const text = NEXT_STEP.E_ISSUE;
     expect(text).toContain(`if the issue draft validated, in ${CHECKOUT} run PATH=/opt/homebrew/bin:$PATH npm run publish -- --date {date} --issue before 11:00`);
-    expect(text).toContain(`otherwise ${rerun}, which finds the issue due and writes only the issue`);
+    expect(text).toContain(`otherwise ${rerun}, which finds the issue due and writes only the issue when the day file is full or partial; after a data-only day file (E_METRICS, a late start or a failed filing) it redoes the filing first, which takes up to about 30 minutes; after E_METRICS, first run`);
     expect(text).toContain("after E_METRICS, first run npm run backfill -- --pace --refresh --push");
     expect(text.endsWith("and then that rerun")).toBe(true);
+    // One line, since the reply prints it; and the rerun is not 'only the issue' after a data-only day file (E_METRICS, a late start, a failed filing): it
+    // resumes the filing first, which the step says before it names the backfill.
+    expect(text).not.toContain("\n");
+    expect(text).not.toContain("writes only the issue;");
+    expect(text.indexOf("redoes the filing first")).toBeLessThan(text.indexOf("after E_METRICS, first run"));
     // The backfill clause is E_METRICS's own text, so the two codes cannot drift apart.
     expect(text).toContain(NEXT_STEP.E_METRICS);
     expect(WHAT_HAPPENED.E_ISSUE(facts)).toBe("The weekly issue did not produce a valid draft or did not publish; the day's findings are published.");
@@ -1563,7 +1568,7 @@ describe("NEXT_STEP, WHAT_HAPPENED and the dry-run texts", () => {
       E_PUSH: `the run can't push to GitHub; check gh's login on Kobol (SPEC §9.6), then ${rerun}`,
       E_METRICS: `run npm run backfill -- --pace --refresh --push in ${CHECKOUT}, started before 02:00 or from 04:30 (SPEC §5.4)`,
       E_DATA_ONLY: `read logs/{date}.daily.log, then ${rerun}`, E_ZH: "nothing: the English edition is published and later runs translate its findings",
-      E_ISSUE: `if the issue draft validated, in ${CHECKOUT} run PATH=/opt/homebrew/bin:$PATH npm run publish -- --date {date} --issue before 11:00; otherwise ${rerun}, which finds the issue due and writes only the issue; after E_METRICS, first run npm run backfill -- --pace --refresh --push in ${CHECKOUT}, started before 02:00 or from 04:30 (SPEC §5.4) and then that rerun`,
+      E_ISSUE: `if the issue draft validated, in ${CHECKOUT} run PATH=/opt/homebrew/bin:$PATH npm run publish -- --date {date} --issue before 11:00; otherwise ${rerun}, which finds the issue due and writes only the issue when the day file is full or partial; after a data-only day file (E_METRICS, a late start or a failed filing) it redoes the filing first, which takes up to about 30 minutes; after E_METRICS, first run npm run backfill -- --pace --refresh --push in ${CHECKOUT}, started before 02:00 or from 04:30 (SPEC §5.4) and then that rerun`,
       E_SANDBOX: "the agent's sandbox is wrong; run npm run agent:check -- --sandbox and fix SPEC §9.5's settings before the next run",
       E_LIMIT: "the account's usage limit stopped the agent; the data-only edition stands; runs resume when the limit window resets",
       E_AGENT: rerun, E_TIMEOUT: rerun, E_VALIDATION: `${rerun}; the draft is in needs-review/{date}/`,
