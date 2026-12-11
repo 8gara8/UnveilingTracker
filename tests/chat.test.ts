@@ -2858,7 +2858,8 @@ describe("the negative list: only the fields §8.8 names reach the chat edition 
 
   /**
    * The fields §8.8 lists for both files, the one only the chat edition adds (an issue's id, as the address of the issue's page) and the
-   * ones only the reply file adds. Nothing else of the content is shown, and no `zh`.
+   * ones only the reply file adds. Nothing else of the content is shown, and no `zh`. A correction's target id (`finding_id`, `term_id`, `issue_id`,
+   * `learn_id`) is not on the list: it is printed only while it names a record that loaded, so a marker in it hides the correction instead.
    */
   const BOTH = [
     "briefs.corrections.*.type", "briefs.deep_dive.text.en", "briefs.items.*.update.en", "briefs.lead.*.text.en", "briefs.pace.sentence.en",
@@ -2869,7 +2870,7 @@ describe("the negative list: only the fields §8.8 names reach the chat edition 
   ];
   const CHAT_ONLY = ["issues.id"];
   const REPLY_ONLY = [
-    "briefs.also.*.title.en", "briefs.corrections.*.issue_id", "briefs.corrections.*.reason.en", "briefs.date", "briefs.ideas.*.text.en",
+    "briefs.also.*.title.en", "briefs.corrections.*.reason.en", "briefs.date", "briefs.ideas.*.text.en",
     "briefs.note.en", "findings.rung_history.*.date", "findings.rung_history.*.note.en", "findings.since_then.*.date",
     "findings.since_then.*.text.en", "learn.text.en", "reports.reason.en", "terms.en.definition", "terms.en.term",
   ];
