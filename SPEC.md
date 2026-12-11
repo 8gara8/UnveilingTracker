@@ -2701,7 +2701,7 @@ while its `zh` is null (§4.6), or by a `--force` rerun of the edition that adde
 `first_date` is D and whose `first_finding` is set can only come from an earlier run of edition D, which
 the rerun replaces by id and never adds twice (§8.7, TERM_DEFINED); a term with a `first_learn` is never
 dropped by the rerun of an edition (`rollbackEdition()`), while a rerun of a Saturday that replaces its issue takes out
-the terms that a piece first published in that issue defined, with the piece (`rollbackIssue()`, §8.7); a PR deletes one that fails `DUAL_USE` or `BLOCKED_HOST` in its own name
+the terms that a piece first published in that issue defined, with the piece (`rollbackIssue()`, §8.7); a term the rerun would drop that a finding which stays still lists is a refusal of the rerun, never a silent drop (`TERM_IN_USE`, §8.7); a PR deletes one that fails `DUAL_USE` or `BLOCKED_HOST` in its own name
 (§8.9). A term whose `official` is null keeps an `official_url` of null or an http or https address on
 terms.naer.edu.tw, as written (ZH_OFFICIAL, §4.12); BLOCKED_HOST reads it for the addresses it holds, as
 it reads each of a term's Chinese texts (§4.12).
@@ -7562,8 +7562,9 @@ stop; a weekday's line is unchanged. The steps, in order; the stage never throws
 
 1. **An issue already stored.** When the stage starts and `issues/D.json` is stored (the dry-run copy in a dry run that has one),
    the log line is `Issue: skipped (an issue is already stored).` and `issue` stays null, so the record of an earlier run stays the
-   newest non-null one. A `resume` of a data-only day file whose issue was already written meets this. A `--force` rerun meets it
-   only when its own filing failed, since `rollbackIssue()` takes the issue out only when the new edition is applied (Reruns, below).
+   newest non-null one. A `resume` of a data-only day file whose issue was already written meets this, whether its filing published or
+   failed, since a plain rerun keeps the issue (Reruns, below). A `--force` rerun meets it only when its own filing failed, since
+   `rollbackIssue()` takes the issue out only when the new edition is applied (Reruns, below).
 2. **Start check** (`issueStartCheck()`, in this order). Not a Saturday: no record, never `not_run`, whatever the flags say.
    `--no-issue` or `--data-only`: `skipped_flag`, note `NOTES.issueFlag`. No `briefs/D.json` in the tree after stage 9: `not_run`,
    note `NOTES.issueNoDay`. `now > issueStartBy`: `skipped_late`, note `NOTES.issueTooLate`. Else the pass time is set (`issuePassMs()`),
@@ -7665,10 +7666,12 @@ or not an issue is stored); a full or partial one is `skip_published`, unless it
   file exists, and a stored world with an unreadable record is refused by `unreadableRecords()` on a forced publish, §8.7), the issue
   is `failed` with `E_PUBLISH`, and the unreadable file stays until a person removes it.
 - A Saturday whose filing failed but whose issue published has an `issue: D` commit and a data-only day file; its rerun is `resume`:
-  the filing, then stage 9a, which finds the issue stored and logs that. The full day file then stands beside the issue.
+  the filing, then stage 9a, which finds the issue stored and logs that. The full day file then stands beside the issue: a plain rerun
+  keeps the stored issue, and `applyDraft()` takes it out only when the new day file's Breaking finding or a field's places would make
+  the issue fail ISSUE_SECTIONS or ISSUE_FIELD_CAP (`issueStandsBeside()`, §8.7), when stage 9a writes a new one as on a forced rerun.
 - A Saturday whose stage 3 ended `E_METRICS` has only a data-only day file, so its rerun after the state push (§5.4) is `resume`, not
   `issue_due`: the filing, then stage 9a from stage 3's fresh metrics.
-- `--force` on a Saturday is `replace`. When the new edition publishes, `applyDraft()` (§8.7) takes the stored issue D out first
+- `--force` on a Saturday is `replace`. When the new edition publishes, `applyDraft()` (§8.7, called with `force`) takes the stored issue D out first
   (`rollbackIssue()`, before `rollbackEdition()`), so stage 9a finds none and writes a new one with `force` true; when the filing fails,
   the earlier edition and its issue stand and stage 9a logs that an issue is stored.
 
@@ -8237,9 +8240,15 @@ line, `breaking` or a decided report) has `title.zh` null or a D rung note witho
 `changeFiles()` as the full edition, and never rolls back an issue: it files nothing, and a Saturday issue D is written only after the
 filing.
 
-`applyDraft()` (`lib/apply.ts`) turns the day draft (`DraftDay`, §4.5) and, from P6, the Chinese draft into writes. It first calls
-`rollbackIssue()` and then `rollbackEdition()` (below) on the world it was given, so that a rerun starts from the records as they
-stood before the earlier run. Then new findings get ids (§4.3), `depth` `item` (a day file has no story, so every new
+`applyDraft()` (`lib/apply.ts`) turns the day draft (`DraftDay`, §4.5) and, from P6, the Chinese draft into writes. When the run replaces
+the earlier one (`ApplyInput.force`, which `publishFull()` takes from `--force` and the morning sets in a dry run, whose copy counts as
+forced), it first calls `rollbackIssue()` and then `rollbackEdition()` (below) on the world it was given, so that a rerun starts from the
+records as they stood before the earlier run. Without `force`, a plain rerun (the `resume` of a data-only day file, §8.2 Reruns), it calls
+`rollbackEdition()` alone and the issue D stored beside the data-only day file stays, since the issue was written from that very day file;
+`issueStandsBeside()` asks the stored-record rules that read the day files of the issue's window (ISSUE_SECTIONS and ISSUE_FIELD_CAP, with
+the Breaking findings of the world after the rollback and the new day file) whether the stored issue still passes, and when it does not (the
+filing's Breaking finding is not a development of the issue, or a field is over its places) the call is composed again as a forced run, the
+issue going out with the edition and stage 9a writing a new one. Then new findings get ids (§4.3), `depth` `item` (a day file has no story, so every new
 finding is filed at item size), `first_brief`, `briefs`, `terms`, `seen_as` and `added`; returning findings get their `since_then` note,
 new sources (ids continuing their list) and rung entries; every finding written gets `updated` D and its
 `disclosure` (§4.4). A new finding's rung entries are written with the draft's `route` and `checks` (each check's source id mapped
@@ -8348,7 +8357,8 @@ piece: `first_used` goes back to null (or to the date of the earliest other issu
 piece's `published`, the date of a `removed` correction of it and that `first_used` (`updated` is never null). It refuses with
 `ISSUE_CORRECTED` when a stored correction names the issue (`issue_id` D), a piece it would drop (`learn_id`) or a term it would drop
 (`term_id`): the correction would point at nothing. It returns `{ world, issuesDropped, learnDropped, learnRewritten, termsDropped }`. It is
-called by `applyDraft()` first, so that a `--force` rerun's edition commit carries the drops and stage 9's `validateAll()` judges a tree with
+called by `applyDraft()` first when the run replaces the earlier one (`ApplyInput.force`, or a plain rerun whose stored issue fails
+`issueStandsBeside()`), so that a `--force` rerun's edition commit carries the drops and stage 9's `validateAll()` judges a tree with
 no issue D (the run then fails with the day file D standing when it refuses, and a person resolves the correction first), and by
 `applyIssue()` when `force` replaces an issue alone.
 
@@ -8377,20 +8387,27 @@ joins `briefs` for each finding the day file shows (its items, new and returning
 a finding that the day file only names (in `rung_changes`, `breaking`, a correction or a report) keeps its
 `briefs`, which XREF does not ask of it (§4.12).
 
-A rerun of D (`--force` over a full or partial edition) starts from the stored records as they stood before
-the earlier run: `applyDraft()` calls `rollbackIssue()` first and `rollbackEdition()` (`lib/apply.ts`) after it, so that the
-edition commit carries the drops of an issue D too, and the validate loop and the manual publish judge the rerun's draft against the
-earlier world that `beforeEarlierRun()` makes by `rollbackEdition()` alone, so that the draft is no duplicate of its own earlier edition.
+A rerun of D (`--force` over a full or partial edition, or the `resume` of a data-only day file) starts from the stored records as they
+stood before the earlier run: with `force`, `applyDraft()` calls `rollbackIssue()` first and `rollbackEdition()` (`lib/apply.ts`) after it, so that the
+edition commit carries the drops of an issue D too; a plain rerun calls `rollbackEdition()` alone and the issue D stays (above). The validate loop
+and the manual publish judge the rerun's draft against the earlier world that `beforeEarlierRun()` makes by `rollbackEdition()` alone, so that
+the draft is no duplicate of its own earlier edition; where the rollback is refused, as below, so is the validation.
 `applyDraft()` reads the stored brief of D as it finds it: a day file's script lines (each with its `route`) are carried into
 `rung_changes` as stored, and a line carried from an older stored brief has `route` null. A finding that run first published on D, and that
-no later edition shows, is dropped with the terms first used in it: the full commit deletes its
+no later edition shows, is dropped with the terms first used in it (a history seed and a catch-up finding are no such finding, whatever their
+`first_brief` says: the day file that listed one only gave it D among its `briefs`, so the rollback takes D out of that list and never deletes the
+file): the full commit deletes its
 `findings/<id>.json` (`ContentChanges.dropped`), the archive index loses its references (an address left
 with none leaves the index), and its id stays used (§4.3), so the rerun's new findings number on from the
 highest stored counter. In any other finding the earlier run wrote, its agent rung entries recorded on D,
 its dated note D and the trailing sources that only those cited are taken out, and D leaves `briefs` until
 the rerun adds it again. A source that a rung entry's `checks` cite counts as cited (a check never loses its post); a release in
 `artefacts.released` goes with a source the rollback takes out, and stays when a remaining source holds its address; and `rollbackEdition()` drops a term only when it has a `first_finding` that was dropped, so a term a Learn piece first
-defined survives it, while `rollbackIssue()` drops such a term with its piece. A term that the rolled-back piece first defined
+defined survives it, while `rollbackIssue()` drops such a term with its piece. A term it would drop that a finding which stays still lists
+(a finding another edition showed, or one stored after D) is a refusal: `ApplyError` `TERM_IN_USE`, naming the term, its first finding and the
+lister by id, since the tree would otherwise hold a finding that names a term the glossary lacks (XREF). The validate loop reports it as a
+RULE_ERROR at `(stored records)` with no repair round, and the hand publish refuses with the code and exit 1; a person resolves it first
+(`docs/RUNBOOK.md`, the forced rerun). A term that the rolled-back piece first defined
 stays when a finding of the rerun lists it as an existing term (`new: false`, which the filing context permits because the glossary it
 shows is the stored one): `applyDraft()` re-creates it from the stored term with `first_finding` the new finding, `first_learn` null and
 `first_date` D, its `fields` widened by the finding's field, so the finding becomes its first use. The script's rung entries recorded on D
@@ -8411,7 +8428,8 @@ report's id as `report_id`, and the report gets the correction's id as `correcti
 
 A manual `publish.ts --date D` reads `logs/D.context.json` as the filing context (`FilingContext`, §4.15), validates
 `drafts/D.json` against §8.6's defaults with `validateDay()` (the run's files and the stored records, the latter as they stood
-before any earlier run of D) and refuses an invalid draft (a draft that is not a day draft is refused with SCHEMA), or a missing,
+before any earlier run of D; a rollback that `rollbackEdition()` refuses, `TERM_IN_USE`, is a refusal of the command, `The edition of D
+cannot be replaced (TERM_IN_USE): ... Nothing was published.`) and refuses an invalid draft (a draft that is not a day draft is refused with SCHEMA), or a missing,
 unreadable or other-format `logs/D.context.json` or a missing or unreadable `logs/D.evidence.json` (exit 1, nothing published). A missing, invalid or
 other-day `packs/D.json` is no pack and no refusal: the draft is judged without it, with §8.6's `INPUT_MISSING`
 warning naming the checks that were skipped (`scripts/validate.ts`, by contrast, makes a missing default pack a

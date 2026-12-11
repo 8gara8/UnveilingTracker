@@ -779,7 +779,8 @@ describe("the full commit", () => {
     vi.mocked(rollbackIssue).mockImplementationOnce((world) => ({
       world: { ...world, issues: [], learn: [] }, issuesDropped: [issue.id], learnDropped: [piece.id], learnRewritten: [], termsDropped: [],
     }));
-    const r = await full(w);
+    // A replacing run (`--force`) takes the issue out; publishFull hands its flag to applyDraft (a plain rerun keeps the issue, F4e).
+    const r = await full(w, { force: true });
     expect(r.files).toEqual(expect.arrayContaining(["content/issues/2026-10-10.json", "content/learn/a-card.json"]));
     expect(w.remote("content/issues/2026-10-10.json")).toBeNull();
     expect(w.remote("content/learn/a-card.json")).toBeNull();
@@ -790,6 +791,17 @@ describe("the full commit", () => {
     expect(rollbackIssue).toHaveBeenLastCalledWith(expect.objectContaining({ briefs: expect.any(Array) }), D);
     expect(cloneIsClean(w)).toBe(true);
     expect(headOf(w)).toBe(originMain(w));
+  }, T);
+
+  it("F4e publishFull hands `force` to applyDraft as the run's replacing flag: a plain rerun's input says it is no replacement, a forced run's says it is", async () => {
+    const seen: (boolean | undefined)[] = [];
+    const spy = (input: Parameters<typeof applyDraft>[0]) => {
+      seen.push(input.force);
+      return applyDraft(input);
+    };
+    await full(makePublishWorld(), {}, { applyDraft: spy });
+    await full(makePublishWorld(), { force: true }, { applyDraft: spy });
+    expect(seen).toEqual([false, true]);
   }, T);
 
   it("F5 a correction that rewrites an earlier edition's text puts that brief in the full commit (SPEC §8.7)", async () => {
@@ -1707,6 +1719,27 @@ describe("the CLI's refusals and modes", () => {
     expect(r.err[0]!.endsWith(" Nothing was published.")).toBe(true);
     expect(r.err[0]!.length).toBe(300 + " Nothing was published.".length);
     expect(w.h.remoteLog()).toEqual([]);
+  }, T);
+
+  it("C7h a --force rerun by hand whose earlier edition cannot be taken out of the stored records (a finding that stays lists a term it defined) is refused naming the code, and nothing is published", async () => {
+    const w = makePublishWorld();
+    w.runFiles();
+    await dataOnly(w, { intake: w.before.reports });
+    expect((await cli(w, ["--date", D])).code).toBe(0);
+    const head = w.h.remoteLog().length;
+    const defined = parse<{ terms: { id: string; first_date: string; first_finding: string | null }[] }>(w.remote("content/glossary.json")).terms.find((t) => t.first_date === D && t.first_finding !== null);
+    expect(defined, "the filing defined a term").toBeDefined();
+    // A finding stored before D, which the rollback leaves in place, now lists that term.
+    const lister = Finding.parse(parse(w.remote("content/findings/soc-2026-0144.json")));
+    expect(lister.first_brief).not.toBe(D);
+    w.localCommit({ "content/findings/soc-2026-0144.json": jsonText({ ...lister, terms: [...lister.terms, defined!.id] }, Finding) }, "status: 2026-10-13 \u00b7 run 20261013-031500 started");
+    w.h.clock.jump(5 * 60_000);
+    const r = await cli(w, ["--date", D, "--force"]);
+    expect(r.code).toBe(1);
+    expect(r.err).toHaveLength(1);
+    expect(r.err[0]).toMatch(new RegExp(`^The edition of ${D} cannot be replaced \\(TERM_IN_USE\\): .*${defined!.id}.* Nothing was published\\.$`));
+    expect(w.h.remoteLog()).toHaveLength(head);
+    expect(fs.existsSync(runPaths(w.h.root, D).lock)).toBe(false);
   }, T);
 
   it("C7c a finding the run's context lists is read for the draft's validation though the draft does not name it", async () => {

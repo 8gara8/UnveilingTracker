@@ -23,7 +23,7 @@
 // repair can fix, never a verdict on the draft (§8.6); and the check takes `snapshotTargets()` (§4.11), which adds the type check's
 // landings to the pages with no text.
 
-import { rollbackEdition } from "../../lib/apply";
+import { ApplyError, rollbackEdition } from "../../lib/apply";
 import { error, type StoredRecords } from "../../lib/rules/types";
 import { ENGINE_CODES } from "../../lib/rules/run";
 import { contextFindingIds } from "../../lib/rules/views";
@@ -123,7 +123,9 @@ export function repairBudget(hardStop: number, now: number, publishReserveMinute
  * The stored records as they stood before an earlier run of edition D (SPEC §8.7: a `--force` rerun replaces what that run wrote), which is
  * the world `applyDraft()` starts the rerun from (`rollbackEdition()`): a finding the earlier run first published is out, and a finding it
  * only touched has lost that run's entries, so a rerun's draft is not judged a duplicate of its own earlier edition. Nothing changes on a
- * first run of the edition, and `stored` is not changed.
+ * first run of the edition, and `stored` is not changed. It does not roll the issue D back: the validator judges a day's draft, and the issue
+ * stands or goes in `applyDraft()` (a plain rerun keeps it, a forced one replaces it). `rollbackEdition()` refuses with `ApplyError`
+ * (TERM_IN_USE) when the rerun would take out a term that a finding which stays lists; the callers turn that into a refusal of the rerun.
  */
 export function beforeEarlierRun(stored: StoredRecords | null, date: string): StoredRecords | null {
   if (stored === null) return null;
@@ -199,9 +201,13 @@ export async function validateLoop(
       const ids = new Set([...findingIdsIn(value), ...contextFindingIds(inputs.context)]);
       stored = beforeEarlierRun(readStoredRecords(contentDir, { date: inputs.context.date, ids }, shown ?? "content"), inputs.context.date);
     } catch (e) {
-      if (!(e instanceof InputError)) throw e;
-      const result = toResult([error("RULE_ERROR", "(stored records)", `The validator could not read its inputs (${e.message.slice(0, 300)}).`,
-        "This is a fault in the stored records, not in the draft; repair or remove that file, then rerun (npm run validate:all checks the whole content folder).")]);
+      if (!(e instanceof InputError) && !(e instanceof ApplyError)) throw e;
+      // A stored record that cannot be read is a fault in the stored records. A rerun whose earlier run cannot be taken out of them (`rollbackEdition()`
+      // refuses: a finding that stays lists a term that run defined) is a refusal of the rerun, which no repair of the draft changes either.
+      const hint = e instanceof InputError
+        ? "This is a fault in the stored records, not in the draft; repair or remove that file, then rerun (npm run validate:all checks the whole content folder)."
+        : "This is a fault in the rerun, not in the draft: the earlier edition of this date cannot be taken out of the stored records as they stand. A person resolves it first (docs/RUNBOOK.md, the forced rerun).";
+      const result = toResult([error("RULE_ERROR", "(stored records)", `The validator could not read its inputs (${e.message.slice(0, 300)}).`, hint)]);
       record(result);
       return { result, draft: null, unjudged: true };
     }

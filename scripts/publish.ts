@@ -762,7 +762,7 @@ export async function publishFull(o: PublishOptions & {
   const input: ApplyInput = {
     date: D, edition: o.edition, draft: o.draft, ...(o.zh === undefined ? {} : { zh: o.zh }), world, config: o.config, pace: paceOf(ctx, D), publishedAt,
     runId: last.run_id, codeCommit: last.code_commit, feeds: o.feeds, flagged: o.context.corrections.flagged, evidence: o.evidence,
-    snapshots: o.snapshots, script: o.script, screened: last.candidates?.ranked ?? null,
+    snapshots: o.snapshots, script: o.script, screened: last.candidates?.ranked ?? null, force: o.force,
   };
   const changes: ContentChanges = composed(ctx, "full", () => (deps.applyDraft ?? applyDraft)(input));
   if (changes.brief.date !== D || changes.brief.edition !== o.edition) throw new Error(`publish: applyDraft returned the ${changes.brief.edition} edition of ${changes.brief.date}, not the ${o.edition} edition of ${D}`);
@@ -1202,6 +1202,8 @@ function validateManualDraft(root: string, date: string, config: LoadedConfig): 
     stored = beforeEarlierRun(readStoredRecords(P.content, { date: context.date, ids }, "content"), context.date);
   } catch (e) {
     if (e instanceof InputError) throw new CliRefusal(`${e.message.slice(0, 300)} Nothing was published.`);
+    // The earlier edition of D cannot be taken out of the stored records as they stand (`rollbackEdition()`, TERM_IN_USE): a refusal, as `applyDraft()`'s would be.
+    if (e instanceof ApplyError) throw new CliRefusal(`The edition of ${date} cannot be replaced (${e.code}): ${e.message.slice(0, 200)} Nothing was published.`);
     throw e;
   }
   const result = validateDay(raw, { context, evidence, metrics: mf?.metrics ?? null, pack: readPack(root, date), stored, config, fileDate: date });

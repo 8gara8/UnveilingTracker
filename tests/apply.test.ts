@@ -2139,6 +2139,49 @@ describe("rollbackEdition: what an earlier run of edition D wrote", () => {
     expect(mine(findings.get("math-2026-0131")!)).toMatchObject({ history: true, first_brief: null, briefs: [] });
   });
 
+  it("never drops a catch-up finding the day file listed as an item: D leaves its briefs and its first brief goes back to null, as for a Ledger seed, and its entries of the catch-up stay", () => {
+    const { findings, glossary } = base();
+    const f = findings.get("soc-2026-0146")!;
+    // A catch-up finding has no first brief of its own (it was first published by the catch-up, long before D); a day file that listed it gave it D.
+    Object.assign(f, { catch_up: true, history: false, first_brief: D, briefs: [D] });
+    const was = clone(f);
+    const r = rollbackEdition(findings, glossary, D);
+    expect(r.dropped).toEqual([]);
+    expect(findings.has("soc-2026-0146")).toBe(true);
+    expect([...r.touched]).toEqual(["soc-2026-0146"]);
+    expect(findings.get("soc-2026-0146")).toMatchObject({ catch_up: true, history: false, first_brief: null, briefs: [] });
+    expect(findings.get("soc-2026-0146")!.rung_history).toEqual(was.rung_history);
+    // A finding that D really first published is still dropped (the same finding with `catch_up` false).
+    const { findings: fs2, glossary: gl2 } = base();
+    Object.assign(fs2.get("soc-2026-0146")!, { catch_up: false, history: false, first_brief: D, briefs: [D] });
+    expect(rollbackEdition(fs2, gl2, D).dropped).toEqual(["soc-2026-0146"]);
+  });
+
+  it("refuses to drop a term that a finding which stays still lists, naming the term and the finding (TERM_IN_USE), and drops it when no such finding exists", () => {
+    const { findings, glossary } = base();
+    const f = findings.get("soc-2026-0146")!;
+    Object.assign(f, { first_brief: D, briefs: [D], history: false });
+    glossary.set("a-new-term", { id: "a-new-term", en: { term: "A new term", definition: "A word." }, zh: null, fields: ["social"], first_finding: f.id, first_learn: null, first_date: D });
+    // A finding stored after D (a catch-up finding, say) lists the term D defined: dropping it would leave that finding naming a term the glossary lacks.
+    const user = findings.get("soc-2026-0145")!;
+    user.terms = [...user.terms, "a-new-term"];
+    const err = fail(() => rollbackEdition(findings, glossary, D));
+    expect(err.code).toBe("TERM_IN_USE");
+    expect(err.message).toContain("a-new-term");
+    expect(err.message).toContain("soc-2026-0146");
+    expect(err.message).toContain("soc-2026-0145");
+    // The term is still in the glossary: the refusal is made before any term goes.
+    expect(glossary.has("a-new-term")).toBe(true);
+    // A lister that is dropped too does not stop it.
+    const { findings: fs2, glossary: gl2 } = base();
+    for (const id of ["soc-2026-0146", "soc-2026-0145"]) Object.assign(fs2.get(id)!, { first_brief: D, briefs: [D], history: false });
+    fs2.get("soc-2026-0145")!.terms = [...fs2.get("soc-2026-0145")!.terms, "a-new-term"];
+    gl2.set("a-new-term", { id: "a-new-term", en: { term: "A new term", definition: "A word." }, zh: null, fields: ["social"], first_finding: "soc-2026-0146", first_learn: null, first_date: D });
+    const r = rollbackEdition(fs2, gl2, D);
+    expect(r.dropped.sort()).toEqual(["soc-2026-0145", "soc-2026-0146"]);
+    expect(gl2.has("a-new-term")).toBe(false);
+  });
+
   it("takes the agent's rung entries recorded D, the note dated D and the trailing sources only they cited out of a finding, keeping the script's entry and its notice", () => {
     const { findings, glossary } = base();
     const f = findings.get("soc-2026-0144")!;
@@ -2381,10 +2424,20 @@ describe("the day file: what only a day file has", () => {
 
 // ── A rerun first takes the earlier issue out (SPEC §8.7 `rollbackIssue()`) ─────────────────────
 
-describe("rollbackIssue: the first thing a filing does, so that a --force rerun of a Saturday starts from the records before its issue", () => {
+describe("rollbackIssue: the first thing a forced rerun's filing does, so that a --force rerun of a Saturday starts from the records before its issue", () => {
+  it("is not called by a plain rerun (no `force`): the world the filing starts from is the stored one, whose issue D, if any, stays beside the new day file", () => {
+    const s = setup("weekday");
+    const m = run(s);
+    expect(rollbackIssue).not.toHaveBeenCalled();
+    expect([m.issuesDropped, m.learnDropped, m.issues, m.learn]).toEqual([[], [], [], []]);
+    // `force: false` is a plain rerun too.
+    run(setup("weekday"), { force: false });
+    expect(rollbackIssue).not.toHaveBeenCalled();
+  });
+
   it("is called once, first, with the stored world and the date, and its world is the one the filing starts from", () => {
     const s = setup("weekday");
-    run(s);
+    run(s, { force: true });
     expect(rollbackIssue).toHaveBeenCalledTimes(1);
     expect(rollbackIssue).toHaveBeenCalledWith(s.world, s.date);
     // It runs before the edition is rolled back and before anything is filed: its call precedes every other read of the world, so a mock that throws stops the filing.
@@ -2392,7 +2445,7 @@ describe("rollbackIssue: the first thing a filing does, so that a --force rerun 
     vi.mocked(rollbackIssue).mockImplementationOnce(() => {
       throw new ApplyError("STORED_INVALID", "rollbackIssue ran first");
     });
-    expect(fail(() => run(t)).code).toBe("STORED_INVALID");
+    expect(fail(() => run(t, { force: true })).code).toBe("STORED_INVALID");
   });
 
   it("does not call it before the checks that need no world: a draft of another date is refused first", () => {
@@ -2415,7 +2468,7 @@ describe("rollbackIssue: the first thing a filing does, so that a --force rerun 
       world: { ...world, issues: [], learn: [], glossary: world.glossary.filter((t) => t.id !== "ink-reader") },
       issuesDropped: [issue.id], learnDropped: [piece.id], learnRewritten: [], termsDropped: ["ink-reader"],
     }));
-    const m = run(s);
+    const m = run(s, { force: true });
     expect(m.issuesDropped).toEqual(["2026-10-17"]);
     expect(m.learnDropped).toEqual(["a-card"]);
     expect(m.world.issues).toEqual([]);
@@ -2443,7 +2496,7 @@ describe("rollbackIssue: the first thing a filing does, so that a --force rerun 
       issuesDropped: ["2026-10-17"], learnDropped: [piece.id], learnRewritten: [], termsDropped: ["ink-reader"],
     });
     vi.mocked(rollbackIssue).mockImplementationOnce(dropped);
-    const m = run(s);
+    const m = run(s, { force: true });
     const kept = m.world.glossary.find((t) => t.id === "ink-reader")!;
     expect(kept).toBeDefined();
     expect(kept).toMatchObject({ first_finding: m.ids[nf.ref], first_learn: null, first_date: s.date, en: term.en });
@@ -2475,7 +2528,7 @@ describe("rollbackIssue: the first thing a filing does, so that a --force rerun 
     vi.mocked(rollbackIssue).mockImplementationOnce((world) => ({
       world: { ...world, issues: [], learn: [reopened, other] }, issuesDropped: [issue.id], learnDropped: [], learnRewritten: [reopened], termsDropped: [],
     }));
-    const m = run(s);
+    const m = run(s, { force: true });
     expect(m.issuesDropped).toEqual([issue.id]);
     expect(m.learn.map((x) => x.id)).toEqual(["a-card"]);
     expect(m.learn[0]!.first_used).toBeNull();
@@ -2488,7 +2541,7 @@ describe("rollbackIssue: the first thing a filing does, so that a --force rerun 
     vi.mocked(rollbackIssue).mockImplementationOnce((world) => ({
       world: { ...world, issues: [], learn: [reopened, other] }, issuesDropped: [issue.id], learnDropped: [], learnRewritten: [reopened], termsDropped: [],
     }));
-    const r = run(t);
+    const r = run(t, { force: true });
     expect(r.learn.map((x) => x.id)).toEqual(["a-card"]);
     expect(r.learn[0]!.text).toEqual(REMOVED_TEXT);
     expect(r.learn[0]!.first_used).toBeNull();
@@ -2507,7 +2560,7 @@ describe("rollbackIssue: the first thing a filing does, so that a --force rerun 
     vi.mocked(rollbackIssue).mockImplementationOnce((world) => ({
       world: { ...world, learn: [] }, issuesDropped: [], learnDropped: ["a-card"], learnRewritten: [], termsDropped: [],
     }));
-    const m = run(s);
+    const m = run(s, { force: true });
     expect(Object.keys(m.archiveIndex.urls)).not.toContain(normalizeUrl(url));
     expect(Object.values(m.archiveIndex.urls).flatMap((e) => e.refs)).not.toContain("learn/a-card");
   });

@@ -769,6 +769,51 @@ describe("beforeEarlierRun(): the stored world as it stood before an earlier run
     expect(out.findings).toHaveLength(base.findings.length);
   });
 
+  it("R2c refuses a rerun that would take out a term a finding which stays lists: an ApplyError (TERM_IN_USE) naming the term and both findings", () => {
+    const first = stored();
+    const f = first.findings.find((x) => x.id === "soc-2026-0146")!;
+    Object.assign(f, { first_brief: D, briefs: [D], history: false });
+    const base: StoredRecords = {
+      ...first, terms: [...first.terms, { id: "a-new-term", en: { term: "A new term", definition: "A word." }, zh: null, fields: ["social"], first_finding: f.id, first_learn: null, first_date: D }],
+    };
+    base.findings.find((x) => x.id === "soc-2026-0145")!.terms.push("a-new-term");
+    const before = clone(base);
+    let err: unknown = null;
+    try {
+      beforeEarlierRun(base, D);
+    } catch (e) {
+      err = e;
+    }
+    expect(err).toMatchObject({ name: "ApplyError", code: "TERM_IN_USE" });
+    expect((err as Error).message).toContain("a-new-term");
+    expect((err as Error).message).toContain("soc-2026-0145");
+    expect(base).toEqual(before);
+  });
+
+  it("R2d the loop turns that refusal into one RULE_ERROR at (stored records), a fault in the rerun and not in the draft: nothing is judged and no repair runs", async () => {
+    const dir = tmp();
+    const world = worldState("weekday");
+    const twin = clone(world.findings.find((x) => x.id === "soc-2026-0146")!);
+    Object.assign(twin, { id: "soc-2026-0199", first_brief: D, briefs: [D], history: false });
+    const lister = clone(world.findings.find((x) => x.id === "soc-2026-0145")!);
+    lister.terms = [...lister.terms, "a-new-term"];
+    fs.mkdirSync(path.join(dir, "findings"), { recursive: true });
+    for (const fi of [...world.findings.filter((x) => x.id !== lister.id), lister, twin]) fs.writeFileSync(path.join(dir, "findings", `${fi.id}.json`), jsonText(fi, Finding));
+    const term = { id: "a-new-term", en: { term: "A new term", definition: "A word." }, zh: null, fields: ["social"], first_finding: twin.id, first_learn: null, first_date: D };
+    fs.writeFileSync(path.join(dir, "glossary.json"), jsonText({ schema_version: 1, terms: [...world.glossary, term].sort((a, b) => (a.id < b.id ? -1 : 1)) }, (await import("@/lib/schema/glossary")).GlossaryFile));
+    const f = fake(valid(), [valid()]);
+    const out = await validateLoop(1, inputsFor(dir), f.io, st());
+    expect(out.ok).toBe(false);
+    expect(out.draft).toBeNull();
+    expect(out.repairs).toBe(0);
+    expect(f.repairs).toEqual([]);
+    expect(out.result.errors).toHaveLength(1);
+    expect(out.result.errors[0]).toMatchObject({ code: "RULE_ERROR", path: "(stored records)", severity: "error" });
+    expect(out.result.errors[0]!.message).toMatch(/^The validator could not read its inputs \(apply: TERM_IN_USE: .*a-new-term/);
+    expect(out.result.errors[0]!.hint).toMatch(/not in the draft.*earlier edition of this date cannot be taken out/);
+    expect(f.validations).toHaveLength(1);
+  });
+
   it("R3 a rerun's draft is not a duplicate of its own earlier edition: the loop judges it against the world before that run", async () => {
     const dir = tmp();
     const world = worldState("weekday");
