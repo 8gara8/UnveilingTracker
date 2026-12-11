@@ -25,7 +25,8 @@ import { MIN, P3_LIMITS } from "@/scripts/lib/clock";
 import { NOTES } from "@/scripts/lib/status";
 import { issueChatFromContent } from "@/scripts/chat";
 import type { Harness } from "./helpers/harness";
-import type { PipelineFeeds } from "./helpers/pipeline-world";
+import { seedBeforeD, type PipelineFeeds } from "./helpers/pipeline-world";
+import { pipelineSaturdayDraft, pipelineSaturdayUrls } from "./helpers/pipeline-world";
 import { developmentsOf, fakeMorning, generatedAfter, issueDraftOf, issuePass, morning, probeIssueContext, rankedFindings, S, saturdayFeeds, saturdayHarness } from "./helpers/saturday-world";
 
 vi.mock("@/scripts/lib/agent", async (importOriginal) => {
@@ -372,6 +373,129 @@ describe("the start check of stage 9a and --no-issue", () => {
     expect(summaryOf(h)).not.toContain("**This week**");
     expect(summaryOf(h)).toContain("Weekly issue not written");
     expectNoIssueFiles(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
+});
+
+// ── A Saturday whose day file went out without metrics, and the rerun ───────────────────────────
+
+const GOOD_STATE = fs.readFileSync(path.join(__dirname, "..", "fixtures", "state", "pace-weekly.json"), "utf8");
+/** A seed whose Pace state was built with other config versions: the run's metrics stage ends E_METRICS (SPEC §5.4), for real. */
+const staleStateSeed = (h: Harness): void => {
+  seedBeforeD(h);
+  const state = JSON.parse(GOOD_STATE) as { versions: Record<string, number> };
+  state.versions.ai_terms = 1;
+  fs.writeFileSync(path.join(h.root, "content", "state", "pace-weekly.json"), `${JSON.stringify(state, null, 2)}\n`);
+};
+
+describe("a Saturday without metrics, then the rerun", () => {
+  it("E10 a Pace state of other config versions is a real E_METRICS: the data-only day file goes out with no metrics, the issue is failed with no call, exit 3", async () => {
+    const h = sat({ seed: staleStateSeed });
+    fakeMorning(h, issuePass(issueDraftOf(ctx)));
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(3);
+    expect(subjects(h).map((x) => x.split(":")[0])).toEqual(["status", "data-only", "status"]);
+    expect(h.remoteFile(`content/metrics/${S}.json`)).toBeNull();
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_data_only", error_code: "E_METRICS" });
+    expect(r.issue).toMatchObject({ attempted: false, outcome: "failed", note: NOTES.issueFailed("E_METRICS") });
+    expect(agentRuns(h)).toEqual([]);
+    expectNoIssueFiles(h);
+  }, TIMEOUT);
+
+  it("E11 the rerun after the state is mended resumes from the data-only day file: metrics staged, the full edition filed with the metrics, then the issue: six commits in order, exit 0", async () => {
+    const h = sat({ seed: staleStateSeed });
+    fakeMorning(h, issuePass(issueDraftOf(ctx)));
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(3);
+    h.commitOnRemote({ "content/state/pace-weekly.json": GOOD_STATE }, "state: mended");
+    h.git("pull", "-q", "--ff-only", "origin", "main");
+    h.clock.set(h.clock() + 2 * MIN);
+    expect(await morning(h, ["--trigger", "manual"]), logOf(h)).toBe(0);
+    expect(subjects(h).map((x) => x.replace(/ run \d{8}-\d{6}/, ""))).toEqual([
+      `status: ${S} · started`, `data-only: ${S}`, `status: ${S} · finished (published_data_only)`, "state: mended",
+      `status: ${S} · started`, `edition: ${S} (full, English-only)`, `issue: ${S}`, `status: ${S} · finished (published_full)`,
+    ]);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ trigger: "manual", outcome: "published_full", edition: "full", error_code: null });
+    expect(r.issue).toMatchObject({ outcome: "ok", attempted: true });
+    const log = h.remoteLog();
+    expect(log[5]!.files).toContain(`content/metrics/${S}.json`);
+    expect(log[5]!.files).toContain(`content/metrics/inputs/${S}.json`);
+    // The test world has no OpenAlex, so the metrics file is stale and stages no state (SPEC §8.4): the mended state stands as the remote has it.
+    expect(log[5]!.files).not.toContain("content/state/pace-weekly.json");
+    expect(log[6]!.files.sort()).toEqual(["content/archive-index.json", `content/issues/${S}.json`, "content/learn/what-a-lab-notebook-is.json"]);
+    expectDeployShowsIssue(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
+
+  it("E12 a rerun whose filing fails again keeps the data-only day file, and the issue's commit then carries the staged metrics file and its inputs manifest (never the Pace state)", async () => {
+    const h = sat({ seed: staleStateSeed });
+    fakeMorning(h, issuePass(issueDraftOf(ctx)));
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(3);
+    h.commitOnRemote({ "content/state/pace-weekly.json": GOOD_STATE }, "state: mended");
+    h.git("pull", "-q", "--ff-only", "origin", "main");
+    h.clock.set(h.clock() + 2 * MIN);
+    // The filing pass writes no draft; the issue pass is as before.
+    h.fakeAgent({ mode: "nodraft", issue: issuePass(issueDraftOf(ctx, { generated_at: generatedAfter("03:22") })) });
+    expect(await morning(h, ["--trigger", "manual"]), logOf(h)).toBe(3);
+    expect(subjects(h).map((x) => x.replace(/ run \d{8}-\d{6}/, "")).slice(3)).toEqual([
+      "state: mended", `status: ${S} · started`, `issue: ${S}`, `status: ${S} · finished (published_data_only)`,
+    ]);
+    const log = h.remoteLog();
+    expect(log[5]!.files.sort()).toEqual([
+      "content/archive-index.json", `content/issues/${S}.json`, "content/learn/what-a-lab-notebook-is.json", `content/metrics/${S}.json`, `content/metrics/inputs/${S}.json`,
+    ]);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ trigger: "manual", outcome: "published_data_only" });
+    expect(r.issue).toMatchObject({ outcome: "ok", attempted: true });
+    expect(JSON.parse(h.remoteFile(`content/briefs/${S}.json`)!)).toMatchObject({ edition: "data_only" });
+    expectWholeTree(h);
+  }, TIMEOUT);
+});
+
+// ── issue_due: a full day file and no issue ──────────────────────────────────────────────────────
+
+describe("the issue_due rerun", () => {
+  it("E13 after --no-issue, a plain rerun finds the full day file and no issue: no collect, no filing, no publish of the day, only the issue (three commits), published_full, the re-check writes no state", async () => {
+    const h = sat();
+    fakeMorning(h, issuePass(issueDraftOf(ctx)));
+    expect(await morning(h, ["--trigger", "schedule", "--no-issue"]), logOf(h)).toBe(0);
+    expect(subjects(h)).toHaveLength(4);
+    const callsBefore = agentRuns(h).length;
+    h.clock.set(h.clock() + 2 * MIN);
+    // The issue draft's time stamp must lie inside the window a start at 03:22 leaves.
+    h.fakeAgent({ mode: "ok", draft: pipelineSaturdayDraft(), fetches: pipelineSaturdayUrls(), issue: issuePass(issueDraftOf(ctx, { generated_at: generatedAfter("03:22") })) });
+    expect(await morning(h, ["--trigger", "manual"]), logOf(h)).toBe(0);
+    const s = subjects(h).map((x) => x.replace(/ run \d{8}-\d{6}/, ""));
+    expect(s.slice(4)).toEqual([`status: ${S} · started`, `issue: ${S}`, `status: ${S} · finished (published_full)`]);
+    expect(agentRuns(h).length - callsBefore).toBe(1);
+    expect(issueCalls(h)).toHaveLength(1);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ trigger: "manual", outcome: "published_full", edition: "full", error_code: null });
+    expect(r.issue).toMatchObject({ outcome: "ok", attempted: true, learn: "new" });
+    const stage = (name: string) => r.stages.find((x) => x.id === name)!;
+    for (const n of ["collect", "data_only", "draft", "validate", "publish"]) expect(stage(n).status, n).toBe("skipped");
+    expect(stage("preflight").note).toContain(NOTES.issueDue);
+    expectDeployShowsIssue(h);
+    expect(h.remoteLog()[5]!.files.sort()).toEqual(["content/archive-index.json", `content/issues/${S}.json`, "content/learn/what-a-lab-notebook-is.json"]);
+    expectWholeTree(h);
+  }, TIMEOUT);
+
+  it("E14 a failed issue (E_ISSUE) is rerun as issue_due once the agent behaves: the second run writes the issue from the stored day file, and the run no longer carries E_ISSUE", async () => {
+    const h = sat();
+    fakeMorning(h, { mode: "repair", invalidDraft: unrankedDraft(), repair: unrankedDraft(), fetches: issuePass(null).fetches });
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
+    expect(lastRun(h).error_code).toBe("E_ISSUE");
+    expect(subjects(h)).toHaveLength(4);
+    h.clock.set(h.clock() + 2 * MIN);
+    h.fakeAgent({ mode: "ok", draft: pipelineSaturdayDraft(), fetches: pipelineSaturdayUrls(), issue: issuePass(issueDraftOf(ctx, { generated_at: generatedAfter("03:22") })) });
+    expect(await morning(h, ["--trigger", "manual"]), logOf(h)).toBe(0);
+    expect(subjects(h).map((x) => x.split(":")[0])).toEqual(["status", "data-only", "edition", "status", "status", "issue", "status"]);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_full", error_code: null });
+    expect(r.issue).toMatchObject({ outcome: "ok" });
+    expect(statusOf(h).runs).toHaveLength(2);
+    expect(Issue.parse(issueFile(h))).toMatchObject({ id: S });
+    expectDeployShowsIssue(h);
     expectWholeTree(h);
   }, TIMEOUT);
 });
