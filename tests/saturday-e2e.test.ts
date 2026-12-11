@@ -717,3 +717,42 @@ describe("a weekday morning", () => {
     expect(contentOf(h).issues.map((i) => i.id)).toEqual([S]);
   }, TIMEOUT);
 });
+
+// ── A dry run of the Saturday ────────────────────────────────────────────────────────────────────
+
+describe("a dry run of the Saturday", () => {
+  it("E22 --dry-run --clock-from 03:22 at a real 14:05: the whole morning runs on the offset clock, the records go into the dry-run copy and are read back from it, and nothing is committed or changed in content/", async () => {
+    const h = sat({ start: "14:05" });
+    fakeMorning(h, issuePass(issueDraftOf(ctx, { generated_at: generatedAfter("03:22") })));
+    const contentBefore = h.git("ls-files", "content").split("\n").length;
+    expect(await morning(h, ["--trigger", "schedule", "--dry-run", "--clock-from", "03:22"]), logOf(h)).toBe(0);
+    // Nothing was committed, pushed or changed in the checkout's content/.
+    expect(h.remoteLog()).toEqual([]);
+    expect(h.git("status", "--porcelain", "--untracked-files=all")).toBe("");
+    expect(h.git("ls-files", "content").split("\n")).toHaveLength(contentBefore);
+    expect(fs.existsSync(path.join(h.root, "content", "issues", `${S}.json`))).toBe(false);
+    expect(fs.existsSync(path.join(h.root, "content", "learn", "what-a-lab-notebook-is.json"))).toBe(false);
+    expect(fs.existsSync(path.join(h.root, "content", "briefs", `${S}.json`))).toBe(false);
+    // The dry-run copy holds the day file, the issue, the new piece and the dry run's own status file, and is a whole tree.
+    const copy = path.join(h.root, "logs", "dry-run", S);
+    expect(Issue.parse(JSON.parse(fs.readFileSync(path.join(copy, "issues", `${S}.json`), "utf8")))).toMatchObject({ id: S, learn: "what-a-lab-notebook-is" });
+    expect(fs.existsSync(path.join(copy, "learn", "what-a-lab-notebook-is.json"))).toBe(true);
+    expect(JSON.parse(fs.readFileSync(path.join(copy, "briefs", `${S}.json`), "utf8"))).toMatchObject({ format: "day", edition: "full" });
+    expect(validateAll(copy).errors).toEqual([]);
+    const r = StatusFile.parse(JSON.parse(fs.readFileSync(path.join(copy, "status", `${S}.json`), "utf8"))).runs.at(-1)!;
+    expect(r).toMatchObject({ outcome: "dry_run", error_code: null });
+    expect(r.issue).toMatchObject({ attempted: true, outcome: "ok", development_count: ctx.findings.length, learn: "new" });
+    expect(r.deploy.triggered).toBe(false);
+    // The log reads the morning's clock from 03:22; the lock took the real one (the harness began at 14:05).
+    const log = fs.readFileSync(path.join(h.root, "logs", `${S}.daily.log`), "utf8");
+    expect(log.split("\n")[0]).toMatch(/^03:22:\d\d Unveiling Tracker daily run for 2026-10-17 \(schedule\) \(dry run\); Pace data to 2026-10-11; hard stop 04:25; retry cutoff 03:50; issue by 04:00\.$/);
+    expect(log).toMatch(/Issue: starting, to be started by 04:00; pass 25 min to 03:47, first call 16 min\./);
+    expect(log).toMatch(/Issue published at 03:22: 6 developments, Learn piece new\./);
+    expect(log).toContain(`Dry run: issue: ${S} (3 files in logs/dry-run/${S}).`);
+    // The summary is the issue as the chat edition, read from the copy, headed as a dry run.
+    const summary = summaryOf(h);
+    expect(summary).toContain("dry run (weekly issue)");
+    expect(summary).toContain("A fairly busy week");
+    expect(fs.existsSync(path.join(h.root, "drafts", `${S}.issue.json`))).toBe(true);
+  }, TIMEOUT);
+});
