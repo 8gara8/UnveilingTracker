@@ -43,7 +43,7 @@ import type { LearnPiece } from "../lib/schema/learn";
 import {
   FlaggedRecord, Report, type ArchiveIndex, type ArchiveRef, type Correction, type CorrectionsFile, type ReportsFile,
 } from "../lib/schema/misc";
-import { RungWatchFile } from "../lib/schema/pack";
+import { PROPOSED_MAX, RungWatchFile } from "../lib/schema/pack";
 import { isRemovablePath, correctionRecord } from "../lib/schema/draft";
 import { LinkCheck, type Recheck } from "../lib/schema/status";
 import { contentDir as contentDirSetting } from "../lib/site";
@@ -560,7 +560,8 @@ const isWatchState = (x: RungWatchState | Readonly<Record<string, string>>): x i
 /**
  * Writes `cache/rung-watch.json` in code-unit id order, through its schema. A plain map is the `checked` of a state with nothing proposed and
  * no fast read remembered (what every caller before R3 meant); a whole state is written as it is. The caller prunes ids that are no longer
- * stored findings (`recheckFindings()` does, so the file never keeps a retired id's list).
+ * stored findings (`recheckFindings()` does, so the file never keeps a retired id's list). A finding's list of proposed addresses is kept to
+ * the newest `PROPOSED_MAX`, the oldest forgotten, so a long list never makes the write throw and lose the morning's state (§5.8).
  */
 export function writeRungWatch(root: string, state: RungWatchState | Readonly<Record<string, string>>): void {
   const whole: RungWatchState = isWatchState(state) ? state : { checked: { ...state }, proposed: {}, fast: {} };
@@ -568,7 +569,7 @@ export function writeRungWatch(root: string, state: RungWatchState | Readonly<Re
   const file = {
     schema_version: 1 as const,
     checked: ordered(whole.checked),
-    proposed: ordered(Object.fromEntries(Object.entries(whole.proposed).filter(([, urls]) => urls.length > 0))),
+    proposed: ordered(Object.fromEntries(Object.entries(whole.proposed).filter(([, urls]) => urls.length > 0).map(([id, urls]) => [id, urls.slice(-PROPOSED_MAX)]))),
     fast: ordered(whole.fast),
   };
   writeFileAtomic(path.join(root, "cache", "rung-watch.json"), jsonText(file, RungWatchFile));

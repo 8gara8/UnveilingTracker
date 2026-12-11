@@ -1413,6 +1413,16 @@ describe("the rung watch: the morning's list and the state file", () => {
       expect(fs.readdirSync(path.join(root, "cache")).filter((n) => n.includes(".tmp"))).toEqual([]);
     });
 
+    it("keeps a finding's newest 50 proposed addresses and forgets the oldest, rather than failing the write and losing the morning's state", () => {
+      const root = tempDir("ut-recheck-");
+      const urls = Array.from({ length: 53 }, (_, i) => `https://example.org/p${String(i).padStart(2, "0")}`);
+      writeRungWatch(root, { checked: { "bio-2026-0143": "2026-10-02" }, proposed: { "bio-2026-0143": urls, "soc-2026-0144": urls.slice(0, 50) }, fast: {} });
+      const state = readRungWatchState(root);
+      expect(state.checked).toEqual({ "bio-2026-0143": "2026-10-02" });
+      expect(state.proposed["bio-2026-0143"]).toEqual(urls.slice(3));
+      expect(state.proposed["soc-2026-0144"]).toEqual(urls.slice(0, 50));
+    });
+
     it("writes a plain map of dates, as every caller before R3 did, as a state with nothing proposed and no fast read remembered", () => {
       const root = tempDir("ut-recheck-");
       writeRungWatch(root, { "soc-2026-0144": "2026-10-01", "bio-2026-0143": "2026-10-02" });
@@ -2258,6 +2268,27 @@ describe("the run log: logs/D.recheck.json", () => {
     expect(third.rungs).toEqual({ listed: 4, findings_checked: 4, not_reached: [] });
     expect(third.flagged).toHaveLength(1);
     expect(readRecheckLog(root, TUESDAY)).toEqual(third);
+  });
+
+  it("holds the fast routes' part of the rungs record or none: a log from before R3 and a null part read back as written, a full part round-trips, and a stray key or a negative count is refused", () => {
+    const root = tempDir("ut-recheck-log-");
+    const fast = { read: ["bio-2026-0001"], not_reached: ["math-2026-0002"], proposals: 1, requests: { mathlib_prs: 6, openalex: 2, curator: 1 } };
+    const before = writeRecheckLog(root, TUESDAY, { rungs: { listed: 3, findings_checked: 2, not_reached: [] } });
+    expect(before.rungs).not.toHaveProperty("fast");
+    expect(readRecheckLog(root, TUESDAY)).toEqual(before);
+    const none = writeRecheckLog(root, TUESDAY, { rungs: { listed: 3, findings_checked: 2, not_reached: [], fast: null } });
+    expect(readRecheckLog(root, TUESDAY)!.rungs).toEqual({ listed: 3, findings_checked: 2, not_reached: [], fast: null });
+    expect(none.rungs!.fast).toBeNull();
+    const full = writeRecheckLog(root, TUESDAY, { rungs: { listed: 3, findings_checked: 2, not_reached: [], fast } });
+    expect(readRecheckLog(root, TUESDAY)).toEqual(full);
+    expect(readRecheckLog(root, TUESDAY)!.rungs!.fast).toEqual(fast);
+    const parses = (f: unknown): boolean => RecheckLog.safeParse({ ...EMPTY_LOG, rungs: { listed: 1, findings_checked: 1, not_reached: [], fast: f } }).success;
+    expect(parses(fast)).toBe(true);
+    expect(parses({ ...fast, extra: 1 })).toBe(false);
+    expect(parses({ ...fast, proposals: -1 })).toBe(false);
+    expect(parses({ ...fast, requests: { ...fast.requests, github: 1 } })).toBe(false);
+    expect(parses({ ...fast, requests: { mathlib_prs: 1, openalex: 1 } })).toBe(false);
+    expect(parses({ ...fast, read: ["not an id"] })).toBe(false);
   });
 
   it("keeps each date in its own file", () => {
