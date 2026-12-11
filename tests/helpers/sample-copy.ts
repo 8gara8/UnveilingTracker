@@ -226,6 +226,9 @@ function filesIn(rel: string, test: (name: string) => boolean): number {
   return fs.existsSync(dir) ? fs.readdirSync(dir).filter(test).length : 0;
 }
 
+/** A `<edition>.json` file of one of the four weekday editions (`EDITION_NAMES`), not a file of the day or issue editions that share its folder. */
+const editionFile = (name: string): boolean => name.endsWith(".json") && (EDITION_NAMES as readonly string[]).includes(name.slice(0, -".json".length));
+
 function filesUnder(root: string): string[] {
   const out: string[] = [];
   const walk = (rel: string): void => {
@@ -266,10 +269,11 @@ export function fixtureCounts(): FixtureCounts {
       softEnglish: filesIn("fixtures/drafts", (n) => /^soft--.*\.json$/.test(n)),
       invalidChinese: filesIn("fixtures/drafts-zh", (n) => /^invalid--.*\.zh\.json$/.test(n)),
       softChinese: filesIn("fixtures/drafts-zh", (n) => /^soft--.*\.zh\.json$/.test(n)),
-      contexts: filesIn("fixtures/context", (n) => n.endsWith(".json")),
-      evidence: filesIn("fixtures/evidence", (n) => n.endsWith(".json")),
-      metrics: filesIn("fixtures/metrics", (n) => n.endsWith(".json")),
-      packs: filesIn("fixtures/packs", (n) => n.endsWith(".json")),
+      // The four weekday editions' inputs: the day and issue inputs R3 adds sit in the same folders under their own names (`day`, `day-quiet`, `issue-*`).
+      contexts: filesIn("fixtures/context", editionFile),
+      evidence: filesIn("fixtures/evidence", editionFile),
+      metrics: filesIn("fixtures/metrics", editionFile),
+      packs: filesIn("fixtures/packs", editionFile),
       chineseContexts: filesIn("fixtures/drafts-zh", (n) => n.endsWith(".zh-context.json")),
       chineseEvidence: filesIn("fixtures/drafts-zh", (n) => n.endsWith(".zh-evidence.json")),
     },
