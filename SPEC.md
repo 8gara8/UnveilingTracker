@@ -7409,7 +7409,9 @@ rerun that must end quickly.
 **`--simulate-issue-failure`** (only with `--dry-run`, else "--simulate-issue-failure needs --dry-run." and exit 2, with no
 lock, no file and no record): stage 9a runs and, after a draft that validated, ends `E_SIMULATED`, which the run records as a
 failed issue noted "Simulated issue failure (--simulate-issue-failure)." and logs as `Issue: failed (E_SIMULATED).`; the dry
-run's `error_code` is `E_ISSUE`, and nothing is published.
+run's `error_code` is `E_ISSUE`, and nothing is published. Only a Saturday has the stage, so on any other date the flag is
+refused with exit 2 and "--simulate-issue-failure needs a Saturday date; D is not one.", with no lock, no file and no record
+(a plain day would otherwise run to its end with no `E_ISSUE` to read).
 
 **`--clock-from HH:MM`** (only with `--dry-run`, else "--clock-from needs --dry-run." and exit 2; the value is two digits, a
 colon and two digits on a 24-hour clock, else "--clock-from needs a time like 03:22." and exit 2): the run's clock is the real
@@ -7425,8 +7427,12 @@ run that a past-date dry run without `--clock-from` is.
 **The argument checks** run in this order, before the lock, and each ends with exit 2 and no record: a parse error, which
 prints the one-line usage after its sentence (an unknown flag, a positional argument, a flag without its value, a `--trigger`
 other than `schedule` or `manual`, a malformed `--clock-from` value), an invalid date ("Invalid --date D"), `--simulate-zh-failure`, `--simulate-issue-failure`
-without `--dry-run`, `--clock-from` without `--dry-run`, a date other than today without `--dry-run`, `UT_FIXTURE_FEEDS` and
-`UT_CONTENT_DIR`.
+without `--dry-run`, `--simulate-issue-failure` on a date that is not a Saturday, `--clock-from` without `--dry-run`, a date other than today
+without `--dry-run`, `UT_FIXTURE_FEEDS`, `UT_CONTENT_DIR` on a real run, and, once the run's paths are known, a dry run whose content folder
+(`UT_CONTENT_DIR`) is its own copy `logs/dry-run/D`, holds it or sits inside it, which would make the copy overlap its source: exit 2 and "A dry run
+copies the content folder into <logs/dry-run/D>, and the content folder (<path>) is that folder or one that holds it or sits inside it. Copy the tree
+elsewhere first (for example cp -R <logs/dry-run/D> logs/dry-run/tree-due) and point UT_CONTENT_DIR at the copy, or unset it." (`dryRunOverlap()` in
+`publish.ts` is the test, the one the dry-run copy itself refuses on; without this check the run would end at its start record with `E_PUSH`, a code that blames GitHub).
 
 **Clock rules** (`config/run.json`, read once; every limit from the clock, never from the scheduled
 time):
@@ -8538,6 +8544,8 @@ fails in its own name, with the term's `first_finding` as `<finding id>` (a term
 piece <id>` from its `first_learn`), since its id holds the name
 (§8.9), and one `report R-NNNN (upheld by JL) has no correction yet` for each report in `reports.json`
 as committed that JL upheld (`upheld`, `decided_by: "jl"`) and that has no `correction_id` (§8.9).
+The notes that count a run's own work (dropped findings, usage, the replaced edition) read that run's own records only, so an `issue_due` rerun, which
+files and drafts nothing, does not repeat them; `feeds stale:` is the one read from an earlier record of the day.
 
 **The day line** (`renderDayLine()`, `lib/chat.ts`): a published full or partial day file, not a Saturday with its issue out, with no
 Breaking item, is one line, its pieces joined by single spaces in this order.

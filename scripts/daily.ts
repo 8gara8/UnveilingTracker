@@ -81,7 +81,7 @@ import {
   takeRunLock, windowWait, type ClockState, type IdempotencyState, type Schedule,
 } from "./preflight";
 import {
-  PublishError, publishDataOnly, publishFull, publishIssue, publishStatus, failedFeedNames, realSleep, type PublishOptions, type Sleep, type StatusEvent,
+  PublishError, dryRunOverlap, publishDataOnly, publishFull, publishIssue, publishStatus, failedFeedNames, realSleep, type PublishOptions, type Sleep, type StatusEvent,
 } from "./publish";
 import {
   applyLinkResults, checkLinks, forgetProposed, intakeReports, readRecheckLog, recheckFindings, recheckRecord, safetyFlags, writeRecheckLog, type IntakeResult,
@@ -545,6 +545,11 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     console.error("--simulate-issue-failure needs --dry-run.");
     return 2;
   }
+  // The stage runs on a Saturday only (§8.2 stage 9a): on any other date the flag would run a plain day and never reach the failure it asks for.
+  if (a.simulateIssueFailure && !isSaturday(D)) {
+    console.error(`--simulate-issue-failure needs a Saturday date; ${D} is not one.`);
+    return 2;
+  }
   if (a.clockFrom !== null && !a.dryRun) {
     console.error("--clock-from needs --dry-run.");
     return 2;
@@ -577,6 +582,12 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
   const zhSeam = deps.zhSeam ?? zhSeamP3;
 
   const P = runPaths(root, D);
+  // A dry run copies the content folder into `logs/dry-run/D` (§8.7); a `UT_CONTENT_DIR` that is that folder, or holds it or sits in it, would make the copy overlap
+  // its source. Publish refuses that at its first call (the start record), and the run would end `E_PUSH`, a code that blames GitHub: say it plainly, before the log, the lock and any stage.
+  if (dryRun && dryRunOverlap(P.content, P.dryRunCopy)) {
+    console.error(`A dry run copies the content folder into ${P.dryRunCopy}, and the content folder (${P.content}) is that folder or one that holds it or sits inside it. Copy the tree elsewhere first (for example cp -R ${P.dryRunCopy} logs/dry-run/tree-due) and point UT_CONTENT_DIR at the copy, or unset it.`);
+    return 2;
+  }
   // The run's log is the first file it opens. A `logs/` that is a file, or cannot be written, leaves nowhere to put a record, a summary or a
   // runs.jsonl line: one plain line on stderr and exit 1 (§8.2 step 2), never a stack trace.
   let log: RunLog;

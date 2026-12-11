@@ -924,6 +924,37 @@ describe("daily.ts failures before a record exists", () => {
     expect(g.remoteLog()).toEqual([]);
   }, TIMEOUT);
 
+  it("E4c a dry run whose content folder is its own copy, holds it or sits in it is refused with exit 2 and a plain line before the log, the lock and any stage (SPEC §8.2, §8.7)", async () => {
+    const listing = (dir: string): string[] => fs.readdirSync(dir, { recursive: true, withFileTypes: true }).map((e) => path.join(e.parentPath, e.name)).sort();
+    for (const value of [`logs/dry-run/${D}`, "logs/dry-run", "logs", `logs/dry-run/${D}/briefs`, `./logs/dry-run/${D}/`]) {
+      const h = harness();
+      okAgent(h);
+      const before = listing(h.root);
+      errSpy!.mockClear();
+      expect(await run(h, ["--dry-run", "--no-deadline", "--trigger", "manual"], {}, value), value).toBe(2);
+      const err = errSpy!.mock.calls.flat().join("\n");
+      expect(err, value).toContain(`A dry run copies the content folder into ${path.join(h.root, "logs", "dry-run", D)}`);
+      expect(err, value).toContain("cp -R");
+      // nothing was written: no log, no lock, no summary, no runs.jsonl line, no E_PUSH record, no call of any stage
+      expect(listing(h.root), value).toEqual(before);
+      expect(fs.existsSync(path.join(h.root, "logs", ".lock"))).toBe(false);
+      expect(runsJsonl(h)).toEqual([]);
+      expect(h.remoteLog()).toEqual([]);
+      for (const fn of [collect, runMetrics, runAgent, publishStatus, publishDataOnly, publishFull]) expect(vi.mocked(fn), value).not.toHaveBeenCalled();
+      drop(h);
+    }
+    // a copy of the tree under another name, and another date's copy, are no overlap: the run goes through
+    for (const value of ["logs/dry-run/tree-due", "logs/dry-run/2026-10-01", "logs/dry-run/tree"]) {
+      const g = harness();
+      okAgent(g);
+      fs.mkdirSync(path.join(g.root, value), { recursive: true });
+      errSpy!.mockClear();
+      expect(await run(g, ["--dry-run", "--no-deadline", "--trigger", "manual"], {}, value), value).toBe(0);
+      expect(errSpy!.mock.calls.flat().join("\n"), value).not.toContain("A dry run copies");
+      drop(g);
+    }
+  }, TIMEOUT);
+
   it("E1 an Intel build gives E_ARCH before the lock is taken: failed, exit 1, a summary and a runs.jsonl line, no commit; a stale reply file is removed", async () => {
     const h = harness();
     okAgent(h);
@@ -4042,6 +4073,27 @@ describe("daily.ts: a Saturday and its weekly issue (SPEC §8.2 stage 9a)", () =
     const sum = satSummary(g);
     expect(sum).toContain("E_ISSUE");
     expect(g.remoteLog()).toEqual([]);
+  }, TIMEOUT);
+
+  it("D107a --simulate-issue-failure on a date that is not a Saturday is refused with exit 2 and the date, before the log, the lock and any stage (SPEC §8.2)", async () => {
+    const h = sat();
+    satAgent(h);
+    for (const argv of [["--dry-run", "--trigger", "schedule", "--simulate-issue-failure", "--date", D], ["--dry-run", "--no-deadline", "--simulate-issue-failure", "--date", "2026-10-14"]]) {
+      errSpy!.mockClear();
+      expect(await run(h, argv), argv.join(" ")).toBe(2);
+      const err = errSpy!.mock.calls.map((c: unknown[]) => String(c[0])).join("\n");
+      expect(err).toContain(`--simulate-issue-failure needs a Saturday date; ${argv.at(-1)} is not one.`);
+      expect(fs.existsSync(path.join(h.root, "logs", `${argv.at(-1)}.daily.log`))).toBe(false);
+      expect(fs.existsSync(path.join(h.root, "logs", ".lock"))).toBe(false);
+      expect(runsJsonl(h)).toEqual([]);
+      expect(vi.mocked(runIssueStage)).not.toHaveBeenCalled();
+      for (const fn of [collect, runMetrics, runAgent]) expect(vi.mocked(fn)).not.toHaveBeenCalled();
+    }
+    // Without --dry-run the older refusal is the one printed, whatever the date.
+    errSpy!.mockClear();
+    expect(await run(h, ["--simulate-issue-failure", "--date", D])).toBe(2);
+    expect(errSpy!.mock.calls.map((c: unknown[]) => String(c[0])).join("\n")).toContain("--simulate-issue-failure needs --dry-run.");
+    // The Saturday case is D107's.
   }, TIMEOUT);
 
   it("D108 --clock-from needs --dry-run and a time like 03:22; with both the run reads that time on its clock, and the lock keeps the real one", async () => {

@@ -324,12 +324,17 @@ async function checkTarget(g: Git, root: string, config: LoadedConfig, repo?: st
   if ((await ask(["rev-parse", "--abbrev-ref", "HEAD"])) !== config.run.repos.branch) throw wrong();
 }
 
+/** Whether the content folder and a dry run's copy of it (`paths.dryRunCopy`) are one folder or one holds the other (§8.7); daily.ts refuses such a dry run up front (§8.2). */
+export function dryRunOverlap(src: string, copy: string): boolean {
+  return src === copy || copy.startsWith(`${src}${path.sep}`) || src.startsWith(`${copy}${path.sep}`);
+}
+
 /** The dry run's copy of the content folder (§8.7): replaced when `fresh`, else made only if missing. */
 function dryRunDir(root: string, date: string, fresh: boolean): string {
   const p = runPaths(root, date);
   const src = p.content;
   const copy = p.dryRunCopy;
-  if (src === copy || copy.startsWith(`${src}${path.sep}`) || src.startsWith(`${copy}${path.sep}`)) {
+  if (dryRunOverlap(src, copy)) {
     throw new Error(`publish: the content folder ${src} and the dry-run copy ${copy} overlap`);
   }
   if (fresh) fs.rmSync(copy, { recursive: true, force: true });
