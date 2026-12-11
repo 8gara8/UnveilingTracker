@@ -8445,15 +8445,15 @@ Codex's settings (the link in the PR).
 
 ### 9.3 The scheduled task
 
-> **Redesign v0.5:** from R3 this section is replaced by §12.6 (the Saturday clock and the long wait). The task, its
-> 03:15 time, its folder and its command stay.
-
 - **The task:** "Unveiling morning" (`run.json` `task_name`) in the Claude desktop app on Kobol, daily at
   03:15 Asia/Taipei (19:15 UTC the day before; cron `15 3 * * *`), on this computer, folder
   `/Users/kobol/Projects/UnveilingTracker`, prompt `routine/TASK.md` (§11), default model.
 - **A run:** it starts `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh` in the background,
   ends its turn until the app wakes it when the command exits, reads `logs/<today>.summary.md` and
-  replies with it. That reply is JL's morning update.
+  replies with it. That reply is JL's morning update: on a weekday the day's one-line edition, with the Breaking
+  block added on the morning a Breaking item is filed; on a Saturday the weekly issue as the chat edition, which
+  always says whether the issue is out (§8.8). When JL replies with a question, the task answers from
+  `logs/<today>.reply.md`, which numbers its items as the chat edition does.
 - **Creating it** (P5, Cyber's way): Claude creates it with the scheduled-tasks tool
   from a Remote Control session (title, prompt, cron). The tool sets no folder or permission mode, so JL
   opens the task's Edit form, sets the folder to `/Users/kobol/Projects/UnveilingTracker` and the
@@ -8462,15 +8462,17 @@ Codex's settings (the link in the PR).
   reply) and approves the command as "Always allowed". Claude confirms the saved folder and the approved
   command in the app's `scheduled-tasks.json`. The Scheduled page lists tasks Claude set up under "hidden
   tasks that Claude set up".
-- **The long wait.** This run takes about 65 minutes, longer than Cyber's (the app woke Cyber's task
-  after commands of 3 to 11 minutes; P5 checks a full-length one). If the app ever fails to wake the
-  task, the fallback is a two-task split (start at 03:15, reply with the summary at 04:28), proposed in a
-  PR for JL's decision. The Bash tool stops a background command at its own timeout, 30 minutes unless the
-  call sets one, so the prompt has the task set 5400000 milliseconds (90 minutes) on that call (§11, §0.4 row 397; the
-  command text, and so JL's approval, does not change), and P5 confirms the timeout on a full-length
-  morning; the two-task split stays the fallback. P5 closed in R0 (§10) before any full-length morning,
-  since the first real morning (2026-12-08) and the full dry runs before it took about 3 minutes, so R3's first Saturday run, the longest, confirms the
-  wake and the timeout (§12.6).
+- **The long wait.** A weekday run takes minutes, and the longest, with a filing that uses its full time, ends by 04:25; a
+  Saturday run, which writes the weekly issue after the day's filing, takes about 45 minutes (from the app's start at
+  about 03:22 to about 04:06) and at worst ends by 04:25 with the watchdog at 04:27 (§8.2, The Saturday clock and A
+  Saturday morning). That is longer than Cyber's task waits (the app woke Cyber's task after commands of 3 to 11
+  minutes). If the app ever fails to wake the task, the fallback is
+  a two-task split (start at 03:15, reply with the summary at 04:28), proposed in a PR for JL's decision. The Bash tool
+  stops a background command at its own timeout, 30 minutes unless the call sets one, so the prompt has the task set
+  5400000 milliseconds (90 minutes) on that call (§11, §0.4 row 397; the command text, and so JL's approval, does not
+  change), which outlasts the longest run, a `--no-deadline` rerun of 77 minutes with the watchdog's grace, and is not
+  to be shortened. The first Saturday run confirms the timeout on a full-length morning, and the wake with it; the
+  two-task split stays the fallback.
 - **The main checkout** (from P5): build sessions work in a worktree under
   `/Users/kobol/Projects/UnveilingTracker-worktrees/<branch>`; the main checkout stays clean on `main`.
   After JL merges a PR, Claude fast-forwards it the same day (`git -C /Users/kobol/Projects/UnveilingTracker
@@ -8486,10 +8488,26 @@ Codex's settings (the link in the PR).
 
 | Job | Command |
 |---|---|
-| Rerun from the app | Run now: before 03:00 it skips (too early); from 03:00 it waits for 03:15; started from about 04:15 to 04:25 it can reach its 04:27 watchdog before its data-only edition (preflight, collect, metrics and that publish can take about 11 minutes); after 04:25 a data-only edition at most; after 11:00 it skips |
-| Rerun a failed morning | Before about 04:15: Run now, or `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --trigger manual`, which keeps the morning's clock and is over by its 04:27 watchdog. With `--no-deadline`, which may run 75 minutes: only from 05:30, and by 09:45 for a full attempt with the Chinese pass; a start after 03:15 and before 05:30 would run into CyberTracker's 04:30 to 05:30 run, so preflight skips it (§8.2 "Cyber's run"). No rerun drafts between 04:30 and 05:30: Run now or a catch-up after 04:25 makes no agent call, so it meets CyberTracker's run only with fetches, pushes and a deploy |
-| Dry run, failure path | `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --dry-run --no-deadline`, plus `--simulate-failure` (the data-only path) or `--simulate-zh-failure` (the English-only path; P6's: P3 refuses the flag with exit 2, §8.2). It holds that checkout's `logs/.lock` for up to 77 minutes and may run both agents, so start it from 05:30 and by 01:40, to end before 03:00: a morning that finds the lock held does nothing, and from 04:30 to 05:30 its agents would meet CyberTracker's run. From midnight to 03:15 a run without `--date` is for the date that is not over yet, whose news window has not closed, so no draft can carry a valid `generated_at` and it ends `E_VALIDATION` (K-R1, 2026-12-09): start such a dry run before midnight, or give `--date` the day before (with `--force` when that day's full edition is published) |
-| Publish by hand | `PATH=/opt/homebrew/bin:$PATH npm run publish -- --date D` publishes a valid `drafts/D.json` as the full edition (the partial one when D's status record names a failed feed), the step that `E_PUBLISH` names (`--data-only` publishes the data-only edition, `--state` the staged Pace state, `--force` replaces a full edition, `--dry-run` writes into `logs/dry-run/D/`; §8.7). It takes `logs/.lock`, so it is refused while a run holds it, and it is refused off arm64, with a set `UT_CONTENT_DIR` unless it is a `--dry-run` (exit 2, §9.7) and, except for `--state` and `--dry-run`, after 11:00. It is no morning: it passes no re-check result, so it records no new script rung change and runs no report intake, and it looks at no Chinese draft until P6. A script change that a data-only edition of D already recorded stays in the full edition's `rung_changes`; any other is found again by the next morning's re-check, which also reads the open reports again (§5.8, §8.9) |
+| Rerun from the app | Run now: before 03:00 it skips (too early); from 03:00 it waits for 03:15; started from about 04:15 to 04:25 it can reach its 04:27 watchdog before its data-only edition (preflight, collect, metrics and that publish can take about 11 minutes); after 04:25 a data-only edition at most; after 11:00 it skips. On a Saturday a run started after 04:00 files nothing and writes no issue (the data-only day file and `E_TIMEOUT`, §8.2, A Saturday morning) |
+| Rerun a failed morning | Before about 04:15: Run now, or `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --trigger manual`, which keeps the morning's clock and is over by its 04:27 watchdog. With `--no-deadline`, which may run 75 minutes: only from 05:30, and by 09:45 for a full attempt with the Chinese pass; a start after 03:15 and before 05:30 would run into CyberTracker's 04:30 to 05:30 run, so preflight skips it (§8.2 "Cyber's run"). On a Saturday whose day file is stored and whose issue is not, the same `--no-deadline` rerun finds the issue due and writes only the issue (§8.2, Reruns). No rerun drafts between 04:30 and 05:30: Run now or a catch-up after 04:25 makes no agent call, so it meets CyberTracker's run only with fetches, pushes and a deploy |
+| Dry run, failure path | `zsh /Users/kobol/Projects/UnveilingTracker/scripts/daily.sh --dry-run --no-deadline`, plus `--simulate-failure` (the data-only path), `--simulate-issue-failure` (a Saturday's issue stage runs, then fails with `E_ISSUE`), `--no-issue`, `--clock-from HH:MM` (the run's clock rules are computed as if it started then, to rehearse a Saturday; with `--dry-run` only) or `--simulate-zh-failure` (the English-only path; P6's: P3 refuses the flag with exit 2, §8.2). It holds that checkout's `logs/.lock` for up to 77 minutes and may run both agents, so start it from 05:30 and by 01:40, to end before 03:00: a morning that finds the lock held does nothing, and from 04:30 to 05:30 its agents would meet CyberTracker's run. From midnight to 03:15 a run without `--date` is for the date that is not over yet, whose news window has not closed, so no draft can carry a valid `generated_at` and it ends `E_VALIDATION` (K-R1, 2026-12-09): start such a dry run before midnight, or give `--date` the day before (with `--force` when that day's full edition is published) |
+| Publish by hand | `PATH=/opt/homebrew/bin:$PATH npm run publish -- --date D` publishes a valid `drafts/D.json` as the full edition (the partial one when D's status record names a failed feed), the step that `E_PUBLISH` names (`--data-only` publishes the data-only edition, `--state` the staged Pace state, `--issue` a valid `drafts/D.issue.json` as a Saturday's weekly issue, checked against `logs/D.issue-context.json` and `logs/D.issue-evidence.json`, `--force` replaces a full edition, `--dry-run` writes into `logs/dry-run/D/`; §8.7). It takes `logs/.lock`, so it is refused while a run holds it, and it is refused off arm64, with a set `UT_CONTENT_DIR` unless it is a `--dry-run` (exit 2, §9.7) and, except for `--state` and `--dry-run`, after 11:00. It is no morning: it passes no re-check result, so it records no new script rung change and runs no report intake, and it looks at no Chinese draft until P6. A script change that a data-only edition of D already recorded stays in the full edition's `rung_changes`; any other is found again by the next morning's re-check, which also reads the open reports again (§5.8, §8.9) |
+
+**What can stop a Saturday** (the weekly issue; the table that follows keeps its six rows for every morning, and a Saturday meets those causes too):
+
+- **The task starts late, so the filing would start after about 03:34.** No filing that morning (`E_TIMEOUT`, no agent call); the issue is
+  written from the data-only day file as soon as that is published. Nothing to do: Sunday's run sees the candidates through the pack's
+  lookback (§8.3).
+- **The task starts after 04:00.** No filing and no issue (`skipped_late`); the data-only day file stands and the run's code is
+  `E_TIMEOUT`. A rerun from 05:30 files and then writes the issue (§8.2, Reruns).
+- **The filing runs to its worst case.** The day file is published by about 04:00, the issue starts at 04:00 with 19 minutes and publishes
+  by about 04:21; the deploy check may end as a note ("The site did not show this issue within N minutes.") and the links check does not
+  start. Nothing to do (§8.2, A Saturday morning).
+- **The issue pass fails or runs out of time.** `E_ISSUE`; the day file stands and the reply says the issue is not out. A rerun from 05:30
+  to 09:45 writes only the issue, or the hand publish `npm run publish -- --date D --issue` does when the draft validated and its publish
+  failed (the manual runs above; §8.7).
+- **`E_LIMIT` or `E_AUTH` during the issue pass.** The issue is not published and the day file stands; the issue record's note names the
+  cause and the run's code is `E_ISSUE`. The usage window resets, or JL renews the token (§9.6), and then the rerun above.
 
 **What can stop a morning** (the stale banner after 08:00 covers a morning that published no edition at all; a data-only edition counts as that day's brief, so after `E_AUTH` or `E_LIMIT` the banner stays off and the edition's own notice says that it has no new findings):
 

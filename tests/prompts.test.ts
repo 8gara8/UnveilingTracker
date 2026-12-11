@@ -142,7 +142,7 @@ describe("PR2: routine/TASK.md is §11's block, byte for byte", () => {
     expect(SPEC_11).toContain("with the Bash tool's timeout set to 5400000 milliseconds");
     const longWait = between(SPEC, "- **The long wait.**", "- **The main checkout**").replace(/\s+/g, " ");
     expect(longWait).toContain("5400000 milliseconds (90 minutes)");
-    expect(longWait).toContain("P5 confirms the timeout on a full-length morning");
+    expect(longWait).toContain("The first Saturday run confirms the timeout on a full-length morning");
     expect(longWait).toContain("the two-task split stays the fallback");
   });
 
