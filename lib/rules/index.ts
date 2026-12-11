@@ -16,7 +16,7 @@ import { ladderAiRules } from "./ladder-ai";
 import { publishedRules } from "./published";
 import { safetyRules } from "./safety";
 import { sourcesRules } from "./sources";
-import { structureRules } from "./structure";
+import { OLD_FORMAT_ONLY, structureRules } from "./structure";
 import type { Rule } from "./types";
 import { wordsRules } from "./words";
 import { zhRules } from "./zh";
@@ -156,6 +156,16 @@ export const RULE_CODE_TABLE: readonly RuleCodeInfo[] = [
 
 /** The table's entry for a code, or undefined. */
 export const codeInfo = (code: string): RuleCodeInfo | undefined => RULE_CODE_TABLE.find((r) => r.code === code);
+
+export { OLD_FORMAT_ONLY };
+
+/**
+ * The codes a day draft (`validateDay()`, SPEC §4.5, §4.12) can fail besides the engine's own (SCHEMA, INPUT_MISSING, RULE_ERROR): the
+ * codes of the table that run on a draft, in table order, but for `OLD_FORMAT_ONLY`, which judge the old weekday formats only. The day
+ * prompt's self-check names exactly these (tests/prompts.test.ts).
+ */
+export const dayDraftCodes = (): string[] =>
+  RULE_CODE_TABLE.filter((r) => r.scopes.includes("draft") && !OLD_FORMAT_ONLY.includes(r.code)).map((r) => r.code);
 
 /** The codes the table assigns to a group, in table order. */
 export const codesOfGroup = (group: RuleGroupName): string[] => RULE_CODE_TABLE.filter((r) => r.group === group).map((r) => r.code);
