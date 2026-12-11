@@ -932,4 +932,36 @@ describe("a Saturday whose own filing adds findings", () => {
     expect(replyOf(h)).toContain("A fairly busy week");
     expectWholeTree(h);
   }, TIMEOUT);
+
+  it("E31 --force on the busy Saturday: the rollback takes out the findings the first run filed (their ids stay used) and the issue that names them, the new filing gets the next ids, the new issue names those, and the tree is whole", async () => {
+    const h = sat();
+    h.fakeAgent({ mode: "ok", draft: busyFiling(), fetches: busyUrls(), issue: issuePass(issueDraftOf(busyCtx)) });
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
+    const firstIssue = Issue.parse(issueFile(h));
+    expect(firstIssue.developments.map((d) => d.finding_id)).toContain("hum-2026-0148");
+    h.clock.set(h.clock() + 2 * MIN);
+    // The forced run files the same four findings again. Their ids are the next ones (SPEC §8.7: the ids of the findings a rollback drops stay used), so the
+    // issue draft names the moved ids. The first run's upheld correction is stored and stays, so the new filing does not repeat it.
+    const moved: Record<string, string> = { "hum-2026-0148": "hum-2026-0152", "bio-2026-0149": "bio-2026-0153", "chem-2026-0150": "chem-2026-0154", "math-2026-0151": "math-2026-0155" };
+    const forcedCtx: IssueContext = { ...busyCtx, findings: busyCtx.findings.map((f) => ({ ...f, id: moved[f.id] ?? f.id })) };
+    h.fakeAgent({ mode: "ok", draft: { ...busyFiling(), corrections: [] }, fetches: busyUrls(), issue: issuePass(issueDraftOf(forcedCtx, { generated_at: generatedAfter("03:22") })) });
+    expect(await morning(h, ["--trigger", "manual", "--force"]), logOf(h)).toBe(0);
+    expect(subjects(h).map((x) => x.replace(/ run \d{8}-\d{6}/, "")).slice(5)).toEqual([
+      `status: ${S} · started`, `edition: ${S} (full, English-only)`, `issue: ${S}`, `status: ${S} · finished (published_full)`,
+    ]);
+    const edition = h.remoteLog()[6]!;
+    for (const old of Object.keys(moved)) expect(edition.files, old).toContain(`content/findings/${old}.json`);
+    for (const next of Object.values(moved)) expect(edition.files, next).toContain(`content/findings/${next}.json`);
+    for (const old of Object.keys(moved)) expect(h.remoteFile(`content/findings/${old}.json`), old).toBeNull();
+    const r = lastRun(h);
+    expect(r).toMatchObject({ trigger: "manual", outcome: "published_full", error_code: null });
+    expect(r.issue).toMatchObject({ outcome: "ok", development_count: 10, learn: "new" });
+    const issue = Issue.parse(issueFile(h));
+    const ids = issue.developments.map((d) => d.finding_id);
+    for (const next of Object.values(moved)) expect(ids, next).toContain(next);
+    for (const old of Object.keys(moved)) expect(ids, old).not.toContain(old);
+    expectDeployShowsIssue(h);
+    expectContentOnly(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
 });
