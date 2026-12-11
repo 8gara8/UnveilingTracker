@@ -1,6 +1,7 @@
 // The routine prompts against SPEC §8.5 and §11 (P3, R3): routine/TASK.md, routine/PROMPT.md (the day file's prompt from R3) and
 // routine/REPAIR.md, and the one function that fills the last two, `renderTemplate()` (scripts/lib/template.ts). The issue prompts
-// (PROMPT-ISSUE.md, REPAIR-ISSUE.md) and the Chinese prompts (P6) are not read here.
+// (PROMPT-ISSUE.md, REPAIR-ISSUE.md) have their own file, tests/prompts-issue.test.ts; this file reads them only for the scan of every
+// routine file (PR13). The Chinese prompts (P6) are not read here.
 //
 // How the file reads the spec: the spec's own text is read from SPEC.md, so each sentence of §11 that the prompt must carry is listed
 // here as a pair, the spec's words (found in the spec's item, or the test fails because the spec moved) and what the prompt says for them.
@@ -1233,9 +1234,12 @@ describe("PR13: no date, model name, secret or foreign home folder in any routin
   const homeRe = /\/Users\/[^\s`'")<>]+|\/home\/[^\s`'")<>]+|~\/[^\s`'")<>]*|[A-Za-z]:\\Users\\[^\s`'")<>]*/g;
   const foreignHomes = (text: string): string[] => (text.match(homeRe) ?? []).filter((p) => !(p === ALLOWED_HOME || p.startsWith(`${ALLOWED_HOME}/`)));
 
-  it("PR13: the scan covers the three prompts and the style files and the schema, and the Chinese prompts when P6 adds them", () => {
+  it("PR13: the scan covers the five prompts and the style files and the schemas, and the Chinese prompts when P6 adds them", () => {
     const rel = files.map((f) => path.relative(root, f));
-    for (const f of ["routine/TASK.md", "routine/PROMPT.md", "routine/REPAIR.md", "routine/STYLE.md", "routine/STYLE-ZH.md", "routine/schema/draft-brief.schema.json"]) expect(rel).toContain(f);
+    for (const f of [
+      "routine/TASK.md", "routine/PROMPT.md", "routine/REPAIR.md", "routine/PROMPT-ISSUE.md", "routine/REPAIR-ISSUE.md", "routine/STYLE.md", "routine/STYLE-ZH.md",
+      "routine/schema/draft-brief.schema.json", "routine/schema/draft-issue.schema.json",
+    ]) expect(rel).toContain(f);
   });
 
   for (const file of files) {
@@ -1249,8 +1253,10 @@ describe("PR13: no date, model name, secret or foreign home folder in any routin
     });
   }
 
-  it("PR13: the three prompts hold no link, no e-mail address, no emoji and no forbidden dash or invisible character", () => {
-    for (const [name, text] of [["TASK.md", TASK], ["PROMPT.md", PROMPT], ["REPAIR.md", REPAIR]] as const) {
+  it("PR13: the five prompts hold no link, no e-mail address, no emoji and no forbidden dash or invisible character", () => {
+    for (const [name, text] of [
+      ["TASK.md", TASK], ["PROMPT.md", PROMPT], ["REPAIR.md", REPAIR], ["PROMPT-ISSUE.md", read("routine/PROMPT-ISSUE.md")], ["REPAIR-ISSUE.md", read("routine/REPAIR-ISSUE.md")],
+    ] as const) {
       expect(text, name).not.toMatch(/https?:\/\/|www\.|\S+@\S+\.\S+/);
       expect(text, name).not.toMatch(/\p{Extended_Pictographic}/u);
       expect(text, name).not.toContain(EM_DASH);
