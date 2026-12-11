@@ -7040,7 +7040,7 @@ comes `methodology.rulesWidened` with the date, when the newest file holds it. `
 since Methodology prints it with no metrics file at hand. The corrections log names a finding, an edition, a glossary term, an issue
 (`log.issue`, its `issueTitle()`, linked to `/issues/<id>`) or a Learn piece (`log.learn`, its title, linked to `/learn/<id>`); a target
 the loader did not keep is named by its kind alone, and a Learn piece whose title a `removed` correction took is left unnamed. R3
-builds no site change, so `methodology.written` still reads "How the brief is written" (`lib/page-text.ts`, pinned by `tests/page-text.test.ts`)
+changes none of the Methodology page's texts, so `methodology.written` still reads "How the brief is written" (`lib/page-text.ts`, pinned by `tests/page-text.test.ts`)
 and `methodology.intro` is as P4 wrote it; renaming the first to "How each finding is written" and rewording the second belong to a later
 change, once the day files and weekly issues have replaced the daily brief on the pages.
 
@@ -7852,9 +7852,9 @@ on the largest backlog that §4.5's caps allow (§4.6's backlog Verify).
 collect, metrics with the counters and recheck to about 03:25, data-only published about 03:25; the filing pass about 03:25 to
 03:30 (44 seconds on 2026-12-08; 19 minutes at most), the day file published about 03:31; the issue context at 03:31, the issue
 pass to about 03:45, its snapshot round and check to about 03:48, a repair to about 03:54, the issue published about 03:55; deploy
-and links by about 04:05; the run ends by about 04:06. Worst case: the filing takes its full 19, 3, 6 and 6 minutes (19, 3, 6, 3 and 3 when a repair
-cites a new page and a second snapshot round runs, §4.11; `filingRepairBudget()` shortens the second repair so that it ends a minute before
-04:00) and its day file is published by about 04:00; the issue starts at 04:00 with 19 minutes (10, 3 and 6) and is published by about 04:21; the deploy
+and links by about 04:05; the run ends by about 04:06. Worst case: the filing takes its full 19, 3, 6 and 6 minutes (a repair that cites a new page adds
+a snapshot round of up to 3 minutes, and `filingRepairBudget()` then cuts the second repair to the time left before 04:00 less a minute, and to
+none under 2 minutes) and its day file is published by about 04:00; the issue starts at 04:00 with 19 minutes (10, 3 and 6) and is published by about 04:21; the deploy
 wait is then about 2 minutes (`endLimit` less its 90-second reserve) and may end with the note "The site did not show this issue
 within N minutes."; links does not start (under 6 minutes before `endLimit`); the run ends by 04:25 (watchdog 04:27). A filing that
 would start after 03:34 gets no time: it is skipped with `E_TIMEOUT` and no agent call, and the issue is written from the
@@ -9847,7 +9847,7 @@ Codex's settings (the link in the PR).
   start. Nothing to do (§8.2, A Saturday morning). The one-minute margin before 04:00 is not a guarantee, since the filing's publish is
   bounded by the hard stop and not by `issueStartBy`: a publish that runs past 04:00 makes the issue `skipped_late` after a published day
   file, and the rerun from 05:30 writes it.
-- **An unexpected error in stages 4 to 9 of the filing** (`E_INTERNAL`, a bug or a file-system fault, not one of the handled failures
+- **An unexpected error in a stage before the issue stage** (`E_INTERNAL`, a bug or a file-system fault, not one of the handled failures
   above). The run ends there: stage 9a does not start, the Saturday's reply says the run stopped before the issue stage, and the rerun from
   05:30 files again if only the data-only day file is stored, then writes the issue (§8.2, Reruns).
 - **The issue pass fails or runs out of time.** `E_ISSUE`; the day file stands and the reply says the issue is not out. A rerun from 05:30
@@ -10704,7 +10704,8 @@ never from 03:00 to 05:30 (this morning's task and CyberTracker's), with each `-
    files: seven dry runs, Sunday to Saturday, in date order on top of one another, as P3's were. The Saturday publishes its issue;
    `validate:all` on the tree gives 0 errors; Claude reads the seven one-line replies, the issue and its chat edition against STYLE.md §11.
    The loop copies a run's result into the tree only when the run wrote its day file, since a dry run exits 0 whether it published,
-   skipped or failed, and it keeps the tree as it stands before the Saturday (`tree-pre-sat`) for steps 4 and 5.
+   skipped or failed, and it keeps the tree as it stands before the Saturday (`tree-pre-sat`) for steps 4 and 5. Start it by about 23:00, so
+   that its Saturday run, the longest, starts before 01:40 (§9.3).
 3. **The switch week**: a Saturday dry run on `content/` as it stood before that Saturday (old-format briefs for Sunday to Friday), cut with
    `git archive` from the last commit before that Saturday's 03:00 (`tree-switch`), so its issue covers old briefs and the first day file
    (§4.5, "How stored briefs stay readable"; the first issue after go-live); `validate:all` on its copy gives 0 errors.
@@ -10716,8 +10717,9 @@ never from 03:00 to 05:30 (this morning's task and CyberTracker's), with each `-
    metrics and no `issues/<fail-sat>.json`, so preflight finds the issue due) and `UT_CONTENT_DIR` must never name `logs/dry-run/<fail-sat>`
    itself: `daily.ts` refuses that, and a folder that holds it or sits inside it, with exit 2 before the log, the lock and any stage (§8.2,
    the argument checks).
-5. **The timed Saturday**, on `tree-pre-sat`, so the filing is rehearsed (on the worktree's `content/` or on the finished tree the Saturday
-   is `issue_due` or `skip_published` and nothing is filed): `--dry-run --clock-from 03:22` on that Saturday, started from 05:30, ends before
+5. **The timed Saturday**, on `tree-pre-sat`, so the filing is rehearsed (on the worktree's `content/` a Saturday it stores is `issue_due` or
+   `skip_published` and nothing is filed, one it does not store fails validation because old-format briefs are dated after its day file, §4.16,
+   and on the finished tree the Saturday is `skip_published`): `--dry-run --clock-from 03:22` on that Saturday, started from 05:30, ends before
    its 04:25 with the issue published into `logs/dry-run/D/`; and `--clock-from 03:40`, the late wake, which skips the filing and publishes
    the issue. Both runs are for one date, so the second replaces the first's `logs/dry-run/D/` (its status file included) and
    `logs/D.summary.md`: copy them out between the runs (`logs/D.daily.log` appends, each line timed). The stage times go in the PR.
@@ -10744,7 +10746,7 @@ never from 03:00 to 05:30 (this morning's task and CyberTracker's), with each `-
   git archive <last commit before the Sunday's 03:00> content | tar -x -C logs/dry-run/tree --strip-components 1
   for d in <sun> <mon> <tue> <wed> <thu> <fri>; do
     UT_CONTENT_DIR=logs/dry-run/tree zsh scripts/daily.sh --dry-run --no-deadline --date $d
-    if [ -f logs/dry-run/$d/briefs/$d.json ]; then cp -R logs/dry-run/$d/. logs/dry-run/tree/; else echo "$d wrote no day file"; break; fi
+    if [ -f logs/dry-run/$d/briefs/$d.json ]; then cp -R logs/dry-run/$d/. logs/dry-run/tree/; else echo "$d wrote no day file: stop here and fix it"; break; fi
   done
   cp -R logs/dry-run/tree logs/dry-run/tree-pre-sat                         # the tree as it stands before the Saturday: steps 4 and 5 read it
   UT_CONTENT_DIR=logs/dry-run/tree zsh scripts/daily.sh --dry-run --no-deadline --date <sat>
@@ -10802,14 +10804,16 @@ replies, the issue's chat edition, its word count and reading grades, the timed 
 - **`arxiv-math`'s window list**, compared on a Tuesday and a Wednesday with `arxiv.org/list/math/new` (§4.13; P3's unsettled Verify).
 - **AMS article pages**: whether they still read for a snapshot (Kobol saw only the feed and the journal page blocked).
 - **The rung watch's three recurring erratum proposals**, which come back each morning until a correction cites the notice (§5.8).
-- **The fast routes' first mornings** (§5.8). On the `content/` of 2026-12-11 (91 findings: 41 confirmed, 14 applied, 30 checked, 3 preprint,
-  2 claimed and 1 disputed) five findings have a fast read: four mathematics findings (three Checked, one Preprint, none citing a Lean file)
-  for `machine_proof`, one search each, so 4 of the feed's 6 requests, and the one Open finding at those rungs (a physics finding) for `rerun`,
-  one OpenAlex request for the batch of DOIs and then one for each citing work it finds, at most 10 (`FAST_OPENALEX_REQUESTS`). No stored finding
-  gives a `curator` read, since none cites a page of a `curator` entry with a stored hash. All five fit in `fast_route_max` (20), so each is read on
-  the first morning and `rungs.fast.not_reached` stays empty unless a request fails; the `machine_proof` search is made only for a finding of a
-  field the `mathlib-prs` feed lists (mathematics), not for every field. Claude compares `logs/D.recheck.json`'s `rungs.fast` with these
-  figures on the first mornings; a later morning's content changes them.
+- **The fast routes' first mornings** (§5.8). Only a finding with an AI role at Claimed, Preprint or Checked has a fast read. On the `content/` of
+  2026-12-11 (91 findings: 41 confirmed, 14 applied, 30 checked, 3 preprint, 2 claimed and 1 disputed) five findings have one: four mathematics
+  findings (three Checked, one Preprint, none citing a Lean file) for `machine_proof`, one search each, so 4 of the feed's 6 requests, and the one
+  Open finding at those rungs (a physics finding) for `rerun`, one OpenAlex request for its DOI and one for the works citing it, 2 of the 10 a
+  morning at most (`FAST_OPENALEX_REQUESTS`). No stored finding gives a `curator` read: four Checked mathematics findings cite a curator's page with
+  a stored hash but already stand on the curator route, and a Checked finding is read only for a route it does not hold, and the one Landmark made
+  without AI that cites such a page has no AI role. All five fit in `fast_route_max` (20), so each is read on the first morning and
+  `rungs.fast.not_reached` stays empty unless a request fails; the `machine_proof` search is made only for a finding of a field the `mathlib-prs`
+  feed lists (mathematics), not for every field. Claude compares `logs/D.recheck.json`'s `rungs.fast` with these figures on the first mornings; a
+  later morning's content changes them.
 
 ### P6: The Chinese pass and the `/zh/` pages
 
