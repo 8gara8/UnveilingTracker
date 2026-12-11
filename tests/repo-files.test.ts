@@ -165,7 +165,7 @@ describe("config/sources.yaml (SPEC §4.13)", () => {
 
   it("S3: the families have the counts §4.13's table gives, and every journal has its feed but the five with none", () => {
     const ids = reg.feeds.map((f) => String(f.id));
-    expect(reg.feeds).toHaveLength(61);
+    expect(reg.feeds).toHaveLength(62);
     expect(ids.filter((i) => i.startsWith("arxiv-"))).toHaveLength(8);
     expect(ids.filter((i) => i.startsWith("journal-"))).toHaveLength(25);
     expect(ids.filter((i) => i.startsWith("lab-"))).toHaveLength(12);

@@ -73,6 +73,10 @@ beforeAll(async () => {
       // The file's body cannot be committed (SPEC §8.13), so a test builds it.
       const csv = retractionCsv([{ date: "10/1/2026 0:00" }, { date: "9/2/2026 0:00" }]);
       read = await readRetractionWatch(entry, feedCtx(rootMain, { fetch: noting(urls, async () => answer(csv, { contentType: "text/csv" })) }), "2026-10-22");
+    } else if (kind === "mathlib-prs") {
+      // GitHub's API host is on BLOCKED_HOSTS (§9.5), so no fixture folder names it: the answer is a body of fixtures/recheck/mathlib/ given for the probe's address, which the reader builds.
+      const body = fs.readFileSync(path.join(ROOT, "fixtures", "recheck", "mathlib", "search-hit.json"));
+      read = await probeDataFeed(entry, feedCtx(rootMain, { fetch: noting(urls, async () => answer(body, { contentType: "application/json; charset=utf-8" })) }), fixtureRun());
     } else if (kind !== null && kind !== "none" && kind !== "openalex") read = await probeDataFeed(entry, ctx, fixtureRun());
     walked.set(entry.id, { read, urls });
   }
@@ -130,7 +134,7 @@ describe("config/sources.yaml and the readers", () => {
     const READER_FUNCTION: Record<ReaderKind, string | null> = {
       arxiv: "readArxiv", biorxiv: "readBiorxiv", pubmed: "readPubmed", "crossref-journals": "readCrossrefJournals", rss: "readRssFeed", smc: "readSmc", page: "readPageFeed",
       "crossref-updates": "readCrossrefUpdates", ctgov: "readCtgov", rcsb: "readRcsbCounts", "rcsb-unreleased": "readRcsbUnreleased", "retraction-watch": "readRetractionWatch",
-      mathlib: "readMathlib", openalex: null, none: null,
+      mathlib: "readMathlib", "mathlib-prs": "readMathlibPrs", openalex: null, none: null,
     };
     const source = fs.readFileSync(path.join(ROOT, "tests", "feed-readers.test.ts"), "utf8");
     const kinds = new Set(FEEDS.map((f) => readerOf(f)));
