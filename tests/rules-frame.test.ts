@@ -18,6 +18,7 @@ import {
   RULES, RULE_CODE_TABLE, RULE_GROUPS, RULE_GROUP_NAMES, codeInfo, codesOfGroup, ruleCodes, uncoveredCodes,
   type RuleGroup, type RuleGroupName,
 } from "@/lib/rules";
+import { OLD_FORMAT_ONLY, dayDraftCodes } from "@/lib/rules";
 import { RULE_GROUPS as GROUPS_FROM_INDEX } from "@/lib/rules/index";
 import {
   ARCHIVE_WARNING_CODES, ENGINE_CODES, beingPublishedOf, buildDraftInput, buildPublishedInput, comparePaths, runRules, sortIssues,
@@ -1236,6 +1237,50 @@ describe("the rule groups", () => {
         if (usual === "S") expect(rule.severity, `${rule.codes[0]} is soft`).toBe("warning");
       }
     }
+  });
+});
+
+describe("OLD_FORMAT_ONLY and dayDraftCodes(): the draft rules a day is not judged by", () => {
+  it("name the four rules of the Monday, Sunday and weekday formats, each a structure code that judges drafts and published records", () => {
+    expect([...OLD_FORMAT_ONLY]).toEqual(["FORMAT_SECTIONS", "WEEK_AGAINST", "FIELD_CAP", "STORY_PICK"]);
+    for (const code of OLD_FORMAT_ONLY) {
+      const info = codeInfo(code);
+      expect(info, `${code} is a code of the table`).toBeDefined();
+      expect(info!.group).toBe("structure");
+      expect(info!.scopes).toContain("draft");
+    }
+  });
+
+  it("is exported by the structure group and by the registry as one list", () => {
+    expect(structureModule.OLD_FORMAT_ONLY).toBe(OLD_FORMAT_ONLY);
+  });
+
+  it("are all in the structure group's rules, which skip a day through isDayFormat()", () => {
+    const owned = new Set(structureModule.structureRules.flatMap((r) => r.codes));
+    for (const code of OLD_FORMAT_ONLY) expect(owned.has(code), code).toBe(true);
+  });
+
+  it("dayDraftCodes() is the draft-scope codes of the table without the four, in the table's order", () => {
+    const draft = RULE_CODE_TABLE.filter((r) => r.scopes.includes("draft")).map((r) => r.code);
+    const day = dayDraftCodes();
+    expect(day).toEqual(draft.filter((c) => !OLD_FORMAT_ONLY.includes(c)));
+    expect(day.length).toBe(draft.length - OLD_FORMAT_ONLY.length);
+    for (const code of OLD_FORMAT_ONLY) expect(day).not.toContain(code);
+    for (const code of ["DATE_MISMATCH", "REF_UNKNOWN", "COUNTS", "BREAKING", "WORDS", "SCHEMA"]) {
+      if (codeInfo(code)?.scopes.includes("draft")) expect(day, code).toContain(code);
+    }
+  });
+
+  it("dayDraftCodes() returns a fresh list each time, so a caller may sort it", () => {
+    const first = dayDraftCodes();
+    first.reverse();
+    expect(dayDraftCodes()).not.toEqual(first);
+    expect(dayDraftCodes()).toEqual(dayDraftCodes());
+  });
+
+  it("add no scope: the table has no day scope, so every rule's scope is still draft, published or stored", () => {
+    const scopes = new Set(RULE_CODE_TABLE.flatMap((r) => r.scopes));
+    expect(scopes.has("day" as never)).toBe(false);
   });
 });
 
