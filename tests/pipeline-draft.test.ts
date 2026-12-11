@@ -185,15 +185,16 @@ describe("the pipeline draft against the fixture morning", () => {
     expect((sample.corrections as unknown[]).length).toBe(2);
     expect(draft.returning).toEqual([]);
     expect((sample.returning as unknown[]).length).toBe(1);
-    expect(draft.items).toEqual((sample.items as string[]).filter((ref) => !UNLISTED_IDS.includes(ref)));
-    expect((draft.items as string[]).length).toBe(3);
-    // Everything else is the sample's own.
-    const keep = (o: Record<string, unknown>) => {
-      const { generated_at, corrections, report_decisions, returning, items, lead, new_findings, ...rest } = o;
-      void generated_at; void corrections; void report_decisions; void returning; void items; void lead; void new_findings;
-      return rest;
-    };
-    expect(keep(draft)).toEqual(keep(sample));
+    // A day draft has no story: the sample's story is its first item, then the sample's items less the ids the context cannot list.
+    expect(draft.items).toEqual([sample.story as string, ...(sample.items as string[]).filter((ref) => !UNLISTED_IDS.includes(ref))]);
+    expect((draft.items as string[]).length).toBe(4);
+    // Everything else is the sample's own, in the day draft's form (SPEC §4.5): no Lead, story, ideas, Also noted lines, deep dive or review.
+    expect(Object.keys(draft).sort()).toEqual([
+      "corrections", "date", "generated_at", "items", "new_findings", "report_decisions", "returning", "rung_changes", "schema_version", "sources",
+    ]);
+    expect(draft.schema_version).toBe(2);
+    expect(draft.date).toBe(sample.date);
+    expect((draft.rung_changes as unknown[]).length).toBe((sample.rung_changes as unknown[]).length);
     expect((draft.new_findings as unknown[]).length).toBe((sample.new_findings as unknown[]).length);
     // The stored findings the draft still names are in the context.
     for (const f of [...(draft.corrections as { finding_id: string }[]), ...(draft.rung_changes as { finding_id: string }[])]) {
@@ -202,17 +203,17 @@ describe("the pipeline draft against the fixture morning", () => {
     // A fresh copy for each caller.
     const a = pipelineDraft();
     (a.items as string[]).pop();
-    expect((pipelineDraft().items as string[]).length).toBe(3);
+    expect((pipelineDraft().items as string[]).length).toBe(4);
   });
 
-  it("PD6 the invalid twin gives exactly one error, HYPE_WORDS at lead[0].text, and nothing else", async () => {
+  it("PD6 the invalid twin gives exactly one error, HYPE_WORDS at the second new finding's found part, and nothing else", async () => {
     const twin = pipelineInvalidDraft();
     const t = realIo([twin]);
     const out = await validateLoop(1, loopInputs(), t.io, { repairsUsed: 0, maxRepairs: 0 });
-    expect(codes(out.result)).toEqual({ errors: ["HYPE_WORDS lead[0].text"], warnings: [] });
+    expect(codes(out.result)).toEqual({ errors: ["HYPE_WORDS new_findings[1].explainer.found"], warnings: [] });
     expect(out.ok).toBe(false);
     expect(out.draft).toBeNull();
-    expect(((twin.lead as { text: string }[])[0]!).text).toMatch(/^A breakthrough scholars /);
+    expect(((twin.new_findings as { explainer: { found: string } }[])[1]!).explainer.found).toMatch(/^A breakthrough a second lab /);
   }, TIMEOUT);
 
   it("PD6 in the loop, round 1 turns the invalid twin into the pipeline draft and the result is clean", async () => {

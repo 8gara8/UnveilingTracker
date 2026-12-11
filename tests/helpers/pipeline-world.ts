@@ -1,8 +1,9 @@
 // The pipeline draft and its world (SPEC §8.2 "Tests", §10 P3 item 1: "P3 writes this project's" pipeline drafts): the sample weekday
 // draft of fixtures/src/drafts.ts, derived at test time, for the morning of 2026-10-14 that tests/daily.test.ts runs end to end, and the
 // fixture feeds that morning reads. Nothing is stored: the draft is `editionDraft("weekday")` with its `generated_at` set and the parts
-// that need a reader's report taken out, and the pages are written from the sample evidence's texts, so the texts, the article types and
-// the sources a rule reads are the sample's own, and the pipeline's collect, snapshot, evidence and validator stages are the real ones.
+// that need a reader's report taken out, turned into the day draft a filing writes from R3 on (`dayDraftOf()`, SPEC §4.5), and the pages
+// are written from the sample evidence's texts, so the texts, the article types and the sources a rule reads are the sample's own, and the
+// pipeline's collect, snapshot, evidence and validator stages are the real ones.
 // Cyber's tests/helpers/pipeline-world.ts is the pattern (`transcriptJsonl`, a world built by the real stages); its drafts folder is not
 // copied (SPEC §10 P3 item 1).
 //
@@ -10,7 +11,7 @@
 //  - The records stored before D: `contentBeforeD()` of tests/helpers/publish-world.ts (the sample week's findings, glossary, briefs,
 //    metrics, status and archive index), which already holds the report JL closed before the run and leaves out the one brought in on D,
 //    so the draft has no open report to answer.
-//  - The draft: the weekday draft less its report decision and the correction that decision answers (the report it answers is brought in on
+//  - The draft: the weekday draft, as a day draft (no Lead, story, ideas, deep dive or review; the story's finding is the first item), less its report decision and the correction that decision answers (the report it answers is brought in on
 //    D, and the world does not store it), and less the ids the real context cannot list. The correction for the report JL closed before the
 //    run stays, since that report is stored. Every other part stays.
 //  - The feeds: a copy of fixtures/feeds with one page for each URL the draft cites, so that `snapshotUrls()` finds the text and, for a
@@ -28,7 +29,7 @@ import { buildContext } from "@/lib/context";
 import { at } from "@/lib/dates";
 import { metricsFor } from "@/lib/run-inputs";
 import type { AgentContext } from "@/lib/schema/context";
-import type { DraftBrief } from "@/lib/schema/draft";
+import type { DraftBrief, DraftDay } from "@/lib/schema/draft";
 import type { MetricsFile } from "@/lib/schema/metrics";
 import { CandidateLogFile } from "@/lib/collect";
 import { Pack } from "@/lib/schema/pack";
@@ -39,6 +40,7 @@ import { runPaths, type RunPaths } from "@/scripts/lib/paths";
 import { citedUrls } from "@/scripts/lib/snapshot";
 import { runMetrics } from "@/scripts/metrics";
 import { PIPELINE_DATE, REPO, TEST_IDENTITY, type Harness } from "./harness";
+import { dayDraftOf } from "./day-world";
 import { contentBeforeD } from "./publish-world";
 
 /** A pipeline draft's `generated_at` when none is given: inside the news window's end and the deadline of every normal start from 03:20 to 03:40. */
@@ -51,8 +53,11 @@ export const PIPELINE_GENERATED_AT = "2026-10-14T03:41:18+08:00";
  */
 export const UNLISTED_IDS: readonly string[] = ["math-2026-0131", "bio-2026-0143", "soc-2026-0145"];
 
-/** The sample draft of the weekday, ready for the pipeline: see the header. `generatedAt` replaces the draft's own. */
-export function pipelineDraft(o: { generatedAt?: string; answerOpenReport?: boolean } = {}): Record<string, unknown> {
+/**
+ * The weekday draft of the sample after the filters of the header, still a `DraftBrief` (the legacy shape the sample builder writes): the
+ * report decision and its correction out unless `answerOpenReport`, and the ids the real context cannot list out.
+ */
+function filteredWeekdayDraft(o: { generatedAt?: string; answerOpenReport?: boolean }): DraftBrief {
   const draft = editionDraft("weekday") as unknown as DraftBrief & Record<string, unknown>;
   draft.generated_at = o.generatedAt ?? PIPELINE_GENERATED_AT;
   if (o.answerOpenReport !== true) {
@@ -67,6 +72,15 @@ export function pipelineDraft(o: { generatedAt?: string; answerOpenReport?: bool
   for (const l of draft.lead) l.refs = l.refs.filter((ref) => !UNLISTED_IDS.includes(ref));
   for (const f of draft.new_findings) f.related = f.related.filter((id) => !UNLISTED_IDS.includes(id));
   return draft;
+}
+
+/**
+ * The sample draft of the weekday, ready for the pipeline, as a day draft (SPEC §4.5 `DraftDay`, the form a filing writes from R3 on): see the
+ * header. `generatedAt` replaces the draft's own. A day file has no Lead, story, ideas, deep dive or review, so `dayDraftOf()` takes those out
+ * and files the story's finding as an item.
+ */
+export function pipelineDraft(o: { generatedAt?: string; answerOpenReport?: boolean } = {}): Record<string, unknown> {
+  return dayDraftOf(filteredWeekdayDraft(o)) as unknown as Record<string, unknown>;
 }
 
 /** Every URL the pipeline draft cites, as the draft writes it: what the fake agent reports as fetched and what the feeds hold a page for. */
@@ -178,10 +192,15 @@ export function transcriptJsonl(o: {
   return `${lines.map((l) => JSON.stringify(l)).join("\n")}\n`;
 }
 
-/** A draft the validator turns down with exactly one error, HYPE_WORDS at lead[0].text (the sample's own `invalid--HYPE_WORDS` change), for a repair round. */
+/**
+ * A draft the validator turns down with exactly one error, HYPE_WORDS in the `found` part of the second new finding, for a repair round (the
+ * first is the sample's Landmark, which HYPE_WORDS lets carry the one word, SPEC §4.12).
+ */
 export function pipelineInvalidDraft(o: { generatedAt?: string } = {}): Record<string, unknown> {
-  const draft = pipelineDraft(o) as unknown as DraftBrief & Record<string, unknown>;
-  draft.lead[0]!.text = `A breakthrough ${draft.lead[0]!.text.charAt(0).toLowerCase()}${draft.lead[0]!.text.slice(1)}`;
+  const draft = pipelineDraft(o) as unknown as DraftDay & Record<string, unknown>;
+  const first = draft.new_findings[1]!;
+  const found = first.explainer.found;
+  first.explainer.found = `A breakthrough ${found.charAt(0).toLowerCase()}${found.slice(1)}`;
   return draft;
 }
 
