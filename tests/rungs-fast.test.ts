@@ -304,7 +304,7 @@ describe("FAST_PROPOSAL_NOTES: the fixed notes of the three kinds the fast route
     });
     for (const [kind, note] of Object.entries(FAST_PROPOSAL_NOTES)) {
       expect(note.length, kind).toBeLessThanOrEqual(300);
-      expect(note, kind).not.toMatch(/[–—]/);
+      expect(note, kind).not.toMatch(/[\u2013\u2014]/);
       // The spec states the words once, as the fixed template of the kind.
       expect(spec, kind).toContain(`"${note}"`);
     }
