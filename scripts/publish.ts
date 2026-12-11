@@ -60,15 +60,13 @@ import { Pack } from "../lib/schema/pack";
 import { RUN_OUTCOMES, RunRecord, type RunOutcome } from "../lib/schema/status";
 import { contentDir } from "../lib/site";
 import { validateAll, validateDraft, type AllOptions, type AllResult } from "../lib/validate";
-import { feedLabel } from "../lib/vocab";
-import { isCandidateFeed } from "./lib/feeds";
 import { P3_LIMITS, realDeadline, type Clock } from "./lib/clock";
 import { ensureIdentity, git, GitError, pathsOutside, porcelainPaths, SyncError, syncMain, type Git, type Layout as GitLayout } from "./lib/git";
 import { acquireLock, releaseLock } from "./lib/lock";
 import { runPaths } from "./lib/paths";
 import { citedUrls, readSnapshot, snapshotHashes, type Snapshot } from "./lib/snapshot";
 import { readRecheckLog } from "./recheck";
-import { closeRecord, newRunRecord, runIdFor, setStage, statusFileText, zhNotRun } from "./lib/status";
+import { closeRecord, failedFeedNames, newRunRecord, runIdFor, setStage, statusFileText, zhNotRun } from "./lib/status";
 import { beforeEarlierRun } from "./lib/validate-loop";
 import { findingIdsIn, InputError, readStoredRecords } from "./validate";
 
@@ -1100,17 +1098,8 @@ function cliRecord(o: { date: string; at: number; trigger: "manual" | "dry_run";
   return RunRecord.parse(rec);
 }
 
-/**
- * The labels of the feeds a run could not read: the `feedLabel()` (the registry name's text before its first comma, parenthesis or
- * colon) of each of its feed rows that is a candidate feed with the status `failed`, in the registry's order and once each (the
- * eight arXiv feeds are one "arXiv API"), as the partial edition's notice names them (SPEC §4.2, §4.5). Stale feeds were read,
- * so they are not named.
- */
-export function failedFeedNames(feeds: RunRecord["feeds"], config: Pick<LoadedConfig, "sources">): string[] {
-  const failed = new Set(feeds.filter((f) => f.status === "failed").map((f) => f.id));
-  const labels = config.sources.feeds.filter((f) => isCandidateFeed(f) && failed.has(f.id)).map((f) => feedLabel(f.name));
-  return [...new Set(labels)];
-}
+/** Moved to scripts/lib/status.ts (the chat edition's day line reads it too); re-exported so the publish path and its tests keep their import. */
+export { failedFeedNames };
 
 /** The failed feeds' names from GitHub's newest status record that holds feeds (a start record holds none). */
 function failedFeedsOf(contentFolder: string, date: string, config: LoadedConfig): string[] {

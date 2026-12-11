@@ -294,7 +294,7 @@ function chatContentOf(dir: string, root: string, log: (line: string) => void): 
     return loadContent(dir, { fresh: true, log: () => {} });
   } catch (e) {
     log(errorText(e));
-    return { briefs: [], findings: [], corrections: [], reports: [], terms: [], hiddenTerms: [] };
+    return { briefs: [], findings: [], corrections: [], reports: [], terms: [], hiddenTerms: [], issues: [], learn: [] };
   }
 }
 

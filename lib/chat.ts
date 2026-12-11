@@ -1,13 +1,16 @@
 // The chat edition and the reply file (SPEC §8.8; the error codes and next steps of §8.2; the Notes of §8.8, §8.9 and §8.13; the content
-// they read, §6 "Content loading"; the finding's filing, §4.10; the disclosure, §4.4; the brief's parts, §4.5; the run records, §4.8).
-// `renderChat()` makes `logs/D.summary.md`, the scheduled task's reply, from the brief as committed, the findings as `filedAs()` files
-// them on D and the run records, so it matches the site. `renderReply()` makes `logs/D.reply.md`, the one file a reader's reply to the
-// chat edition is answered from. Both leave out every record `loadContent()` skips (a finding a safety code now fails, a term whose
-// own name fails one, a correction or report that was left out), print only validated model text and fixed templates, and end each
+// they read, §6 "Content loading"; the finding's filing, §4.10; the disclosure, §4.4; the day file's parts, §4.5; the issue, §4.16; the run
+// records, §4.8). `renderChat()` makes `logs/D.summary.md`, the scheduled task's reply, from the brief as committed, the findings as
+// `filedAs()` files them on D and the run records, so it matches the site. `renderReply()` makes `logs/D.reply.md`, the one file a reader's
+// reply to the chat edition is answered from. Both leave out every record `loadContent()` skips (a finding a safety code now fails, a term
+// whose own name fails one, a correction or report that was left out), print only validated model text and fixed templates, and end each
 // line in `chatGuard()`, so no link, address, emoji, table or HTML tag points off the site or renders. Also here: `NEXT_STEP` and
 // `WHAT_HAPPENED` (§8.2's error-code table), the stage-note sentences that `scripts/lib/status.ts` writes and `chatInputFor()` reads back, and
 // `chatInputFor()` itself, which `daily.ts` (at finish) and `scripts/chat.ts` both call. Pure apart from the `run.json` import: the
 // clock, the files and the network are the caller's.
+//
+// The formats: the day line, a Breaking morning's block and a Saturday's weekly issue are the reply of a morning that filed a day file; the
+// three weekday formats (daily, Monday review, Sunday deep dive) keep rendering the briefs stored before R3, byte for byte.
 //
 // Cyber's lib/chat.ts at the fork commit 3ced1fb, adapted: the error-code tables, the stage and chat notes with their order, the
 // `ChatInput` and `ChatSource` split, `lastRunRecords()`, `runCounts()`, `runSpan()`, `safePath()`, the dry-run forms, the run and
@@ -16,41 +19,49 @@
 // the place of its exploited-list line, and the finding kicker, the story's six parts, the More lines, the Monday review, the Sunday
 // deep dive, the disclosure, the reply file, the notes for a hidden term and an upheld report, the two-step fit to 32 lines (a line for
 // each paragraph of the big picture and the deep dive, else one line for each text, then the More lines trimmed) and the omission of
-// records the loader skips are this project's. Cyber's texts for hiding an item, its indicator defanging and the error code for a
+// records the loader skips are this project's, as are the day line, the Breaking block, the issue edition with its fit to 40 lines and the
+// reply file's day and Saturday forms. Cyber's texts for hiding an item, its indicator defanging and the error code for a
 // hidden item are not here (the new E_ZH is).
 
 import run from "../config/run.json";
 import type { Content } from "./content";
+import { weekday } from "./dates";
 import { dayMonth, taipeiTime } from "./format";
-import { filedAs } from "./items";
-import { isDayFile, type Brief, type BriefItem, type WeekdayBrief, type WeekReview } from "./schema/brief";
+import { changeEntry, routeOf } from "./rungs";
+import { filedAs, isOpen } from "./items";
+import { isDayFile, type Brief, type BriefItem, type DayFile, type WeekdayBrief, type WeekReview } from "./schema/brief";
 import type { Edition } from "./schema/common";
+import type { Checker } from "./schema/config";
 import type { Finding } from "./schema/finding";
+import type { Issue } from "./schema/issue";
+import type { Correction } from "./schema/misc";
 import type { RunRecord, RunStage } from "./schema/status";
 import { SITE_NAME, siteUrl as configuredSiteUrl } from "./site";
+import { issueCoversShort } from "./page-text";
 import { escapeRegExp, splitSentences } from "./text";
 import {
-  AI_ROLE_INFO, CANARY_TOKEN, DISCLOSURE, EXPLAINER_PARTS, EXPLAINER_PART_INFO, FIELD_INFO, NO_AI_PART, RUNG_INFO, SIGNIFICANCE_INFO,
+  AI_ROLE_INFO, CANARY_TOKEN, DISCLOSURE, EXPLAINER_PARTS, EXPLAINER_PART_INFO, FIELD_INFO, ISSUE_FORMAT_INFO, NONE_FOUND, NO_AI_PART, OPEN_BADGE,
+  PARTIAL_NAMED_MAX, RUNG_INFO, SIGNIFICANCE_INFO, routeBadge,
 } from "./vocab";
-import type { ExplainerPart } from "./vocab";
+import type { ExplainerPart, RungRoute } from "./vocab";
 
 /** The most lines a chat edition may have (§8.8). The reply file has no cap. */
 export const CHAT_MAX_LINES = 32;
 
 /**
- * What a day file's chat edition is, until R3 writes one (SPEC §12.1, §12.6): the chat edition and the reply file read the three
- * weekday formats only, and a day file reaching either is an error, never a guess at a format.
+ * The most lines the issue edition may have (§8.8, "The weekly issue"): a Saturday's reply, which the week's product is. Past it the developments
+ * from the end become one `and k more` line and no other line is cut.
  */
-export const DAY_FILE_NO_CHAT = "day files have no chat edition before R3";
+export const ISSUE_CHAT_MAX_LINES = 40;
 
-/** The weekday brief itself, or the clear error of `DAY_FILE_NO_CHAT` when `brief` is a day file. */
-export function weekdayBrief(brief: Brief): WeekdayBrief {
-  if (isDayFile(brief)) throw new Error(DAY_FILE_NO_CHAT);
-  return brief;
-}
+/**
+ * The most lines a Breaking morning's reply has (§8.8, "A Breaking morning"): the day line, the Breaking block (at most 11 lines), a Saturday's
+ * issue line and the Notes line. A dry run adds its header and its dry-run line.
+ */
+export const BREAKING_REPLY_MAX_LINES = 14;
 
 /** What the chat edition and the reply file read of the loaded content (`loadContent()`'s `Content` fits). */
-export type ChatContent = Pick<Content, "briefs" | "findings" | "corrections" | "reports" | "terms" | "hiddenTerms">;
+export type ChatContent = Pick<Content, "briefs" | "findings" | "corrections" | "reports" | "terms" | "hiddenTerms" | "issues" | "learn">;
 
 // ── Error codes, next steps and what happened (§8.2) ─────────────────────────────────────────────
 
@@ -269,6 +280,43 @@ export function whatHappened(code: string, facts: WhatFacts): string {
   return WHAT_HAPPENED[isErrorCode(code) ? code : "E_INTERNAL"](facts);
 }
 
+// ── The Saturday issue's lines (§8.8, §8.2 "Reruns, flags and error codes") ──────────────────────
+
+/**
+ * What a Saturday's reply says when its weekly issue is not out (§8.8: "A Saturday's reply always says whether the issue is out"): one fixed line
+ * after the day's own format, never model text, always before the Notes line. `tooLate`, `flag` and `noDay` are the texts of
+ * `scripts/lib/status.ts`'s `NOTES.issueTooLate`, `issueFlag` and `issueNoDay` without their last full stop, so the status file and the
+ * reply say the same thing (`tests/status.test.ts` pins it). `renderFailed` is the line under a day's own format when the issue edition
+ * itself could not be rendered, so the reader still gets the day's edition (§8.8, "Fitting the cap").
+ */
+export const ISSUE_LINES = {
+  /** The issue stage ended `failed`: `nextStep` is `issueNextStep()`'s. */
+  failed: (nextStep: string) => `Weekly issue not published (E_ISSUE): ${nextStep}`,
+  tooLate: `Weekly issue not written: too late (it can be rerun from ${RERUN_FROM})`,
+  flag: "Weekly issue not written: --no-issue or --data-only",
+  noDay: "Weekly issue not written: no day file is stored for this date",
+  /** No run record holds an `issue` record: the run ended before the issue stage. */
+  stopped: `Weekly issue not written: the run stopped before the issue stage (it can be rerun from ${RERUN_FROM})`,
+  renderFailed: "Weekly issue could not be rendered; see the site",
+} as const;
+
+/** The issue record's note read back for the cause of a failed issue (`NOTES.issueFailed(code)` of `scripts/lib/status.ts`): the run's own code, `E_ISSUE` or the pass's. */
+export const ISSUE_NOTE_RES = { failed: /^Weekly issue not published \((E_[A-Z_]+)\)\.$/ } as const;
+
+/**
+ * The next step of a failed issue (§8.2): a dry run's `DRY_RUN_NEXT_STEP.E_ISSUE`. Otherwise `NEXT_STEP.E_ISSUE`, which holds all three branches
+ * (the hand publish, the rerun that finds the issue due, and §5.4's fix after `E_METRICS`), except for the three causes with a fix of their own:
+ * `E_AUTH` (its own step, which ends in the rerun), `E_LIMIT` (the window resets, then the rerun: the day file stands) and `E_SANDBOX` (the
+ * settings, then the rerun). `{date}` is filled.
+ */
+export function issueNextStep(cause: string, date: string, dryRun: boolean): string {
+  if (dryRun) return dryRunNextStepFor("E_ISSUE", date);
+  if (cause === "E_AUTH") return nextStepFor("E_AUTH", date);
+  if (cause === "E_LIMIT") return `the account's usage limit stopped the agent, but the day's findings are published; when the limit window resets, ${RERUN}`;
+  if (cause === "E_SANDBOX") return `${nextStepFor("E_SANDBOX", date)}; then ${RERUN}`;
+  return nextStepFor("E_ISSUE", date);
+}
+
 // ── Stage notes and chat notes ───────────────────────────────────────────────────────────────────
 
 /**
@@ -324,6 +372,8 @@ export const CHAT_NOTES = {
   chineseNotReady: "Chinese edition not ready (E_ZH)",
   links: (broken: number, changed: number) => `links: ${broken} broken, ${changed} changed`,
   siteNotShowing: "site not yet showing this edition",
+  /** A Saturday whose issue published but whose `ut-issue` meta the site had not shown at the last poll (§8.2 "Deploy check"). */
+  siteNotShowingIssue: "site not yet showing this issue",
   usage: (pct: number, window: string) => `usage ${pct}% of ${window} limit`,
   statusNotSaved: "status not saved",
   replaced: (hhmm: string) => `replaced the ${hhmm} edition (--force)`,
@@ -364,14 +414,39 @@ function windowWord(window: string): string {
 
 // ── Chat input ───────────────────────────────────────────────────────────────────────────────────
 
+/**
+ * What a ChatInput of an edition that read the run's own files holds besides the content (§8.8): `checkers` is `config/checkers.json`'s entries,
+ * which `routeOf()` reads for a finding whose rung entry was recorded before R1 and has no stored route, and `failedFeeds` the short labels of the
+ * feeds the run could not read (`failedFeedNames()`), for a partial day file's clause. Both are plain data, so this file stays pure.
+ */
+interface Routing {
+  checkers: readonly Checker[];
+  failedFeeds: readonly string[];
+}
+
 export type ChatInput =
   | { kind: "published"; brief: WeekdayBrief; content: ChatContent; runs: RunRecord[]; notes: string[]; dryRun: boolean }
-  | { kind: "data_only"; brief: WeekdayBrief; content: ChatContent; runs: RunRecord[]; code: string | null; what: string;
-      nextStep: string | null; notes: string[]; dryRun: boolean }
+  /**
+   * `brief` is a weekday brief or, from R3, a data-only day file (which has no Pace sentence and prints its rung changes with their routes);
+   * `issueLine` is a Saturday's line about the issue (absent or null on any other day, and on a Saturday whose issue is stored). `checkers`
+   * (absent: none) is what the routes of a day file's rung changes read.
+   */
+  | { kind: "data_only"; brief: Brief; content: ChatContent; runs: RunRecord[]; code: string | null; what: string;
+      nextStep: string | null; notes: string[]; dryRun: boolean; issueLine?: string | null; checkers?: readonly Checker[] }
   | { kind: "failed"; date: string; code: string; what: string; errors: { code: string; path: string }[];
       siteShows: { date: string; edition: Edition } | null; nextStep: string; runs: RunRecord[];
-      needsReview: boolean; notes: string[]; dryRun: boolean }
-  | { kind: "skipped"; date: string; reason: string; briefUrl: string | null; dryRun: boolean };
+      needsReview: boolean; notes: string[]; dryRun: boolean; issueLine?: string | null }
+  | { kind: "skipped"; date: string; reason: string; briefUrl: string | null; dryRun: boolean }
+  /** A full or partial day file: one line, with a Breaking block on a Breaking morning (`renderDayLine()`, `breakingBlock()`). */
+  | ({ kind: "day"; brief: DayFile; content: ChatContent; runs: RunRecord[]; notes: string[]; dryRun: boolean; issueLine: string | null } & Routing)
+  /**
+   * A Saturday with a stored weekly issue (`renderIssueChat()`): `day` is D's day file when it is stored (the issue's Today part), `dataOnly`
+   * what the data-only edition's own lines would say when that day file is a data-only one, and `issueRepairs` the issue pass's repair
+   * rounds. `runs` and `notes` are empty for `--issue`, which prints any stored issue (a special one too) with no Today, Notes or Run line.
+   */
+  | ({ kind: "issue"; issue: Issue; day: DayFile | null; issueRepairs: number;
+      dataOnly: { code: string | null; what: string; nextStep: string | null } | null;
+      content: ChatContent; runs: RunRecord[]; notes: string[]; dryRun: boolean } & Routing);
 
 /** What `chatInputFor()` builds a ChatInput from. */
 export interface ChatSource {
@@ -399,6 +474,10 @@ export interface ChatSource {
   siteUrl?: string;
   /** Default config/run.json schedule. */
   schedule?: ChatSchedule;
+  /** `config/checkers.json`'s entries, which a day file's and an issue's route badges read; default none (a finding's stored routes still show). */
+  checkers?: readonly Checker[];
+  /** The short labels of the feeds the run could not read (`failedFeedNames()`), for a partial day file's clause; default none. */
+  failedFeeds?: readonly string[];
 }
 
 const RUN_STARTS: ReadonlySet<string> = new Set(["schedule", "manual", "dry_run"]);
@@ -466,9 +545,14 @@ function rebuiltNotes(
     if (broken || changed) out.push(CHAT_NOTES.links(broken, changed));
   }
 
-  if (!dryRun && last && brief && (kind === "published" || kind === "data_only")
+  if (!dryRun && last && brief && (kind === "published" || kind === "data_only" || kind === "day" || kind === "issue")
     && (last.deploy.shows_date !== date || last.deploy.shows_edition !== brief.edition)) {
     out.push(CHAT_NOTES.siteNotShowing);
+  }
+  // A Saturday's published issue the site had not shown at the last poll: the record that ran the issue stage holds its own deploy check (§8.2).
+  if (!dryRun && kind === "issue") {
+    const staged = [...runs].reverse().find((r) => r.issue !== null);
+    if (staged?.issue?.outcome === "ok" && staged.deploy.shows_issue !== date) out.push(CHAT_NOTES.siteNotShowingIssue);
   }
 
   const usage = [...runs].reverse().find((r) => r.budgets.usage !== null)?.budgets.usage;
@@ -507,10 +591,36 @@ export function safePath(path: string): string {
 }
 
 /**
+ * A Saturday's line about its weekly issue, for a day whose stored issue is none (§8.8, "When the issue failed or was skipped"): from the newest
+ * record that holds an `issue` record (as the Run line reads `zh`). `failed` gives `ISSUE_LINES.failed()` with the next step of the cause its note
+ * names (a dry run's own step in a dry run), `skipped_late`, `skipped_flag` and `not_run` their lines, no such record at all (the run ended before
+ * the issue stage) `stopped`, and `ok` with no stored issue (which cannot happen) nothing.
+ */
+function issueLineFor(date: string, runs: readonly RunRecord[], dryRun: boolean): string | null {
+  const record = [...runs].reverse().find((r) => r.issue !== null)?.issue ?? null;
+  if (record === null) return ISSUE_LINES.stopped;
+  switch (record.outcome) {
+    case "failed": {
+      const cause = ISSUE_NOTE_RES.failed.exec(record.note ?? "")?.[1] ?? "E_ISSUE";
+      return ISSUE_LINES.failed(issueNextStep(cause, date, dryRun));
+    }
+    case "skipped_late": return ISSUE_LINES.tooLate;
+    case "skipped_flag": return ISSUE_LINES.flag;
+    case "not_run": return ISSUE_LINES.noDay;
+    case "ok": return null;
+  }
+}
+
+/**
  * Builds the ChatInput (§8.8) from the content, the run records, the caller's notes and, for a failed run, the validator's issues (code
  * and path only). The format follows the last record: `skipped`; an edition this run left published (`published_full`,
  * `published_partial`: published; `published_data_only`: data-only; a dry run: the record's `edition`, what the copy shows); else failed.
  * An edition the run published whose brief the loader left out is the failed format, with `BRIEF_LEFT_OUT`'s lines.
+ *
+ * From R3 a brief of the date may be a day file (§4.5): a full or partial one gives `day`, a data-only one `data_only`, and the three weekday
+ * formats take their old paths unchanged. On a Saturday whose weekly issue is stored (the stored issue decides, never the run record, so a
+ * status file written before R3 still reads) an edition the run left published gives `issue`, whatever the day file holds; any other Saturday
+ * gets `issueLine`, the line that says why its issue is not out.
  */
 export function chatInputFor(src: ChatSource): ChatInput {
   const { date, content } = src;
@@ -518,11 +628,13 @@ export function chatInputFor(src: ChatSource): ChatInput {
   const last = runs.at(-1) ?? null;
   const schedule = src.schedule ?? SCHEDULE;
   const site = (src.siteUrl ?? configuredSiteUrl()).replace(/\/+$/, "");
-  const stored = content.briefs.find((b) => b.date === date);
-  const brief = stored === undefined ? null : weekdayBrief(stored);
+  const brief: Brief | null = content.briefs.find((b) => b.date === date) ?? null;
+  const day: DayFile | null = brief !== null && isDayFile(brief) ? brief : null;
+  const weekdayStored: WeekdayBrief | null = brief !== null && !isDayFile(brief) ? brief : null;
   const dryRun = src.dryRun === true || runs.some((r) => r.trigger === "dry_run" || r.outcome === "dry_run");
   const notes = allStageNotes(runs);
   const extra = [...(src.notes ?? []), ...(src.unremovedSeeds ?? []).map(CHAT_NOTES.seedRemoved)];
+  const routing: Routing = { checkers: src.checkers ?? [], failedFeeds: src.failedFeeds ?? [] };
 
   // Skipped: the outcome says so; a dry run that stopped at preflight step 6 carries the reason as a note.
   const skipNote = NOTE_RES.alreadyPublished.exec(notes) ?? NOTE_RES.tooLate.exec(notes) ?? NOTE_RES.tooEarly.exec(notes) ?? NOTE_RES.cyberRun.exec(notes);
@@ -561,16 +673,8 @@ export function chatInputFor(src: ChatSource): ChatInput {
     const step = special ? special.nextStep.replaceAll("{date}", date) : nextStepFor(c, date);
     return c === "E_PUBLISH" ? withForce(step, date, brief) : step;
   };
-
-  let left: Edition | null = null;
-  if (last && dryRun) left = last.edition;
-  else if (last?.outcome === "published_full" || last?.outcome === "published_partial") left = brief?.edition ?? last.edition;
-  else if (last?.outcome === "published_data_only") left = brief?.edition ?? "data_only";
-
-  if (brief && (left === "full" || left === "partial")) {
-    return { kind: "published", brief, content, runs, notes: orderNotes([...rebuiltNotes(date, brief, content, runs, "published", dryRun), ...extra]), dryRun };
-  }
-  if (brief && left === "data_only") {
+  /** What a data-only edition says of itself: the code's sentence and next step, or the flag or late start that made it. */
+  const dataOnlyFacts = (): { code: string | null; what: string; nextStep: string | null } => {
     let said: string;
     if (code) {
       said = what(code);
@@ -579,8 +683,36 @@ export function chatInputFor(src: ChatSource): ChatInput {
       said = noted?.[0]
         ?? (last && taipeiTime(last.started_at) > schedule.hard_stop ? STAGE_NOTES.startedAfterHardStop(schedule.hard_stop) : STAGE_NOTES.dataOnlyRequested);
     }
+    return { code, what: said, nextStep: code ? next(code) : null };
+  };
+
+  let left: Edition | null = null;
+  if (last && dryRun) left = last.edition;
+  else if (last?.outcome === "published_full" || last?.outcome === "published_partial") left = brief?.edition ?? last.edition;
+  else if (last?.outcome === "published_data_only") left = brief?.edition ?? "data_only";
+
+  // A Saturday's stored weekly issue is the edition (a dry run's content copy holds the dry run's own); the run must have left one published.
+  const saturday = weekday(date) === 6;
+  const issue = content.issues.find((i) => i.format === "weekly" && i.date === date) ?? null;
+  if (saturday && issue !== null && left !== null) {
     return {
-      kind: "data_only", brief, content, runs, code, what: said, nextStep: code ? next(code) : null,
+      kind: "issue", issue, day, issueRepairs: Math.max(0, ...runs.map((r) => r.issue?.repair_rounds ?? 0)),
+      dataOnly: day !== null && day.edition === "data_only" ? dataOnlyFacts() : null,
+      content, runs, notes: orderNotes([...rebuiltNotes(date, day, content, runs, "issue", dryRun), ...extra]), dryRun, ...routing,
+    };
+  }
+  // Any other Saturday says plainly whether its issue is out; no other day has the line.
+  const issueLine = saturday ? issueLineFor(date, runs, dryRun) : null;
+
+  if (weekdayStored && (left === "full" || left === "partial")) {
+    return { kind: "published", brief: weekdayStored, content, runs, notes: orderNotes([...rebuiltNotes(date, weekdayStored, content, runs, "published", dryRun), ...extra]), dryRun };
+  }
+  if (day && (left === "full" || left === "partial")) {
+    return { kind: "day", brief: day, content, runs, notes: orderNotes([...rebuiltNotes(date, day, content, runs, "day", dryRun), ...extra]), dryRun, issueLine, ...routing };
+  }
+  if (brief && left === "data_only") {
+    return {
+      kind: "data_only", brief, content, runs, ...dataOnlyFacts(), issueLine, checkers: routing.checkers,
       notes: orderNotes([...rebuiltNotes(date, brief, content, runs, "data_only", dryRun), ...extra]), dryRun,
     };
   }
@@ -605,6 +737,7 @@ export function chatInputFor(src: ChatSource): ChatInput {
     needsReview: src.needsReview ?? !dryRun,
     notes: orderNotes([...rebuiltNotes(date, brief, content, runs, "failed", dryRun), ...extra]),
     dryRun,
+    issueLine,
   };
 }
 
@@ -646,14 +779,33 @@ function pipsWord(f: Pick<Finding, "significance">): string {
   return `${s.pips} ${s.en.toUpperCase()}`;
 }
 
+/** The first three pieces of a kicker: the significance's pips and word, the field and the AI role, with `(claimed by <maker>)` where it applies. */
+function kickerHead(f: Pick<Finding, "significance" | "field" | "ai">): string[] {
+  const system = f.ai.systems[0];
+  const claimed = f.ai.confidence === "claimed" && system !== undefined ? ` (claimed by ${oneLine(system.maker)})` : "";
+  return [pipsWord(f), FIELD_INFO[f.field].en, `${AI_ROLE_INFO[f.ai.role].en}${claimed}`];
+}
+
 /**
  * The finding kicker (§8.8): significance pips and word, field, AI role and rung, as filed on the edition's date. The role carries
  * `(claimed by <maker>)` only with confidence `claimed` and a system in `ai.systems`, naming the first system's maker.
  */
 export function kicker(f: Pick<Finding, "significance" | "field" | "rung" | "ai">): string {
-  const system = f.ai.systems[0];
-  const claimed = f.ai.confidence === "claimed" && system !== undefined ? ` (claimed by ${oneLine(system.maker)})` : "";
-  return [pipsWord(f), FIELD_INFO[f.field].en, `${AI_ROLE_INFO[f.ai.role].en}${claimed}`, RUNG_INFO[f.rung].en].join(" · ");
+  return [...kickerHead(f), RUNG_INFO[f.rung].en].join(" · ");
+}
+
+/**
+ * The kicker of a finding a day file or an issue shows (§8.8, "A Breaking morning"): `kicker()` with the rung part replaced by `routeBadge()`
+ * for the route of the entry that put the finding on its rung (`entryRoute`, §4.2), and ` · Open` after it when the finding is open (`isOpen()`,
+ * §4.4). The weekday formats keep `kicker()`.
+ */
+export function routedKicker(f: Pick<Finding, "significance" | "field" | "rung" | "ai" | "artefacts">, entryRoute: RungRoute | null): string {
+  return [...kickerHead(f), routeBadge(f.rung, entryRoute), ...(isOpen(f) ? [OPEN_BADGE.en] : [])].join(" · ");
+}
+
+/** The route of the entry that put a finding on its rung (`changeEntry()` read through `routeOf()`, §4.4), as the site's badge shows it. */
+function routeOfFinding(f: Finding, corrections: readonly Correction[], checkers: readonly Checker[]): RungRoute | null {
+  return routeOf(changeEntry(f), f, corrections, checkers);
 }
 
 /** One explainer part's English text; a finding whose AI role is none has no `ai_helped` part, and the missing part says so (§8.8). */
@@ -662,17 +814,23 @@ const partText = (f: Finding, part: ExplainerPart): string => f.explainer[part]?
 const findingLink = (site: string, id: string) => `${site}/findings/${id}`;
 const briefLink = (site: string, date: string) => `${site}/brief/${date}`;
 
-/** The rung changes of a brief whose finding loaded, as "<title> Preprint → Checked". */
+/**
+ * The rung changes of a brief whose finding loaded, as "<title> Preprint → Checked". A day file's carry the route of the entry they report, so
+ * the climb reads `Preprint → Checked · machine-checked proof` and a fall `Checked → Retracted` (§4.2's `routeBadge()`).
+ */
 function changeEntries(brief: Brief, find: (id: string) => Finding | undefined): string[] {
+  const routed = isDayFile(brief);
   return brief.rung_changes.flatMap((c) => {
     const f = find(c.finding_id);
-    return f === undefined ? [] : [`${oneLine(f.title.en)} ${RUNG_INFO[c.from].en} → ${RUNG_INFO[c.to].en}`];
+    if (f === undefined) return [];
+    const to = routed && "route" in c ? routeBadge(c.to, c.route) : RUNG_INFO[c.to].en;
+    return [`${oneLine(f.title.en)} ${RUNG_INFO[c.from].en} → ${to}`];
   });
 }
 
-/** At most 3 entries, then "and k more", joined by "; ". */
-function capped(entries: readonly string[]): string {
-  return [...entries.slice(0, 3), ...(entries.length > 3 ? [`and ${entries.length - 3} more`] : [])].join("; ");
+/** At most `max` (3) entries, then "and k more", joined by "; ". */
+function capped(entries: readonly string[], max = 3): string {
+  return [...entries.slice(0, max), ...(entries.length > max ? [`and ${entries.length - max} more`] : [])].join("; ");
 }
 
 /** The "target" a correction names: its finding, edition date or term id. */
@@ -707,12 +865,15 @@ function chineseWord(runs: readonly RunRecord[]): string {
   return outcome === "ok" ? "done" : outcome === "failed" ? "failed" : "not run";
 }
 
+/** The start of every Run line: `Run HH:MM–HH:MM`, the run's first start to its last end. */
+const runHead = (span: { start: string; end: string }) => `Run ${taipeiTime(span.start)}–${taipeiTime(span.end)}`;
+
 /** The run line: the run's span, the data-only time, attempts and repairs, then (published) Chinese and sources, then the Pace's data. */
 function runLine(runs: readonly RunRecord[], brief: Brief, withFull: boolean): string | null {
   const span = runSpan(runs);
   if (!span) return null;
   const { attempts, repairs } = runCounts(runs);
-  const parts = [`Run ${taipeiTime(span.start)}–${taipeiTime(span.end)}`];
+  const parts = [runHead(span)];
   const dataOnly = runs.map((r) => r.data_only_published_at).find((t) => t !== null) ?? null;
   if (dataOnly !== null) parts.push(`data-only ${taipeiTime(dataOnly)}`);
   parts.push(`${count(attempts, "attempt")}${repairs ? `, ${count(repairs, "repair")}` : ""}`);
@@ -847,11 +1008,13 @@ function dataOnlyLines(input: Extract<ChatInput, { kind: "data_only" }>, site: s
   const changes = changeEntries(b, find);
   return [
     first,
-    oneLine(b.pace.sentence.en),
+    // A day file has no Pace sentence (§4.5: the masthead reads the newest metrics file), so its data-only edition leaves the line out.
+    isDayFile(b) ? null : oneLine(b.pace.sentence.en),
     changes.length ? `Climbed or fell: ${capped(changes)}` : "Climbed or fell: none since the last edition.",
     `What happened: ${oneLine(input.what)}`,
     input.nextStep ? `Next step: ${oneLine(input.nextStep)}` : null,
     input.dryRun ? dryRunLine(D) : `Brief: ${briefLink(site, D)}`,
+    input.issueLine ?? null,
     notesLine(input.notes),
     runLine(input.runs, b, false),
   ];
@@ -871,6 +1034,7 @@ function failedLines(input: Extract<ChatInput, { kind: "failed" }>): (string | n
       : input.siteShows ? `Site shows: the ${input.siteShows.date} ${EDITION_WORD[input.siteShows.edition]} edition` : "Site shows: no edition yet.",
     input.needsReview ? `Draft and logs: needs-review/${D}/` : null,
     `Next step: ${oneLine(input.nextStep)}`,
+    input.issueLine ?? null,
     notesLine(input.notes),
     span ? `Run: started ${taipeiTime(span.start)}, ended ${taipeiTime(span.end)} · attempts ${attempts}, repairs ${repairs}` : null,
   ];
@@ -879,6 +1043,228 @@ function failedLines(input: Extract<ChatInput, { kind: "failed" }>): (string | n
 function skippedLines(input: Extract<ChatInput, { kind: "skipped" }>): (string | null)[] {
   const head = input.dryRun ? `**${SITE_NAME} ${input.date} · dry run (skipped).**` : `**${SITE_NAME} ${input.date} · skipped.**`;
   return [`${head} ${oneLine(input.reason)}`, input.briefUrl];
+}
+
+// ── The day line, the Breaking block and the issue edition (§8.8) ───────────────────────────────
+
+/** A clause as a sentence: it ends in a full stop unless it already ends in one, a question mark or an exclamation mark. */
+const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`);
+
+/** What a data-only day file says of itself: `Data-only edition: <what happened> Next step: <next step>`, from the run's own words (§8.8). */
+function dataOnlyToday(d: { what: string; nextStep: string | null } | null): string {
+  return d === null ? "Data-only edition." : `Data-only edition: ${oneLine(d.what)}${d.nextStep ? ` Next step: ${oneLine(d.nextStep)}` : ""}`;
+}
+
+/**
+ * The day line (§8.8, "A day file's reply"): one line, as its pieces joined by single spaces, in this order. The header `Unveiling Tracker D`
+ * with ` (late)` when the day file is late, then " ·". `Filed N: <title>; <title>.`, N the findings printed (the ones the site shows) and each
+ * title the finding's `title.en` as `filedAs()` files it on D, whole, a returning finding's followed by ` (update)`; with none,
+ * `Nothing filed today; R screened.`, R the newest run record's `candidates.ranked` (`Nothing filed today.` when no record has one). `Ladder:`
+ * lists the day file's rung changes with their route badges, at most 3 then `and k more`. `Corrections: N; reports decided: N.` when either
+ * is above 0. `Partial edition: <labels> failed.` for a partial day file, the labels `failedFeeds` names, at most `PARTIAL_NAMED_MAX` then
+ * `and k more`. `Notes: <note> · <note>.` and the site's front page last. `o` takes out the header, the Notes clause and the link (all on by
+ * default): the Saturday issue's Today part takes all three out, a Breaking morning the Notes clause, a dry run the header and the link.
+ * For a data-only input the line is `Data-only edition: <what> Next step: <next step>` in their place, with the same header, Notes and link.
+ */
+export function renderDayLine(
+  input: Extract<ChatInput, { kind: "day" | "data_only" }>, site: string, o: { header?: boolean; notes?: boolean; link?: boolean } = {},
+): string {
+  const { header = true, notes = true, link = true } = o;
+  const b = input.brief;
+  const parts: string[] = [];
+  if (header) parts.push(`${SITE_NAME} ${b.date}${b.late ? " (late)" : ""} ·`);
+  if (input.kind === "data_only") {
+    parts.push(dataOnlyToday(input));
+  } else {
+    const find = filedLookup(input.content, b.date);
+    const items = input.brief.items.flatMap((e) => shownOf(e, find) ?? []);
+    if (items.length > 0) {
+      parts.push(sentence(`Filed ${items.length}: ${items.map((s) => `${oneLine(s.f.title.en)}${s.entry.new ? "" : " (update)"}`).join("; ")}`));
+    } else if (input.brief.items.length > 0) {
+      parts.push(`Filed ${input.brief.items.length}: not shown, the site's checks leave them out.`);
+    } else {
+      const ranked = [...input.runs].reverse().find((r) => r.candidates !== null)?.candidates?.ranked ?? null;
+      parts.push(ranked === null ? "Nothing filed today." : `Nothing filed today; ${ranked} screened.`);
+    }
+    const changes = changeEntries(input.brief, find);
+    if (changes.length) parts.push(`Ladder: ${sentence(capped(changes))}`);
+    const corrections = shownCorrections(input.brief, input.content, find).length;
+    const reports = shownReports(input.brief, input.content, find).length;
+    if (corrections > 0 || reports > 0) parts.push(`Corrections: ${corrections}; reports decided: ${reports}.`);
+    if (input.brief.edition === "partial" && input.failedFeeds.length > 0) {
+      const named = input.failedFeeds.slice(0, PARTIAL_NAMED_MAX).map(oneLine);
+      const more = input.failedFeeds.length - named.length;
+      parts.push(`Partial edition: ${named.join(", ")}${more > 0 ? ` and ${more} more` : ""} failed.`);
+    }
+  }
+  if (notes && input.notes.length > 0) parts.push(sentence(`Notes: ${input.notes.map(oneLine).join(" · ")}`));
+  if (link) parts.push(`${site}/`);
+  return parts.join(" ");
+}
+
+/**
+ * A Breaking morning's block (§8.8): `**Breaking: <title>**`, the routed kicker, `What changed: <note>` for a fall, the six parts as stored, the
+ * disclosure when the finding carries it and `Read it:`. `f` is the finding as `filedAs()` files it on the day file's date. The fall's note is the
+ * `note` of the rung entry that recorded the change (a day-file change to `disputed` or `retracted` for this finding, and the entry with the
+ * same rung, the change's date and `recorded` on the day file's date), skipped when it has none. 9 to 11 lines, at most about 190 words.
+ */
+export function breakingBlock(f: Finding, day: DayFile, o: { site: string; checkers: readonly Checker[]; corrections: readonly Correction[] }): string[] {
+  const out = [`**Breaking: ${oneLine(f.title.en)}**`, routedKicker(f, routeOfFinding(f, o.corrections, o.checkers))];
+  const fall = day.rung_changes.find((c) => c.finding_id === f.id && (c.to === "disputed" || c.to === "retracted"));
+  const entry = fall === undefined ? undefined : f.rung_history.find((e) => e.rung === fall.to && e.date === fall.date && e.recorded === day.date);
+  if (entry !== undefined && entry.note !== null) out.push(`What changed: ${oneLine(entry.note.en)}`);
+  for (const part of EXPLAINER_PARTS) out.push(`**${EXPLAINER_PART_INFO[part].en}.** ${oneLine(partText(f, part))}`);
+  if (f.disclosure) out.push(DISCLOSURE.en);
+  out.push(`Read it: ${findingLink(o.site, f.id)}`);
+  return out;
+}
+
+/** The Breaking block of a day file's chat input: empty when the day has no Breaking item or its finding did not load. */
+function breakingLinesOf(input: Extract<ChatInput, { kind: "day" }>, site: string): string[] {
+  const { brief: day, content } = input;
+  const f = day.breaking === null ? undefined : filedLookup(content, day.date)(day.breaking);
+  return f === undefined ? [] : breakingBlock(f, day, { site, checkers: input.checkers, corrections: content.corrections });
+}
+
+/**
+ * A full or partial day file's chat edition (§8.8): the day line alone, with its Notes clause, on an ordinary morning. With a Breaking block or a
+ * Saturday's issue line the line goes without its Notes clause, then the block, the issue line (the issue is not out) and a `Notes:` line.
+ * A dry run is headed `**Unveiling Tracker D · dry run (<full|partial> edition)**`, has no header or link in the day line and ends with the dry-run line.
+ */
+function dayLines(input: Extract<ChatInput, { kind: "day" }>, site: string): (string | null)[] {
+  const D = input.brief.date;
+  const block = breakingLinesOf(input, site);
+  const several = block.length > 0 || input.issueLine !== null;
+  return [
+    input.dryRun ? `**${SITE_NAME} ${D} · dry run (${EDITION_WORD[input.brief.edition]} edition)**` : null,
+    renderDayLine(input, site, { header: !input.dryRun, link: !input.dryRun, notes: !several }),
+    ...block,
+    input.issueLine,
+    input.dryRun ? dryRunLine(D) : null,
+    several ? notesLine(input.notes) : null,
+  ];
+}
+
+/** The Today part of the issue edition (§8.8): the day's own line without its header, Notes clause and link, or the data-only words. Null when no day file is stored. */
+function todayLine(input: Extract<ChatInput, { kind: "issue" }>, site: string): string | null {
+  const day = input.day;
+  if (day === null || input.issue.format !== "weekly") return null;
+  if (day.edition === "data_only") return `Today: ${dataOnlyToday(input.dataOnly)}`;
+  const { content, runs, dryRun, checkers, failedFeeds } = input;
+  return `Today: ${renderDayLine({ kind: "day", brief: day, content, runs, notes: [], dryRun, issueLine: null, checkers, failedFeeds }, site, { header: false, notes: false, link: false })}`;
+}
+
+/** The issue edition's Run line (§8.8): `Run HH:MM–HH:MM · data-only HH:MM · filed HH:MM · issue HH:MM[, 1 repair] · <S> sources · Pace data to <d Mon>`; null with no record. */
+function issueRunLine(input: Extract<ChatInput, { kind: "issue" }>): string | null {
+  const span = runSpan(input.runs);
+  if (span === null) return null;
+  const { issue, day } = input;
+  const parts = [runHead(span)];
+  const dataOnly = input.runs.map((r) => r.data_only_published_at).find((t) => t !== null) ?? (day?.edition === "data_only" ? day.published_at : null);
+  if (dataOnly !== null) parts.push(`data-only ${taipeiTime(dataOnly)}`);
+  const filed = day !== null && day.edition !== "data_only" ? day : null;
+  if (filed !== null) parts.push(`filed ${taipeiTime(filed.published_at)}`);
+  parts.push(`issue ${taipeiTime(issue.published_at)}${input.issueRepairs > 0 ? `, ${count(input.issueRepairs, "repair")}` : ""}`);
+  if (filed !== null) parts.push(count(filed.computed.source_count, "source"));
+  parts.push(`Pace data to ${dayMonth(issue.provenance.data_cutoff)}`);
+  return parts.join(" · ");
+}
+
+/**
+ * The issue as the chat edition (§8.8, "The weekly issue"), as raw lines (`renderChat()` guards them): the header with the two days the page names
+ * (`issueCoversShort()`), `week`, the Breaking block when D's day file has one (its development leaves the numbered list and the numbers run on
+ * with no gap), `**This week**` with a line for each development (its field, significance, rung and route as the issue stored them), the ladder
+ * (at most 5), the big claims waiting (at most 3; `and k more` counts `waiting_total`), the trend, the Learn piece, what did not hold up (at most 3,
+ * or `NONE_FOUND`), the full issue's link, the Today part, Notes and the Run line. A development whose finding did not load is left out. The
+ * disclosure follows the line it belongs to. When there are more than `ISSUE_CHAT_MAX_LINES` lines the developments from the end become one
+ * `and k more: <site>/issues/<id>` line and no other line is cut.
+ */
+export function renderIssueChat(input: Extract<ChatInput, { kind: "issue" }>, site: string): string[] {
+  const { issue, day, content } = input;
+  const D = issue.date;
+  const find = filedLookup(content, D);
+  const disclosed = (path: string) => (issue.disclosure.includes(path) ? [DISCLOSURE.en] : []);
+  const word = ISSUE_FORMAT_INFO[issue.format].en;
+  const format = `${word.charAt(0).toLowerCase()}${word.slice(1)}`;
+  const header = input.dryRun
+    ? `**${SITE_NAME} ${D} · dry run (${format})**`
+    : `**${SITE_NAME} · ${format}, ${issueCoversShort(issue).en}**${issue.late ? " (late)" : ""}`;
+
+  const breakingFinding = day === null || day.breaking === null ? undefined : find(day.breaking);
+  const breaking = day !== null && breakingFinding !== undefined
+    ? breakingBlock(breakingFinding, day, { site, checkers: input.checkers, corrections: content.corrections })
+    : [];
+
+  const numbered: string[] = [];
+  issue.developments.forEach((dev, i) => {
+    const f = find(dev.finding_id);
+    if (f === undefined || (breaking.length > 0 && f.id === breakingFinding?.id)) return;
+    const inline = issue.disclosure.includes(`developments.${i}`) || f.disclosure ? ` ${DISCLOSURE.en}` : "";
+    numbered.push([
+      `${numbered.length + 1}. ${oneLine(f.title.en)}`, pipsWord(dev), FIELD_INFO[dev.field].en, routeBadge(dev.rung, dev.route),
+      `${oneLine(dev.text.en)}${inline} ${findingLink(site, f.id)}`,
+    ].join(" · "));
+  });
+
+  const moves = issue.ladder.flatMap((m) => {
+    const f = find(m.finding_id);
+    return f === undefined ? [] : [`${oneLine(f.title.en)} ${RUNG_INFO[m.from].en} → ${routeBadge(m.to, m.route)}`];
+  });
+  const waiting = issue.waiting.flatMap((id) => {
+    const f = find(id);
+    return f === undefined || f.big_if_holds === null ? [] : [`${oneLine(f.title.en)}: ${oneLine(f.big_if_holds.en)}`];
+  }).slice(0, 3);
+  const waitingMore = issue.waiting_total - waiting.length;
+  const heldUp = issue.didnt_hold.flatMap((d, i) => {
+    return find(d.finding_id) === undefined ? [] : [{ text: oneLine(d.text.en), disclosed: issue.disclosure.includes(`didnt_hold.${i}`) }];
+  });
+  const heldShown = heldUp.slice(0, 3);
+  const piece = issue.learn === null ? undefined : content.learn.find((p) => p.id === issue.learn);
+
+  const before = [
+    header, oneLine(issue.week.en), ...disclosed("week"), ...breaking,
+    ...(numbered.length > 0 ? ["**This week**"] : []),
+  ];
+  const after = [
+    moves.length > 0 ? `On the ladder: ${capped(moves, 5)}` : null,
+    waiting.length > 0 ? `Big claims waiting: ${[...waiting, ...(waitingMore > 0 ? [`and ${waitingMore} more`] : [])].join("; ")}` : null,
+    `Trend: ${oneLine(issue.trend.text.en)} ${site}/trends`,
+    ...disclosed("trend"),
+    piece === undefined ? null : `Learn: ${oneLine(piece.title.en)} ${site}/learn/${piece.id}`,
+    heldUp.length > 0
+      ? `Didn't hold up: ${capped(heldShown.map((h) => h.text))}${heldShown.some((h) => h.disclosed) ? ` ${DISCLOSURE.en}` : ""}`
+      : issue.didnt_hold.length === 0 ? `Didn't hold up: ${NONE_FOUND.en}` : null,
+    input.dryRun ? dryRunLine(D) : `Full issue: ${site}/issues/${issue.id}`,
+    todayLine(input, site),
+    notesLine(input.notes),
+    issueRunLine(input),
+  ].filter((l): l is string => l !== null);
+
+  // The fit (§8.8, "Fitting the cap"): the developments from the end become one line, never any other line.
+  const keep = Math.max(0, ISSUE_CHAT_MAX_LINES - before.length - after.length - 1);
+  const list = before.length + numbered.length + after.length <= ISSUE_CHAT_MAX_LINES
+    ? numbered
+    : [...numbered.slice(0, keep), `and ${numbered.length - keep} more: ${site}/issues/${issue.id}`];
+  return [...before, ...list, ...after];
+}
+
+/**
+ * The issue edition's lines, or the day's own format with `ISSUE_LINES.renderFailed` when the issue could not be rendered (§8.8): a throw in the
+ * issue's renderer must not cost a Saturday its reply, which `fallbackChat()` would leave as two lines. With no day file stored the fallback is
+ * the issue's heading, the line and the link.
+ */
+function issueLines(input: Extract<ChatInput, { kind: "issue" }>, site: string): (string | null)[] {
+  try {
+    return renderIssueChat(input, site);
+  } catch {
+    const { day, content, runs, notes, dryRun, checkers, failedFeeds } = input;
+    const issueLine = ISSUE_LINES.renderFailed;
+    if (day !== null && day.edition === "data_only") {
+      return dataOnlyLines({ kind: "data_only", brief: day, content, runs, ...(input.dataOnly ?? { code: null, what: STAGE_NOTES.dataOnlyRequested, nextStep: null }), notes, dryRun, issueLine, checkers }, site);
+    }
+    if (day !== null) return dayLines({ kind: "day", brief: day, content, runs, notes, dryRun, issueLine, checkers, failedFeeds }, site);
+    return [`**${SITE_NAME} ${input.issue.date} · ${dryRun ? "dry run (weekly issue)" : "weekly issue"}**`, issueLine, `Full issue: ${site}/issues/${input.issue.id}`];
+  }
 }
 
 // ── The last step (§8.8) ─────────────────────────────────────────────────────────────────────────
@@ -1134,15 +1520,16 @@ export function chatGuard(line: string, siteUrl: string): string {
 }
 
 /**
- * The chat edition (§8.8) in its formats and their dry-run forms: at most CHAT_MAX_LINES lines, each passed through chatGuard(),
- * with a trailing newline.
+ * The chat edition (§8.8) in its formats and their dry-run forms: at most CHAT_MAX_LINES lines (the issue edition ISSUE_CHAT_MAX_LINES), each
+ * passed through chatGuard(), with a trailing newline.
  */
 export function renderChat(input: ChatInput, siteUrl: string): string {
-  if (input.kind === "published" || input.kind === "data_only") weekdayBrief(input.brief);
   const site = siteUrl.replace(/\/+$/, "");
   const lines = input.kind === "published" ? fitLines(input, site)
     : input.kind === "data_only" ? dataOnlyLines(input, site)
     : input.kind === "failed" ? failedLines(input)
+    : input.kind === "day" ? dayLines(input, site)
+    : input.kind === "issue" ? issueLines(input, site)
     : skippedLines(input);
   // A line that the guard empties (nothing but emoji) is dropped too, so no edition has a blank line.
   const out = lines.filter(isLine).map((l) => chatGuard(l, site)).filter(isLine);
@@ -1165,30 +1552,42 @@ export function fallbackChat(date: string, error: unknown): string {
 /** The fixed line under the reply file's heading. */
 export const REPLY_INTRO = "This file holds the text of this edition, for answering a reader's reply. Answer only from it.";
 
-/** The rung and its dated notes: one line for each rung entry, oldest first. */
-function rungLines(f: Finding): string[] {
+/** What a reply needs to name a rung with its route (§8.8): the stored corrections and `config/checkers.json`'s entries. A day file's and an issue's reply carry it; the weekday formats' do not. */
+interface ReplyRoutes { checkers: readonly Checker[]; corrections: readonly Correction[] }
+
+/** The rung and its dated notes: one line for each rung entry, oldest first; with `routes`, each rung reads as its badge. */
+function rungLines(f: Finding, routes?: ReplyRoutes): string[] {
+  const named = (rung: Finding["rung"], entry: Finding["rung_history"][number]) =>
+    routes === undefined ? RUNG_INFO[rung].en : routeBadge(rung, routeOf(entry, f, routes.corrections, routes.checkers));
   return [
-    `Rung: ${RUNG_INFO[f.rung].en}.`,
+    `Rung: ${named(f.rung, changeEntry(f))}.`,
     "Rung history:",
-    ...f.rung_history.map((e) => `- ${e.date} ${RUNG_INFO[e.rung].en}${e.note === null ? "" : `: ${oneLine(e.note.en)}`}`),
+    ...f.rung_history.map((e) => `- ${e.date} ${named(e.rung, e)}${e.note === null ? "" : `: ${oneLine(e.note.en)}`}`),
   ];
 }
 
-/** One finding's block of the reply file: its id, page link, title, filing, six parts, rung and notes, later facts and terms. */
-function replyBlock(label: string, s: Shown, site: string, terms: ReadonlyMap<string, { en: { term: string; definition: string } }>): string[] {
+/**
+ * One finding's block of the reply file: its id, page link, title, filing, six parts, rung and notes, later facts and terms. `lead` lines
+ * (an issue development's text) follow the heading; `routes` turns the filing and the rungs into route badges (a day file's and an issue's reply).
+ */
+function replyBlock(
+  label: string, s: Shown, site: string, terms: ReadonlyMap<string, { en: { term: string; definition: string } }>,
+  routes?: ReplyRoutes, lead: readonly string[] = [],
+): string[] {
   const { f, entry } = s;
   const out = [
     "",
     `**${label}${oneLine(f.title.en)}** (${f.id})`,
+    ...lead,
     `Page: ${findingLink(site, f.id)}`,
-    `Filed as: ${kicker(f)}`,
+    `Filed as: ${routes === undefined ? kicker(f) : routedKicker(f, routeOfFinding(f, routes.corrections, routes.checkers))}`,
   ];
   if (!entry.new && entry.update !== null) out.push(`Back: ${oneLine(entry.update.en)}`);
   for (const part of EXPLAINER_PARTS) {
     out.push(`**${EXPLAINER_PART_INFO[part].en}.** ${oneLine(partText(f, part))}`);
   }
   if (f.disclosure) out.push(DISCLOSURE.en);
-  out.push(...rungLines(f));
+  out.push(...rungLines(f, routes));
   if (f.since_then.length) out.push("Since then:", ...f.since_then.map((n) => `- ${n.date}: ${oneLine(n.text.en)}`));
   const named = f.terms.flatMap((id) => terms.get(id) ?? []);
   if (named.length) out.push("Terms:", ...named.map((t) => `- ${oneLine(t.en.term)}: ${oneLine(t.en.definition)}`));
@@ -1201,22 +1600,146 @@ const namedOnly = (id: string, find: (id: string) => Finding | undefined): Shown
   return f === undefined ? null : { f, entry: { finding_id: id, new: true, update: null } };
 };
 
+/** The Climbed or fell list of a reply (§8.8): the brief's rung changes whose finding loaded; a day file's carry their routes. */
+function climbedLines(brief: Brief, find: (id: string) => Finding | undefined): string[] {
+  const changes = changeEntries(brief, find);
+  return changes.length ? ["", "**Climbed or fell**", ...changes.map((c) => `- ${c}`)] : [];
+}
+
+/** The Corrections and Reports lists of a reply: the reasons of the decisions the brief names, as the site shows them. */
+function decisionLines(brief: Brief, content: ChatContent, find: (id: string) => Finding | undefined): string[] {
+  const out: string[] = [];
+  const corrections = shownCorrections(brief, content, find);
+  if (corrections.length) {
+    out.push("", "**Corrections**", ...corrections.map((c) => `- ${c.id} ${c.type} to ${targetOf(c)}: ${oneLine(c.reason.en)}`));
+  }
+  const reports = shownReports(brief, content, find);
+  if (reports.length) {
+    const reasons = new Map(content.reports.map((r) => [r.id, r.reason]));
+    out.push("", "**Reports**", ...reports.map((r) => {
+      const reason = reasons.get(r.id);
+      return `- ${r.id} ${r.status} (${r.finding_id})${reason ? `: ${oneLine(reason.en)}` : ""}`;
+    }));
+  }
+  return out;
+}
+
+/** Prints one finding's block into the reply, once for the whole reply; `lead` lines follow the block's heading. */
+type ReplyBlock = (label: string, s: Shown, lead?: readonly string[]) => void;
+
+/**
+ * The stored weekly issue's part of a Saturday's reply (§8.8): the week, the Breaking block, each development with the finding's full block,
+ * the ladder, the big claims waiting, the trend, the Learn piece's text and what did not hold up, each with its disclosure line. A development's
+ * text carries the disclosure only when the issue lists it; its finding's block carries the finding's own.
+ */
+function issueReplyLines(issue: Issue, day: DayFile, content: ChatContent, block: ReplyBlock): string[] {
+  const find = filedLookup(content, day.date);
+  const out: string[] = [];
+  const disclosed = (path: string) => (issue.disclosure.includes(path) ? [DISCLOSURE.en] : []);
+  const entryOf = new Map(day.items.map((e) => [e.finding_id, e]));
+  const shown = (id: string): Shown | null => {
+    const f = find(id);
+    return f === undefined ? null : { f, entry: entryOf.get(id) ?? { finding_id: id, new: true, update: null } };
+  };
+  out.push("**The week**", oneLine(issue.week.en), ...disclosed("week"));
+  const breaking = day.breaking === null ? null : shown(day.breaking);
+  if (breaking !== null) block("Breaking: ", breaking);
+  let n = 0;
+  issue.developments.forEach((dev, i) => {
+    const s = shown(dev.finding_id);
+    if (s === null || s.f.id === breaking?.f.id) return;
+    n += 1;
+    block(`Development ${n}: `, s, [`${oneLine(dev.text.en)}${issue.disclosure.includes(`developments.${i}`) ? ` ${DISCLOSURE.en}` : ""}`]);
+  });
+  const moves = issue.ladder.flatMap((m) => {
+    const f = find(m.finding_id);
+    return f === undefined ? [] : [`- ${oneLine(f.title.en)} ${RUNG_INFO[m.from].en} → ${routeBadge(m.to, m.route)}`];
+  });
+  if (moves.length) out.push("", "**On the ladder**", ...moves);
+  const waiting = issue.waiting.flatMap((id) => {
+    const f = find(id);
+    return f === undefined || f.big_if_holds === null ? [] : [`- ${oneLine(f.title.en)} (${f.id}): ${oneLine(f.big_if_holds.en)}`];
+  });
+  if (waiting.length) {
+    const more = issue.waiting_total - waiting.length;
+    out.push("", "**Big claims waiting**", ...waiting, ...(more > 0 ? [`- and ${more} more`] : []));
+  }
+  out.push("", "**Trend**", oneLine(issue.trend.text.en), ...disclosed("trend"));
+  const piece = issue.learn === null ? undefined : content.learn.find((p) => p.id === issue.learn);
+  if (piece !== undefined) {
+    out.push("", `**Learn: ${oneLine(piece.title.en)}** (${piece.id})`, ...paragraphs(piece.text.en), ...(piece.disclosure ? [DISCLOSURE.en] : []));
+  }
+  const held = issue.didnt_hold.flatMap((d, i) => {
+    const f = find(d.finding_id);
+    return f === undefined ? [] : [`- ${oneLine(d.text.en)} (${f.id})`, ...disclosed(`didnt_hold.${i}`)];
+  });
+  out.push("", "**Didn't hold up**", ...(issue.didnt_hold.length === 0 ? [NONE_FOUND.en] : held));
+  return out;
+}
+
+/**
+ * A day file's part of the reply (§8.8): a Breaking block first when its finding is not an item, each item as `Item N: ` (N counts the items that
+ * loaded; `Item N (Breaking): ` for the Breaking one), the other findings the day file names as `Also named: `, the climbed or fell list with routes,
+ * the corrections and report decisions, and the day file's note. `block` prints each finding once across the whole reply.
+ */
+function dayReplyLines(day: DayFile, content: ChatContent, block: ReplyBlock): string[] {
+  const find = filedLookup(content, day.date);
+  const out: string[] = [];
+  const items = day.items.flatMap((e) => shownOf(e, find) ?? []);
+  const breaking = day.breaking === null ? undefined : find(day.breaking);
+  const breakingEntry = breaking === undefined ? null : namedOnly(breaking.id, find);
+  const inItems = breaking !== undefined && items.some((s) => s.f.id === breaking.id);
+  if (breakingEntry !== null && !inItems) block("Breaking: ", breakingEntry);
+  items.forEach((s, i) => block(`Item ${i + 1}${breaking !== undefined && s.f.id === breaking.id ? " (Breaking)" : ""}: `, s));
+  const others = [
+    ...day.rung_changes.map((c) => c.finding_id),
+    ...day.corrections.flatMap((c) => (c.finding_id === null ? [] : [c.finding_id])),
+    ...day.reports.map((r) => r.finding_id),
+  ];
+  for (const id of others) {
+    const s = namedOnly(id, find);
+    if (s !== null) block("Also named: ", s);
+  }
+  out.push(...climbedLines(day, find), ...decisionLines(day, content, find));
+  if (day.note !== null) out.push("", `Note: ${oneLine(day.note.en)}`);
+  return out;
+}
+
 /**
  * The reply file (§8.8), English only and with no line cap: from the brief as committed and the findings, terms and reports it names,
- * each line through `chatGuard()`. It holds the Lead and the Pace, the week review (Mondays) or the deep dive (Sundays) when set, each
- * finding the brief names (the story and the More items numbered as the chat edition numbers them, then the others) with its id, page
- * link, title, filing, six parts, rung and dated notes, later facts and terms, the text of each Ideas and debate line and the title
- * of each Also noted line, the Climbed or fell entries, and the reasons of the corrections and report decisions the brief lists, with
- * `DISCLOSURE` under each part that carries it. Never a source's title, publisher or URL, a quote, a `who` name or a reaction.
+ * each line through `chatGuard()`. A weekday brief's reply holds the Lead and the Pace, the week review (Mondays) or the deep dive (Sundays)
+ * when set, each finding the brief names (the story and the More items numbered as the chat edition numbers them, then the others) with its id,
+ * page link, title, filing, six parts, rung and dated notes, later facts and terms, the text of each Ideas and debate line and the title of each
+ * Also noted line, the Climbed or fell entries, and the reasons of the corrections and report decisions the brief lists, with `DISCLOSURE` under
+ * each part that carries it. A day file's reply holds the same for what it files, with route badges, a Breaking block first and its note; a
+ * Saturday's holds the stored weekly issue first (the week, the Breaking block, each development with the finding's full block, the ladder, the big
+ * claims waiting, the trend, the Learn piece's text and what did not hold up), then the day file's own part, no finding twice. Never a source's
+ * title, publisher or URL, a quote, a `who` name or a reaction. `o.checkers` is `config/checkers.json`'s entries, which a legacy rung entry's route needs.
  */
-export function renderReply(stored: Brief, content: ChatContent, siteUrl: string): string {
-  const brief = weekdayBrief(stored);
+export function renderReply(stored: Brief, content: ChatContent, siteUrl: string, o: { checkers?: readonly Checker[] } = {}): string {
   const site = siteUrl.replace(/\/+$/, "");
-  const D = brief.date;
+  const D = stored.date;
   const find = filedLookup(content, D);
   const terms = new Map(content.terms.map((t) => [t.id, t]));
-  const disclosed = (path: string) => (brief.disclosure.includes(path) ? [DISCLOSURE.en] : []);
   const out: string[] = [`**${SITE_NAME} ${D} · reply file**`, REPLY_INTRO, ""];
+  const seen = new Set<string>();
+
+  if (isDayFile(stored)) {
+    const routes: ReplyRoutes = { checkers: o.checkers ?? [], corrections: content.corrections };
+    const block = (label: string, s: Shown, lead: readonly string[] = []) => {
+      if (seen.has(s.f.id)) return;
+      seen.add(s.f.id);
+      out.push(...replyBlock(label, s, site, terms, routes, lead));
+    };
+    const issue = weekday(D) === 6 ? content.issues.find((i) => i.format === "weekly" && i.date === D) : undefined;
+    if (issue !== undefined) out.push(...issueReplyLines(issue, stored, content, block));
+    const part = dayReplyLines(stored, content, block);
+    out.push(...(issue !== undefined && part.length > 0 ? ["", "**Today**"] : []), ...part);
+    return `${out.map((l) => chatGuard(l, site)).join("\n")}\n`;
+  }
+
+  const brief = stored;
+  const disclosed = (path: string) => (brief.disclosure.includes(path) ? [DISCLOSURE.en] : []);
   const lead = brief.lead.map((l) => oneLine(l.text.en)).filter(Boolean);
   if (lead.length) out.push("**Lead**", ...lead, "");
   out.push("**Pace**", oneLine(brief.pace.sentence.en));
@@ -1241,7 +1764,6 @@ export function renderReply(stored: Brief, content: ChatContent, siteUrl: string
   const sunday = brief.format === "sunday_deep_dive";
   const story = sunday ? null : shownOf(brief.story, find);
   const items = [...(sunday ? [brief.story] : []), ...brief.items].flatMap((e) => shownOf(e, find) ?? []);
-  const seen = new Set<string>();
   const block = (label: string, s: Shown) => {
     if (seen.has(s.f.id)) return;
     seen.add(s.f.id);
@@ -1265,8 +1787,7 @@ export function renderReply(stored: Brief, content: ChatContent, siteUrl: string
     if (s !== null) block("Also named: ", s);
   }
 
-  const changes = changeEntries(brief, find);
-  if (changes.length) out.push("", "**Climbed or fell**", ...changes.map((c) => `- ${c}`));
+  out.push(...climbedLines(brief, find));
   if (brief.ideas.length) {
     out.push("", "**Ideas and debate**");
     brief.ideas.forEach((idea, i) => out.push(`- ${oneLine(idea.text.en)}`, ...disclosed(`ideas.${i}`)));
@@ -1275,17 +1796,6 @@ export function renderReply(stored: Brief, content: ChatContent, siteUrl: string
     out.push("", "**Also noted**");
     brief.also.forEach((line, i) => out.push(`- ${oneLine(line.title.en)} (${FIELD_INFO[line.field].en})`, ...disclosed(`also.${i}`)));
   }
-  const corrections = shownCorrections(brief, content, find);
-  if (corrections.length) {
-    out.push("", "**Corrections**", ...corrections.map((c) => `- ${c.id} ${c.type} to ${targetOf(c)}: ${oneLine(c.reason.en)}`));
-  }
-  const reports = shownReports(brief, content, find);
-  if (reports.length) {
-    const reasons = new Map(content.reports.map((r) => [r.id, r.reason]));
-    out.push("", "**Reports**", ...reports.map((r) => {
-      const reason = reasons.get(r.id);
-      return `- ${r.id} ${r.status} (${r.finding_id})${reason ? `: ${oneLine(reason.en)}` : ""}`;
-    }));
-  }
+  out.push(...decisionLines(brief, content, find));
   return `${out.map((l) => chatGuard(l, site)).join("\n")}\n`;
 }

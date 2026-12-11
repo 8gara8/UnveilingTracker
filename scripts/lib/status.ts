@@ -25,7 +25,7 @@ import {
   RUN_STAGES, StatusFile,
   type FeedRecord, type IssueRecord, type RunOutcome, type RunRecord, type RunStage, type RunTrigger, type StageRecord, type StageStatus, type ZhRecord,
 } from "../../lib/schema/status";
-import type { Edition } from "../../lib/vocab";
+import { feedLabel, type Edition } from "../../lib/vocab";
 import { MIN, P3_LIMITS } from "./clock";
 import type { FeedIndexEntry, FeedIndexFile } from "./feed-cache";
 import { isCandidateFeed } from "./feeds";
@@ -475,4 +475,16 @@ export function mergeRuns(existing: readonly RunRecord[], records: readonly RunR
 /** `content/status/D.json` as publish commits it: the existing runs of D merged with `records` (mergeRuns()), checked against StatusFile and written in its key order. */
 export function statusFileText(date: string, existing: readonly RunRecord[], records: readonly RunRecord[]): string {
   return jsonText({ schema_version: 1, date, runs: mergeRuns(existing, records) }, StatusFile);
+}
+
+/**
+ * The labels of the feeds a run could not read: the `feedLabel()` (the registry name's text before its first comma, parenthesis or
+ * colon) of each of its feed rows that is a candidate feed with the status `failed`, in the registry's order and once each (the
+ * eight arXiv feeds are one "arXiv API"), as the partial edition's notice names them (SPEC §4.2, §4.5) and a partial day file's chat
+ * line does (§8.8). Stale feeds were read, so they are not named. Moved here from scripts/publish.ts (which re-exports it).
+ */
+export function failedFeedNames(feeds: RunRecord["feeds"], config: Pick<LoadedConfig, "sources">): string[] {
+  const failed = new Set(feeds.filter((f) => f.status === "failed").map((f) => f.id));
+  const labels = config.sources.feeds.filter((f) => isCandidateFeed(f) && failed.has(f.id)).map((f) => feedLabel(f.name));
+  return [...new Set(labels)];
 }
