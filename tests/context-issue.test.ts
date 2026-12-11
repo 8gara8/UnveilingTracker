@@ -113,6 +113,11 @@ describe("storedLearn(): the pieces the issue may name (SPEC §4.15)", () => {
 });
 
 describe("learnCandidates(): the stored findings a new discovery may retell (SPEC §4.15)", () => {
+  it("reads rotation over the last 6 weekly issues and the repeat rule over 25", () => {
+    expect(LEARN_ROTATION_ISSUES).toBe(6);
+    expect(LEARN_REPEAT_ISSUES).toBe(25);
+  });
+
   const fresh = (id: string, published = "2025-05-05", over: Json = {}): Finding => hist(id, published, over);
   const base = { date: D, corrections: [], issues: [] as Issue[], learn: [] as LearnPiece[] };
   const ids = (rows: { id: string }[]): string[] => rows.map((r) => r.id);
@@ -331,6 +336,19 @@ describe("buildIssueContext(): the fixture Saturdays", () => {
     expect(lines).toEqual(built.notes);
     expect(built.notes).toHaveLength(3);
     expect(built.notes.every((n) => n.startsWith("CONTEXT_ISSUE_UNKNOWN "))).toBe(true);
+  });
+
+  it("reports a waiting id whose finding is stored but holds no big claim, and leaves it out of waiting", () => {
+    const w = issueWorld("issue-busy");
+    const plain = w.findings.find((f) => f.big_if_holds === null)!;
+    const facts = (world: Parameters<typeof issueFactsFromWorld>[0], date: string): IssueWindowFacts => {
+      const real = issueFactsFromWorld(world, date);
+      return { ...real, waiting: [...real.waiting, plain.id], waiting_total: real.waiting_total + 1 };
+    };
+    const built = buildIssueContext(inputOf("issue-busy"), undefined, { windowFacts: facts });
+    expect(built.context.waiting.map((x) => x.finding_id)).toEqual(["math-2026-0151"]);
+    expect(built.context.waiting_total).toBe(2);
+    expect(built.notes).toEqual([`CONTEXT_ISSUE_UNKNOWN ${plain.id} waits for a check and has no stored big claim: it is left out of waiting`]);
   });
 
   it("holds the budgets of SPEC §4.12 and copies issue_fetches", () => {
