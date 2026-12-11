@@ -605,11 +605,14 @@ export function forgetProposed(root: string, proposals: readonly Pick<RungPropos
     const list = state.proposed[p.finding_id];
     if (list === undefined) continue;
     const kept = list.filter((u) => u !== p.url);
+    // A proposal of another kind (a correction, a trial's change) is in the run's list too and names an address the fast routes never remembered: it takes nothing back.
+    if (kept.length === list.length) continue;
     removed += list.length - kept.length;
     if (kept.length > 0) state.proposed[p.finding_id] = kept;
     else delete state.proposed[p.finding_id];
     delete state.fast[p.finding_id];
   }
+  if (removed === 0) return 0;
   writeRungWatch(root, state);
   return removed;
 }

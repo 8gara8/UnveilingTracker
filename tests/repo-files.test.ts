@@ -154,7 +154,7 @@ describe("config/sources.yaml (SPEC §4.13)", () => {
   it("S2: holds a feed for every row of the spec's table", () => {
     const ids = reg.feeds.map((f) => String(f.id));
     for (const id of ["biorxiv", "medrxiv", "pubmed", "crossref-journals", "eurekalert", "smc-reactions", "openalex", "crossref-updates",
-      "retraction-watch", "ctgov", "rcsb", "rcsb-unreleased", "mathlib-stats", "erdos", "scrollprize", "naer-terms"]) {
+      "retraction-watch", "ctgov", "rcsb", "rcsb-unreleased", "mathlib-stats", "mathlib-prs", "erdos", "scrollprize", "naer-terms"]) {
       expect(ids, id).toContain(id);
     }
     for (const prefix of ["arxiv-", "journal-", "lab-"]) expect(ids.some((i) => i.startsWith(prefix)), prefix).toBe(true);

@@ -1906,7 +1906,7 @@ const gitHubRefused = (r: Pick<FetchResult, "status">): boolean => r.status !== 
  * The merged pull requests of the repository that name each id (§5.8): one search for each id in the order given, serial and unauthenticated (GitHub allows 10 search requests a
  * minute and the registry's budget is 6, so no queue is needed), each inside `spend`, which the caller may share with `readMathlibFiles()`. The read stops at the budget, at the
  * run's deadline and at the first answer of 403 or 429, which sets `limited`. An id GitHub refuses with another 4xx is answered with none; one that got no usable answer (a timeout, a
- * network failure, a 5xx, a body that does not parse) is left out of `found`, so the finding keeps its turn. A body is never kept: it is data read for two fields.
+ * network failure, a 5xx, a body that does not parse) is left out of `found`, so the finding keeps its turn. A body is data read for two fields: only its hash is noted (`fetched`), and nothing is written to the cache.
  */
 export async function readMathlibPrs(entry: FeedEntry, ctx: FeedCtx, spend: Spend, ids: readonly string[]): Promise<Read<MathlibPrsData>> {
   const t = trace(ctx);

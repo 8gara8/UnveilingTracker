@@ -1016,6 +1016,15 @@ describe("recheckFindings() with the fast routes (SPEC §5.8, §8.9)", () => {
       expect(state.checked).toEqual({ "math-2026-0151": "2026-10-19" });
     });
 
+    it("takes nothing back for a proposal of another kind: an address the fast routes never remembered leaves the finding's list and its stamp as they were", () => {
+      const root = tempDir("ut-forget-");
+      seed(root);
+      const before = fs.readFileSync(stateFile(root), "utf8");
+      // the run's proposals hold the watch's own as well (a correction's notice, a page that changed): the finding has a remembered list, and this address is not in it
+      expect(forgetProposed(root, [{ finding_id: "math-2026-0151", url: "https://doi.org/10.1000/ut-sample-correction" }])).toBe(0);
+      expect(fs.readFileSync(stateFile(root), "utf8")).toBe(before);
+    });
+
     it("changes only the keys it names, and nothing for no proposals, an unknown finding or a missing file", () => {
       const root = tempDir("ut-forget-");
       expect(forgetProposed(root, [{ finding_id: "math-2026-0151", url: PR_URL }])).toBe(0);
