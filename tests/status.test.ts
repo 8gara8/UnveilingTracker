@@ -25,7 +25,7 @@ import { isCandidateFeed } from "@/scripts/lib/feeds";
 import { LINES } from "@/scripts/lib/run-lines";
 import {
   CHAT_READ_NOTES, NOTES, NOTE_MAX, addNote, budgetsFrom, candidateCounts, closeRecord, exitCodeFor, feedRecords, mergeRuns, newRunRecord,
-  issueNotRun, outcomeFor, priorStatus, runIdFor, runsJsonlLine, setStage, splitNotes, statusFileText, zhNotRun, type BudgetTranscript,
+  issueNotRun, outcomeFor, priorStatus, runErrorCode, runIdFor, runsJsonlLine, setStage, splitNotes, statusFileText, zhNotRun, type BudgetTranscript,
 } from "@/scripts/lib/status";
 import { checkChat, copyFolder, deepFreeze, removeCopies, sample } from "./helpers/chat-world";
 
@@ -283,6 +283,7 @@ describe("stage notes (§4.8: notes come only from these templates)", () => {
     NOTES.siteNotShowing(1), NOTES.siteNotShowing(8), NOTES.notReached(1), NOTES.notReached(12), NOTES.simulated, NOTES.notRun("metrics"),
     NOTES.notRun("cli"), NOTES.notRun("data_only"), NOTES.notRun("hard_stop"), NOTES.pendingNotPushed,
     NOTES.issueFailed("E_ISSUE"), NOTES.issueFailed("E_METRICS"), NOTES.issueTooLate, NOTES.issueNoDay, NOTES.issueFlag, NOTES.issueSimulated,
+    NOTES.issueDue, NOTES.siteNotShowing(1, "issue"), NOTES.siteNotShowing(8, "issue"), NOTES.siteNotShowing(8, "edition"),
     ...ERROR_CODES.filter((c) => c !== "E_ZH").map((c) => NOTES.failure(c, facts)),
     NOTES.failure("E_TIMEOUT", { ...facts, agentMinutes: null }), NOTES.failure("NOT_A_CODE", facts),
   ];
@@ -329,6 +330,10 @@ describe("stage notes (§4.8: notes come only from these templates)", () => {
     expect(NOTES.missedTarget("full", "04:21", "04:15")).toBe("Full edition published at 04:21, after the 04:15 target.");
     expect(NOTES.siteNotShowing(1)).toBe("The site did not show this edition within 1 minute.");
     expect(NOTES.siteNotShowing(8)).toBe("The site did not show this edition within 8 minutes.");
+    // R3: the same note for a Saturday's issue says "this issue"; the edition's words are unchanged whether or not `what` is given.
+    expect(NOTES.siteNotShowing(8, "issue")).toBe("The site did not show this issue within 8 minutes.");
+    expect(NOTES.siteNotShowing(1, "issue")).toBe("The site did not show this issue within 1 minute.");
+    expect(NOTES.siteNotShowing(8, "edition")).toBe(NOTES.siteNotShowing(8));
     expect(NOTES.notReached(1)).toBe("1 link not reached in time.");
     expect(NOTES.notReached(12)).toBe("12 links not reached in time.");
     expect(NOTES.notInDryRun).toBe("Not run in a dry run.");
@@ -339,6 +344,20 @@ describe("stage notes (§4.8: notes come only from these templates)", () => {
     expect(NOTES.notRun("data_only")).toBe("Not run: the data-only edition stands.");
     expect(NOTES.notRun("hard_stop")).toBe(NOTES.startedAfterHardStop("04:25"));
     expect(NOTES.pendingNotPushed).toBe("Commits left unpushed by an earlier run could not be pushed; the next run tries again.");
+  });
+
+  it("gives the spec's words for the Saturday issue's notes (SPEC §8.2 stage 9a and Reruns), each one sentence", () => {
+    expect(NOTES.issueFailed("E_TIMEOUT")).toBe("Weekly issue not published (E_TIMEOUT).");
+    expect(NOTES.issueFailed("E_ISSUE")).toBe("Weekly issue not published (E_ISSUE).");
+    expect(NOTES.issueTooLate).toBe("Weekly issue not written: too late (it can be rerun from 05:30).");
+    expect(NOTES.issueNoDay).toBe("Weekly issue not written: no day file is stored for this date.");
+    expect(NOTES.issueFlag).toBe("Weekly issue not written: --no-issue or --data-only.");
+    expect(NOTES.issueSimulated).toBe("Simulated issue failure (--simulate-issue-failure).");
+    expect(NOTES.issueDue).toBe("Weekly issue due: the day file is published and the issue is not.");
+    // Lane E (the reply's one line for a failed issue) reads the code back out of this note; keep its shape exactly.
+    for (const code of ["E_TIMEOUT", "E_VALIDATION", "E_SIMULATED", "E_METRICS"]) {
+      expect(/^Weekly issue not published \((E_[A-Z_]+)\)\.$/.exec(NOTES.issueFailed(code))?.[1]).toBe(code);
+    }
   });
 
   it("tooLittleTime names the 6 minutes the re-check and links need before the end limit (§8.2 TIMEOUTS), taken from the clock's constant", () => {
@@ -855,12 +874,55 @@ describe("the status file", () => {
       [{ dryRun: true, skipped: false, full: null, dataOnly: false }, "dry_run", 0],
       [{ dryRun: true, skipped: true, full: null, dataOnly: false }, "dry_run", 0],
       [{ dryRun: true, skipped: false, full: "full", dataOnly: true }, "dry_run", 0],
+      // R3: an issue_due run published no edition itself, so the stored day file's edition makes it published_full or published_partial (exit 0).
+      [{ dryRun: false, skipped: false, full: null, dataOnly: false, issueDue: "full" }, "published_full", 0],
+      [{ dryRun: false, skipped: false, full: null, dataOnly: false, issueDue: "partial" }, "published_partial", 0],
+      [{ dryRun: false, skipped: false, full: null, dataOnly: true, issueDue: "full" }, "published_full", 0],
+      [{ dryRun: false, skipped: false, full: null, dataOnly: false, issueDue: null }, "failed", 1],
+      [{ dryRun: false, skipped: false, full: null, dataOnly: true, issueDue: null }, "published_data_only", 3],
+      [{ dryRun: true, skipped: false, full: null, dataOnly: false, issueDue: "full" }, "dry_run", 0],
+      [{ dryRun: false, skipped: true, full: null, dataOnly: false, issueDue: "full" }, "skipped", 0],
     ];
     for (const [input, outcome, exit] of cases) {
       expect(outcomeFor(input), JSON.stringify(input)).toBe(outcome);
       expect(exitCodeFor(outcomeFor(input))).toBe(exit);
     }
     expect(RUN_OUTCOMES.map(exitCodeFor)).toEqual([0, 0, 3, 1, 0, 0]);
+    // A run's own full edition wins over the stored one an issue_due run would have named; the key left out is the old behaviour.
+    expect(outcomeFor({ dryRun: false, skipped: false, full: "partial", dataOnly: true, issueDue: "full" })).toBe("published_partial");
+    expect(outcomeFor({ dryRun: false, skipped: false, full: null, dataOnly: false })).toBe("failed");
+  });
+
+  it("runErrorCode keeps the code stages 4 to 9 raised, adds E_ISSUE only for a failed issue stage, and never fails a published edition for it", () => {
+    const failed = { outcome: "failed" as const };
+    const ok = { outcome: "ok" as const };
+    const none = null;
+    // A failed, data-only or dry run carries its own code, else E_ISSUE when the issue stage failed, else none.
+    for (const outcome of ["failed", "published_data_only", "dry_run"] as const) {
+      expect(runErrorCode({ outcome, code: "E_AGENT", issue: none })).toBe("E_AGENT");
+      expect(runErrorCode({ outcome, code: "E_AGENT", issue: failed })).toBe("E_AGENT");
+      expect(runErrorCode({ outcome, code: null, issue: failed })).toBe("E_ISSUE");
+      expect(runErrorCode({ outcome, code: null, issue: ok })).toBeNull();
+      expect(runErrorCode({ outcome, code: null, issue: none })).toBeNull();
+    }
+    // A full or partial edition carries no code of the filing, but a Saturday whose issue failed keeps E_ISSUE (exit 0, the edition is out).
+    for (const outcome of ["published_full", "published_partial"] as const) {
+      expect(runErrorCode({ outcome, code: null, issue: failed })).toBe("E_ISSUE");
+      expect(runErrorCode({ outcome, code: "E_PUBLISH", issue: failed })).toBe("E_ISSUE");
+      expect(runErrorCode({ outcome, code: "E_PUBLISH", issue: ok })).toBeNull();
+      expect(runErrorCode({ outcome, code: null, issue: none })).toBeNull();
+      expect(exitCodeFor(outcome)).toBe(0);
+    }
+    // Only a failed outcome counts: a skipped or not-run issue record sets nothing, and a skipped run carries no code at all.
+    for (const issue of ["skipped_flag", "skipped_late", "not_run", "ok"] as const) {
+      expect(runErrorCode({ outcome: "published_full", code: null, issue: { outcome: issue } }), issue).toBeNull();
+    }
+    expect(runErrorCode({ outcome: "skipped", code: "E_AGENT", issue: failed })).toBeNull();
+    // Every code it can return is one closeRecord accepts.
+    const rec = record();
+    for (const code of ["E_ISSUE", "E_AGENT", null]) {
+      expect(() => closeRecord(rec, { outcome: "failed", errorCode: code, edition: null, late: false, finishedAt: at(D, "04:00") })).not.toThrow();
+    }
   });
 
   it("runsJsonlLine writes one JSON line with the spec's keys in order", () => {

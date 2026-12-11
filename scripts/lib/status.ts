@@ -79,7 +79,8 @@ export interface Notes {
   tooLittleTime(hhmm: string): string;
   notInDryRun: string;
   missedTarget(kind: "data_only" | "full", at: string, target: string): string;
-  siteNotShowing(minutes: number): string;
+  /** The deploy check ended without the site showing D's edition (the default) or, on a Saturday whose issue published, D's issue (`what` "issue"): a note, never a failure. */
+  siteNotShowing(minutes: number, what?: "edition" | "issue"): string;
   notReached(n: number): string;
   simulated: string;
   notRun(reason: NotRunReason): string;
@@ -98,6 +99,8 @@ export interface Notes {
   issueFlag: string;
   /** `--simulate-issue-failure`: the stage ran, then failed with `E_ISSUE` although the draft was valid. */
   issueSimulated: string;
+  /** The `issue_due` rerun's preflight note: the day file D is published and the issue is not (SPEC §8.2 "Reruns"). */
+  issueDue: string;
 }
 
 /** Every stage note text; each ends with a full stop. */
@@ -130,7 +133,7 @@ export const NOTES: Notes = {
   tooLittleTime: (hhmm) => `Not run: under ${P3_LIMITS.linksMinLeftMs / MIN} minutes left before ${hhmm}.`,
   notInDryRun: "Not run in a dry run.",
   missedTarget: (kind, at, target) => `${kind === "data_only" ? "Data-only" : "Full"} edition published at ${at}, after the ${target} target.`,
-  siteNotShowing: (minutes) => `The site did not show this edition within ${plural(minutes, "minute")}.`,
+  siteNotShowing: (minutes, what = "edition") => `The site did not show this ${what} within ${plural(minutes, "minute")}.`,
   notReached: (n) => `${plural(n, "link")} not reached in time.`,
   simulated: "Simulated failure (--simulate-failure).",
   notRun: (reason) => {
@@ -148,6 +151,7 @@ export const NOTES: Notes = {
   issueNoDay: "Weekly issue not written: no day file is stored for this date.",
   issueFlag: "Weekly issue not written: --no-issue or --data-only.",
   issueSimulated: "Simulated issue failure (--simulate-issue-failure).",
+  issueDue: "Weekly issue due: the day file is published and the issue is not.",
 };
 
 /** StageRecord.note's limit (§4.8). */
@@ -412,19 +416,44 @@ export function closeRecord(rec: RunRecord, o: { outcome: RunOutcome; errorCode:
 
 /**
  * A dry run is always `dry_run`; a skip at preflight step 6 is `skipped`; a full or partial edition this run published (English-only
- * ones too: `languages.zh` does not change the edition) is `published_full` or `published_partial`; else a data-only
- * edition this run published or resumed is `published_data_only`; else `failed`.
+ * ones too: `languages.zh` does not change the edition) is `published_full` or `published_partial`; else the day file an `issue_due` run
+ * found stored (`issueDue`, its `edition`; that run published no edition itself, so `full` is null) is `published_full` or `published_partial`
+ * all the same, never `failed` (§8.2 "Reruns"); else a data-only edition this run published or resumed is `published_data_only`; else `failed`.
  */
 export function outcomeFor(o: {
   dryRun: boolean; skipped: boolean; full: "full" | "partial" | null;
   /** Published or resumed by this run. */
   dataOnly: boolean;
+  /** An `issue_due` run: the stored day file's edition, which stages 5 to 9 did not write; null on any other run. */
+  issueDue?: "full" | "partial" | null;
 }): RunOutcome {
   if (o.dryRun) return "dry_run";
   if (o.skipped) return "skipped";
-  if (o.full === "full") return "published_full";
-  if (o.full === "partial") return "published_partial";
+  const edition = o.full ?? o.issueDue ?? null;
+  if (edition === "full") return "published_full";
+  if (edition === "partial") return "published_partial";
   return o.dataOnly ? "published_data_only" : "failed";
+}
+
+/**
+ * The run's `error_code` as finish() reports it, before its fallbacks for a run that published nothing (§8.2 "Finish", "E_ISSUE"). A failed
+ * run, a data-only one and a dry run carry the code stages 4 to 9 raised (`code`), else `E_ISSUE` when the issue stage failed: the issue's code
+ * is the run's only when it has none. A full or partial edition carries no code of the filing (the filing worked), but a Saturday whose issue
+ * failed keeps `E_ISSUE`, a code that does not fail the run (the edition is out, exit 0). A skipped run carries none.
+ */
+export function runErrorCode(o: { outcome: RunOutcome; code: string | null; issue: Pick<IssueRecord, "outcome"> | null }): string | null {
+  const issueFailed = o.issue?.outcome === "failed" ? "E_ISSUE" : null;
+  switch (o.outcome) {
+    case "failed":
+    case "published_data_only":
+    case "dry_run":
+      return o.code ?? issueFailed;
+    case "published_full":
+    case "published_partial":
+      return issueFailed;
+    case "skipped":
+      return null;
+  }
 }
 
 /** SPEC §8.2 exit codes: 0 published (full, partial or English-only), skipped or dry run; 1 failed; 3 data-only (2 is a usage error, which has no record). */
