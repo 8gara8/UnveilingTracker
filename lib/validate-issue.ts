@@ -407,18 +407,22 @@ function missingEvidence(draft: DraftIssue, inputs: IssueDraftInputs): Validatio
 
 // ── The in-memory publish check ──────────────────────────────────────────────────────────────────
 
-/** Where a stored record's path points in the draft: the issue's own keys keep their place, the new Learn piece's sit under `learn.new`, its new terms under `learn.new.terms`. */
+/**
+ * Where a stored record's path points in the draft: the issue's own keys keep their place, the new Learn piece's sit under `learn.new`, its new terms under
+ * `learn.new.terms`. A stored string is bilingual (`week.en`) and the draft's is English alone (`week`), so the `.en` step of a path is dropped.
+ */
 function draftPathOf(path: string, draft: DraftIssue): string | null {
   const found = /^([A-Za-z0-9_./-]+\.json): (.*)$/s.exec(path);
   if (found === null) return null;
   const [, file, rest] = found;
-  if (file === `issues/${draft.date}.json`) return /^(?:week|developments|trend|didnt_hold|learn)\b/.test(rest!) ? rest! : path;
+  const english = (p: string): string => p.replace(/\.en(?=$|[.[])/g, "");
+  if (file === `issues/${draft.date}.json`) return /^(?:week|developments|trend|didnt_hold|learn)\b/.test(rest!) ? english(rest!) : path;
   const piece = /^learn\/([^/]+)\.json$/.exec(file!);
   if (piece !== null) {
     const id = piece[1]!;
     if (draft.learn.new !== null) {
       const base = termIdOf(draft.learn.new.title);
-      return id === base || id.startsWith(`${base}-`) ? `learn.new.${rest}` : null;
+      return id === base || id.startsWith(`${base}-`) ? `learn.new.${english(rest!)}` : null;
     }
     return id === draft.learn.id ? `learn.id` : null;
   }
@@ -458,6 +462,8 @@ function storedIssues(draft: DraftIssue, inputs: IssueDraftInputs, reported: rea
       if (issue.severity !== "error") continue;
       const at = draftPathOf(issue.path, draft);
       if (at === null || taken.has(`${issue.code}|${at}`)) continue;
+      // The glossary's entries do not say which of the piece's terms they are, so a verdict on them stands only when no term of the draft has the same code already.
+      if (at === "learn.new.terms" && [...taken].some((k) => k.startsWith(`${issue.code}|learn.new.terms`))) continue;
       taken.add(`${issue.code}|${at}`);
       out.push({ ...issue, path: at, hint: issue.hint ?? "Found when the issue was built as publish will store it." });
     }
