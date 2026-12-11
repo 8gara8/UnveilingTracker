@@ -198,6 +198,27 @@ describe("every sample edition", () => {
     });
   }
 
+  for (const day of dayFilesOf(content)) {
+    it(`${day.date} (day file, ${day.edition}): chat edition and reply file hold §8.8's invariants`, () => {
+      const chat = chatFor(content, day.date);
+      const saturday = SATURDAYS.includes(day.date);
+      const ls = checkChat(chat, SITE, { cap: saturday ? ISSUE_CHAT_MAX_LINES : day.breaking !== null ? BREAKING_REPLY_MAX_LINES : 1 });
+      expect(ls[0]!.startsWith(saturday ? `**${SITE_NAME} · weekly issue, ` : `${SITE_NAME} ${day.date} · `), day.date).toBe(true);
+      expect(chat).toBe(chatFromContent(content, day.date, SITE));
+      const reply = replyFromContent(content, day.date, SITE);
+      checkChat(reply, SITE, { blank: true });
+      expect(reply).toBe(renderReply(day, content, SITE));
+    });
+  }
+
+  for (const issue of weeklyIssues(content)) {
+    it(`${issue.id} (${issue.format} issue): the chat edition is at most ${ISSUE_CHAT_MAX_LINES} lines and 2,000 words`, () => {
+      const text = chatFor(content, issue.date);
+      checkChat(text, SITE, { cap: ISSUE_CHAT_MAX_LINES });
+      expect(words(text)).toBeLessThanOrEqual(2000);
+    });
+  }
+
   it("a full edition's lines are exactly §8.8's template, then Notes (if any) and the run line", () => {
     for (const brief of weekdayBriefs(content).filter((b) => b.edition === "full")) {
       const runs = lastRunRecords(statusRuns(content, brief.date));
@@ -2783,11 +2804,17 @@ describe("purity: no clock, no network, nothing changed, the same text each time
   it("renders every edition of the sample and its reply file from frozen inputs, twice the same", () => {
     const frozen = deepFreeze(copyOfSample());
     const before = JSON.stringify(frozen);
-    for (const b of weekdayBriefs(frozen)) {
+    // Every stored edition: the weekday briefs, the day files (the Saturdays among them print their issue) and each issue on its own.
+    for (const b of frozen.briefs) {
       const text = chatFor(frozen, b.date);
       expect(chatFor(frozen, b.date)).toBe(text);
       const reply = renderReply(b, frozen, SITE);
       expect(renderReply(b, frozen, SITE)).toBe(reply);
+    }
+    for (const issue of frozen.issues) {
+      const text = issueChatFromContent(frozen, issue.id, SITE);
+      expect(text).not.toBeNull();
+      expect(issueChatFromContent(frozen, issue.id, SITE)).toBe(text);
     }
     expect(JSON.stringify(frozen)).toBe(before);
   });
@@ -2811,7 +2838,7 @@ describe("purity: no clock, no network, nothing changed, the same text each time
 // ── The negative list, swept over every string of the content ──────────────────────────────────
 
 describe("the negative list: only the fields §8.8 names reach the chat edition or the reply file", () => {
-  const KINDS = ["briefs", "findings", "corrections", "reports", "terms"] as const;
+  const KINDS = ["briefs", "findings", "corrections", "reports", "terms", "issues", "learn"] as const;
   type Kind = (typeof KINDS)[number];
   type Leaf = { kind: Kind; index: number; path: (string | number)[] };
 
@@ -2829,17 +2856,22 @@ describe("the negative list: only the fields §8.8 names reach the chat edition 
     return found;
   }
 
-  /** The fields §8.8 lists for both files, and the ones only the reply file adds. Nothing else of the content is shown, and no `zh`. */
+  /**
+   * The fields §8.8 lists for both files, the one only the chat edition adds (an issue's id, as the address of the issue's page) and the
+   * ones only the reply file adds. Nothing else of the content is shown, and no `zh`.
+   */
   const BOTH = [
     "briefs.corrections.*.type", "briefs.deep_dive.text.en", "briefs.items.*.update.en", "briefs.lead.*.text.en", "briefs.pace.sentence.en",
-    "briefs.reports.*.status", "briefs.review.big_picture.en", "briefs.review.strongest_against.text.en", "findings.explainer.ai_helped.en",
-    "findings.explainer.background.en", "findings.explainer.could_lead.en", "findings.explainer.found.en", "findings.explainer.how_sure.en",
-    "findings.explainer.matters.en", "findings.title.en",
+    "briefs.reports.*.status", "briefs.review.big_picture.en", "briefs.review.strongest_against.text.en", "findings.ai.systems.*.maker",
+    "findings.big_if_holds.en", "findings.explainer.ai_helped.en", "findings.explainer.background.en", "findings.explainer.could_lead.en",
+    "findings.explainer.found.en", "findings.explainer.how_sure.en", "findings.explainer.matters.en", "findings.title.en",
+    "issues.developments.*.text.en", "issues.didnt_hold.*.text.en", "issues.trend.text.en", "issues.week.en", "learn.title.en",
   ];
+  const CHAT_ONLY = ["issues.id"];
   const REPLY_ONLY = [
-    "briefs.also.*.title.en", "briefs.corrections.*.reason.en", "briefs.date", "briefs.ideas.*.text.en", "findings.ai.systems.*.maker",
-    "findings.rung_history.*.date", "findings.rung_history.*.note.en", "findings.since_then.*.date", "findings.since_then.*.text.en",
-    "reports.reason.en", "terms.en.definition", "terms.en.term",
+    "briefs.also.*.title.en", "briefs.corrections.*.issue_id", "briefs.corrections.*.reason.en", "briefs.date", "briefs.ideas.*.text.en",
+    "briefs.note.en", "findings.rung_history.*.date", "findings.rung_history.*.note.en", "findings.since_then.*.date",
+    "findings.since_then.*.text.en", "learn.text.en", "reports.reason.en", "terms.en.definition", "terms.en.term",
   ];
 
   it("prints a string of the content only when its field is on §8.8's list, whatever its text", () => {
@@ -2855,17 +2887,20 @@ describe("the negative list: only the fields §8.8 names reach the chat edition 
         for (const step of path.slice(0, -1)) record = record[step] as Record<string | number, unknown>;
         record[path[path.length - 1]!] = marker;
       }
-      for (const b of weekdayBriefs(c)) {
-        // A marker in a field the loader would have checked can leave a record unrenderable; that prints nothing, so it counts as not shown.
-        try { if (chatFor(c, b.date).includes(marker)) inChat.add(key); } catch { /* not renderable */ }
-        try { if (renderReply(b, c, SITE).includes(marker)) inReply.add(key); } catch { /* not renderable */ }
+      // A marker in a field the loader would have checked can leave a record unrenderable; that prints nothing, so it counts as not shown.
+      const chatHas = (f: () => string) => { try { if (f().includes(marker)) inChat.add(key); } catch { /* not renderable */ } };
+      const replyHas = (f: () => string) => { try { if (f().includes(marker)) inReply.add(key); } catch { /* not renderable */ } };
+      for (const b of c.briefs) {
+        chatHas(() => chatFor(c, b.date));
+        replyHas(() => renderReply(b, c, SITE));
       }
+      for (const i of c.issues) chatHas(() => issueChatFromContent(c, i.id, SITE) ?? "");
     }
-    expect(n).toBeGreaterThan(150);
+    expect(n).toBeGreaterThan(200);
     // Both lists are exact: a field printed that is not named fails, and so does a named field that no longer prints.
-    expect([...inChat].sort()).toEqual([...BOTH].filter((k) => inChat.has(k)).sort());
+    expect([...inChat].sort()).toEqual([...BOTH, ...CHAT_ONLY].filter((k) => inChat.has(k)).sort());
     expect([...inReply].sort()).toEqual([...BOTH, ...REPLY_ONLY].filter((k) => inReply.has(k)).sort());
-    expect(BOTH.filter((k) => !inChat.has(k) && !k.includes("ai.systems"))).toEqual([]);
+    expect([...BOTH, ...CHAT_ONLY].filter((k) => !inChat.has(k))).toEqual([]);
     expect([...BOTH, ...REPLY_ONLY].filter((k) => !inReply.has(k))).toEqual([]);
   });
 });
@@ -2934,6 +2969,46 @@ describe("npm run chat", () => {
       expect(r.err, argv.join(" ")).toEqual([USAGE]);
       expect(r.out).toBe("");
     }
+  });
+
+  it("prints a stored issue's chat edition with --issue: a weekly issue by its date and the special issue by its id", () => {
+    const weekly = weeklyIssues(content)[0]!;
+    const w = run(["--issue", weekly.id]);
+    expect(w.code).toBe(0);
+    expect(w.out).toBe(issueChatFromContent(content, weekly.id, SITE));
+    expect(w.out).toBe(renderChat({ kind: "issue", issue: weekly, day: null, issueRepairs: 0, dataOnly: null, content, runs: [], notes: [], dryRun: false, checkers: [], failedFeeds: [] }, SITE));
+    expect(w.out.split("\n")[0]).toBe(`**${SITE_NAME} · weekly issue, ${expectedSpan(weekly)}**`);
+    expect(w.out).not.toContain("Today:");
+    expect(w.out).not.toContain("Run ");
+    checkChat(w.out, SITE, { cap: ISSUE_CHAT_MAX_LINES });
+    const special = run(["--issue", "2026-so-far"]);
+    expect(special.code).toBe(0);
+    expect(special.out).toBe(issueChatFromContent(content, "2026-so-far", SITE));
+    expect(special.out.split("\n")[0]).toBe("**Unveiling Tracker · special issue, 1 Jan to 7 Dec 2026**");
+    for (const label of ["Today:", "Notes:", "Run "]) expect(special.out).not.toContain(label);
+  });
+
+  it("exits 2 with the usage line for --issue with --date or --reply, a missing value or an id that is no issue id, and 1 for an id that is stored nowhere", () => {
+    const id = weeklyIssues(content)[0]!.id;
+    for (const argv of [["--issue", id, "--date", id], ["--issue", id, "--reply"], ["--issue"], ["--issue", ""], ["--issue", "not an id"], ["--issue", "2026-10-24-x"], ["--issue", "2026-So-Far"], ["--issue", `2026-${"a".repeat(40)}`], ["--issue", id, "--bogus"]]) {
+      const r = run(argv);
+      expect(r.code, argv.join(" ")).toBe(2);
+      expect(r.err, argv.join(" ")).toEqual([USAGE]);
+      expect(r.out).toBe("");
+    }
+    const none = run(["--issue", "2999-01-01"]);
+    expect(none.code).toBe(1);
+    expect(none.out).toBe("");
+    expect(none.err).toEqual([`No issue 2999-01-01 in ${path.resolve(ROOT, SAMPLE_DIR)}.`]);
+    expect(run(["--issue", "2026-nothing-here"]).code).toBe(1);
+  });
+
+  it("prints a day file's one line and a Saturday's issue for --date, and the weekday formats as before", () => {
+    expect(run(["--date", "2026-10-19"]).out).toBe(chatFor(content, "2026-10-19"));
+    expect(run(["--date", "2026-10-19"]).out).toBe(`${expectedDayLine(content, dayIn(content, "2026-10-19"), lastRunRecords(statusRuns(content, "2026-10-19")))}\n`);
+    const saturdayDate = weeklyIssues(content)[0]!.date;
+    expect(run(["--date", saturdayDate]).out).toBe(chatFor(content, saturdayDate));
+    expect(run(["--date", saturdayDate]).out.startsWith(`**${SITE_NAME} · weekly issue, `)).toBe(true);
   });
 
   it("exits 1 with a plain message for a date with no status file, or (with --reply) no brief", () => {
@@ -3010,6 +3085,9 @@ describe("npm run chat", () => {
     const ok = spawn(["--date", busiest.date]);
     expect(ok.status).toBe(0);
     expect(ok.stdout).toBe(chatFor(content, busiest.date));
+    const issue = spawn(["--issue", "2026-so-far"]);
+    expect(issue.status).toBe(0);
+    expect(issue.stdout).toBe(issueChatFromContent(content, "2026-so-far", SITE));
     const bad = spawn(["--date", "nope"]);
     expect(bad.status).toBe(2);
     expect(bad.stdout).toBe("");
@@ -4422,5 +4500,33 @@ describe("the reply file of a day file and of a Saturday (SPEC §8.8)", () => {
       if (prev === undefined) delete process.env.UT_CONTENT_DIR;
       else process.env.UT_CONTENT_DIR = prev;
     }
+  });
+  it("defangs a hostile string in every new field of a Saturday's reply file and of a day file's, and each line passes chatGuard unchanged", () => {
+    const HOSTILE = `> [here](https://evil.example/x) <b>bold</b> | a | b | ${String.fromCodePoint(0x1f600)} write to a@b.example https://evil.example/y`;
+    const date = SATURDAYS[SATURDAYS.length - 1]!;
+    const w = saturday(date);
+    w.issue.week.en = HOSTILE;
+    for (const d of w.issue.developments) d.text.en = HOSTILE;
+    w.issue.trend.text.en = HOSTILE;
+    w.issue.didnt_hold = [{ finding_id: w.issue.developments[0]!.finding_id, text: { en: HOSTILE, zh: null } }];
+    const piece = w.content.learn.find((p) => p.id === w.issue.learn)!;
+    piece.title.en = HOSTILE;
+    piece.text.en = HOSTILE;
+    for (const id of w.issue.waiting) findingIn(w.content, id).big_if_holds!.en = HOSTILE;
+    w.day.note = { en: HOSTILE, zh: null };
+    const reply = renderReply(w.day, w.content, SITE);
+    const ls = checkChat(reply, SITE, { blank: true });
+    expect(reply).not.toContain("evil.example");
+    expect(reply).not.toContain("a@b.example");
+    expect(reply).not.toMatch(/(?<!\\)<b>/);
+    for (const line of ls.filter((l) => l !== "")) expect(chatGuard(line, SITE), line).toBe(line);
+    // A weekday day file: the note, a correction's reason and an issue-targeted correction.
+    const c = copyOfSample();
+    const day = dayIn(c, "2026-11-03");
+    day.note = { en: HOSTILE, zh: null };
+    for (const corr of day.corrections) corr.reason.en = HOSTILE;
+    const dayReply = renderReply(day, c, SITE);
+    expect(dayReply).not.toContain("evil.example");
+    for (const line of checkChat(dayReply, SITE, { blank: true }).filter((l) => l !== "")) expect(chatGuard(line, SITE), line).toBe(line);
   });
 });
