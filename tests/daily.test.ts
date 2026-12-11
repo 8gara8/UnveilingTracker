@@ -55,7 +55,7 @@ import type { DraftIssue } from "@/lib/schema/draft-issue";
 import type { Evidence } from "@/lib/schema/misc";
 import type { ValidationResult } from "@/lib/validate";
 import { taipeiTimestamp } from "@/lib/dates";
-import { checkLinks, forgetProposed, intakeReports, readRungWatchState, recheckFindings, safetyFlags, writeRecheckLog, writeRungWatch, type RungWatchResult } from "@/scripts/recheck";
+import { checkLinks, forgetProposed, intakeReports, readRecheckLog, readRungWatchState, recheckFindings, safetyFlags, writeRecheckLog, writeRungWatch, type RungWatchResult } from "@/scripts/recheck";
 import { inRoot, makeHarness, PIPELINE_DATE, REPO, type Harness, type HarnessOptions } from "./helpers/harness";
 import {
   buildPipelineFeeds, PIPELINE_SATURDAY, pipelineDraft, pipelineInvalidDraft, pipelineSaturdayDraft, pipelineSaturdayUrls, pipelineUrls, seedBeforeD, type PipelineFeeds,
@@ -227,7 +227,7 @@ const statuses = (r: RunRecord): Record<string, string> => Object.fromEntries(r.
  */
 const FAST_ID = "math-2026-0003";
 const FAST_URL = "https://github.com/leanprover-community/mathlib4/pull/12345";
-const fastWatchStandIn = () => {
+const fastWatchStandIn = (fast: RungWatchResult["fast"] = null) => {
   vi.mocked(recheckFindings).mockImplementation(async (o): Promise<RungWatchResult> => {
     if (o.writeState) {
       const st = readRungWatchState(o.root);
@@ -236,7 +236,7 @@ const fastWatchStandIn = () => {
       writeRungWatch(o.root, st);
     }
     const proposal = { finding_id: FAST_ID, kind: "proof_accepted", to: "checked", date: null, url: FAST_URL, note: "A merged pull request names this finding's paper." } as const;
-    return { script: [], proposals: [proposal], listed: 1, findings_checked: 1, not_reached: [], checked: {}, fast: null };
+    return { script: [], proposals: [proposal], listed: 1, findings_checked: 1, not_reached: [], checked: {}, fast };
   });
 };
 const watchFile = (h: Harness) => path.join(h.root, "cache", "rung-watch.json");
@@ -2839,6 +2839,32 @@ describe("daily.ts end to end", () => {
     }
   }, TIMEOUT * 2);
 
+  it("D55f the morning's re-check log carries the fast routes' account (rungs.fast), whole when they ran and null when they did not", async () => {
+    const real = await vi.importActual<typeof import("../scripts/recheck")>("../scripts/recheck");
+    const logOf = (h: Harness) => JSON.parse(fs.readFileSync(path.join(h.root, "logs", `${D}.recheck.json`), "utf8")) as { rungs: { listed: number; fast?: unknown } | null };
+    try {
+      const summary = { read: [FAST_ID], not_reached: ["bio-2026-0002", "chem-2026-0019"], proposals: 1, requests: { mathlib_prs: 2, openalex: 1, curator: 0 } };
+      const h = harness();
+      okAgent(h);
+      fastWatchStandIn(summary);
+      expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+      expect(logOf(h).rungs).toEqual({ listed: 1, findings_checked: 1, not_reached: [], fast: summary });
+      expect(readRecheckLog(h.root, D)!.rungs!.fast).toEqual(summary);
+      drop(h);
+
+      // The fast routes did not run (fast_route_max 0 or no time): the log is as valid with a null.
+      const g = harness();
+      okAgent(g);
+      fastWatchStandIn(null);
+      expect(await run(g, ["--trigger", "schedule"])).toBe(0);
+      expect(logOf(g).rungs).toEqual({ listed: 1, findings_checked: 1, not_reached: [], fast: null });
+      expect(readRecheckLog(g.root, D)!.rungs!.fast).toBeNull();
+      expect(statusOn(g)!.runs[0]!.recheck).not.toBeNull();
+    } finally {
+      vi.mocked(recheckFindings).mockImplementation(real.recheckFindings);
+    }
+  }, TIMEOUT * 2);
+
   it("D56 a report intake that throws is noted as unavailable and the data-only edition carries no reports", async () => {
     const h = harness();
     okAgent(h);
@@ -3228,7 +3254,7 @@ describe("daily.ts: a run that is stopped (M1-02, M1-05)", () => {
 
 // ── The OpenAlex key ─────────────────────────────────────────────────────────────────────────────────
 
-describe("daily.ts: the OpenAlex key reaches the metrics and nothing else (M1-03)", () => {
+describe("daily.ts: the OpenAlex key reaches the metrics and the rung watch's rerun read, and nothing else (M1-03)", () => {
   const KEY = "oa-key-SENTINEL-0123456789abcdef";
 
   it("K1 metricsKey: a given reader decides, a fixture run has no key and never reads the keychain, any other run reads it", () => {
@@ -3261,14 +3287,41 @@ describe("daily.ts: the OpenAlex key reaches the metrics and nothing else (M1-03
     expect(h.remoteLog().length).toBeGreaterThan(0);
   }, TIMEOUT);
 
-  it("K3 a fixture run with no reader gives runMetrics no key and reads no keychain", async () => {
+  it("K3 a fixture run with no reader gives runMetrics and the rung watch no key and reads no keychain", async () => {
     const h = harness();
     okAgent(h);
     expect(await run(h, ["--trigger", "schedule"])).toBe(0);
     expect(vi.mocked(runMetrics).mock.calls).toHaveLength(1);
     expect(vi.mocked(runMetrics).mock.calls[0]![0].apiKey).toBeNull();
+    expect(vi.mocked(recheckFindings).mock.calls[0]![0].openalexKey).toBeNull();
     expect(vi.mocked(readOpenAlexKey)).not.toHaveBeenCalled();
   }, TIMEOUT);
+
+  it("K4 the key is read once and the rung watch's rerun read gets it; the key is in no log, file or record; a reader that throws is a keyless morning", async () => {
+    const h = harness();
+    okAgent(h);
+    let reads = 0;
+    // The re-check runs keyless here (the fixture feeds answer no keyed request): the case is what main() hands over.
+    const real = await vi.importActual<typeof import("../scripts/recheck")>("../scripts/recheck");
+    vi.mocked(recheckFindings).mockImplementationOnce((o) => real.recheckFindings({ ...o, openalexKey: null }));
+    expect(await run(h, ["--trigger", "schedule"], { readOpenAlexKey: () => { reads += 1; return KEY; } })).toBe(0);
+    expect(reads).toBe(1);
+    expect(vi.mocked(recheckFindings).mock.calls[0]![0].openalexKey).toBe(KEY);
+    expect(vi.mocked(runMetrics).mock.calls[0]![0].apiKey).toBe(KEY);
+    expect(holding(h, KEY)).toEqual([]);
+    expect(JSON.stringify([logSpy!.mock.calls, errSpy!.mock.calls])).not.toContain(KEY);
+    expect(JSON.stringify(statusOn(h))).not.toContain(KEY);
+    drop(h);
+
+    // A reader that throws: no key for either, the morning goes on and publishes.
+    const g = harness();
+    okAgent(g);
+    expect(await run(g, ["--trigger", "schedule"], { readOpenAlexKey: () => { throw new Error("keychain unreadable"); } })).toBe(0);
+    expect(vi.mocked(runMetrics).mock.calls.at(-1)![0].apiKey).toBeNull();
+    expect(vi.mocked(recheckFindings).mock.calls.at(-1)![0].openalexKey).toBeNull();
+    expect(dailyLog(g)).toContain("keychain unreadable");
+    expect(statusOn(g)!.runs[0]!.outcome).toBe("published_full");
+  }, TIMEOUT * 2);
 });
 
 // ── An unusable logs/ ────────────────────────────────────────────────────────────────────────────────
@@ -4142,8 +4195,10 @@ describe("daily.ts: a Saturday and its weekly issue (SPEC §8.2 stage 9a)", () =
       const kept = fs.readFileSync(watchFile(h), "utf8");
       vi.mocked(forgetProposed).mockClear();
       h.clock.set(h.clock() + 2 * MIN);
-      expect(await run(h, ["--trigger", "manual"])).toBe(0);
+      // The rerun reuses the stored metrics, and the key is read all the same: the rerun read draws on it.
+      expect(await run(h, ["--trigger", "manual"], { readOpenAlexKey: () => "oa-key-D109C-SENTINEL" })).toBe(0);
       expect(vi.mocked(recheckFindings).mock.calls.map((c) => c[0].writeState)).toEqual([true, false]);
+      expect(vi.mocked(recheckFindings).mock.calls.map((c) => c[0].openalexKey)).toEqual([null, "oa-key-D109C-SENTINEL"]);
       expect(fs.readFileSync(watchFile(h), "utf8")).toBe(kept);
       expect(vi.mocked(forgetProposed)).not.toHaveBeenCalled();
     } finally {

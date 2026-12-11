@@ -249,9 +249,10 @@ export interface ZhSeamInput {
 export const zhSeamP3 = async (i: ZhSeamInput): Promise<ZhSeamResult> => ({ status: "skipped", zh: zhNotRun(i.validDraft ? "skipped_flag" : "not_run") });
 
 /**
- * The OpenAlex key stage 3 passes to `runMetrics()` (a library call never reads the keychain itself, §5.1): `read` when a reader is given
- * (the tests' seam), else none in a fixture run (`UT_FIXTURE_FEEDS` set, as collect decides the same for its DOI lookup) and the keychain's
- * `readOpenAlexKey()` otherwise. The key goes to the client and no further: it is never logged or recorded.
+ * The OpenAlex key stage 3 reads once and passes to `runMetrics()` and, at stage 4, to the rung watch's rerun read (a library call never reads the
+ * keychain itself, §5.1): `read` when a reader is given (the tests' seam), else none in a fixture run (`UT_FIXTURE_FEEDS` set, as collect decides
+ * the same for its DOI lookup) and the keychain's `readOpenAlexKey()` otherwise. The key goes to those two clients and no further: it is never
+ * logged or recorded.
  */
 export function metricsKey(env: NodeJS.ProcessEnv, read?: () => string | null): string | null {
   if (read) return read();
@@ -790,14 +791,20 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
     // 3. Metrics.
     const metricsStart = now();
     setStage(cur(), "metrics", { status: "ok", started: metricsStart });
+    // The Pace's requests carry the OpenAlex key when the keychain holds one (§5.1), so the morning draws on the key's daily budget, not the keyless
+    // one shared with whatever else runs on Kobol's address; the rung watch's rerun read at stage 4 draws on the same key. It is read once, here, for
+    // both, and a fixture run (UT_FIXTURE_FEEDS) is keyless and never reads the keychain. A reader that throws is a keyless morning, never a failed one.
+    let apiKey: string | null = null;
+    try {
+      apiKey = metricsKey(env, deps.readOpenAlexKey);
+    } catch (e) {
+      line(errorText(e));
+    }
     const committed = fs.existsSync(path.join(P.content, "metrics", `${D}.json`));
     if (committed) {
       addNote(cur(), "metrics", NOTES.reusedMetrics(D));
     } else {
       try {
-        // The Pace's requests carry the OpenAlex key when the keychain holds one (§5.1), so the morning draws on the key's daily budget, not the
-        // keyless one shared with whatever else runs on Kobol's address. A fixture run (UT_FIXTURE_FEEDS) is keyless and never reads the keychain.
-        const apiKey = metricsKey(env, deps.readOpenAlexKey);
         const m = await runMetrics({ date: D, root, deadline: realDeadline(now, now() + P3_LIMITS.metricsMs), now: new Date(now()), apiKey });
         writeFile(P.metricsLog, m.lines.length ? `${m.lines.join("\n")}\n` : "");
       } catch (e) {
@@ -832,11 +839,11 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
       try {
         watch = await recheckFindings({
           // An `issue_due` rerun publishes nothing the rung watch finds, so it leaves the watch's memory as the morning's own run wrote it (§8.2 "Reruns").
-          root, date: D, contentDir: P.content, config: cfg, now, endLimit: sch.endLimit, log: line, writeState: !dryRun && !issueDue,
+          root, date: D, contentDir: P.content, config: cfg, now, endLimit: sch.endLimit, log: line, writeState: !dryRun && !issueDue, openalexKey: apiKey,
         });
         part.script = watch.script;
         part.proposals = watch.proposals;
-        part.rungs = { listed: watch.listed, findings_checked: watch.findings_checked, not_reached: watch.not_reached };
+        part.rungs = { listed: watch.listed, findings_checked: watch.findings_checked, not_reached: watch.not_reached, fast: watch.fast };
       } catch (e) {
         line(errorText(e));
         recheckFailed = true;
