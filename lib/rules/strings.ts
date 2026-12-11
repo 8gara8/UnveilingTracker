@@ -322,7 +322,7 @@ const DRAFT_DAY_TABLE: Table = table(
   under("sources.*", DRAFT_SOURCE),
 );
 
-/** A new Learn piece inside the Saturday draft (`DraftIssue.learn.new`, SPEC §12.3): its id, term ids and dates are publish's. */
+/** A new Learn piece inside the Saturday draft (`DraftIssue.learn.new`, SPEC §4.5, `DraftLearn`): its id, term ids and dates are publish's. */
 const DRAFT_LEARN_TABLE: Table = table(
   { kind: V, title: prose("learn_title"), text: prose("discovery_text"), "based_on.*": V },
   under("sources.*", DRAFT_SOURCE),

@@ -351,7 +351,7 @@ const CHALLENGE_TEXT = /checking your browser|just a moment|verify(?:ing)? you a
  * The phrases of a login wall or an empty script shell on a post host (SPEC §4.11 "Read and snapshotted, or it does not count"): what X, Bluesky
  * and Mastodon answer a plain GET with when the post is not readable without a login or a script. Only a short page is judged (a post page that
  * holds a real post is longer than a wall), and only for a URL that passes the URL test for `post`, so another page that says "log in" is never
- * taken for a wall. A short list on purpose: a Kobol read (SPEC §12.2 "Verify in R1") adds the phrases a platform really serves.
+ * taken for a wall. A short list on purpose: a Kobol read (SPEC §4.11 "Read and snapshotted, or it does not count", and §0.4 row 692) adds the phrases a platform really serves.
  */
 // `'` below stands for a straight or a curly apostrophe: X prints "don\u2019t" and "let\u2019s" in its own pages.
 const APOS = "['\u2019]";

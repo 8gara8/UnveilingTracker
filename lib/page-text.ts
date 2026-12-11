@@ -1254,7 +1254,7 @@ export function issueCovers(issue: Pick<IssueLike, "format" | "covers">): Biling
 }
 
 /**
- * The same two days as `issueCovers()` names, short, for the chat edition's header (§12.6): "5 Dec to 11 Dec 2026" for a weekly issue, "1 Jan to 7 Dec 2026"
+ * The same two days as `issueCovers()` names, short, for the chat edition's header (§8.8, "Saturday: the weekly issue as the chat edition"): "5 Dec to 11 Dec 2026" for a weekly issue, "1 Jan to 7 Dec 2026"
  * for a special one; both years are written when they differ.
  */
 export function issueCoversShort(issue: Pick<IssueLike, "format" | "covers">): Bilingual {

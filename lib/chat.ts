@@ -280,7 +280,7 @@ export function whatHappened(code: string, facts: WhatFacts): string {
   return WHAT_HAPPENED[isErrorCode(code) ? code : "E_INTERNAL"](facts);
 }
 
-// ── The Saturday issue's lines (§8.8, §8.2 "Reruns, flags and error codes") ──────────────────────
+// ── The Saturday issue's lines (§8.8 "When the issue is not out", §8.2 "Error codes and next steps") ──────────────────────
 
 /**
  * What a Saturday's reply says when its weekly issue is not out (§8.8: "A Saturday's reply always says whether the issue is out"): one fixed line
@@ -591,7 +591,7 @@ export function safePath(path: string): string {
 }
 
 /**
- * A Saturday's line about its weekly issue, for a day whose stored issue is none (§8.8, "When the issue failed or was skipped"): from the newest
+ * A Saturday's line about its weekly issue, for a day whose stored issue is none (§8.8, "When the issue is not out"): from the newest
  * record that holds an `issue` record (as the Run line reads `zh`). `failed` gives `ISSUE_LINES.failed()` with the next step of the cause its note
  * names (a dry run's own step in a dry run), `skipped_late`, `skipped_flag` and `not_run` their lines, no such record at all (the run ended before
  * the issue stage) `stopped`, and `ok` with no stored issue (which cannot happen) nothing.

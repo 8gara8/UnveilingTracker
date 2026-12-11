@@ -1,4 +1,4 @@
-// scripts/screenshots.mjs (SPEC section 9.9 item 3, section 10 P4 item 2, section 12.5 "Screenshots and looks on Kobol (R2)"): the argument
+// scripts/screenshots.mjs (SPEC section 9.9 item 3, section 10 P4 item 2, section 7 "Site tests (R2)", Screenshots): the argument
 // parsing (--finding, --issue, --learn and --pages included), the choice of the finding from the Ledger, of the issue from /issues and of the
 // Learn piece from /learn, the setup messages when playwright-core or Chrome is missing, and runs against a fake playwright-core written
 // into a temporary folder (no browser in tests). The script runs as a child process with NODE_PATH and HOME cleared, so only the package
@@ -193,7 +193,7 @@ describe("arguments", () => {
   ];
   const IDS = { finding: "bio-2026-0143", issue: "2026-10-31", learn: "how-an-ai-found-a-protein" };
 
-  it("the pages, widths and scale of section 10 P4 item 2 and section 12.5 (issue and learn added in R2) and the tools package of section 9.9 item 3", () => {
+  it("the pages, widths and scale of section 10 P4 item 2 and the screenshots paragraph of section 7, Site tests (R2) (issue and learn added in R2) and the tools package of section 9.9 item 3", () => {
     expect(mod.PAGES).toEqual(ALL);
     expect(mod.WIDTHS).toEqual([375, 1280]);
     expect(mod.HEIGHTS).toEqual({ 375: 812, 1280: 800 });
