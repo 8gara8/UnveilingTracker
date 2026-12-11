@@ -2380,10 +2380,11 @@ describe("pushPending()", () => {
   }, T);
 
   it("Q2 refuses while a data-only or full edition commit is among them, and pushes nothing", async () => {
-    for (const subject of [`data-only: ${D}`, `edition: ${D} (full, English-only)`]) {
+    // The Saturday issue's commit (`issue: D`, SPEC §8.7) counts as an edition: it must land with the push that follows its own, never later by itself.
+    for (const subject of [`data-only: ${D}`, `edition: ${D} (full, English-only)`, "issue: 2026-10-17"]) {
       const w = makePublishWorld();
       w.localCommit({ "content/status/2026-10-14.json": statusFileText(D, [], [w.record()]) }, `status: ${D} · run 20261014-035200 started`);
-      w.localCommit({ [`content/briefs/${D}.json`]: "{}\n" }, subject);
+      w.localCommit({ [subject.startsWith("issue: ") ? "content/issues/2026-10-17.json" : `content/briefs/${D}.json`]: "{}\n" }, subject);
       const err = await rejects(w.run(() => pushPending(git(w.h.root))));
       expect(err, subject).toBeInstanceOf(PublishError);
       expect((err as PublishError).code).toBe("pending edition");
@@ -2528,15 +2529,17 @@ describe("dropPendingEditions()", () => {
   }, T);
 
   it("X2 with a local data-only or full edition commit among them it drops every local commit and returns their number", async () => {
-    for (const subject of [`data-only: ${D}`, `edition: ${D} (partial, English-only)`]) {
+    for (const subject of [`data-only: ${D}`, `edition: ${D} (partial, English-only)`, "issue: 2026-10-17"]) {
+      const issue = subject.startsWith("issue: ");
+      const file = issue ? "issues/2026-10-17.json" : `briefs/${D}.json`;
       const w = makePublishWorld();
       w.localCommit({ "content/status/2026-10-14.json": statusFileText(D, [], [w.record()]) }, `status: ${D} · run 20261014-035200 started`);
-      w.localCommit({ [`content/briefs/${D}.json`]: "{}\n" }, subject);
+      w.localCommit({ [`content/${file}`]: "{}\n" }, subject);
       w.localCommit({ "content/status/2026-10-14.json": statusFileText(D, [], [w.closed(w.record(), "failed")]) }, `status: ${D} · run 20261014-035200 finished (failed)`);
       expect(await drop(w), subject).toEqual({ dropped: 3 });
       expect(headOf(w)).toBe(originMain(w));
       expect(cloneIsClean(w)).toBe(true);
-      expect(fs.existsSync(path.join(w.h.root, "content", "briefs", `${D}.json`))).toBe(false);
+      expect(fs.existsSync(path.join(w.h.root, "content", file))).toBe(false);
       expect(w.lines.at(-1)).toBe("Dropped 3 local commit(s) GitHub lacks, an edition among them (SPEC §8.7).");
     }
   }, T);

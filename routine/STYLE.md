@@ -38,8 +38,8 @@ significance.
 
 **The seven fields** are Mathematics, Physics, Chemistry and materials, Biology and medicine, Earth and climate,
 Social science, and Theology and humanities. A finding has one field and one of the subfields the context lists
-for it (`SUBFIELD_UNKNOWN`). AI research itself is not a field. A new model or benchmark counts only as a Capability, and only when it measurably changes what AI
-can do for discovery.
+for it (`SUBFIELD_UNKNOWN`). AI research itself is not a field. A new model or benchmark counts only as a
+Capability, and only when it measurably changes what AI can do for discovery.
 
 **The kinds, and the bar each must clear:**
 

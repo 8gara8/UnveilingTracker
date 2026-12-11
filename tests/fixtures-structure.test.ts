@@ -32,8 +32,8 @@ type Json = Record<string, unknown>;
 
 /**
  * The group's codes a draft can show. R1's five issue and Learn codes (ISSUE_SECTIONS, ISSUE_FIELD_CAP, ISSUE_ORDER, LEARN_BASIS and BREAKING, SPEC
- * §4.16) run on stored records only until R3 and the catch-up wire them into the draft passes, so a mutation of a draft cannot reach them: their
- * named cases are in tests/rules-issues.test.ts.
+ * §4.16) run on stored records and on the Saturday issue's draft (the `issue` scope), never on a day or weekday draft, so a mutation of a draft here cannot reach
+ * them: their named cases are in tests/rules-issues.test.ts and tests/validate-issue.test.ts.
  */
 const MINE = codesOfGroup("structure").filter((code) => RULE_CODE_TABLE.find((r) => r.code === code)!.scopes.includes("draft"));
 const EM = String.fromCharCode(0x2014);

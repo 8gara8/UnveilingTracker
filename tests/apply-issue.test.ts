@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 import { ApplyError, type SnapshotHashes, type StoredWorld } from "@/lib/apply";
-import { applyIssue, rollbackIssue, type ApplyIssueInput } from "@/lib/apply-issue";
+import { applyIssue, rollbackIssue, standingOn, type ApplyIssueInput } from "@/lib/apply-issue";
 import { addDays } from "@/lib/dates";
 import { termIdOf } from "@/lib/ids";
 import { changeEntry } from "@/lib/rungs";
@@ -190,6 +190,23 @@ describe("the issue's own fields", () => {
     const dev = applyIssue(inputOf(withoutIssueCorrections(SAMPLE, FIRST), firstIssue, { draft: draftOf(firstIssue, { learn: { id: null, new: asNewPiece(learnOf(SAMPLE, firstIssue.learn!)) } }), force: true, evidence: evidenceOf(learnOf(SAMPLE, firstIssue.learn!)) })).issue
       .developments.find((d) => d.finding_id === f.id)!;
     expect([dev.rung, dev.route]).toEqual(["checked", "peer_review"]);
+  });
+
+  it("reads the route of the entry that put the finding on its rung on D, not of a later entry that holds the same rung", () => {
+    // The finding stood at Checked by peer review on 24 October. A later entry (recorded after that morning) puts it on Checked again by another route:
+    // the issue still reads the entry that was the newest holder of the rung on D, so its route is peer review. `standingOn()` is read on the record
+    // itself, since the stored-record rules would refuse the made-up later entry in a whole world.
+    const f = findingOf(SAMPLE, "bio-2026-0154");
+    const checked = f.rung_history.find((e) => e.rung === "checked")!;
+    const later = { ...clone(checked), route: "curator" as const, date: "2026-11-05", recorded: "2026-11-05" };
+    const withLater = { ...clone(f), rung: "checked" as const, rung_history: [...clone(f.rung_history), later] };
+    expect(later.route).not.toBe(checked.route);
+    const onD = standingOn(withLater, FIRST);
+    expect(onD.rung).toBe("checked");
+    expect(onD.entry.route).toBe("peer_review");
+    expect(onD.entry.recorded).toBe(checked.recorded);
+    // After the later entry's own morning it is the one that put the finding there.
+    expect(standingOn(withLater, "2026-11-05").entry.route).toBe("curator");
   });
 
   it("reads the rung and the route of the entry that put the finding there, a fall and a curator's record included", () => {

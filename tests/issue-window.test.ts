@@ -389,11 +389,16 @@ describe.each([
 });
 
 describe("on the catch-up in content/", () => {
-  const world = applyWorldOfFolder("content");
-  const special = (world.issues ?? []).find((i) => i.format === "special");
+  const stored = applyWorldOfFolder("content");
+  const special = (stored.issues ?? []).find((i) => i.format === "special");
+  // `content/` grows every morning (a new finding, a rung change), so these cases read only what the catch-up's own push wrote: the catch-up findings with
+  // the entries of that push (the seed's and the catch-up's), and no other finding. A later real entry or a later finding can then change nothing here.
+  const catchUp = stored.findings.filter((f) => f.catch_up).map((f) => ({ ...f, rung_history: f.rung_history.filter((r) => r.by === "catch_up" || r.by === "seed") }));
+  const world = { ...stored, findings: catchUp };
 
-  it("has the catch-up's special issue", () => {
+  it("has the catch-up's special issue and findings", () => {
     expect(special).toBeDefined();
+    expect(catchUp.length).toBe(special!.developments.length);
   });
 
   it("reads the same big claims as the special issue, for a Saturday after it", () => {
@@ -411,7 +416,7 @@ describe("on the catch-up in content/", () => {
   });
 
   it("reads the week of the day files and edition briefs stored so far", () => {
-    const f = issueWindowFacts(world, "2026-12-12");
+    const f = issueWindowFacts(stored, "2026-12-12");
     expect(f.covers).toEqual({ from: "2026-12-06", to: "2026-12-12" });
     for (const id of f.findingIds) expect(f.shownOn[id]!.length).toBeGreaterThan(0);
   });

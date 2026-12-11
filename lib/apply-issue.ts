@@ -221,8 +221,9 @@ function archiveAfterRollback(archive: ArchiveIndex, date: IsoDate, goneLearn: R
 /**
  * A finding's rung and the entry that put it there, as the record stood on `date` (SPEC §5.6: an entry recorded later does not count). An issue keeps
  * what it said on its own morning, so a rerun of an older Saturday, after the finding climbed again, still reads the rung of that day.
+ * Exported for its test, which reads an entry the stored-record rules would refuse on a whole record (a later entry on the same rung by another route).
  */
-function standingOn(f: Finding, date: IsoDate): { rung: Rung; entry: Finding["rung_history"][number] } {
+export function standingOn(f: Finding, date: IsoDate): { rung: Rung; entry: Finding["rung_history"][number] } {
   const cut = f.rung_history.filter((r) => r.recorded <= date);
   const history = cut.length > 0 ? cut : f.rung_history;
   const rung = rungAt(history, date) ?? history[history.length - 1]!.rung;
