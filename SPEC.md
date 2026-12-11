@@ -4816,7 +4816,8 @@ feed is in `failed_feeds`) found no entry, as on a skip `arxiv_skipped` lacks; t
 
 ### 4.15 Agent contexts
 
-**`drafts/context.json`** (English pass), Cyber's shape adapted: `date`, `format`, `window`, `deadline`,
+**`drafts/context.json`** (the English pass of every morning: the filing context, `FilingContext`), Cyber's shape adapted: `date`,
+`format` (always `day`, whatever the weekday), `window`, `deadline`,
 `budgets` (from `run.json`: `web_fetches`, `findings_max`, `typical_findings` as [from, to],
 `deep_read_max`, `words_target`, `words_max`, `reading_grade_soft` and `reading_grade_max`),
 `candidates` (the pack's, §4.14, best first, with `title`, `abstract`, `journal` and each of `types` wrapped as
@@ -4827,23 +4828,20 @@ issue that names it is in that window (§4.16), in id order (§4.1): id, title, 
 finding on its rung (`changeEntry()`, read by `routeOf()` with the entries of `checkers.json`, so an entry stored with
 none shows the route the old rules give it), null on a rung with no route, `big_if_holds` is the English sentence or
 null, and the artefacts hold `released`, so the agent sees what each finding stands on and which big claims wait for a
-check), `ledger_for_sunday` (Sundays: up to 10 candidates,
-below, with their reasons: news, an anniversary or field rotation, §11), `week` (Mondays, over the seven
-editions D − 7 to D − 1, as filed on D, §4.10: `findings` (id, title, field, kind, significance and rung),
-`rung_changes` (§4.5), `setbacks` (finding ids, history findings left out as in `field_counts`) and `field_counts`;
-`rung_changes` holds the rung entries recorded from D − 7 to D − 1 on any stored finding that are a change
-(§4.5: not a finding's first entry, not the seed's or a catch-up's (`by` "catch_up", §4.16) and, for a finding a draft created, not recorded in
-the edition that first showed it), whether or not
-the finding is in their story or items, so a retraction the script recorded is there, and a change's
-`date` is the entry's own date), `rung_proposals` (§5.8: `finding_id`, `kind` (`retraction`,
-`expression_of_concern`, `journal_version`, `correction`, `trial_change`, `source_missing` or
-`source_changed`), `to` (the rung the record would give, or null), `date` (or null), `url` (or null) and
-`note`, at most 300 characters), `corrections.flagged` (§8.9: each flagged record's id as a correction
+check), `open_claims` (below), `rung_proposals` (§5.8: `finding_id`, `kind` (one of the ten of `PROPOSAL_KINDS`, in the
+order the rung watch sorts them: `retraction`, `expression_of_concern`, `journal_version`, `proof_accepted`,
+`curator_record`, `rerun_candidate`, `correction`, `trial_change`, `source_missing` or `source_changed`), `to` (the rung
+the record would give, or null), `date` (or null), `url` (or null) and `note`, a fixed template of at most 300 characters
+that says what was found and why the script left it to the agent, never text from the record; the three kinds the fast
+routes add (§5.8) have these notes: `proof_accepted`, "A merged mathlib pull request names this finding's paper. Check that
+it proves the stated result before any rung change."; `curator_record`, "A curator's page this finding cites has changed.
+Check whether it now records the result as solved or checked."; and `rerun_candidate`, "A newer work citing this finding
+mentions reproducing it. Check that another team reran it with the released code, data or weights."), `corrections.flagged` (§8.9: each flagged record's id as a correction
 names it, the path and the code), `reports` (§8.9: `id`, `status` (`open`, or `upheld` by JL with no
 correction yet: a report the agent decided is not sent), `finding_id`, `kind`, `evidence_url` and `finding`, the finding's stored record below),
 `standing_stories` (`id`, `finding_ids` and `rule`), `pack` (`md` and `json`, the paths of its files,
 `degraded` and `failed_feeds`, the ids of the feeds whose `ok` is false, §4.13), and `config`, the config
-the rules read and the agent follows (`hype_words`, `jargon`, `field_cap`, `fields` with each field's
+the rules read and the agent follows (`hype_words`, `jargon`, `fields` with each field's
 subfield ids and names from `fields.json`, `source_kinds` (each kind of `SOURCE_KINDS`, `post` included, with its label and meaning), an
 `allowlist` summary: one entry `{ id, name, hosts, kinds }` for each publisher, resolver, registry, reaction source,
 lab and checker, in that order, then one for each platform and then each page of `post-hosts.json` (`kinds: ["post"]`),
@@ -4854,15 +4852,15 @@ that the agent picks a route the validator takes: `{ rung, route, kinds, needs }
 none, `kinds` the source kinds the rows of that route take, each once, and `needs` what the route needs besides the
 kind, in words (`NEED_WORDS` in `lib/context.ts`), [] when it needs nothing more. There is one row for each rung, route
 and set of needs, in the table's order: 16 rows, Applied and Disputed with two each. `contextRoutes()` builds it from
-`RUNG_EVIDENCE`, so it cannot differ from what the validator takes. `field_cap` is 2,
-FIELD_CAP's constant (§4.12), which no config file holds: the context copies it to tell the agent the
-limit and the rule reads the constant, so a context with another value changes no verdict. The context
+`RUNG_EVIDENCE`, so it cannot differ from what the validator takes. The config has no
+`field_cap`: a day has no per-field cap (the issue's is `issue_field_cap`, §4.12), and `filingConfig()`
+(`lib/context.ts`) is `contextConfig()` without it, so the two cannot drift apart. The context
 carries no `dual-use.json` list: the validator reads it (§4.11), and `routine/STYLE.md` §9 tells the agent
 to describe such findings by their significance only, or leave them out. The finding ids a context lists,
-which REF_UNKNOWN accepts in a draft (§4.12), are those of `recent_findings`, `week` (its `findings`, its
-`setbacks` and the `finding_id` of each of its `rung_changes`), `ledger_for_sunday`, `reports`,
+which REF_UNKNOWN accepts in a draft (§4.12), are those of `recent_findings`, `open_claims`, `reports`,
 `rung_proposals`, `standing_stories` (each of its `finding_ids`), `corrections.flagged` (each entry that
-names a finding) and the `stored_finding` of each candidate that has one (§4.14). The context holds no
+names a finding) and the `stored_finding` of each candidate that has one (§4.14); a legacy context (below) also lists those of its `week`
+(its `findings`, its `setbacks` and the `finding_id` of each of its `rung_changes`) and its `ledger_for_sunday`. The context holds no
 glossary and no stored finding beyond these: the validator reads the stored records from `content/` itself
 (§8.2 stage 7, §8.6), namely every finding that a brief carried in the 90 days up to D (both ends
 included), the older findings that the context lists or the draft names, every stored correction and the
@@ -4871,10 +4869,79 @@ draft cannot name it (REF_UNKNOWN); DUPLICATE compares a new finding with it fro
 the same, and a match can then only be taken out of the draft (§4.12).
 
 The file is the parsed context printed by `printJson()` (`lib/json-schema.ts`: short objects and arrays on
-one line, as the agent's schema files are) and a newline. The sample contexts in `fixtures/context/` hold
-the same values printed with two-space indentation, so no test compares their bytes with the file.
+one line, as the agent's schema files are) and a newline. The sample contexts in `fixtures/context/` (the filing contexts
+`day.json` and `day-quiet.json`, the issue contexts `issue-busy.json`, `issue-quiet.json`, `issue-old-week.json` and
+`issue-no-stored.json`, and the legacy ones) hold the same values printed with two-space indentation, so no test compares
+their bytes with the file. `buildContext()` builds the filing context from the pack, the day's metrics, the stored
+findings, corrections, issues and reports, the config and `logs/D.recheck.json` when it exists (§8.5); it reads no brief,
+since `recent_findings` reads each finding's own `briefs`.
 
-**`ledger_for_sunday`** (`buildContext()`, Sundays). A candidate is a stored finding that is a history
+```ts
+interface FilingContext {         // drafts/context.json; format is always "day"
+  date: IsoDate;
+  format: "day";
+  window: TimeWindow;             // as the pack's (§4.14)
+  deadline: IsoTimestamp;
+  budgets: ContextBudgets;
+  candidates: ContextCandidate[];
+  pace: ContextPace;
+  recent_findings: RecentFinding[];
+  open_claims: OpenClaim[];       // at most run.json budgets.open_claims_max (§4.11)
+  rung_proposals: RungProposal[];
+  corrections: { flagged: FlaggedRecord[] };
+  reports: ContextReport[];
+  standing_stories: ContextStory[];
+  pack: ContextPack;
+  config: FilingConfig;           // ContextConfig without field_cap
+}
+```
+
+The schema also checks that no candidate id and no open claim id appears twice.
+
+**`open_claims`** (`openClaims()`, `lib/context.ts`) lists the stored findings a second route may lift, so that the agent can
+look for an outside check of one (`two_routes`, §4.12). A finding is listed when `hasAiRole()` holds for it as `filedAs()`
+files it on D (so a correction that took away its AI role takes it out) and its stored rung is `claimed`, `preprint` or
+`checked`; a disputed, retracted, confirmed or applied finding is never listed. The list has two groups: first the findings at
+`claimed` or `preprint`, those whose big claim waits (`isBigClaimWaiting()`, §4.4) first, then the newest `first_published`
+first, then `compareFindingIds()` (§4.1); then those at `checked`, newest `first_published` first, then id. It is cut to
+`open_claims_max` (§4.11, 15) in all. An entry is a copy that shares nothing with a stored record; its keys, in this order,
+are:
+
+```ts
+interface OpenClaim {
+  id: string; title: string;      // title in English
+  field: FieldId; kind: FindingKind; significance: Significance;   // each as filedAs() files it on D
+  rung: Rung;                     // the stored rung
+  big_if_holds: string | null;    // the English sentence
+  first_published: IsoDate;
+  ai: AiInfo;                     // as filed on D, `who` included, so the agent can tell who is outside the team
+  artefacts: { doi: string[]; arxiv: string[]; lean: string[]; released: string[] };
+  open: boolean;                  // the derived Open mark, isOpen() (§4.4)
+  sources: { kind: SourceKind; publisher: string; url: string }[];   // each source of the finding, no page text
+}
+```
+
+Its ids join the ids REF_UNKNOWN accepts (below).
+
+**Legacy shape** (`LegacyAgentContext`). No morning builds it any more. It is the context the weekday brief's run built, and the
+shape of the stored fixture contexts, of `validateDraft()`'s input (§8.6) and of every reader of the old keys, so `AgentContext`
+is the union of it and `FilingContext`, told apart by `format` (`isFilingContext()` narrows it). Its `format` is its date's
+(`formatForWeekday()`, §4.2), and it has the keys of the filing context in the same order but for `open_claims`, which it lacks,
+and `ledger_for_sunday` and `week`, which come after `recent_findings`: `ledger_for_sunday` (Sundays: up to 10 candidates,
+below, with their reasons: news, an anniversary or field rotation, §11), `week` (Mondays, over the seven
+editions D − 7 to D − 1, as filed on D, §4.10: `findings` (id, title, field, kind, significance and rung),
+`rung_changes` (§4.5), `setbacks` (finding ids, history findings left out as in `field_counts`) and `field_counts`;
+`rung_changes` holds the rung entries recorded from D − 7 to D − 1 on any stored finding that are a change
+(§4.5: not a finding's first entry, not the seed's or a catch-up's (`by` "catch_up", §4.16) and, for a finding a draft created, not recorded in
+the edition that first showed it), whether or not
+the finding is in their story or items, so a retraction the script recorded is there, and a change's
+`date` is the entry's own date).
+Its `config` also holds `field_cap`, 2, FIELD_CAP's constant (§4.12), which no config file holds: the context copies it to tell the agent the
+limit and the rule reads the constant, so a context with another value changes no verdict. The schema checks that a Monday's
+context has its `week`, that no other day has one, that only a Sunday has candidates for the deep dive and that no candidate id appears twice.
+
+**`ledger_for_sunday`** (`ledgerForSunday()` in `lib/context.ts`: the legacy Sunday context's key, and the ranking that the issue context's
+`learn.candidates` shares through one function, `rankCandidates()`). A candidate is a stored finding that is a history
 entry or whose `first_brief` is before D − 6, unless a brief dated D − 182 to D − 7 (the 26 Sundays
 before D) had a deep dive on it or `filedAs()` files it on D with no AI role below Landmark, or as a
 setback with no AI role or below Major (§4.10). Its reasons: `news` (a `rung_history` entry recorded, a
@@ -4891,11 +4958,86 @@ record in English: title, field, kind, significance, explainer (its six parts as
 present, as `routeOf()` reads it, its `checks` and its note), `since_then` notes, sources (each with its `affiliation`,
 null but on a `post`) and `first_published`, with no `subfield` and no other artefact, and with the field, kind and
 significance that `filedAs()` gives on D (§4.10), which its reasons and its rank read too. A report's
-`finding` is the same record without `reasons`. FORMAT_SECTIONS holds the draft's `deep_dive` to them
-(§4.12).
+`finding` is the same record without `reasons`, in the filing context too. FORMAT_SECTIONS holds a legacy
+weekday draft's `deep_dive` to them (§4.12).
 `tests/context.test.ts` checks each reason, the seed's exception, the 26-Sunday exclusion and the order,
 and that a Landmark a correction lowered to `major` ranks and shows as Major, while a Notable one refiled
 with no AI role and a Landmark setback refiled with no AI role are left out.
+
+**`drafts/issue-context.json`** (`IssueContext`, `buildIssueContext()` in `lib/context.ts`) is the context of the Saturday issue pass (§8.2, stage
+9a), built on Saturdays only; `scripts/build-context.ts --issue` builds the same file by hand (§8.5). The run writes it to
+`drafts/issue-context.json`, where the agent reads it, and keeps a copy as `logs/D.issue-context.json`, the one the validator reads, since the
+agent can write to `drafts/` (§9.5). The file is printed as `drafts/context.json` is. The builder refuses a date that is not a Saturday, metrics
+that are not D's and a `built_at` that is not before the `deadline`.
+
+```ts
+interface IssueContext {          // drafts/issue-context.json, Saturdays
+  date: IsoDate; built_at: IsoTimestamp; deadline: IsoTimestamp;
+  covers: { from: IsoDate; to: IsoDate };   // D − 6 to D
+  budgets: { developments_max: number; issue_field_cap: number; waiting_max: number; web_fetches: number;
+             words: { week: number; development: number; trend: number; didnt_hold: number; page_target: number; page_max: number;
+                      learn_title: number; discovery: [number, number]; concept: [number, number] } };
+  findings: IssueFinding[];       // the only ids a development may name
+  breaking: string[];             // each one of findings
+  ladder: IssueRungMove[];        // exactly what publish will store (§4.16)
+  waiting: { finding_id: string; title: string; field: FieldId; rung: Rung; big_if_holds: string }[];
+  waiting_total: number;
+  trend: { metrics_file: string; status: "ok" | "stale" | "missing"; sentence: string | null;
+           quotable: Record<string, string>; charts: TrendChart[] };
+  learn: { stored: StoredLearn[]; candidates: LearnCandidate[] };
+  config: { hype_words: string[]; jargon: string[]; fields: ContextField[]; source_kinds: ContextSourceKind[]; allowlist: ContextPublisher[]; routes: ContextRoute[] };
+}
+interface StoredLearn {
+  id: string; kind: LearnKind; title: string; based_on: string[]; first_used: IsoDate | null;
+}
+```
+
+Its keys, in this order:
+
+- `date` (the Saturday), `built_at` and `deadline` (Taipei timestamps; the deadline is the first call's end less the 5-minute reserve that the filing
+  context's deadline also keeps, §8.2) and `covers` (`from` D − 6, `to` D: the window of §4.16).
+- `budgets`: `developments_max` 12, `issue_field_cap` 3 (`ISSUE_FIELD_CAP`, §4.12), `waiting_max` 10, `web_fetches` (`run.json` `budgets.issue_fetches`,
+  §4.11) and `words`: `week` 150, `development` 70, `trend` 120, `didnt_hold` 40, `page_target` 1000, `page_max` 1500, `learn_title` 12,
+  `discovery` [400, 500] and `concept` [200, 300]. They are plain counts in the schema; the builder reads each from the tables of §4.12
+  ("Word budgets": `FIELD_BUDGET`, `LEARN_TEXT`, `ISSUE_PAGE_TARGET` and `ISSUE_PAGE_MAX`), so the agent is told the numbers the validator
+  enforces, and a test pins each to the table.
+- `findings`: the findings that `issueWindowFacts()` (`lib/issue-window.ts`, §4.16; the function `applyIssue()` also calls, so the context
+  the agent reads and the issue that is stored cannot disagree) names for the window, in id order (§4.1), each once, each as `filedAs()` files it on D. An
+  `IssueFinding` is the stored finding's English record (`id`, `title`, `field`, `kind`, `significance`, `explainer`, `ai`, `big_if_holds`, `released`,
+  `rung_history` with each entry's `route` as `routeOf()` reads it, its `checks` and its note, `since_then`, `sources` and `first_published`: a
+  `ledger_for_sunday` candidate's record without `reasons`, above) plus `rung` and `route` (`routeOf()` of the entry that put the finding on its rung),
+  `catch_up` (the stored flag) and `briefs`, the dates of the briefs and day files of the window that show or name it, oldest first, at least one. It
+  has no `subfield` and, of the artefacts, only `released`. A finding the facts name that no readable file holds is left out and reported to the
+  build's notes (`CONTEXT_ISSUE_UNKNOWN`), never invented.
+- `breaking`: the facts' Breaking ids (§4.5, `breakingOf()`), oldest first, each one of `findings`.
+- `ladder`: the facts' rung moves, exactly what publish will store (§4.16), newest recorded first, so that `didnt_hold` can answer each fall.
+- `waiting`: the big claims still waiting at D, as the facts list them (at most `waiting_max`): `finding_id`, `title`, `field` as filed on D, `rung` and
+  `big_if_holds` in English; and `waiting_total`, how many wait before the cut.
+- `trend`: `metrics_file` (`metrics/D.json`), `status` (the file's own `ok`, `stale` or `missing`), `sentence` (the Pace sentence in English, verbatim,
+  null when the status is `missing`), `quotable` (the file's `pace.quotable`: the only figures the trend text may give, NUMBER_SOURCED) and `charts`
+  (`trendChartsOf()`: the charts of `TREND_CHARTS` (§4.2), in that order, that the file can draw, which is all of them but `pace` when the status is
+  `missing`, `check_speed` when the file has no check speed block (a file before `rules_v05_from`) and `counters` when no counter has a reading).
+- `learn`: `stored` and `candidates`, below.
+- `config`: `hype_words`, `jargon`, `fields`, `source_kinds`, `allowlist` and `routes`, as the filing context's `config` holds them.
+
+`learn.stored` (`storedLearn()`) lists the stored Learn pieces the issue may name: those that none of the 25 weekly issues before D names
+(`LEARN_REPEAT_ISSUES`, ISSUE_SECTIONS, §4.12), with a piece whose English title was removed left out. Only a weekly issue dated before D counts (a special
+issue, D's own issue on a rerun and a later issue hide no piece), and the 25 are the 25 newest such issues in the store, not 25 calendar weeks. The
+list is ordered with the pieces never used (`first_used` null) first, then the oldest `published`, then id, and each entry is a `StoredLearn`: a piece's
+id, kind, English title, `based_on` and `first_used`; the pass does not need its text to name it.
+
+`learn.candidates` (`learnCandidates()`) lists up to 10 stored findings a new discovery piece may retell, each a `LearnCandidate`: a stored finding with its
+`reasons` (`news`, `anniversary`, `rotation`), which is the `ledger_for_sunday` candidate above. They are ranked by the same function, so the reasons, the
+order and the cut of 10 cannot differ, and the eligibility is the same (a history entry, or a finding whose `first_brief` is before D − 6, that `filedAs()`
+does not exclude as that paragraph says). Two things change. A finding is out when it is the first `based_on` of any stored Learn piece, of any date (the
+26-Sunday exclusion is gone). And `rotation` reads the discoveries of the last 6 weekly issues before D (`LEARN_ROTATION_ISSUES`, the 6 newest such issues
+in the store) in place of the deep dives: a discovery piece covers the field, as filed on D, of the first finding it is based on, a concept card covers no
+field, and a piece whose first finding is not stored covers nothing and is reported to the notes (`CONTEXT_ROTATION_UNKNOWN`). A catch-up finding has
+neither a `first_brief` nor `history`, so it is never a candidate.
+
+The issue context holds no report, flag, proposal or pack: the morning's day draft has already answered them. The schema checks that `covers.to` is
+`date` and `covers.from` is `date` minus 6, that no finding id appears twice, that every `breaking` id is one of the findings and that `waiting` is no
+longer than `waiting_total`.
 
 **`drafts/D.zh-context.json`** (Chinese pass): §4.6.
 
