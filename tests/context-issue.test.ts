@@ -27,7 +27,7 @@ import { ISSUE_DEVELOPMENTS_MAX, ISSUE_WAITING_MAX, type Issue } from "../lib/sc
 import type { LearnPiece } from "../lib/schema/learn";
 import { MetricsFile } from "../lib/schema/metrics";
 import { REMOVED_TEXT, TREND_CHARTS, FIELDS, FIELD_CODE_OF, type FieldId, type Rung } from "../lib/vocab";
-import { ISSUE_NAMES, issueContextOf, issueFactsFromWorld, issueWorld, type IssueName } from "../fixtures/src/issue-inputs";
+import { ISSUE_NAMES, issueContextOf, issueFactsFromWorld, issueWorld, storedLearnOf, type IssueName } from "../fixtures/src/issue-inputs";
 import { fixtureConfig } from "../fixtures/src/inputs";
 import { PROTEIN, clone, deepFreeze, findingOf, issueOf, learnOf, storedWorld, type Json } from "./helpers/stored-world";
 
@@ -471,6 +471,45 @@ describe("buildIssueContext(): the fixture Saturdays", () => {
     expect(offered(swap(fall("math-2026-0153", "retracted")))).toEqual([CONCEPT, MALARIA]);
     // The pieces and findings stored are not changed by the read.
     expect(w.learn.map((p) => p.id)).toContain(MALARIA);
+  });
+
+  it("the library and the fixture builder's own reading make the same learn.stored cut over a world with fallen first findings", () => {
+    const w = issueWorld("issue-busy");
+    const MALARIA_FIRST = "bio-2026-0161";
+    const moved = (to: Rung, recorded: string): Finding[] => w.findings.map((f) => {
+      if (f.id !== MALARIA_FIRST) return f;
+      const copy = clone(f) as Json;
+      copy.rung_history = [...copy.rung_history, { ...clone(copy.rung_history.at(-1)), rung: to, date: recorded, recorded, note: null }];
+      copy.rung = to;
+      return Finding.parse(copy);
+    });
+    const ids = (rows: { id: string }[]): string[] => rows.map((r) => r.id);
+    const both = (findings: Finding[]): [string[], string[]] => [
+      ids(storedLearn({ date: w.date, issues: w.issues, learn: w.learn, findings })),
+      ids(storedLearnOf({ ...w, findings }, w.date)),
+    ];
+    // The cut must exist for the comparison to mean anything: the retracted world offers one piece fewer than the standing one.
+    const [standing] = both(w.findings);
+    expect(standing).toHaveLength(2);
+    for (const [label, findings, offered] of [
+      ["standing", w.findings, 2], ["retracted", moved("retracted", "2026-10-25"), 1], ["disputed", moved("disputed", "2026-10-25"), 1],
+      ["a fall recorded after D", moved("retracted", "2026-11-05"), 2],
+    ] as const) {
+      const [library, fixture] = both(findings);
+      expect([label, library]).toEqual([label, fixture]);
+      expect([label, library.length]).toEqual([label, offered]);
+    }
+    // A recovery: retracted, then back at Checked, offers the piece again.
+    const recovered = moved("retracted", "2026-10-20").map((f) => {
+      if (f.id !== MALARIA_FIRST) return f;
+      const copy = clone(f) as Json;
+      copy.rung_history = [...copy.rung_history, { ...clone(copy.rung_history.at(-1)), rung: "checked", date: "2026-10-25", recorded: "2026-10-25", note: null }];
+      copy.rung = "checked";
+      return Finding.parse(copy);
+    });
+    const [library, fixture] = both(recovered);
+    expect(library).toEqual(fixture);
+    expect(library).toHaveLength(2);
   });
 
   it("reads a quiet week: no finding, no Breaking, no rung move, and the stored piece nothing has named", () => {

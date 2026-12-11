@@ -167,7 +167,8 @@ function firstFindingFell(w: World, p: LearnPiece, date: string): boolean {
   return stood === "disputed" || stood === "retracted";
 }
 
-function storedLearnOf(w: World, date: string): StoredLearn[] {
+/** The `learn.stored` list of a stored world on `date`, as this builder reads SPEC §4.15 (`tests/context-issue.test.ts` holds `storedLearn()` to it over a world with fallen findings). */
+export function storedLearnOf(w: World, date: string): StoredLearn[] {
   const named = new Set(earlierWeekly(w.issues, date).slice(0, 25).flatMap((i) => (i.learn === null ? [] : [i.learn])));
   return w.learn.filter((p) => !named.has(p.id) && p.title.en !== REMOVED_TEXT.en && !firstFindingFell(w, p, date))
     .sort((a, b) => Number(a.first_used !== null) - Number(b.first_used !== null) || byCodeUnit(a.published, b.published) || byCodeUnit(a.id, b.id))
