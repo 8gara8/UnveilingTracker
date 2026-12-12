@@ -7,7 +7,7 @@
 //
 //   FRAME_LISTS, frameLists()       the closed list of frame names: two fixed ones and `checker:<id>` for each id of `config/checkers.json`
 //   readFrameFiles(dir)             `findings/` of one batch as `CatchUpFinding`, and every stray of the batch folder (SPEC §8.15 "The batch")
-//   parseFrameDecided(text)         `docs/reports/frame-2026/decided.md`: JL's answer on non-AI Landmarks (Keep is required) and one row for each candidate considered,
+//   parseFrameDecided(text)         `docs/reports/frame-2026/decided.md`: the answer on non-AI Landmarks (Keep is required) and one row for each candidate considered,
 //                                   with its list, its first public record's date, its AI role and Keep or Drop with a reason from a closed vocabulary
 //   frameStructureIssues(...)       the catch-up's ref and row checks, and: a Landmark, a frame name in the closed list, a first public record in 2026, the row agrees with the file
 //   ledgerFrameFindingOf(...)       one file as the stored history `Finding` the push writes
@@ -27,6 +27,7 @@ import { byCodeUnit } from "../../lib/ids";
 import { hasAiRole, isCounted } from "../../lib/items";
 import { jsonText } from "../../lib/json";
 import { findingDisclosure } from "../../lib/apply";
+import { ancientTextsAi } from "../../lib/metrics/counters";
 import { checkSpeed, landmarkCounts, type CheckSpeedSettings } from "../../lib/metrics/ledger-stats";
 import { hasOldRoute, independentAffiliations, isCountedRung } from "../../lib/rungs";
 import { catchUpSpanIssues } from "../../lib/rules/catchup";
@@ -66,6 +67,9 @@ export const FRAME_LISTS = ["science-boty-2026", "physics-world-top10-2026"] as 
 /** What a frame name starts with when it names a prize body or a registry of `config/checkers.json`. */
 export const FRAME_CHECKER_PREFIX = "checker:";
 
+/** How many row ids the one notice about Keep rows with no file names; the rest are counted. */
+const UNUSED_ROWS_SHOWN = 10;
+
 /** The first row of the frame's decided file: `L-001` to `L-097` are the catch-up's rows (`docs/reports/catchup/decided.md`), so a frame row is `L-101` and up. */
 export const FRAME_FIRST_ROW = 101;
 
@@ -81,8 +85,10 @@ export const DROP_REASONS = [
 export type DropReason = (typeof DROP_REASONS)[number];
 
 /**
- * "Sharply" (SPEC §8.15): the drop rates of the rows with an AI role and the rows without differ by at least this much (a fraction: 0.3 is thirty points), when each group has at
- * least `DROP_RATE_MIN_ROWS` rows. A notice, never a refusal: the reviewer reads the table.
+ * "Sharply" (SPEC §8.15): the drop rates of the rows with an AI role and the rows without differ by at least this much (a fraction: 0.3 is thirty points), when both groups have a row and
+ * at least one of them has `DROP_RATE_MIN_ROWS` rows. A notice, never a refusal: the reviewer reads the table. The small group needs only one row, since a list that is mostly one role
+ * (Physics World's Top 10 has few AI items) is the usual case, and a group of two that is all kept against a group of ten that is all dropped is the pattern to see; its rate is coarse,
+ * so the notice is read and not trusted.
  */
 export const DROP_RATE_GAP = 0.3;
 export const DROP_RATE_MIN_ROWS = 3;
@@ -163,17 +169,22 @@ export function frameCounts(rows: Iterable<FrameRow>): FrameCounts {
 const percent = (x: number): string => `${Math.round(x * 100)}%`;
 
 /**
- * The notice (a warning, never a refusal) when the drop rate of the rows with an AI role and of the rows with none differ sharply (`DROP_RATE_GAP`, each group at least
- * `DROP_RATE_MIN_ROWS` rows): a pattern of drops that follows the AI role is how a frame's 2026 row would come to be selected by it. Null when the rates are alike or a group is small.
+ * The notice (a warning, never a refusal) when the drop rate of the rows with an AI role and of the rows with none differ sharply (`DROP_RATE_GAP`; both groups have a row and at least one
+ * has `DROP_RATE_MIN_ROWS`): a pattern of drops that follows the AI role is how a frame's 2026 row would come to be selected by it. Null when the rates are alike, a group has no row or both
+ * groups are small. The gap is compared in whole numbers (`dropped.ai / total.ai - dropped.none / total.none` against thirty points, each side multiplied out), since in floating point a gap of
+ * exactly thirty points (7 of 10 against 4 of 10) reads as 0.2999... and would pass unseen.
  */
 export function dropRateNotice(counts: Pick<FrameCounts, "kept" | "dropped">): ValidationIssue | null {
   const total = (role: FrameRole): number => counts.kept[role] + counts.dropped[role];
-  if (total("ai") < DROP_RATE_MIN_ROWS || total("none") < DROP_RATE_MIN_ROWS) return null;
+  const ai = total("ai");
+  const none = total("none");
+  if (ai === 0 || none === 0 || Math.max(ai, none) < DROP_RATE_MIN_ROWS) return null;
+  // |dropped.ai / ai - dropped.none / none| >= GAP, times ai * none and 100: |dropped.ai * none - dropped.none * ai| * 100 >= GAP points * ai * none.
+  const cross = Math.abs(counts.dropped.ai * none - counts.dropped.none * ai);
+  if (cross * 100 < Math.round(DROP_RATE_GAP * 100) * ai * none) return null;
   const rate = (role: FrameRole): number => counts.dropped[role] / total(role);
-  const gap = Math.abs(rate("ai") - rate("none"));
-  if (gap < DROP_RATE_GAP) return null;
   return warning("SCHEMA", FRAME_DECIDED_FILE,
-    `The candidates dropped differ by AI role: ${counts.dropped.ai} of ${total("ai")} rows with an AI role were dropped (${percent(rate("ai"))}) and ${counts.dropped.none} of ${total("none")} rows with none (${percent(rate("none"))}), a gap of ${Math.round(gap * 100)} points.`,
+    `The candidates dropped differ by AI role: ${counts.dropped.ai} of ${ai} rows with an AI role were dropped (${percent(rate("ai"))}) and ${counts.dropped.none} of ${none} rows with none (${percent(rate("none"))}), a gap of ${Math.round((cross * 100) / (ai * none))} points.`,
     "Read the table: a drop reason that follows the AI role would select the 2026 row by it.");
 }
 
@@ -187,7 +198,7 @@ const LIST_NAME = /^(?:checker:)?[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ROW_CELLS = 6;
 
 /**
- * Reads the text of the frame's decided file (SPEC §8.15 "The decided file"). The line `Non-AI Landmarks answer: Keep` is required (JL's answer of 2026-12-12; a missing line, any
+ * Reads the text of the frame's decided file (SPEC §8.15 "The decided file"). The line `Non-AI Landmarks answer: Keep` is required (the frame's default, SPEC §0.4 row 875; a missing line, any
  * other value or a second line is an error, so a later change to Drop is a visible edit that the tool refuses). Every line of the table that starts `| L-` is a candidate row of six
  * cells: the row id (`L-101` and up, each once), the list (a frame name), the item, the first public record's date (a calendar date, or `unknown` on a dropped row), the AI role
  * (`ai` or `none`) and the mark, which is `Keep` or `Drop (<reason>)` with a reason of `DROP_REASONS`. A row with a wrong cell is an error at its id and is left out of the table.
@@ -200,7 +211,7 @@ export function parseFrameDecided(text: string): { decided: FrameDecided; issues
   let nonAi: "keep" | "drop" | null = null;
   const answers = [...text.matchAll(ANSWER)];
   if (answers.length === 0) {
-    bad(FRAME_DECIDED_FILE, `${FRAME_DECIDED_FILE} has no line "Non-AI Landmarks answer: Keep"; the frame needs JL's answer on Landmarks made without AI.`,
+    bad(FRAME_DECIDED_FILE, `${FRAME_DECIDED_FILE} has no line "Non-AI Landmarks answer: Keep"; the frame needs the answer on Landmarks made without AI.`,
       "Restore the line from the frame's PR; a frame batch is refused without it.");
   } else {
     if (answers.length > 1) bad(FRAME_DECIDED_FILE, `${FRAME_DECIDED_FILE} has ${answers.length} lines "Non-AI Landmarks answer:"; it has one.`);
@@ -211,7 +222,7 @@ export function parseFrameDecided(text: string): { decided: FrameDecided; issues
       bad(FRAME_DECIDED_FILE, `The line "Non-AI Landmarks answer:" says Drop, and the frame needs Keep: with Drop the Landmarks made without AI would be left out of the 2026 row.`,
         "The answer is JL's; a change from Keep is a decision for a new PR, and the tool refuses the batch until then.");
     } else {
-      bad(FRAME_DECIDED_FILE, `The line "Non-AI Landmarks answer:" ends with "${answers[0]![1]!.slice(0, 40)}"; it is Keep.`, "JL's answer is recorded as Keep (SPEC §8.15).");
+      bad(FRAME_DECIDED_FILE, `The line "Non-AI Landmarks answer:" ends with "${answers[0]![1]!.slice(0, 40)}"; it is Keep.`, "The frame's answer is Keep (SPEC §8.15).");
     }
   }
 
@@ -298,7 +309,7 @@ export function readFrameDecided(root: string, file: string = FRAME_DECIDED_FILE
   try {
     text = fs.readFileSync(path.resolve(root, file), "utf8");
   } catch {
-    return { decided: null, issues: [error("SCHEMA", file, `${file} cannot be read; it records JL's answer on non-AI Landmarks and a row for each candidate the frame considered (SPEC §8.15).`,
+    return { decided: null, issues: [error("SCHEMA", file, `${file} cannot be read; it records the answer on non-AI Landmarks and a row for each candidate the frame considered (SPEC §8.15).`,
       "Restore the file from the frame's PR.")] };
   }
   return parseFrameDecided(text);
@@ -402,14 +413,14 @@ const saidOf = (batch: string) => (x: ValidationIssue): ValidationIssue => ({ ..
  *   `catchUpSpanIssues(file, D, { from, to: D })`, whose other issues, at `first_published`, are left to the frame's);
  * - the row agrees with the file: its list is the file's `ledger_frame`, its date the file's `first_published` and its AI role the file's `ai.role` (the table is the audit of the 2026 row);
  * - every row's list is in the closed list (at the row's path in the decided file).
- * A row marked Keep that no file names is a notice (a warning), since it may belong to a later batch. Pure: nothing is read.
+ * The rows marked Keep that no file of the batch names are one notice (a warning), since each may belong to an earlier or a later batch. Pure: nothing is read.
  */
 export function frameStructureIssues(folder: FrameFolder, decided: FrameDecided, stored: StoredFindings, o: FrameStructureOptions): ValidationIssue[] {
   const out: ValidationIssue[] = [];
   const checkerIds = [...o.checkerIds];
   const bad = (code: string, at: string, message: string, hint: string | null = null): void => void out.push(error(code, at, message, hint));
 
-  // JL's answer on non-AI Landmarks is Keep. `parseFrameDecided()` refuses any other, and verify stops on that; a caller that skipped the parse is told here too.
+  // The frame's answer on non-AI Landmarks is Keep. `parseFrameDecided()` refuses any other, and verify stops on that; a caller that skipped the parse is told here too.
   if (decided.nonAi !== "keep") {
     bad("SCHEMA", FRAME_DECIDED_FILE, `The decided file's answer on non-AI Landmarks is ${decided.nonAi ?? "missing"}, and the frame needs Keep.`,
       "Read the decided file with parseFrameDecided(), which refuses a batch without the line \"Non-AI Landmarks answer: Keep\".");
@@ -470,13 +481,22 @@ export function frameStructureIssues(folder: FrameFolder, decided: FrameDecided,
     }
   }
 
+  const unused: string[] = [];
   for (const row of decided.rows.values()) {
     const at = `${FRAME_DECIDED_FILE}: ${row.id}`;
     const problem = frameListProblem(row.list, checkerIds);
     if (problem !== null) bad("SCHEMA", `${at}: list`, `${row.id}'s list: ${problem}.`);
-    if (row.mark === "keep" && !used.has(row.id)) {
-      out.push(warning("SCHEMA", at, `${row.id} is marked Keep, but no file of the batch ${JSON.stringify(folder.batch)} names it; it may belong to a later batch.`));
-    }
+    if (row.mark === "keep" && !used.has(row.id)) unused.push(row.id);
+  }
+  // One notice for all of them, at the decided file: the file holds every batch's rows, and nothing marks a row as used by a pushed batch (a stored frame finding keeps no row id), so each
+  // later batch meets the earlier batches' Keep rows again. One line each would bury the notices that matter (the drop rates, a Landmark C does not count yet).
+  if (unused.length > 0) {
+    const shown = unused.slice(0, UNUSED_ROWS_SHOWN).join(", ") + (unused.length > UNUSED_ROWS_SHOWN ? `, and ${unused.length - UNUSED_ROWS_SHOWN} more` : "");
+    const batch = JSON.stringify(folder.batch);
+    out.push(warning("SCHEMA", FRAME_DECIDED_FILE, unused.length === 1
+      ? `${shown} is marked Keep, but no file of the batch ${batch} names it; it may belong to an earlier or a later batch.`
+      : `${unused.length} rows are marked Keep (${shown}), but no file of the batch ${batch} names them; they may belong to an earlier or a later batch.`,
+    "The Batches table of docs/LEDGER-FRAME.md says which rows a pushed batch used; a Keep row that no batch used is a file still to be written."));
   }
   return out;
 }
@@ -780,15 +800,18 @@ export interface FrameReport {
   /** C's row of 2026 at `asOf`, over the stored findings and over the stored and the new; null when C has no such row. */
   row: { before: LandmarkYear | null; after: LandmarkYear | null };
   /**
-   * Check speed over the same window (the overall cell), and the ids of the new findings that became cases; null when `config/run.json` has no `rules_v05_from` (a replayed config).
+   * Check speed over the same window (the overall cell), the ids of the new findings that became cases and each one's days; null when `config/run.json` has no `rules_v05_from` (a replayed config).
    * The change is zero when every new file's first counted entry predates `rules_v05_from`, and not otherwise: a file first public in March whose first counted entry is dated on or after
-   * `rules_v05_from` (a journal version, say) is a case with its days from the first public record.
+   * `rules_v05_from` (a journal version, say) is a case with its days from the first public record. `days` is the case's own length, which the overall cell hides while it is too few for a median.
    */
-  speed: { window: CheckSpeed["window"]; before: SpeedCell; after: SpeedCell; added: string[] } | null;
+  speed: { window: CheckSpeed["window"]; before: SpeedCell; after: SpeedCell; added: string[]; days: Record<string, number> } | null;
   files: FrameFileReport[];
   /** The decided file's counts by mark, reason and AI role. */
   decided: FrameCounts;
-  /** A warning for each file Pace C does not count yet. Stored and shown in the Ledger, never refused. */
+  /**
+   * A warning for each file Pace C does not count yet (stored and shown in the Ledger, never refused), and for each file that adds to the ledger counter `ancient_texts_ai`, which no date
+   * gates (SPEC §8.15 "Effects").
+   */
   notices: ValidationIssue[];
 }
 
@@ -823,10 +846,13 @@ export interface FrameReportInput {
   records: Pick<FrameRecords, "batch" | "findings" | "ids">;
   decided: FrameDecided;
   stored: Pick<Stored, "findings" | "corrections">;
-  config: Pick<LoadedConfig, "checkers" | "run">;
+  config: Pick<LoadedConfig, "checkers" | "run" | "counters">;
   /** D: the push day. */
   date: IsoDate;
 }
+
+/** The id of the one ledger counter that reads stored findings (SPEC §5.7). */
+const LEDGER_COUNTER = "ancient_texts_ai";
 
 /**
  * The report of a batch (SPEC §8.15 "The report"): Pace C's 2026 row before and after, as the next morning's metrics file reads it (`landmarkCounts()` at D + 1, over the stored findings and
@@ -856,13 +882,36 @@ export function frameReport(i: FrameReportInput): FrameReport {
     `${f.name} (${f.id}) is stored and shown in the Ledger, but Pace C does not count it yet: ${f.reason}.`,
     "The rung watch may move it later; the push is not refused for it."));
 
+  // The ledger counter reads every stored finding in the humanities' ancient-texts with an AI role at a counted rung, with no test of when it was filed or recorded (`ancientTextsAi()`), so
+  // a frame finding there moves it at the next Saturday's reading, and a `metrics --recompute` of an earlier Saturday's file, which reads the findings as they are now, differs in it.
+  const counter = i.config.counters.counters.find((c) => c.id === LEDGER_COUNTER);
+  if (counter !== undefined) {
+    const was = ancientTextsAi(counter, i.stored.findings, corrections, asOf).value;
+    const now = ancientTextsAi(counter, all, corrections, asOf).value;
+    for (const f of files) {
+      const finding = i.records.findings.find((x) => x.id === f.id)!;
+      if (ancientTextsAi(counter, [finding], corrections, asOf).value === 0) continue;
+      notices.push(warning("SCHEMA", f.name,
+        `${f.name} (${f.id}) is a result of the humanities in ancient-texts with an AI role at a counted rung, so the ledger counter ${LEDGER_COUNTER} counts it (${was} before the batch, ${now} after, as read for ${asOf}). `
+        + "No date gates that counter: it moves at the next Saturday's reading, and a metrics --recompute of an earlier Saturday's file, which reads the findings as they are now, would differ in it.",
+        "The push is not refused for it; the counter is a figure of the Trends page and the issues."));
+    }
+  }
+
   let speed: FrameReport["speed"] = null;
   const from = rulesV05From(i.config);
   if (from !== null) {
     const settings: CheckSpeedSettings = { check_speed_weeks: i.config.run.pace.check_speed_weeks, check_speed_min_cases: i.config.run.pace.check_speed_min_cases, rules_v05_from: from };
     const was = checkSpeed(i.stored.findings, corrections, checkers, asOf, settings);
     const now = checkSpeed(all, corrections, checkers, asOf, settings);
-    speed = { window: now.check_speed.window, before: was.check_speed.overall, after: now.check_speed.overall, added: now.case_ids.filter((id) => !was.case_ids.includes(id)) };
+    const added = now.case_ids.filter((id) => !was.case_ids.includes(id));
+    // A case's own length: check speed over that finding alone, with one case enough for a median, so the cell's too_few does not hide it and no test of the case is written twice.
+    const days: Record<string, number> = {};
+    for (const id of added) {
+      const alone = checkSpeed(all.filter((f) => f.id === id), corrections, checkers, asOf, { ...settings, check_speed_min_cases: 1 });
+      days[id] = alone.check_speed.overall.median_days ?? 0;
+    }
+    speed = { window: now.check_speed.window, before: was.check_speed.overall, after: now.check_speed.overall, added, days };
   }
   return { batch: i.records.batch, date: i.date, asOf, row: { before: rowOf(before.landmarks), after: rowOf(after.landmarks) }, speed, files, decided: i.decided.counts, notices };
 }

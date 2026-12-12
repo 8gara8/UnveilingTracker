@@ -73,6 +73,9 @@ front page that is never empty.
      - R3: §4.5, §4.8, §4.11 (`run.json`), §4.12 (`breakingOf()` beside BREAKING; the retired codes), §4.13
        (`mathlib-prs`, `openalex`'s budget), §4.15, §4.16, §5.4 (the newest metrics file), §5.7 (the counters' day), §5.8,
        §8 (all), §9.3 to §9.5, §9.8, §11.
+     - The 2026 Landmark frame (`ledger-frame-tooling` for the tool; a data PR for each batch): §0.2 (direct pushes to `main`), §0.3, §3,
+       §4.4, §4.12 (`CATCHUP_SPAN`, `LANDMARK_BASIS`, `RUNG_EVIDENCE`), §4.16 (the catch-up mark), §5.5 (exclusion (c)), §5.10 (check
+       speed), §7 (Page text, the sentence on C), §8.7, §8.14 (the catch-up's tool, which the frame reuses), §8.15, §10.
    - P6: §4.6, §4.12 (the Chinese rules), §6, §7, §8.2 (stage 8 and the Saturday clock), §8.5, §8.6, §9.3, §9.5, §10 P6, §11 (the Chinese
      prompts and style files, `STYLE-METHOD-ZH.md` among them), Appendix A.4.
    - Calibration: §4.12 (writing rules), §5, §9.3, §10, and check speed (§5.10) and the dated note that R2 folded into
@@ -97,6 +100,7 @@ front page that is never empty.
    | R2 Site: the new front page, issues, Learn, Big claims waiting, route badges | `r2-site` (PR #12, merged on 2026-12-10 at 07:36 Taipei); its Kobol looks ran the same morning as `r2-looks` (PR #13, merged at 08:12), and `r2-fix-looks` (PR #14, merged at 10:08) fixed three of their findings |
    | The 2026 catch-up publish: the approved items, the special issue `2026-so-far`, the first Learn pieces | `catchup-2026` (PR #15, merged on 2026-12-10 at 21:54 Taipei) and `catchup-fix-term` (PR #16, merged on 2026-12-11 at 07:34); JL pushed it from Kobol on 2026-12-11 at 07:49 Taipei (§8.14) and it is live |
    | R3 Weekly pipeline: daily filing, the Saturday issue, Breaking, the new replies | `r3-weekly` (PR #20, merged on 2026-12-12 at 12:50 Taipei, with this spec folded in); its Kobol milestone, §10 R3, ran the same day on JL's typed go, and its findings are fixed in `r3-fix-sentence` (PR #21); `r3-fix-<topic>` for a fix that must reach the next morning |
+   | The 2026 Landmark frame: Pace C's 2026 row, filled from the Ledger's own 2026 lists in batches (§8.15) | `ledger-frame-tooling` (PR #27, the tool, its commit form and its page text, with no `content/`); then one `ledger-frame-<batch>` data PR for each batch, and Kobol's `ledger:frame --push` after JL merges it and types the go (§10) |
    | P6 The Chinese pass and the `/zh/` pages (after R3) | `p6-chinese` (next, once R3 is live and JL says to begin) |
    | Calibration, one PR about four weeks after R3 goes live | `calibration` (not started) |
 
@@ -191,12 +195,12 @@ front page that is never empty.
   is harmless text.
 - **Direct pushes to `main` come only from `scripts/publish.ts`, and only for files under
   `content/`:** the morning run, a manual rerun, a manual publish step the chat edition names, and after
-  go-live a `backfill --push` and, once, the 2026 catch-up's `catchup --push` (§8.14), which JL starts with a
-  typed go. Every code change goes through a PR. Nobody edits `content/` by hand,
+  go-live a `backfill --push`, once the 2026 catch-up's `catchup --push` (§8.14) and, once for each batch, the 2026 Landmark frame's
+  `ledger:frame --push` (§8.15), each of which JL starts with a typed go. Every code change goes through a PR. Nobody edits `content/` by hand,
   except the PR that deletes a glossary term whose own name fails `DUAL_USE` or `BLOCKED_HOST` (§8.9).
   Before go-live, content reaches `main` only inside a phase PR: P2's Pace history and Ledger, and the
   `p5-golive` catch-up of the Pace (§3). The 2026 catch-up of design v0.5 (§8.14) is no exception: its PR
-  carries no `content/`, and its items reach `main` through `scripts/publish.ts` after JL merges it.
+  carries no `content/`, and its items reach `main` through `scripts/publish.ts` after JL merges it; so does each frame batch's (§8.15).
 - **No alerts.** The scheduled task's last reply, the chat edition, is the update. No email, push,
   GitHub-issue, watchdog or other notification, and no PR per edition. Content-only pushes to `main` skip
   CI (§9.2). No Dependabot. Never change Vercel or GitHub account-wide notification settings.
@@ -262,6 +266,13 @@ This is the whole list. Claude does everything else and puts only these in a PR'
   done, and type the go for Kobol's milestone (§10 R3), since each Kobol step starts from a message JL types.
   **Optional, any time before R3 merges:** name a few past results that would have been Breaking, to set its bar
   (§4.5, §4.12 BREAKING); without them the bar stays as the spec writes it.
+- **The 2026 Landmark frame (Pace C's 2026 row), once for each batch:** merge the batch's PR once Codex is done (the first PR carries the tool, its
+  tests and this spec's section, no `content/`; each data PR carries one batch's files), and type the go for its push on Kobol, which runs
+  `ledger:frame --push` once (§8.15). The default is one batch after the lists are out, pushed on or after Sunday 2026-12-20 from 05:30 Taipei, after the
+  first supervised Saturday issue and never on a day a same-day rerun is expected (§0.4 row 875). JL may overrule that default and the three others of
+  that row: a catch-up finding that a list honours stays uncounted, a result first public in 2025 is refused from the 2026 frame, and the 2026 row counts
+  Landmarks made without AI as the 2015 to 2025 rows do (the decided file's line `Non-AI Landmarks answer: Keep`). JL has not been asked about that fourth
+  default: JL's Drop of 2026-12-10 was about the catch-up's own files and left the whole 2026 frame to this PR (§8.14, §8.15).
 - **R2, optional, about five minutes:** look at the front page in both orders, an issue page and a Learn page on a phone, from Kobol's
   screenshots in `docs/screenshots/r2/` or the live site, and overrule any default of §0.4 rows 696 to 730 that reads wrong (the Open badge's
   style, the Learn rotation, the quiet line's heading). Nothing else is asked of JL in R2 beyond the merge.
@@ -275,7 +286,7 @@ This is the whole list. Claude does everything else and puts only these in a PR'
 
 Where building shows this spec is wrong, incomplete or ambiguous, the fix goes into the relevant section
 in the same PR and is listed here. The rows are a dated record: a row's cites of section 12 (the redesign's target text, which R3 folded into
-the main sections and deleted, row 761) name that section as it stood when the row was written. R3's rows are 761 to 864, rows 865 to 868 are the fixes after its merge that Kobol's milestone found, and row 869 is the config PR that admits two hosts the catch-up left waiting.
+the main sections and deleted, row 761) name that section as it stood when the row was written. R3's rows are 761 to 864, rows 865 to 868 are the fixes after its merge that Kobol's milestone found, row 869 is the config PR that admits two hosts the catch-up left waiting, and rows 870 to 878 are the 2026 Landmark frame's tool.
 
 | # | PR | Section | Change | Why |
 |---|---|---|---|---|
@@ -1148,6 +1159,15 @@ the main sections and deleted, row 761) name that section as it stood when the r
 | 867 | #21 | §4.13 (`mathlib-prs`), §5.8 (`machine_proof`, "Verified live (Kobol, 2026-12-12) and still to verify"), §8.10, `docs/SOURCES.md`, `scripts/lib/feeds.ts` (`mathlibSearchUrl()`, `mathlibProbeUrl()`, `parseMathlibPrs()`, `MATHLIB_PRS_PER_PAGE`), `fixtures/recheck/mathlib/search-bors.json`, `tests/feed-readers.test.ts`, `tests/recheck-fast.test.ts` | The machine-proof search asks for `is:pr is:closed "<id>"` with `per_page=10` (was `is:merged` and 5), and the reader counts a closed pull request as merged when GitHub gives it a `merged_at` timestamp (as before) or, with no `merged_at`, when its title starts `[Merged by Bors] - ` and it has a `closed_at` timestamp, the merge day being the day it was closed. `sources:check` asks `is:pr is:closed` with `per_page=1`. A `merged_at` that is present and no timestamp is still no merge. | Kobol's step 6 (2026-12-12): mathlib4 merges through Bors, which pushes the commit itself, so GitHub records its pull requests as closed and never merged (PR 47236: `state` closed, `merged` false, `merged_at` null, title `[Merged by Bors] - ...`). `is:merged` finds 371 of 43,539 closed pull requests, so the `machine_proof` read was blind and would have failed silently every morning (no error, no result), which the route's "a failed check drops the route" rule cannot catch. The ten results (were five) leave room for a few closed and never merged pull requests that name the same paper. The title is a mark that a pull request's own author may type, and the hit is only a proposal that the filing pass judges (§5.8), so no further check is made; a Bors-merged pull request needs no second request. Kobol read the new search live on 2026-12-12 and the items had the shape the reader expects (§5.8, "Verified live"). The first qualifying item is the proposal, in GitHub's best-match order, since a finding needs one proposal and not the earliest or latest of several; §5.8 now says so. The old `search-hit.json` fixture (a GitHub merge) stays; the Bors cases are built inline in the parser test, and the new `search-bors.json` (a closed pull request with no merge before a Bors one, `merged_at` null) goes through `fastRouteWatch()` once, so the production shape reaches a proposal and its Taipei merge day. |
 | 868 | #24 | §4.13 (page feeds, "EurekAlert!'s empty day"), `scripts/lib/feeds.ts` (`eurekAlertEmptyDay()`, `PageSpec.empty`, `FeedData.quiet`, `readPageFeed()`), `scripts/lib/feed-cache.ts` (`FeedFacts.quiet`, `candidateFacts()`, `feedVerdict()`), `tests/feed-readers.test.ts` | A page feed may carry an `empty` test, and EurekAlert! does: a browse page with no `article.post` and an alert whose text begins "No content currently meets the feed requirements" is an ok read of no items, marked `quiet`, and not a `schema` failure. A quiet read asks for no second page, and `feedVerdict()` does not judge its freshness, so the feed is `OK` and not `NODATE`. A page that matches nothing and has no such alert, and every other page feed, keep the `schema` failure. | Kobol's step 2 (2026-12-12) saw `Partial edition: EurekAlert! news releases failed` on all seven dry runs and first read it as a changed page; the reader's own message says so ("the page has no item that matches the selector", class `schema`). Kobol then read the page: the markup is unchanged (the shipped parser matched 12 of 12 releases on the dated page of 11 December), and the browse page shows the current US day, which had not begun at 05:10 to 05:55 UTC, so it held only the alert. The real 03:15 Taipei morning (19:15 UTC the day before) read a full page on 8 to 12 December, but a US Saturday or Sunday afternoon, which the Sunday and Monday mornings Taipei read, may well be empty too, and would have made those editions partial for a feed that works. Judged as a failed feed the day is wrong, and judged as a stale one (`fresh_days` 4 and no newest day, so `NODATE`) it would still put `feeds stale:` in the reply, so the read carries its own mark. The alert is the only sign taken: it is the site's own statement, anchored at the start of an alert's text, and a page that holds any `article.post` never counts. A quiet read writes one line to the run's log, so a feed that stays on the alert for days can be seen there; it is not flagged on any other surface, since an empty day and a feed stuck on the alert read the same. |
 | 869 | #26 | §4.11 (`source-tiers.json` registries: "One more registry"; `labs.json`; `checkers.json`), §4.12 (`accepted`), §4.16 (Sources), §8.14 ("What happened, and what is left"), the plan in row 828 (left as written; corrected here), Appendix B, `config/labs.json`, `config/source-tiers.json`, `config/checkers.json`, `fixtures/context/*.json` and `fixtures/injection/*.json` (regenerated), `tests/primary.test.ts`, `tests/config.test.ts`, `tests/config-post-hosts.test.ts`, `tests/site-pages.test.tsx`, `tests/rules-evidence-routes.test.ts`, `tests/rungs-routes.test.ts`, `tests/context.test.ts`, `docs/PROVENANCE.md`, `docs/CATCHUP.md`, `AGENTS.md` | `source-tiers.json` is at version 6 with one more `registries` entry, `isa-afp`; `labs.json` gains `math-inc`; `checkers.json` gains `isa-afp`. The config PR that §8.14 listed as left over is made, with one change to its plan: Math, Inc. is a lab and not a checker. Counts: labs 12 to 13, checkers 18 to 19, registries 7 to 8 (Methodology's "Registries (8)"), publishers stay 41; the agent context fixtures are regenerated (the allowlist summary lists the three new entries); no code changed. **Math, Inc.** (`math-inc`, hosts `math.inc` and `www.math.inc`, paths `/sphere-packing` and `/blog`, kind `lab_post` alone). Math, Inc. is a maker of part of the sphere-packing formalisation that its page reports: the page's own claim is hedged (Gauss "helped formally verify" the result), the formalisation project was launched in 2024 by others (the underlying theorem is Viazovska's and collaborators'), and Math, Inc. says it first began collaborating with the project's maintainers in November 2025 and that Gauss then proved the remaining results for dimension 8 and autoformalized dimension 24. A party to the work is no outside checker, so the page can only be a Claimed-rung statement of its own part. A `checkers.json` entry, which KC1 and `docs/reports/catchup/decided.md` had in mind, would let a party's own page show a Checked rung, which the ladder forbids (`outside` compares names only), so there is none, and a test pins that no checker or registry names the host. Kobol read `/sphere-packing` on 2026-12-12 (about 23:10 Taipei, 15:10 UTC): 200, an HTML page whose article text reads without a browser, with no form, input or comment on the page or the home page. `math.inc` redirects to `www.math.inc`, so a cite uses the `www` form. The page has no publication date; its scale list says February 2026. A later filing of the result keeps the page's own hedged wording ("helped formally verify"), stores that source's `published_at` as null, since the page carries no date, and finds the day of `first_published`, which is a full date, in another dated primary record: the schema has no month-only form, and "February 2026" names a month alone. The paths are `/sphere-packing` and `/blog` and not `/`, because `/careers` and `/early-access` were not read and may take uploads or sign-ups; `/blog` was seen as a site path and not read, and the one post read lives at `/sphere-packing`, outside `/blog`, so `/blog` may admit only an index nobody has read, or nothing. A path is a plain prefix, so `/blog` also admits `/blogger` and `/sphere-packing` admits `/sphere-packing-notes`; a test lists both as known, not designed. A host entry reads subdomains, so `app.math.inc` passes on those two paths too: it resolves but its certificate has expired and it serves nothing, so a cite there fails the snapshot read and not the URL test (pinned as known; `labs.json` has no exact-host form, so a subdomain that ever serves other people's pages needs a code change or a dropped host). **The Archive of Formal Proofs** (`isa-afp`, Isabelle; `isa-afp.org` and `www.isa-afp.org`, path `/entries/`). The `registries` entry (kind `proof`) is what a concept card's AFP entry needs (R1's Verify, `docs/reports/r1-kobol/K-R1-checks.md` section 6); the `checkers.json` entry (rung `checked`, `deny_paths` `[]`) has route **`curator`, not `machine_proof`**, which replaces the wording "route `machine_proof`" in §8.14's "What is left" (changed here), in row 828's list of what was left (a dated record, left as written: its `checkers.json` entry for `math.inc` and its route `machine_proof` for the archive are what this row corrects; row 762 and AGENTS.md's R1 paragraph say only that the archive had no entry yet, which was true then). The reason is in the code: §4.12 `accepted` already says a Coq or Isabelle proof is accepted through a curator's record; `acceptedFact()` (`lib/rules/routes.ts`) accepts a `machine_proof` entry for the two mathlib ids alone, and `curatorRungsFor()` leaves every `machine_proof` entry out, so a `machine_proof` AFP entry would be inert and no cite of it could ever show Checked. As a `curator` entry, an AFP entry page cited as a `checker` lifts a finding to "Checked, curator" (`legacyRoute()` row 5 reads it too), and a held AFP `checker` source meets `accepted` for a Lean, Coq or Isabelle `proof` finding, as long as it meets `outside` (the checker's name, "Archive of Formal Proofs", is no `who` name of the finding). One finding cannot cite the same entry page as both the `proof` and the `checker`: `normalizeUrl` makes the bare and the `www` address of an entry one address and SOURCE_URL refuses two sources of a finding with one address, so `accepted` through the archive takes a second, different entry page held as the `checker`, or a proof hosted elsewhere (a repository) with the archive's entry page held as the `checker`; a test pins it. Tests pin each: the draft rules (a curator route passes, a held AFP record accepts a team's own `proof` while the same page cited as a `proof` alone does not, a checker named in `who` fails), `legacyRoute()`, `V04_CHECKER_IDS` (frozen at 18, so `isa-afp` is no old route and Pace C's pre-v0.5 bar never counts a curator entry on it; the wider Checked of the other numbers does), and the allowlist summary the agent reads. A finding that cites an AFP entry as a checker also gets the rung watch's `curator` read (§5.8) once the archive index holds its page hash, like any curator's page; no stored finding does. **The development host.** `devel.isa-afp.org` exists, and its entry pages say "This is a development version of this entry. It might change over time and is not stable. Please refer to release versions for citations." A host entry reads subdomains and `checkers.json` has no `deny_hosts`, but a `registries` entry's `deny_hosts` refuses a URL for every kind before any kind is read (`deniedRegistry()` in `primaryTest()`), so the `registries` entry carries `deny_hosts` `["devel.isa-afp.org"]` (the schema asks the denied host to sit under one of the entry's hosts and not be one: it does) and no code was needed. A test pins that a development page has no kind, refusal `denied_registry` by `devel.isa-afp.org`, and that `checkersFor()` returns nothing for it; a mutation in a throwaway copy that deleted `deny_hosts` made that test, the config pin, the curator-route tests and the `checkerEntryFor()` divergence test fail (8 tests in four files). One known consequence, pinned: `checkerEntryFor()` (`lib/rungs.ts`, which reads the entries alone, for `legacyRoute()` and `hasOldRoute()`) asks no URL test, so it lists the development host where `checkerFor()` does not (`docs.github.com/teorth/erdosproblems/...` was already so); a new source cannot cite either address, and no stored rung entry does. Other subdomains of `isa-afp.org` pass as `proof` and `checker` under `/entries/` (Kobol saw `devel` as the only subdomain the site links to); a test pins that as known and unread. **The paths.** `/entries/` is a prefix for an entry page `/entries/<Name>.html`, the only shape among the 1,065 entry links on the home page; the bare `/entries/` answers 404 but passes the URL test as the prefix itself (a cite is an entry page). `/entries` without its slash, `/entries.html`, `/authors/`, `/topics/`, `/statistics/`, `/download/`, `/submission/`, `/about/`, `/help/`, `/release/...` and `/index.xml` are listed by no entry (a test lists each). `www.isa-afp.org` redirects to the bare host, and both are listed. **Defaults JL may overrule (two).** First, the AFP's reading. The AFP says its submissions are refereed and that it is organized in the way of a scientific journal, with an ISSN, so a `paper` publisher entry with route `peer_review` is the other reading of it. It is not chosen, because a `paper` entry would also feed everything that reads kind `paper` (the rung watch's journal-version check, collect and ranking, the journals counted), a far wider effect than a Checked route for one archive. Second, Math, Inc.'s path set, `/sphere-packing` and `/blog` and not `/`: `/blog` was seen and not read, so `/sphere-packing` alone is the narrower choice, and a wider one would add the home page and the `/careers` and `/early-access` pages, which were not read and may take uploads or sign-ups. The other choices follow from the code or the ladder and are no defaults: a lab and not a checker for Math, Inc., route `curator` and not `machine_proof` for the archive, and the development host refused. **Not in this PR.** K-R1's section 7 also named Isabelle's own documentation page and two benchmark sites (`swebench.com`, `arcprize.org/leaderboard`); none of the three has had a Kobol read, so none is admitted, and a concept card that needs one still waits (§4.16). `docs/CATCHUP.md` and the §8.14 sentence that said the sphere-packing result waited for a checker entry are corrected; the result itself is still not in the catch-up. | The catch-up left two hosts waiting for a config PR and a Kobol read (§8.14, `docs/reports/catchup/decided.md`), and R1's Verify had found the AFP's entry pages readable. Kobol's reads of 2026-12-12 settled what the PR needed: the page text, the redirects, the one development subdomain and which paths are entry pages. Two of the plan's wordings were wrong when checked against the code, and are corrected here: a `checkers.json` entry for Math, Inc. (a party to the work cannot have its own page as a checker's record) and route `machine_proof` for the AFP (inert in code, so the archive's accepted entries would never have counted). The tests were proved by mutation in a throwaway copy of the final tree, removed after use, and measured again after the review's fixes; each of nine changes failed the tests that pin it (of 967 tests in the seven files that read the config): removing `deny_hosts` (8 failed), removing the `isa-afp` registry entry (19), removing its checker entry (22), changing its route to `machine_proof` (8), taking `proof` out of its kinds (12), widening its path to `/` (6), removing the `math-inc` entry (14), widening its paths to `/` (5), and adding a `math-inc` checker entry (17). |
+| 870 | #27 | §8.15 (new), §8.14 ("Pace C and the Ledger's frame", "What happened, and what is left", the `CatchUpFinding` comment on `ledger_frame`), §0.1, §3, §4.4, §4.12 (`CATCHUP_SPAN`), §4.15, §4.16 ("The catch-up mark"), §5.5 (exclusion (c) and "What readers see"), §10 ("The 2026 Landmark frame"), `scripts/ledger-frame.ts`, `scripts/lib/ledger-frame.ts`, `lib/frame-batch.ts`, `scripts/lib/catchup.ts` (exports and `archiveUrls()`), `package.json` (`ledger:frame`) | The 2026 Landmark frame has a tool of its own, `npm run ledger:frame -- --in seed/ledger-frame/<batch> [--verify] [--dry-run] [--push]`, written into §8.15 as built: the batch folder and its name, the closed list of frame lists, the decided file with its AI-role column and drop-rate notice, the checks, the stored finding, the report, the push and its effects. **It departs from rows 594 and 736, which planned frame Landmarks as catch-up files with `ledger_frame` set:** a frame file is a **history** finding in the form of the 57 seeds (`history` true, `catch_up` false, `ledger_frame` null, `by: "seed"` entries), and the frame name stays provenance in the decided file and `docs/LEDGER-FRAME.md`. §8.14's "Pace C and the Ledger's frame" now says the catch-up writes every file with `ledger_frame` null, as before, JL's Drop answer stands for the catch-up, and the 2026 row is filled by frame batches through §8.15; **row 736's promise of "how C then reads the stored ones" is retired**, since no stored catch-up file is a Landmark (the 31 are 29 Notable and 2 Major), so there is nothing for C to read there. §5.5's exclusion (c) is unchanged in logic (it skips only `catch_up` findings with a null frame) and gains one sentence on frame Landmarks, which count as the 57 seeds do. §4.12's `CATCHUP_SPAN` is used a second time, with the span from 2026-01-01 to the push day, and §4.16 says a frame finding carries no catch-up mark. `scripts/lib/catchup.ts` exports `readOne()`, `entriesOf()`, `inFile()`, `noSnapshotIssue()`, `stemOfId()` and `errorsOf()` and extracts `archiveUrls()` from `catchUpArchive()`, which writes the same bytes as before; `landmarkCounts()`, every morning path and the catch-up command are not changed | A Landmark made without AI cannot be a `catch_up` finding: it fails XREF ("This catch-up finding is a development of no special issue", `lib/rules/published.ts`), because a special issue lists findings with an AI role only; making it pass needs edits to five paths that the morning's own validator reads (XREF's exemption, `Publishing` and `isPublishingIssue()`, three sites of `validateAll()`, and `catchUpDatesOf()` in the stored-records reader, the context and `scripts/validate.ts`), and about fourteen reads of `.catch_up` would meet a finding they do not expect. The probe that built a non-AI catch-up Landmark on the existing rules confirmed the XREF failure. The history form is what the morning validates every day, so no morning path changes. Reuse by import keeps one reader, one judge and one id and term planner for both tools |
+| 871 | #27 | §8.7 (the commit table's `ledger-frame` row, the subject's contents, "The 2026 Landmark frame's commit", the `state:`, `catch-up:` and `ledger-frame:` sentence), §8.15 ("The push"), §0.2, `scripts/publish.ts` (`publishFrame()`, `checkLedgerFrameFiles()`, `frameBatchPushed()`, `subjectIsPushed()`, `commitTitle()`, `COMMIT_RE`, `FRAME_PUSH_DIR`), `lib/frame-batch.ts` | One more direct push to `main`, once for each batch: a commit with the subject `ledger-frame: <batch>`, made by `publishFrame()`, the sibling of `publishCatchUp()`. It holds `findings/<id>.json` for each new finding, `glossary.json` and `archive-index.json`, and nothing else (`checkLedgerFrameFiles()`). `COMMIT_RE` gains an alternative whose lookahead holds the batch to 30 characters (`FRAME_BATCH_MAX`). The tree is validated in a copy under `logs/ledger-frame-push/` with `{ config }` and no publishing target, then again after the write. **Deliberately not edited:** `isEditionSubject()`, `pushPending()` and `dropPendingEditions()`. `isEditionSubject()` is a deny-list of `data-only: `, `edition: ` and `issue: `, so it is already false for `ledger-frame:`, and a lone local frame commit (a stop between the commit and the push) is pushed by the next morning's `pushPending()`, as `catch-up:` and `state:` commits are; `publishFrame()` drops its own commit when its push fails, so none waits. The pushed-batch check reads whole subjects in `origin/main` and in HEAD (NUL-separated, compared as strings), so no data PR may name a commit exactly `ledger-frame: <batch>`: a rebase merge would keep the subject and make the push refuse as already pushed | A batch is pushed once and its subject is the record of that. Changing the deny-list or the pending-commit paths would touch every morning's start for a case the existing rules already handle correctly. The 30-character limit keeps the subject short and keeps page and model text out of it (a batch name is a fixed pattern) |
+| 872 | #27 | §8.15 ("What is committed", Tests), §10 ("The 2026 Landmark frame"), `tests/ledger-stats.test.ts` (the `noBar` tally of the stored files), `tests/rungs-routes.test.ts` ("keeps every stored Landmark that is counted"), `lib/metrics/ledger-stats.ts` (comment), `tests/helpers/catchup-world.ts`, `tests/ledger-frame.test.ts`, `tests/ledger-frame-cli.test.ts`, `tests/ledger-frame-publish.test.ts`, `tests/ledger-frame-world.test.ts`, `tests/p3-contract.test.ts` (PC1, the frame's scripts), `tests/site-charts.test.tsx` | The content-pin audit. Two tests that read the real `content/` would have gone red on `main` after the first push, as the one of row 759 did after the catch-up's: the `noBar` tally in `tests/ledger-stats.test.ts` (C counted with no bar, over `content/findings/`, for 2026-12-04 and 2026-12-08) and "keeps every stored Landmark that is counted" in `tests/rungs-routes.test.ts`. Both now count only entries recorded on or before the metrics day, as `landmarkCounts()` and `meetsOldLandmarkBar()` read them, so a Landmark whose counted entries were all recorded later is in neither side. The others were read for the same dependence and need no change: `tests/metrics-script.test.ts` (the stored editions of 2026-12-04 and 2026-12-08) reads two stored metrics files and replays their own state, which a frame push never writes; `tests/ledger-seed.test.ts` L1 reads the 57 seed files and the stored finding with each seed's id, and a frame finding has a new id and no seed file; `tests/apply.test.ts`'s disclosure case checks that `findingDisclosure()` agrees with the seeder's rule on every stored finding, which holds for a frame finding (it is built with `findingDisclosure()`), and its catch-up case filters on `catch_up`, which a frame finding is not; `tests/issue-window.test.ts`'s catch-up case filters on `catch_up` too; `tests/fixtures-site.test.ts` compares the sample's brief and status names with `content/`'s, and a frame push writes neither; `tests/p3-contract.test.ts` and `tests/repo-files.test.ts` read no stored finding. The end-to-end world test (`tests/ledger-frame-world.test.ts`) builds a batch over the real `content/` in a scratch copy and runs the selectors, the metrics and the content pins against it, and leaves the real folder as it was | The same class of failure as row 759, caught before the first push instead of after it. Reading a tally as of the day that C reads is no weakening: the tests still pin every stored Landmark that C counts |
+| 873 | #27 | §7 (Page text: the LandmarkBars paragraph and the key-table row `charts.landmarksOldBar`; the quoted `methodology.paceCD` paragraph), `lib/page-text.ts` (`charts.landmarksOldBar` and `methodology.paceCD`, English and Chinese), `components/charts/LandmarkBars.tsx` (a comment), `tests/page-text.test.ts`, `tests/site-charts.test.tsx` | The two sentences that said "C leaves out every 2026 catch-up Landmark until all of 2026's Landmarks from the Ledger's own lists are added" now say that **C's 2026 row takes in Landmarks from the Ledger's own 2026 lists as they are added, in batches, so it can still change, and that the 2026 catch-up's findings stay out.** The new wording names no end point, no "only" and no "so far", so it is true before the first batch, between batches, after the last and in later years. In Chinese the Ledger's batches are 加入 and the catch-up is 補登專刊, so the two cannot be read as one thing. The key-table row equals the string in `lib/page-text.ts`, as `tests/page-text.test.ts` pins | The old sentence promised a single complete set that §8.15 does not give: a batch is pushed once, a later list is a new batch, and a Landmark that a morning files and that is on no list counts too. A sentence that is true at every stage needs no edit at each push |
+| 874 | #27 | §8.15 ("The form is a history finding", "Checks", "A Landmark below the bar is refused, not stored", "The stored finding", "The push", "Effects"), §5.5 | The design behind this PR was judged before it was built, and its review found that the built code differs from its text in these places, so §8.15 follows the code. (1) **A Preprint-only Landmark is refused** by the existing rules (LANDMARK_BASIS, CLAIMED_CAP, RUNG_EVIDENCE, WHO_SAYS; `tests/ledger-frame.test.ts` FC4), so the design's "warn, do not refuse a Landmark that C does not count yet" has one reachable case: a Landmark at a counted rung whose basis the pre-v0.5 bar does not accept (for example one that rests on a post), which the dry run reports with its reason and which the tool stores and does not count. (2) **Check speed is not zero by construction:** `checkSpeed()` skips a finding only when both `first_published` and its first counted entry precede `rules_v05_from`, so a frame finding with a first counted entry on or after 2026-12-10 can add a case, possibly a long one; the dry run prints the change and the spec never says the frame leaves check speed alone. (3) **DUPLICATE sees history and every stored finding of any age** (`judgeCatchUpFinding()` widens each stored finding to a brief date), so the "title-only re-filing gap" belongs to the morning's collect and not to this tool. (4) **`aiLandmarks()` and the Ledger's selectors list a frame finding as soon as its file is in `content/`**, not from the day after the push; of the numbers, only those that read an entry's `recorded` date are date-gated, Pace C and check speed (an entry recorded on the push day P first counts in the metrics file of P + 1), and the ledger counter `ancient_texts_ai` has no date test (row 878). (5) **`publishFrame()` validates with no publishing target**, so DUAL_USE, BLOCKED_HOST and SOURCE_URL are warnings there (`ARCHIVE_WARNING_CODES` in `lib/rules/run.ts`) and SECRET_LIKE and CANARY stay errors; the strict text check is the per-file judge that `prepare()` runs in `--verify` and `--push` before any file is written (pinned by CLJ1, CLJ2 and CLX1 to CLX3). (6) The pushed-batch check compares whole commit subjects (row 871). (7) A `--verify --dry-run` writes page snapshots under `cache/snapshots/`, takes and frees `logs/.lock`, and writes the tree under `logs/dry-run/ledger-frame/<batch>/`; it leaves `content/` and `seed/` as they were | The design's sentences were written before the rules and the metrics code were read line by line. Each correction above is what a test of this PR pins, so the spec states it and the design's wrong sentences are not repeated |
+| 875 | #27 | §0.3, §8.14 ("Pace C and the Ledger's frame"), §8.15 ("The frame lists", "The decided file", "The push", "Effects"), §10 ("The 2026 Landmark frame") | **Four open questions, and the defaults taken (JL may overrule each; the PR's description says so).** (1) **Push timing:** one batch after the lists are out (Physics World's winner is revealed on 2026-12-17; Science's list is unreadable to our reader), pushed on or after Sunday 2026-12-20 from 05:30 Taipei (21:30 UTC on 2026-12-19), after the first supervised Saturday issue (2026-12-19), and never on a day a same-day rerun is expected. (2) **A 2026 result that the catch-up already stored as Notable or Major with a null frame cannot be counted:** it stays uncounted, `docs/LEDGER-FRAME.md` lists the overlaps, and the Methodology sentence says C's 2026 row counts only Landmarks filed through the Ledger's own lists. (3) **A result first public in 2025 that a 2026 list honours is refused from the 2026 frame:** a frame file's first public record must be dated in 2026, and the 2025 row of C is closed. (4) **The 2026 row counts Landmarks made without AI:** the decided file carries the line `Non-AI Landmarks answer: Keep`, so C's 2026 row is a share of every Landmark of the lists, as the 2015 to 2025 rows are. JL answered Drop on 2026-12-10 (row 736), but about the catch-up's own files (a Landmark found only on the AI-aware longlist would have raised the share by selection), and left "the whole 2026 frame" to a later PR; no card has asked JL about the frame itself, so Keep is Claude's reading of that Drop and JL may overrule it. The tool refuses a batch if the line is missing or says Drop, so a change is a visible edit and a decision for a new PR. **Decided without asking:** the history form (row 870, not the catch-up form); a frame list must be AI-blind, so AI-centred contests (CASP17, the Vesuvius Challenge) are not frame lists; AI-role frame Landmarks lead the front page's AI-landmarks block and non-AI ones stay in the Ledger and off the front page; the Pace C page sentence is reworded now (row 873). | The four questions change what the 2026 row counts or when it moves, so JL's overrule is cheap before the first push and expensive after it (a batch is pushed once). The defaults keep the row comparable with the 2015 to 2025 rows: the same kind of list, selected the same way, whatever the AI role |
+| 876 | #27 | §8.15 ("The form is a history finding", "The frame lists"), §8.14 | Options considered and **rejected**: extending the catch-up command with a batch mode (it would carry the special issue's, the Learn pieces' and the trend note's stages for a set that has none of them, and every change would risk the command that has already pushed); a `Keep` branch in the catch-up form (the five morning-exposed edits and the fourteen `.catch_up` reads of row 870); a frozen list of ids for C to count (it would need the list kept in step with `content/` by hand, and C would stop reading the findings); and CASP17 and the Vesuvius Challenge as frame lists (they select by AI, so counting their winners would raise 2026's share by selection; they may belong to a later catch-up batch, which is a separate decision and not a frame batch) | Each is a smaller change on paper and a larger one in the morning's paths. The chosen form changes none of them, and §8.15 keeps what the frame's rows must be, AI-blind and audited by AI role |
+| 877 | #27 | §8.15 ("State, and what waits", "Effects"), §10 ("The 2026 Landmark frame") | Known limits, none blocking. (1) **The morning's title-only re-filing gap, which belongs to the morning's collect and not to this tool.** The morning's recency windows (`recentFindings` in `lib/context.ts` and `scripts/validate.ts`) date a finding by its `briefs`, so a history finding is outside them, as the 57 seeds are. Re-filing by an identifier is still caught, because `collect.ts` marks each pack candidate's `stored_finding` by DOI, arXiv id or trial id over every stored finding of any age. Only a re-filing by title alone, with no identifier, can pass: the same gap the 57 seeds have, not fixed here because the fix is a morning-side change. The reverse order is safe, since a batch's own DUPLICATE check refuses a title the morning already filed (row 874 (3)). (2) The first push waits for the lists, for Kobol's milestone and for JL's typed go, and its date is a default (row 875). (3) A push and a same-day rerun both read `content/`, so a batch is not pushed on a day a rerun is expected. (4) The world test (`tests/ledger-frame-world.test.ts`) builds one batch over a scratch copy of the real `content/`, which grows every morning; it works out its push day and every expected figure from the folder as it stands (the stored 2026 row and the batch's delta, or a relation between the folder with and without the batch), never a literal, and it leaves the real folder byte for byte as it was. (5) Check speed may gain cases (row 874 (2)). **Waits for Kobol and JL, not built here:** Kobol's milestone (the live reads of each list's own page and of the Verify items, a dry run on the real `content/`), the data batches (Claude writes each from Kobol's reads, one PR each, JL merges) and the first push (§10). Not changed by this PR: `docs/DESIGN.md` (frozen), any `content/` or `seed/` file, `config/`, `routine/`, and the Chinese pass (a frame finding has `zh` null, so P6's backlog takes it in as it takes in the 57 seeds) | The spec says plainly what the tool does not settle, so that a later reader does not take a limit for a promise |
+| 878 | #27 | §8.15 ("The decided file", "Checks", "The stored finding", "The push", "The report", "Effects"), §0.3, §4.12 (`CATCHUP_SPAN`), §5 (the table row for C), §10 ("The 2026 Landmark frame"), row 874 (4), row 875, `scripts/lib/ledger-frame.ts` (`dropRateNotice()`, `frameStructureIssues()`, `frameReport()`), `scripts/ledger-frame.ts` (`reportLines()`), `docs/LEDGER-FRAME.md`, `docs/RUNBOOK.md`, AGENTS.md, `docs/CATCHUP.md` | What the review of the tool, the spec and the docs found, each checked against the code and fixed here. **(1) The drop-rate notice was blind in the usual case.** Row 870 wrote "each of the two groups has at least 3 rows", and a list that is mostly non-AI has an AI group of fewer than 3, so 2 kept rows with an AI role against 10 dropped rows with none gave no notice. The notice now needs a row in each group and 3 rows in one of them. **(2) It compared two rates as floats,** so a gap of exactly 30 points (7 of 10 against 4 of 10 reads 0.2999...) passed unseen; it is compared in whole numbers. **(3) What it cannot see** (a candidate left out of the table, a dropped row's AI role that its writer asserts) is said in §8.15 and is the independent reader's check in the recipe of `docs/LEDGER-FRAME.md`; a list-size line in the decided file was not built, since it changes the file's form and is for JL's reviewers to ask for. **(4) The Keep rows that no file names** were one warning each, for ever, since a stored frame finding keeps no row id and each later batch meets the earlier batches' rows again; they are one notice now, and the Batches table says which a pushed batch used. **(5) The dry run printed the ids of the check-speed cases a batch adds and not their days,** and the overall cell hides a case's length while it is too few for a median; it prints each case's days (check speed over that finding alone, so no test of a case is written twice). **(6) The ledger counter `ancient_texts_ai` has no date test,** so a frame finding in `ancient-texts` with an AI role moves it at the next Saturday's reading and a `metrics --recompute` of an earlier Saturday's file differs in it (the recompute reads the findings as they are now, §8.4); the spec said only Pace C was date-gated, and the report now warns for each such file. Check speed is date-gated by the entries' `recorded` date as Pace C is, so row 874 (4) and Effects say that. **(7) Text.** The dry run just before the push is in §8.15 and §10, as row 758 made it the catch-up's; the Keep line had been written as JL's own answer of a decision card, and no card gave it (the card of 2026-12-12 at 22:44 Taipei chose the order of the builds and did not mention it), so it is now the fourth default of row 875, and §0.3 and §8.15 say so; `CATCHUP_SPAN`'s row gives the frame's end (2026-12-31); `anniversary` cannot apply to a 2026 finding before 2027, so a frame finding is a Learn candidate by `rotation` now, and the frame's Landmarks may fill most of the ten candidate slots; each file is judged as a draft of `frameDate()` of D; §5's row for C no longer promises that the catch-up's findings are counted later (they are left out, exclusion (c)), nor do AGENTS.md and `docs/CATCHUP.md`; the push command is written with `PATH=...` and `npm run ... --`. Tests: FN2b, FN3, FN3b, FS6, FS6b, FP5b, FP9, CLD12 and CLD13b, each proved by a mutation that fails it | The review's lenses (the safety and the morning, the data and the metrics, the spec against the code) read the built tool after the first docs were written. The notice is the only automatic defence of the frame's central claim, that the 2026 row was not selected by AI role, so a blind spot in it had to be closed; the other items are statements the code makes false or leaves out |
 
 ---
 ## 1. Project overview
@@ -1328,12 +1348,14 @@ UnveilingTracker/
 │   ├── SOURCES.md                 # P2: each feed's terms, rate limits and credit line, in English and Chinese
 │   ├── LEDGER.md                  # P2: how the Landmark history was chosen, and each entry's basis; the 2026 catch-up adds a section, "Added by the 2026 catch-up"
 │   ├── CATCHUP.md                 # The 2026 catch-up: how the set was chosen, each item's basis and caveats, the falls and what could not be written (generated from its files; §8.14)
+│   ├── LEDGER-FRAME.md            # The 2026 Landmark frame: the recipe, each list read with its address and day, what each batch kept and dropped and why, the overlaps with the catch-up, Pace C's 2026 row before and after each push (§8.15)
 │   ├── RUNBOOK.md                 # P3: the morning, error codes, manual runs, recovery
 │   ├── reports/                   # Dated reports: P1 seed checks (the values P2 verifies), P2 backfill and Ledger,
 │   │                              # P3 dry runs, P5 go-live, calibration; p2-kobol/ holds Kobol's P2 batches (K1a to
 │   │                              # K1d: the live checks of OpenAlex, the feeds, the allowlists and the counters);
 │   │                              # catchup/ holds the 2026 catch-up's longlist, JL's answer and the marks (decided.md), the cards
-│   │                              # (passages only), the Kobol batch reports and the writers' briefs (§8.14)
+│   │                              # (passages only), the Kobol batch reports and the writers' briefs (§8.14); frame-2026/ holds the 2026 Landmark frame's
+│   │                              # decided.md (the Keep line and one row for each candidate, kept or dropped, with its AI role) and its Kobol reports (§8.15)
 │   └── screenshots/<phase>/       # P4, P5, R2: <page>-<width>.png (P6 adds <lang>/), P4's in gold/ and, as the record of JL's pick, blue/ (§10 P4, A.2); R2's in busy/, quiet/ and content/ (§10 R2)
 ├── app/
 │   ├── (en)/                      # English: layout.tsx (the one root layout, which draws PageFrame: <html lang="en">), page.tsx
@@ -1380,6 +1402,7 @@ UnveilingTracker/
 │   ├── metrics/                   # stats.ts (Cyber's, display helpers included); pace.ts, ledger-stats.ts (P1, §5); counters.ts (P2, §5.7);
 │   │                              # index.ts (P2): the pure part of runMetrics() (§8.4), on Cyber's pattern
 │   ├── feeds/                     # One parser per structured feed (§8.3); http.ts, cache.ts, rss.ts, csv.ts, types.ts
+│   ├── frame-batch.ts             # The 2026 Landmark frame: a batch's name rule (at most 30 characters), its folder `seed/ledger-frame/<batch>` and its commit subject's prefix; a leaf with no imports (§8.15)
 │   ├── sanitize.ts, urls.ts, text.ts, json.ts, ids.ts, dates.ts, format.ts  # Cyber's, adapted (§4.1)
 │   │                              # ids.ts also holds `termIdOf()`, the function that makes a new term's id from its English term (§4.3),
 │   │                              # which applyDraft() (§8.7) and the Chinese stage (§8.2) share; TERM_DEFINED derives the same
@@ -1453,6 +1476,8 @@ UnveilingTracker/
 ├── seed/catchup/                  # The 2026 catch-up as Claude wrote it (§8.14): findings/<first_published>-<nn>.json (a CatchUpFinding),
 │                                  # learn/<slug>.json (a CatchUpLearn) and issue.json (the special issue's text); English only. The
 │                                  # `catchup-2026` PR carries it and no content/; `catchup --push` publishes it once, and it stays as the record
+├── seed/ledger-frame/<batch>/     # The 2026 Landmark frame, one folder for each batch (§8.15): findings/<first_published>-<nn>.json (a CatchUpFinding) and nothing else; English only.
+│                                  # The batch's PR carries it and no content/; `ledger:frame --push` publishes it once, and it stays as the record
 ├── routine/                       # (§11)
 │   ├── TASK.md, PROMPT.md, REPAIR.md, PROMPT-ISSUE.md, REPAIR-ISSUE.md, PROMPT-ZH.md, REPAIR-ZH.md
 │   │                              # PROMPT.md and REPAIR.md are the day file's pass, PROMPT-ISSUE.md and REPAIR-ISSUE.md the Saturday issue's
@@ -1462,7 +1487,7 @@ UnveilingTracker/
 │   └── schema/draft-brief.schema.json, draft-zh.schema.json, draft-issue.schema.json  # Generated from Zod; CI checks they are current
 ├── scripts/                       # (§8)
 │   ├── daily.sh, daily.ts, preflight.ts
-│   ├── collect.ts, metrics.ts, backfill.ts, ledger-seed.ts, catchup.ts
+│   ├── collect.ts, metrics.ts, backfill.ts, ledger-seed.ts, catchup.ts, ledger-frame.ts
 │   ├── build-context.ts, validate.ts, publish.ts, recheck.ts, chat.ts
 │   ├── gen-json-schema.ts, agent-check.ts, color-check.ts, screenshots.mjs
 │   └── lib/                       # Cyber's: log, run, git, lock, keychain, transcript, agent, status, deploy,
@@ -1471,7 +1496,7 @@ UnveilingTracker/
 │                                  # collect and sources:check share) and feed-cache (what the metrics read
 │                                  # back from cache/);
 │                                  # new: openalex (the paced client), abstracts (a cited paper's own abstract and article types, read from open
-│                                  # APIs, §4.11), catchup (the 2026 catch-up's readers, checks and record builders, §8.14),
+│                                  # APIs, §4.11), catchup (the 2026 catch-up's readers, checks and record builders, §8.14), ledger-frame (the 2026 Landmark frame's files, checks, records and report, §8.15),
 │                                  # reference (the builder of Appendix D's reference files), template
 │                                  # (renderTemplate() and the variable lists of the English prompts, §8.5), issue-loop (the Saturday
 │                                  # issue pass, its snapshot round, validate loop and repair: runIssueStage(), §8.2), fast-routes (the rung
@@ -1505,12 +1530,12 @@ UnveilingTracker/
 │                                  # fixtures-<part>.test.ts, validate-<entry point>.test.ts); the weekly pipeline's own are breaking, apply-issue,
 │                                  # apply-issue-tree, apply-rerun, issue-window, issue-loop, build-context-issue, context-issue, context-issue-parity,
 │                                  # schema-day, schema-issue, validate-day, validate-issue, validate-cli-issue, prompts-issue, publish-issue,
-│                                  # recheck-fast, rungs-fast and r3-seams; helpers/ (the worlds and folders the
+│                                  # recheck-fast, rungs-fast and r3-seams; the 2026 Landmark frame's are ledger-frame, ledger-frame-cli, ledger-frame-publish and ledger-frame-world (§8.15); helpers/ (the worlds and folders the
 │                                  # tests build: rule-world, stored-world, chat-world, zh-world, content-folder, draft-facts,
 │                                  # sample-copy, english-reference, zh-reference, zod-issues, day-world (a day draft and its world), issue-world and
 │                                  # issue-draft (the Saturday's world and a valid issue draft), issue-loop-draft, prompt-world, and from P4 site-render (a route
 │                                  # inside the real layout), front-content (R2: minimal issues, day files and Learn pieces, and a copy of the sample that
-│                                  # holds them), catchup-world (the 2026 catch-up's sample files, a stored world, the dry run's tree and a harness for the push, §8.14)
+│                                  # holds them), catchup-world (the 2026 catch-up's sample files, a stored world, the dry run's tree and a harness for the push, §8.14, and from the frame the frame batch's sample files and its world, §8.15)
 │                                  # and stale-cases (shared with stale.test.ts); model-names is Cyber's);
 │                                  # the site's tests are site-<area>.test.tsx (§7); setup/offline.ts
 │                                  # (fetch to localhost only, git to file:// only)
@@ -1538,7 +1563,8 @@ decisions from design v0.4 as "do not reopen", and is never published on the sit
 `ledger-seed.ts` writes `content/findings/`, `content/glossary.json` and, for the history's sources,
 their URLs and page hashes in `content/archive-index.json`, only with `--out content` in P2;
 only `scripts/publish.ts` commits to `main` (§8.7), and `catchup.ts` (§8.14) writes the 2026 catch-up's findings, special issue, Learn
-pieces, new glossary terms and archive-index entries through `publishCatchUp()` there, once, with `--push`. Before go-live, content reaches `main` only inside
+pieces, new glossary terms and archive-index entries through `publishCatchUp()` there, once, with `--push`; `ledger-frame.ts` (§8.15) writes a frame batch's
+findings, new glossary terms and archive-index entries through `publishFrame()` there, once for each batch, with `--push`. Before go-live, content reaches `main` only inside
 the P2 PR (the Pace history, the Ledger, the glossary seed) and the `p5-golive` PR (the Pace catch-up). Nothing
 reaches `content/briefs/` before the first supervised morning. `content/issues/` and `content/learn/` hold what the 2026 catch-up's push wrote
 (the special issue and its Learn pieces, §8.14) and what each Saturday's run writes (a weekly issue and, when it names a new one, a Learn piece, §8.7):
@@ -2092,8 +2118,9 @@ interface Finding {
   pattern `ID_PATTERNS.ledgerFrame` (lower-case words joined by hyphens, with an optional `checker:` prefix, as `science-boty-2026`), else
   null. The `Finding` schema allows it only on a `catch_up` finding filed as a `landmark` (`ledger_frame` is null on every other
   finding), and the string rules read it as an identifier, never as prose. JL answered Drop on the non-AI Landmarks of 2026
-  (§8.14, "Pace C and the Ledger's frame"), so every catch-up finding is written with `ledger_frame` null and Pace C counts none of them
-  until a later PR adds the whole 2026 frame. A finding has no `issues` list, so a Saturday never rewrites up to 12 finding files: a finding's issues are found by scanning
+  (§8.14, "Pace C and the Ledger's frame"), so every catch-up finding is written with `ledger_frame` null and Pace C counts none of them.
+  The Landmarks of the 2026 Landmark frame (§8.15) are no catch-up findings: each is stored as a history finding in the 57 seeds' form,
+  `ledger_frame` null too, so the key stays the catch-up form's own. A finding has no `issues` list, so a Saturday never rewrites up to 12 finding files: a finding's issues are found by scanning
   the issues for those that name it (`issuesNaming()`, §4.16).
 
 ### 4.5 Brief and DraftBrief
@@ -4144,7 +4171,7 @@ and Z fixture through the whole validator, runs the builder's named cases (`NAME
 `fixtures/src/build.ts`, each a mutation of a valid draft with the exact sets of error and warning codes it gives) and its
 own published-mode cases, and checks the code table: `RULE_CODE_TABLE` (`lib/rules/index.ts`) lists, for each code of the
 table below, the kinds of test F, S, T and Z that the code must have, and each kind listed has a case that runs and passes,
-but for the T of `SEED_SOURCES`, which only the seeder reports (§8.13) and P2 tests, and `CATCHUP_SPAN`, which only `catchup.ts` reports (§8.14) and `tests/rules-catchup.test.ts` tests. T: named cases, which most codes have,
+but for the T of `SEED_SOURCES`, which only the seeder reports (§8.13) and P2 tests, and `CATCHUP_SPAN`, which only `catchup.ts` (§8.14) and `ledger-frame.ts` (§8.15) report and `tests/rules-catchup.test.ts` tests. T: named cases, which most codes have,
 each with the exact issues it gives. A T in `RULE_CODE_TABLE` makes a named case required for that code and bars none for
 another: the builder holds many more named cases than the table lists a T for, so a code listed for F or Z alone may have
 them too. The published-mode
@@ -4266,7 +4293,7 @@ holds and the tests that read it; the older tests read the old week alone, throu
 | `LANG_PARITY` | H (published) | A brief with `languages.zh` true has a non-null `zh` on each `L10n` of its own, the `after` of each correction it lists, the title of each finding it names (§4.6), the explainer, figure alt and glossary terms of each finding it first published (except a term hidden for its own name, §8.9), and each rung note recorded on its date in a finding it names. All are fixed once published, so a later English-only edition never fails an older brief; a null `zh` anywhere else, such as a correction's `before` copied from English-only text (§4.1), shows in English (§6) |
 | `FILE_LAYOUT` | H (published) | Cyber's `FILE_UNEXPECTED`: only the paths of §3 under `content/`. The walk ignores `.DS_Store` anywhere and a regular file named `README.md` in the folder's root, the placeholder that keeps an empty content folder in git; any other path is a stray at `<path>: (file)`, a `README.md` in a subfolder, a `README.txt`, a `.gitkeep` and a link or folder named `README.md` among them. `classifyPath()` (`lib/rules/published.ts`, which publish's tree check reads too) is the one list of paths: `briefs/D.json`, `status/D.json`, `metrics/D.json` and `metrics/inputs/D.json` named by a real calendar date; `findings/<id>.json` named by the finding's id; `issues/<id>.json`, where the id is a real date that is a Saturday (a weekly issue) or a special id (a year, a hyphen and a word, never date-shaped, at most 40 characters); `learn/<id>.json`, where the id is a term id of at most 60 characters; and the fixed files `state/pace-weekly.json`, `glossary.json`, `corrections.json`, `reports.json` and `archive-index.json`. A link, a special file or a folder that cannot be read as a file is a stray too |
 | `SEED_SOURCES` | H (seed) | With `--verify` (on Kobol): every source URL of a seed file has a page snapshot, one already in `cache/snapshots/` or one taken now from a 2xx answer with HTML that holds page text (a browser check or an empty page is none, §0.4 row 347), as Cyber's `snapshotUrls()` takes them (a PDF or a refused page of a paper with a DOI gets the paper's own abstract, §4.11, row 343); `ledger-seed.ts` (§8.13) and `catchup.ts` (§8.14) run it in place of `SOURCE_SEEN`, and `QUOTE_VERBATIM` matches each quote in the snapshots' text; its passing and failing cases are §8.13's tests (P2). **Settled in P2** (K1b, §4.11; §0.4 row 341): 21 of the 31 seed publishers refuse that GET from Kobol (a challenge page, an error answer or a page without the article); a seed whose source is refused cites the same record on a page that answers, such as its PubMed or PMC record where that passes `PRIMARY_ONLY` and holds the quotes, and P2's PR names any seed that still has none, which stays out of `seed/ledger/` until one answers |
-| `CATCHUP_SPAN` | H (seed) | Each catch-up file is in span: its `first_published`, or the date of a rung entry after its first (a check, a confirmation or a fall), is from 2026-01-01 to 2026-12-07, and later entries may follow it; and no entry is dated after the run's date. Reported by `scripts/catchup.ts` only (§8.14), as SEED_SOURCES is reported by the seeder alone; a file out of span fails it alone |
+| `CATCHUP_SPAN` | H (seed) | Each catch-up file is in span: its `first_published`, or the date of a rung entry after its first (a check, a confirmation or a fall), is from 2026-01-01 to 2026-12-07, and later entries may follow it; and no entry is dated after the run's date. Reported by `scripts/catchup.ts` (§8.14) and, a second time, by `scripts/ledger-frame.ts` (§8.15), as SEED_SOURCES is reported by the seeder alone; a file out of span fails it alone. The frame's span is 2026-01-01 to 2026-12-31 and not after the run's date, and it asks that `first_published` is itself in it, whatever a later entry says, with its own wording at `first_published`; entries after the push day come from the same function |
 
 **RUNG_EVIDENCE's routes and needs.** A draft judges each rung entry of a new finding and each one it adds to a stored
 finding (the returning entry's and the rung changes'); published mode judges every entry of every record. An entry with a
@@ -5217,7 +5244,7 @@ does not exclude as that paragraph says). Two things change. A finding is out wh
 26-Sunday exclusion is gone), and a candidate's record is the finding as it stood on D, like a finding of the week's. And `rotation` reads the discoveries of the last 6 weekly issues before D (`LEARN_ROTATION_ISSUES`, the 6 newest such issues
 in the store) in place of the deep dives: a discovery piece covers the field, as filed on D, of the first finding it is based on, a concept card covers no
 field, and a piece whose first finding is not stored covers nothing and is reported to the notes (`CONTEXT_ROTATION_UNKNOWN`). A catch-up finding has
-neither a `first_brief` nor `history`, so it is never a candidate.
+neither a `first_brief` nor `history`, so it is never a candidate; a finding a frame batch stores (§8.15) is a history finding, so it can be one.
 
 The issue context holds no report, flag, proposal or pack: the morning's day draft has already answered them. The schema checks that `covers.to` is
 `date` and `covers.from` is `date` minus 6, that no finding id appears twice, that every `breaking` id is one of the findings and that `waiting` is no
@@ -5438,7 +5465,8 @@ ordinary findings, under the same rules, with four differences that the records 
   other (a stored finding without the key reads false). It never changes after publication.
 - **`ledger_frame: string | null`** (S) on `Finding` (§4.4): the Ledger's own frame entry that lists a catch-up Landmark, which is
   what lets Pace C count it (§5.5); null on every finding but a `catch_up` Landmark, and null on every catch-up finding while
-  JL's answer of Drop stands (§8.14, "Pace C and the Ledger's frame").
+  JL's answer of Drop stands (§8.14, "Pace C and the Ledger's frame"). A finding a frame batch stores (§8.15) is no catch-up finding: it is a
+  history finding in the seeds' form, with `catch_up` false and `ledger_frame` null, so none of this section's differences applies to it.
 - **Rung entries `by: "catch_up"`** (§4.4). Each entry the catch-up writes is dated by its own record (`date`
   the event's date, `recorded` the special issue's `date`), and sits only on a `catch_up` finding. Every rule
   and reader that excepts the seed's own entries (§4.5's definition of a change, the context's `news` reason,
@@ -5537,7 +5565,7 @@ and, for the rules date, at its top level (§4.11).
 |---|---|---|
 | **A. AI in leading journals** (the headline) | The weekly share of papers in the `journals.json` journals with `in_pace` true whose title or abstract names an AI method, per field and pooled, from OpenAlex. It does not change in v0.5 | The Pace line in the masthead of every page, as the headline (the front page's trend block says in one sentence what it means, §0.4 row 731); Trends; the issue's trend note when it picks A (§4.16); stored Monday briefs keep their charts |
 | **B. The Flood** | The same share over all papers in each field. It measures adoption, not discovery, and its label says so. It does not change in v0.5 | Trends; the issue's trend note when it picks B (§4.16) |
-| **C. AI's share of the Landmarks** | Landmarks with an AI role among all Landmarks that meet the pre-v0.5 Landmark bar (§5.5), setbacks left out, by year, from the findings (the Ledger history included; the 2026 catch-up's findings are left out until the whole 2026 frame is added, §5.5 (c)) | Trends, with a caption naming the old bar; never the headline |
+| **C. AI's share of the Landmarks** | Landmarks with an AI role among all Landmarks that meet the pre-v0.5 Landmark bar (§5.5), setbacks left out, by year, from the findings (the Ledger history included; the 2026 catch-up's findings are left out of C, §5.5 (c), and C's 2026 row is filled by the frame's own findings, §8.15) | Trends, with a caption naming the old bar; never the headline |
 | **D. Hold rate** | Of AI claims first briefed at least 182 days ago, how many reached Checked by any route, fell, or are still open | Trends, with the dated note |
 | **Check speed** | The median days from a result's first public record to its first outside check, over the past 52 weeks, by route and overall (§5.10) | The front page's trend block, after the sentence that says what A means; Trends; the issue's trend note when it picks it (§4.16) |
 | **Counters** | Erdős problems with AI credit, mathlib theorems, AI-found drugs by phase, protein structures deposited, AI-content retractions, languages gaining a full Bible each year, ancient texts read with AI | The front page's trend block; Trends, each dated |
@@ -5806,8 +5834,10 @@ It drops out by the catch-up's test when:
   manifest's `ids`. The catch-up's Landmarks were gathered with AI in view, so counting one found only there would raise 2026's share by
   selection; one that the Ledger's own AI-blind frame lists (`ledger_frame` non-null, `docs/LEDGER.md` "The frame") counts as any Landmark
   does. JL answered Drop on the non-AI Landmarks of 2026 (§8.14, "Pace C and the Ledger's frame"), so every catch-up finding is
-  published with `ledger_frame` null and **C's 2026 row holds no catch-up Landmark, AI-aided or not, until a later PR adds the whole
-  2026 frame**. A finding that is no catch-up finding is never excluded by its frame entry. (c) has no date condition, so it holds for every date C is computed for, and the catch-up's push writes no metrics file (§8.14 "What is committed"), so no stored metrics file is changed by it.
+  published with `ledger_frame` null and **C's 2026 row holds no catch-up finding, AI-aided or not**. The row is filled by frame batches (§8.15):
+  each stores a Landmark chosen from the Ledger's own 2026 lists as a history finding in the 57 seeds' form (`history` true, `catch_up` false,
+  `ledger_frame` null), which (c) never meets, so C counts it as it counts a seed: by the year of its `first_published`, when its rung is counted and it
+  meets the bar above, from the metrics file of the day after the batch's push (entries are read as of D − 1). A finding that is no catch-up finding is never excluded by its frame entry. (c) has no date condition, so it holds for every date C is computed for, and the catch-up's push writes no metrics file (§8.14 "What is committed"), so no stored metrics file is changed by it.
 
 `rerun`, `experts` and `two_routes` are never old routes. `V04_CHECKER_IDS` is the frozen list of v0.4's 18 checker ids
 (`erdosproblems`, `erdosproblems-data`, `lean-mathlib-repo`, `lean-mathlib-docs`, `nobel-prize`, `breakthrough-prize`,
@@ -5823,8 +5853,9 @@ the history as of D − 1 only: entries are judged as stored then, never as a la
 whose only counted entry was recorded on D or later is not counted in D's C.
 
 **What readers see.** The Ledger and the front page's AI landmarks use the new bar (§4.12, §7 FrontPage and the front blocks), so a year may list
-more AI Landmarks than C counts, and the catch-up's Landmarks are on the site and in the special issue but in no C count (above); from R2 the Trends
-caption and Methodology say so, naming the old bar and the catch-up's exclusion (§7 Page text). On the stored findings
+more AI Landmarks than C counts, and the catch-up's findings are on the site and in the special issue but in no C count (above); C's 2026 row holds
+the Landmarks that frame batches file, in batches, so it can change between editions (§8.15). From R2 the Trends caption and Methodology say so, naming the old bar,
+the batches and the catch-up's exclusion (§7 Page text). On the stored findings
 of 2026-12-08 every counted Landmark has an old-route entry and no stored reaction cites a `post`, so C's stored
 values do not move on R1's merge day; the pinned C sentence keeps its form.
 
@@ -7065,11 +7096,13 @@ provisional weeks.
   lacks is drawn as such a year). All the bars share one scale, and filled against outlined tells the parts apart
   without colour (§0.4 row 449). Its caption is `landmarkCompare()`'s sentence ("5 of 9 in 2026 so far, against 4 of 46 in 2015 to 2019"),
   then, in a span `[data-old-bar]`, `rulesDated("charts.landmarksOldBar", rules_v05_from)` ("Counted by the Landmark bar in force before
-  21 Dec 2026, so the years compare fairly with 2015 to 2019. C leaves out every 2026 catch-up Landmark until all of 2026's Landmarks from
-  the Ledger's own lists are added."), only when the metrics file holds `rules_v05_from`, since the Ledger and the
+  21 Dec 2026, so the years compare fairly with 2015 to 2019. C's 2026 row takes in Landmarks from the Ledger's own 2026 lists as they are added,
+  in batches, so it can still change. The 2026 catch-up's findings stay out."), only when the metrics file holds `rules_v05_from`, since the Ledger and the
   front page's AI landmarks count by the new bar (§4.12) and a year may list more AI Landmarks than C counts; so it also shows on a Monday
-  panel whose file holds the date. The second sentence is the 2026 catch-up's (§5.5 exclusion (c), §8.14): JL answered Drop on counting
-  its Landmarks, so every catch-up finding has `ledger_frame` null and C's 2026 row holds none until a later PR adds the whole 2026 frame.
+  panel whose file holds the date. The two sentences about C's 2026 row say what §5.5 exclusion (c) and §8.15 do: the row takes in the Landmarks that
+  frame batches file (§8.15), in batches, so it can change between editions, and the 2026 catch-up's findings stay out (JL answered Drop on counting
+  them, §8.14, so every catch-up finding has `ledger_frame` null). The wording names no end point and no calendar claim, so it is true before the first
+  batch, between batches and after the last.
 - **`HoldBar` (D):** one stacked bar of three parts, held (solid green), fell (solid brick) and open (an outlined
   strip), each named in the key under the bar with its count, their lengths the counts' shares of the cases; no
   percentage, since the metrics file holds none. Beside its counts it says "too few to judge yet" while
@@ -7292,7 +7325,7 @@ Taiwan usage too, since the test requires both languages and checks each Chinese
 | `trend.counter.ancient_texts_ai` | Our own count of ancient-text findings with an AI role, at Checked or above. |
 | `trend.paceMeans` | The Pace line at the top of the page: a rising share means more of the leading journals' papers use AI methods. It does not say the work is better. |
 | `trend.checkSpeedMeans` | A shorter time means outside checks are keeping up with AI-aided results. It does not say the results are right. |
-| `charts.landmarksOldBar` | Counted by the Landmark bar in force before 21 Dec 2026, so the years compare fairly with 2015 to 2019. C leaves out every 2026 catch-up Landmark until all of 2026's Landmarks from the Ledger's own lists are added. |
+| `charts.landmarksOldBar` | Counted by the Landmark bar in force before 21 Dec 2026, so the years compare fairly with 2015 to 2019. C's 2026 row takes in Landmarks from the Ledger's own 2026 lists as they are added, in batches, so it can still change. The 2026 catch-up's findings stay out. |
 
 `trend.paceMeans` and `trend.checkSpeedMeans` are the meaning sentences of Pace A and check speed in the trend block, and `charts.landmarksOldBar`
 is C's old-bar sentence (each drawn as §7 Charts says). Three long texts are too long for this table and sit after it, in English as they print for
@@ -7318,9 +7351,9 @@ The three long Methodology texts (English; `<date>` is "21 Dec 2026" here, and e
   Landmark bar in force before that date, so that its years compare fairly with 2015 to 2019."
 - `methodology.paceCD` (under the Pace; it holds no `<date>`, since Methodology prints it with no metrics file at hand): "C counts, year by
   year, how many of the Ledger's Landmarks had an AI role. It keeps the Landmark bar in force before the rules widened, so its years compare
-  fairly with 2015 to 2019. The Ledger and the front page use the wider bar, so a year may list more AI Landmarks than C counts. C leaves out
-  every 2026 catch-up Landmark until all of 2026's Landmarks from the Ledger's own lists are added. D is the Hold rate: how many AI claims held
-  up once they were old enough to judge. Both are shown as counts, never as a verdict."
+  fairly with 2015 to 2019. The Ledger and the front page use the wider bar, so a year may list more AI Landmarks than C counts. C's 2026 row
+  takes in Landmarks from the Ledger's own 2026 lists as they are added, in batches, so it can still change. The 2026 catch-up's findings stay
+  out. D is the Hold rate: how many AI claims held up once they were old enough to judge. Both are shown as counts, never as a verdict."
 
 A route's Chinese label is P6's (`RUNG_ROUTE_INFO[...].zh` is null), so `ladderName(rung, route)`'s Chinese sentence leaves the route out until
 then, and a route badge on a Chinese page is set in an English-language span; an English label inside a Chinese string would break the
@@ -8403,12 +8436,13 @@ layout check, push with retries, `pushPending()` and `dropPendingEditions()`), w
 | full | the day file `briefs/D.json` and any earlier brief or day file, `issues/<id>.json` or `learn/<id>.json` a `removed` correction rewrites, `status/D.json`, the staged `metrics/D.json`, `metrics/inputs/D.json` and `state/pace-weekly.json` when the tree does not hold `metrics/D.json` yet (the data-only commit did not put it there), new and changed `findings/*.json`, the deletion of `findings/<id>.json` for each id in `ContentChanges.dropped`, of `issues/<id>.json` for each in `issuesDropped` and of `learn/<id>.json` for each in `learnDropped` (a `--force` rerun's, below), `glossary.json`, `corrections.json`, `reports.json`, `archive-index.json` | `edition: D (full)`, `(partial)`, `(full, English-only)` or `(partial, English-only)` (English-only when `languages.zh` is false) |
 | state | `state/pace-weekly.json` alone, never a metrics file (after go-live, `backfill --push`) | `state: pace to <cutoff>` |
 | catch-up | once: `findings/<id>.json` for each new finding, `issues/<special issue id>.json`, `learn/<id>.json` for each piece, `glossary.json` when a term was added and `archive-index.json`; no brief, status or metrics file (§8.14) | `catch-up: <special issue id>` |
+| ledger-frame | once for each batch: `findings/<id>.json` for each new finding (at least one), `glossary.json` when a term was added and `archive-index.json`; no brief, day file, issue, Learn piece, status or metrics file, and no finding that is already stored (§8.15) | `ledger-frame: <batch>` |
 | issue | `issues/D.json`, the Learn piece it names when its file changes (a new piece, or a stored one that gains its first use), each Learn piece a forced replace gives back its unused state, the deletion of each Learn piece the replaced issue first published, `glossary.json` when a new piece adds a term, `archive-index.json`, and on an `issue_due` run the staged `metrics/D.json` and `metrics/inputs/D.json` when the tree lacks them; never the Pace state, which is the `state` form's alone; no day file, status or finding file | `issue: D` |
 
-A subject holds dates, run ids, outcomes, the words `full` and `partial` and a special issue's id, and nothing else, so that no model
+A subject holds dates, run ids, outcomes, the words `full` and `partial`, a special issue's id and a ledger-frame batch's name, and nothing else, so that no model
 text reaches a subject: `commitTitle()` throws when a date is no calendar date, a run id is not of the form
 `YYYYMMDD-HHMMSS`, an outcome is not one of a run's `outcome` values (`RUN_OUTCOMES`, §4.8), an edition is
-neither `full` nor `partial` or a special issue id is not one (`ID_PATTERNS.specialIssue`, at most `ISSUE_ID_MAX` characters), and `COMMIT_RE` matches the forms above and no other (the issue form's subject as `issue: YYYY-MM-DD`, with no suffix, time or label; `CommitArgs.issue` is `{ date }`). The `, English-only` part
+neither `full` nor `partial`, a special issue id is not one (`ID_PATTERNS.specialIssue`, at most `ISSUE_ID_MAX` characters) or a batch's name is none (`isFrameBatch()`, `lib/frame-batch.ts`: lower-case words and digits joined by single hyphens, at most 30 characters), and `COMMIT_RE` matches the forms above and no other (the issue form's subject as `issue: YYYY-MM-DD`, with no suffix, time or label; `CommitArgs.issue` is `{ date }`). The `, English-only` part
 belongs to the full form's two subjects (`full` and `partial`) and follows the brief's own `languages.zh`; the
 data-only subject has none, whatever its day file's `languages.zh` is (`composeDataOnly()` sets it from the findings
 the day file names, so a data-only day file can have it true).
@@ -8416,7 +8450,7 @@ the day file names, so a data-only day file can have it true).
 `validateAll()` judges the tree as it will stand after the commit. The data-only, full and issue commits name D as the
 edition being published (`publishing: D`, §4.12 "Stored records"); the status and state commits name none,
 since the tree of D's first status commit holds no `briefs/D.json`, and a `publishing` date with no brief in
-the tree is an XREF error; the catch-up's commit names the special issue (`publishing: { issue: id }`, §4.12 "Stored records"). XREF also asks each stored brief for the files it points at (§4.12), so the tree of a
+the tree is an XREF error; the catch-up's commit names the special issue (`publishing: { issue: id }`, §4.12 "Stored records"), and the ledger-frame commit names none, so that every record is judged as stored (§8.15). XREF also asks each stored brief for the files it points at (§4.12), so the tree of a
 data-only or full commit holds D's `status/D.json`, which the status commit wrote first, and D's
 `metrics/D.json`, which the data-only commit carries and, when that commit did not go out (`E_DATA_ONLY`, and the
 run went on), the full commit adds from the staged copy (§8.4). The metrics stage stages the file whenever it
@@ -8476,7 +8510,7 @@ once when the push failed. A status or state commit that did not land stays loca
 call throws `PublishError("push")`, except that a `SyncError` (a refused rebase) and the loop's validation
 refusal are thrown as they are; such a commit is asked about once after an accepted push and not at all after one
 that failed. `pushPending()` returns `{ pushed }` and throws `PublishError("pending edition")` while a data-only,
-full or issue commit is among the local ones (a `state:` or `catch-up:` commit is pushed like a status one); `dropPendingEditions()` returns `{ dropped }`, the number of local
+full or issue commit is among the local ones (a `state:`, `catch-up:` or `ledger-frame:` commit is pushed like a status one); `dropPendingEditions()` returns `{ dropped }`, the number of local
 commits it reset away, with no list of subjects.
 
 `composeDataOnly()` (`lib/data-only.ts`) writes a data-only day file (§4.5): `edition` `data_only`, `format` `day`, `pace` `{ status,
@@ -8624,6 +8658,16 @@ the files into `content/`, validates them again, commits exactly them (a refusal
 was (`catchUpRollback()`, which also removes the folders the call created), and a push that fails once its retries are used drops its own
 commit (step 9 above), so the catch-up never waits locally. `isEditionSubject()` is true for `data-only:`, `edition:` and `issue:` subjects only, so a
 `catch-up:` commit that a kill left local is pushed by the next morning's `pushPending()`, like a status or state commit.
+
+**The 2026 Landmark frame's commit.** `publishFrame()` is the sibling call that writes one batch of new findings, once for each batch, for `ledger:frame --push` (§8.15, which has the checks, the refusals and the push's steps). It takes
+the run lock the caller holds and takes the steps of `publishCatchUp()` in the same order (the 11:00 limit, the target check and `syncMain()`, a `PublishError("pending commits")` when `main` holds a commit that GitHub lacks, the caller's
+`prepare()` on the synced tree, the 11:00 limit again), then refuses with `PublishError("already published")` when a commit whose whole subject is `ledger-frame: <batch>` is in `origin/main` or in HEAD (the subjects are read NUL-separated
+and compared as strings; `frameBatchPushed()` is the same check, which the command makes first, before it reads a page), refuses any path outside `CONTENT_LAYOUT` and any file the commit may not hold (`checkLedgerFrameFiles()`:
+`findings/<id>.json`, `glossary.json` and `archive-index.json`, the archive index and at least one finding present, and a finding file that is already stored is "already published"), validates the tree as it will stand in a copy under
+`logs/ledger-frame-push/` with `{ config }` and no publishing target, and only then writes the files into `content/`, validates them again, commits exactly them (a refusal if any other path is staged) with the subject `ledger-frame: <batch>`
+and pushes with the edition calls' loop. A failure, a refusal or a stopping signal puts `content/` back as it was (`catchUpRollback()`, reused), and a push that fails once its retries are used drops its own commit (step 9 above). The
+caller builds `glossary.json` and `archive-index.json` additively (every stored term and every stored address's row as it was); the call checks only that the tree validates. `isEditionSubject()` is the same deny-list, so a `ledger-frame:` commit that a kill left
+local is pushed by the next morning's `pushPending()`, like a catch-up or state commit; `pushPending()` and `dropPendingEditions()` are not changed (§0.4 row 871). A data PR's own commits must never carry a subject of this form (§8.15 "The push").
 
 A returning note or an agent's rung entry (a returning entry's `rung`, or one in `rung_changes`) may cite
 a brief-level source, a `b` id (§4.5), while a stored finding cites `s` ids only; a new finding's own
@@ -9517,7 +9561,7 @@ interface CatchUpFinding {          // seed/catchup/findings/<first_published>-<
   go_deeper: string[]; ai: AiInfo; significance: Significance;
   big_if_holds: string | null;      // §4.4: only while the last rung entry is claimed or preprint
   ledger_frame: string | null;      // the Ledger frame entry (^(checker:)?[a-z0-9]+(-[a-z0-9]+)*$, such as science-boty-2026), null on
-                                    // every file until a later PR adds the frame's full 2026 set (Pace C, below); non-null only on a landmark
+                                    // every catch-up file (the 2026 row of Pace C is filled by frame batches, §8.15, which read this form too); non-null only on a landmark
   rung_history: CatchUpRung[];      // at least 1, oldest first, each dated by its own record
   sources: DraftSource[];           // s1 to sN, with §4.3's affiliation
   reactions: Reaction[]; artefacts: Artefacts; // Artefacts with §4.3's released
@@ -9579,16 +9623,22 @@ independent reviewer, as the Ledger's seeds were (§10 P2 step 4):
 
 Pace C is AI's share of the Landmarks (§5.5). Its 2015 to 2025 Landmarks come from the Ledger's AI-blind frame (`docs/LEDGER.md` "The frame":
 Science's Breakthrough of the Year, Physics World's Breakthrough of the Year top ten, and the prize bodies of `checkers.json`). The catch-up's
-finds were gathered for AI, so counting one in C by that route would raise 2026's share by selection. So C counts a 2026 catch-up Landmark only
-when it was found on the Ledger's own frame and the frame's full 2026 set is published with it, and the frame entry is `ledger_frame`.
+finds were gathered for AI, so counting one in C by that route would raise 2026's share by selection. So the catch-up writes every file with
+`ledger_frame` null, and exclusion (c) of §5.5 leaves every catch-up finding out of C, AI-aided or not.
 
 JL answered **Drop** to "Non-AI 2026 Landmarks for Pace C" on 2026-12-10 at 10:45 Taipei (02:45 UTC): no 2026 Landmark without an AI role is
-written, and every catch-up file has `ledger_frame` null, so **Pace C counts no 2026 catch-up Landmark, AI-aided or not, until a later PR adds
-the whole 2026 frame** (§5.5 exclusion (c)). A catch-up Landmark is still a Landmark on the site, in the special issue and in `docs/LEDGER.md`'s
-"Added by the 2026 catch-up". The later PR will say how C then reads the stored ones, with a §0.4 row (stored findings are never edited, so a
-frozen id list in the style of `V04_CHECKER_IDS`, §4.12, is the likely form). `docs/reports/catchup/decided.md` records the answer as the line
-`Non-AI Landmarks answer: Drop`, which the script reads (an unanswered question is Drop), and each card keeps the frame entry it found, for
-that PR. Trends' caption (`charts.landmarksOldBar`) and Methodology (`methodology.paceCD`) say so in words (§7 Page text).
+written by the catch-up, and that answer stands for the catch-up. A catch-up finding is still on the site, in the special issue and in
+`docs/LEDGER.md`'s "Added by the 2026 catch-up". `docs/reports/catchup/decided.md` records the answer as the line `Non-AI Landmarks answer: Drop`,
+which the script reads (an unanswered question is Drop).
+
+**The 2026 row of C is filled another way: by frame batches (§8.15).** A batch is a folder of Landmark files chosen from the Ledger's own 2026
+lists, which are AI-blind, with the answer Keep on Landmarks made without AI. Its findings are stored as history findings in the 57 seeds' form,
+not as catch-up findings, and C counts them as it counts the seeds. So no catch-up file is a Landmark that C counts, and the catch-up
+plan's promise of a later PR that would say how C reads the stored catch-up Landmarks is retired (§0.4 row 870): the stored catch-up findings
+are Notable or Major, and no stored file needs a frozen id list. `ledger_frame` stays the catch-up form's key, null on every catch-up finding. A
+result that the catch-up already stored stays uncounted even when a 2026 list honours it: `docs/LEDGER-FRAME.md` lists such overlaps, and Methodology
+says that C's 2026 row counts only the Landmarks filed through the Ledger's own lists (§0.4 row 875). Trends' caption (`charts.landmarksOldBar`) and
+Methodology (`methodology.paceCD`) say so in words (§7 Page text).
 
 #### Ids and dates the push writes
 
@@ -9812,12 +9862,286 @@ same `main`, comes just before the push. JL ran the push in a terminal on Kobol 
 and `/learn` answering 200 with the security headers. One test that pinned `content/` to no finding that names a lab failed on `main`; a
 tests-only PR fixed it (§0.4 row 759).
 
-What is left, none of it blocking a morning: the PR for the 2026 Landmark frame, which adds the whole 2026 frame so that Pace C can count the
-stored catch-up Landmarks (§5.5 exclusion (c), "Pace C and the Ledger's frame" above); and Kobol's build of the site from the main checkout, with
-screenshots and looks at 375 and 1280 px. The config PR that this part once listed (a host for the sphere-packing formalisation and one for
+What is left, none of it blocking a morning: Kobol's build of the site from the main checkout, with screenshots and looks at 375 and 1280 px. The 2026
+Landmark frame, which fills the 2026 row of Pace C, is its own tool and phase (§8.15, §10 "The 2026 Landmark frame"); it asks nothing more of the catch-up,
+whose files, command and push stay as they are. The config PR that this part once listed (a host for the sphere-packing formalisation and one for
 the Archive of Formal Proofs) is `config-hosts` (§0.4 row 869): `math.inc` is a lab entry (kind `lab_post`, Claimed only) and the archive a
 `registries` entry (kind `proof`) with a `checkers.json` entry of route `curator`, not `machine_proof`. The sphere-packing result itself is
 still not in the catch-up: the page is admitted now, and filing the result is a later issue's choice.
+
+### 8.15 ledger-frame.ts
+
+```
+tsx scripts/ledger-frame.ts --in seed/ledger-frame/<batch> [--verify] [--dry-run] [--push] [--date D] [--json]
+```
+
+(`npm run ledger:frame -- ...`.) The 2026 Landmark frame's tool (the phase is §10's "The 2026 Landmark frame"; the end of this section says what is built and what waits). Pace C is
+AI's share of the Landmarks by year (§5.5). Its 2015 to 2025 rows come from the Ledger's 57 seeds, which were chosen from AI-blind lists
+(`docs/LEDGER.md` "The frame"); the 2026 row has no such set until the Ledger's own 2026 lists are filed the same way. A **batch** is a folder of
+Landmark files, each a result that one of those lists honours, written from records and reviewed as a catch-up file is (§8.14 "How a file is
+written"). This script checks a batch, builds the records its push would commit, rehearses them in a copy of the content folder and, once for each
+batch, publishes them as one commit. It is §8.14's tool for a different set and reuses it by import: the catch-up's reader, judge, id and term
+planners and archive builder (`scripts/lib/catchup.ts`) are called as they are, and no behaviour of the catch-up changes. `readOne()`, `entriesOf()`,
+`inFile()`, `noSnapshotIssue()`, `stemOfId()` and `errorsOf()` are exported now, and `archiveUrls()`, the pure part of `catchUpArchive()`, is
+extracted from it (`catchUpArchive()` writes the same bytes as before). The records, the checks and the report are
+`scripts/lib/ledger-frame.ts`, a batch's name and folder `lib/frame-batch.ts` (a leaf module with no imports, so that publish, the tool and the tests
+read one rule), and the commit is `publishFrame()` in `scripts/publish.ts`, the sibling of `publishCatchUp()`. The command follows `scripts/catchup.ts`
+step for step: its `Io` seam, strict argument parser, stop guards, hours and push hours.
+
+**The form is a history finding, not a catch-up finding.** §0.4 rows 594 and 736 planned frame Landmarks as catch-up files with `ledger_frame` set.
+The code does not do that (§0.4 row 870). A catch-up finding that no special issue names fails XREF ("This catch-up finding is a development of
+no special issue", `lib/rules/published.ts`), and a special issue lists findings with an AI role only, so a Landmark made without AI could not take
+that form without edits to five paths the morning's own validator reads (XREF's exemption, `Publishing` and `isPublishingIssue()`, three sites of
+`validateAll()`, and `catchUpDatesOf()` in the stored-records reader, the context and `scripts/validate.ts`), and it would be a finding that
+about fourteen reads of `.catch_up` do not expect. The form here is the 57 seeds' (§8.13), which the morning validates every day: `history` true,
+`catch_up` false. Exclusion (c) of §5.5 never meets it (it skips only `catch_up` findings), so Pace C counts it as it counts a seed.
+`ledger_frame` stays reserved for the catch-up form (§4.16 "The catch-up mark") and is null on every stored finding. The frame name a file carries
+is provenance: it is read for the checks and the report and kept in the decided file and `docs/LEDGER-FRAME.md`, as the Ledger keeps its frame
+membership in `docs/LEDGER.md`, and it is never stored on a finding.
+
+**What a file rests on.** The rules of §8.14 hold here unchanged: every sentence rests on a passage a Kobol read took from a cited primary record; the
+routes, bars and caps of §4.12 apply as for any finding; a file never edits a stored finding, brief, term or correction; dangerous detail is left out
+(§0.2); the disclosure is set by `findingDisclosure()`. A batch writes findings, new glossary terms and archive-index URL rows, and nothing else:
+no Learn piece, no issue, no brief, no metrics file.
+
+#### The batch
+
+- **Folder.** `seed/ledger-frame/<batch>/` holds `findings/<first_published>-<nn>.json` (`nn` 01 to 99 for one date) and nothing else: no `issue.json`,
+  no `learn/`, no other file or folder (hidden files are not read; a sub-folder or a file of `findings/` that is no such name is an issue at its path). The file's
+  date is its `first_published`, and a file keeps its name. A `findings/` that is missing or empty is an issue. Each file is one `CatchUpFinding` (§8.14 "The
+  files", which `tests/schema-spec.test.ts` checks against `lib/schema/catchup.ts`), read as strict JSON, its strings held to §4.1's door
+  (`invisibleIssues()`), in code-unit order of the names (the order ids are given in). Its `longlist_id` is its row of the decided file (`L-101` and up) and its
+  `ledger_frame` the list that honours the result (below). The PR of a batch carries the folder and the decided file's new rows, never a file of `content/`.
+- **The name.** Lower-case words and digits joined by single hyphens, none at either end, at most 30 characters (`FRAME_BATCH_PATTERN`,
+  `FRAME_BATCH_MAX`, `isFrameBatch()`; `frameBatchFolder()` throws a `RangeError` for a name that is none). The folder's name is the batch, and the batch is the whole variable part of the
+  commit's subject, `ledger-frame: <batch>` (§8.7), so no page or model text reaches a subject. `--in` must end in a batch name (a usage error
+  otherwise) and a folder whose own name is none is a SCHEMA issue.
+- **Once.** A batch is pushed once. A correction or an addition goes in a new batch with a new name; a published finding is corrected through §4.10, never
+  rewritten (§0.2).
+
+#### The frame lists
+
+The list that honours a result is named by `ledger_frame` and by its row's list cell, from a closed list (`FRAME_LISTS`, `frameLists()`):
+
+- `science-boty-2026`, a science magazine's Breakthrough of the Year, and `physics-world-top10-2026`, Physics World's Breakthrough of the Year and its runners-up
+  (its top ten);
+- `checker:<id>` for each id of `config/checkers.json` (the prize bodies and registries of the Ledger's own frame, for example `checker:nobel-prize`). A `checker:`
+  name that is no id of that file is an error.
+
+A list's own page, with the day it was read, is recorded in `docs/LEDGER-FRAME.md`; a list is read from its own publisher's page and never from press (§0.2). **A list must be
+AI-blind:** it honours results by a body that does not select by AI, as the lists of the 57 seeds' frame do. A contest about AI itself (a protein-structure
+prediction contest for AI methods, a challenge to read scrolls with AI) selects by AI, so counting its winners in C would raise 2026's share by selection: it is no frame list.
+Such a result may belong to a later catch-up batch, which is a separate decision (§0.4 row 875), never a frame batch.
+
+#### The decided file
+
+`docs/reports/frame-2026/decided.md` (`FRAME_DECIDED_FILE`) is one file for all batches: every batch adds its rows. It holds:
+
+- **The line `Non-AI Landmarks answer: Keep`**, once. It is the fourth default of §0.4 row 875, which JL may overrule, and the frame's counterpart of the catch-up's
+  Drop (§8.14): the 2015 to 2025 rows of C count Landmarks whatever their AI role, the frame's lists are AI-blind, and the catch-up's Drop was about the catch-up's own
+  files, so the 2026 row counts them too. No card has asked JL about it. A missing line, a second line or any other value (Drop included) is a SCHEMA error that
+  stops the run, so a later change is a visible edit that the tool refuses and a decision for a new PR.
+- **A table with one row for each candidate a list put up**, kept or dropped, of six cells: `| L-NNN | list | item | first public record | ai or none | Keep or Drop (reason) |`.
+  The id is `L-101` and up (`FRAME_FIRST_ROW`; the catch-up's rows are below it), each once. The list is a frame name. The date is the first public record's calendar date,
+  or `unknown` on a dropped row (a list or an item that could not be read has none). The AI role is `ai` or `none` on every row, dropped or kept. The last cell is `Keep`, or
+  `Drop` with one reason in brackets from a closed vocabulary (`DROP_REASONS`): `no_primary_page`, `bar_not_met`, `first_record_before_2026`, `dangerous_detail`,
+  `duplicate_of_stored`, `list_not_readable` and `not_a_result`. A kept row has no reason, and no reason names the AI role.
+- **Why the AI role is a column.** The 2026 row must not be selected by AI role. With the role on every row and a reason that never names it, the selection can be
+  audited: the report prints the counts of kept and dropped rows by reason and by role, and the **drop-rate notice** (`dropRateNotice()`) is a warning, never a refusal, when both
+  groups have a row, at least one of them has 3 rows or more (`DROP_RATE_MIN_ROWS`) and their drop rates differ by 30 points or more (`DROP_RATE_GAP`). The gap is compared in whole numbers,
+  since a gap of exactly 30 points (7 of 10 against 4 of 10) reads 0.2999... as a float. The small group needs one row and not three, because a list that is mostly one role is the usual case
+  (Physics World's Top 10 has few items with an AI role) and 2 kept rows with an AI role against 10 dropped rows with none is the pattern the notice is for; a small group's rate is coarse, so the
+  notice is read and not trusted. The reviewer reads the table. **What the notice cannot see** is a candidate left out of the table and a dropped row's AI role, which its writer asserts (only a kept
+  row is checked against its file): the independent reader counts each list's rows against the list's own size and checks the role of each dropped row against its page
+  (`docs/LEDGER-FRAME.md`, the recipe). The tool does not read a list's size, and a list-size line in the decided file is not built.
+- **Agreement.** A file's row is marked Keep, is used by one file, and agrees with it: the row's list is the file's `ledger_frame`, its date the file's
+  `first_published` and its AI role the file's (`ai` for any `ai.role` but `none`). A row marked Drop has no file. The rows marked Keep that no file of the batch names are
+  **one warning**, a notice at the decided file that names up to ten ids and counts the rest, since each may belong to an earlier or a later batch: the decided file holds every batch's rows
+  and a stored frame finding keeps no row id, so each later batch meets the earlier batches' Keep rows again, and the Batches table of `docs/LEDGER-FRAME.md` says which a pushed batch used.
+
+#### Checks (`--verify`)
+
+Every check runs on every call; `--verify` adds the reading of pages. In this order, which is §8.14's without its trend-file, Learn-piece and special-issue stages. Errors of stages 1 and 2 stop the run
+before the rest, since a file that did not load is missing from the order that gives ids, those of stage 3 before any page is read, and those of stage 5 before the records are built:
+
+1. **Shape** (SCHEMA): each file as its form, the invisible characters, the folder's strays and file names (above), and the decided file (`parseFrameDecided()`: the Keep line, every
+   row's six cells and its reason, each row's list a frame-name pattern). A decided file that cannot be read is one error.
+2. **The date.** `--date` (else today, Taipei) is a calendar date. Unlike §8.14's, no file of the content folder stops the run: a batch is pushed once because its subject
+   is in `main`'s history, not because a file exists (the push, below).
+3. **Structure** (`frameStructureIssues()`), at each file's path. The catch-up's own checks are called with the frame's marks (`structureIssues()` with `nonAi: "keep"`): every
+   ref names a file of the batch or a stored finding, and no file is related to itself; each `longlist_id` is a row marked Keep, used by one file; a file without an AI role
+   is allowed. Then the frame's own:
+   - the file is filed a **Landmark** (the frame lists Landmarks, and Pace C counts only those);
+   - `ledger_frame` is set and in the closed list (above);
+   - **the first public record is in 2026** (CATCHUP_SPAN, in the frame's own words): `first_published` is from 2026-01-01 to 2026-12-31 and not after the run's date D. A
+     result first public in 2025 is refused whatever a later entry says, since it belongs to a closed row of C (the catch-up's span would let it in on a later entry); no rung
+     entry is dated after D (`catchUpSpanIssues(file, D, { from: 2026-01-01, to: D })`, whose `first_published` issues the frame's own replace);
+   - the row agrees with the file (above), and every row's list is in the closed list.
+4. **The pages** (with `--verify`, on Kobol): each source URL gets a page snapshot, one already in `cache/snapshots/` or one taken now with `snapshotUrls()`, within
+   `VERIFY_LIMIT_MS` (77 minutes), exactly as §8.14 step 5. `buildEvidence()` from the snapshots is the evidence that QUOTE_VERBATIM, NUMBER_SOURCED, ARTEFACT_FORMAT's
+   artefact test and PRIMARY_ONLY's type check read. Without `--verify` no page is read, those checks are skipped, and one INPUT_MISSING warning says so.
+5. **The finding rules in draft mode, one file at a time** (`judgeCatchUpFinding()`, unchanged), each file judged as the one finding of a draft dated by `frameDate()` of D (the next
+   Tuesday-to-Saturday date, as a seed's is), in id order, seeing the terms and the findings before it, as §8.14 step 6:
+   every code of `ledger-seed.ts`'s English list plus BIG_IF_HOLDS and DUPLICATE, with SEED_SOURCES in place of SOURCE_SEEN. DUPLICATE is read against every stored finding of
+   any age (a history finding too, and a catch-up finding: each stored finding is widened to a brief date so that its title counts) and against every earlier file of the batch. So a result
+   the catch-up, a seed or a morning already holds is caught here by its title as well as by its DOI. A new term is judged once, by `planTerms()` (TERM_DEFINED).
+   This is the **strict text judge**: DUAL_USE, SECRET_LIKE, CANARY, BLOCKED_HOST and SOURCE_URL are errors here, whatever the next stage does with them.
+6. **The records**, built with the ids the push would give (`buildLedgerFrameRecords()`), each finding parsed by the stored schema; a record that does not make its schema is a SCHEMA issue at
+   its file.
+
+**A Landmark below the bar is refused, not stored.** The rules judge a frame file as they judge any finding, so a Landmark that rests on a preprint alone is refused with the code of the
+rule it breaks (LANDMARK_BASIS, CLAIMED_CAP, RUNG_EVIDENCE or WHO_SAYS; `tests/ledger-frame.test.ts` FC4): the tool never warns instead. The one case it stores and does not
+count is a Landmark at a counted rung whose basis the pre-v0.5 bar of C (§5.5) does not accept, for example a Checked entry by `experts`, `rerun` or `two_routes`, or a basis that
+rests on a post. It passes the wider bar that the Ledger uses, so it is stored and listed; C leaves it out. The dry run and the push print it as a warning with its reason, and the
+push is not refused for it. The rung watch may later record an entry by an old route, which C then counts (§5.8).
+
+#### The stored finding
+
+`ledgerFrameFindingOf()` writes each file as a `Finding` (§4.4) in the seeds' form, with the keys R1 added, and parses it with the stored schema. The ids, the terms and the archive rows
+follow §8.14 "Ids and dates the push writes", with the differences stated here. With D the Taipei date of the push (a dry run's `--date`, else today):
+
+| Key | Value |
+|---|---|
+| `schema_version`, `depth` | 1, `item` |
+| `id` | the field's code, the year of `first_published` (always 2026) and a counter across all fields of that year, running on from the highest stored id of the year (`planIds()`), in the order of the file names; no special issue gives another order |
+| `history`, `catch_up`, `ledger_frame` | `true`, `false`, `null` |
+| `first_brief`, `briefs`, `since_then`, `applications` | `null`, `[]`, `[]`, `[]` |
+| `rung`, `rung_history` | the last entry's rung; each entry `by: "seed"`, `recorded` D, its `route` and `checks` as the file wrote them, `note` English with `zh` null |
+| `sources` | each source with `seen_as: "seed"` and `added` D |
+| `updated` | D |
+| `disclosure` | `findingDisclosure()` (§4.4) |
+| `title`, the explainer, `big_if_holds`, `figure`'s `alt` | each `L10n` with `zh` null; English only until P6 (§4.6) |
+| `terms` | the id of each term: a listed id as it is, a new term's id by `newTermId()` |
+| `related` | the refs resolved to ids |
+
+`longlist_id` and the frame name are dropped, and no row id is stored in their place: which list put a finding up, and which stored findings are the frame's, is recorded in the decided file and in the Batches table of
+`docs/LEDGER-FRAME.md` and not in `content/` (the 57 seeds are the same, and exclusion (c) of §5.5 needs only the null `ledger_frame`). A new term takes `first_finding` the first file, in id order, that defines it, `first_date` D, `zh` null and the fields of the findings that list it
+(`planTerms()`); a term the glossary holds is reused; a file that defines again a term the glossary holds, or an earlier file of the batch defined, fails TERM_DEFINED, said once. `glossary.json` is written
+(as `glossaryText()` prints it) only when a term is new. The archive index gains URL rows only (`archiveUrls()`): each source URL of a new finding that it lacks, with `first_cited` D, its finding id among
+`refs` (the newest `ARCHIVE_REFS_MAX`) and `sha256` and `hashed_at` from the address's snapshot (both or neither, `last_check` null); an address already there keeps its `first_cited` and gains the ref, and is changed
+otherwise only when it has no hash, was first cited on D and has a snapshot. The `editions`, `issues` and `learn` lists stay as they were. The commit's files are `findings/<id>.json` for each finding,
+`glossary.json` when a term is new and `archive-index.json`, in code-unit order.
+
+**Two validation steps, and why the second has no publishing target.** The strict text judge (stage 5) runs on each file before any record is built, in `--verify` and again in `--push` on the synced tree
+(its `prepare()`). `validateAll(tree, { config })` then judges the whole tree as it will stand, in a copy under `logs/dry-run/ledger-frame/<batch>/` for `--dry-run` and under
+`logs/ledger-frame-push/` for `--push`, with **no publishing target** (§4.12 "Stored records"): every record is judged as stored, as the seeds' output is, because a frame finding is no part
+of any edition and names no day it is being published for. With no target, DUAL_USE, BLOCKED_HOST and SOURCE_URL are warnings (`ARCHIVE_WARNING_CODES`, `lib/rules/run.ts`) while SECRET_LIKE and CANARY stay
+errors, and every stored-record code still runs on the tree (LANDMARK_BASIS is an error for a stored Landmark, and XREF, FILE_LAYOUT and the rest apply). So the second step is no strict text check: the first
+step is, and tests CLJ1, CLJ2 and CLX1 to CLX3 pin that a file with a dangerous-detail hit, a secret-like string, the canary or a blocked host never reaches a commit.
+
+#### `--dry-run` and the other flags
+
+- `--in DIR` is required, read relative to the working directory unless absolute; an unreadable folder is exit 2. `--verify` reads the pages (above). `--json` prints one JSON object instead of lines.
+  `--date D` is the push day D for a dry run (a usage error with `--push`).
+- **`--dry-run`** writes the records into a copy of the content folder under `logs/dry-run/ledger-frame/<batch>/` (removed first, so a rerun on the same files, snapshots and stored content is byte-identical),
+  runs `validateAll()` on the copy as above, and prints what the commit would hold (`The commit "ledger-frame: <batch>" would hold N files under content/:` and each path) and the report (below). A dry run that
+  fails removes the tree of the run before it (`removed_tree` in the JSON), so no earlier tree is read as this run's, and a tree that `validateAll()` fails is kept and reported "written but is not to be used". The tree may not
+  be inside the content folder or the batch folder, nor either inside it (exit 2). A `--verify --dry-run` also writes page snapshots under `cache/snapshots/` and takes, then frees, `logs/.lock`; it leaves `content/`
+  and `seed/` as they were. `--json` keys: `ok`, `date`, `batch`, `verified`, `dry_run`, `findings`, `terms`, `tree`, `files`, `removed_tree`, `report`, `errors`, `warnings`.
+- **Hours and the lock.** `--verify` and `--dry-run` take `logs/.lock` and run from 05:30 to 01:40 Taipei (`HOURS`), as a `--dry-run --no-deadline` morning does (§9.3); at other hours, or while a run holds the lock, they print
+  `REFUSED <reason>` and exit 1. With neither flag the files are checked without reading a page or taking the lock (`Valid: ... (no page was read)`).
+- **Exit codes.** 0 valid, dry-run tree written, or pushed; 1 invalid, refused, or a push that failed; 2 a usage error (an unknown or repeated flag, a flag without its value, a stray argument, no `--in`, an `--in` that
+  ends in no batch name, a `--date` that is no calendar date, and `--push` without `--verify`, with `--dry-run` or with `--date`), an input folder or config that cannot be read, and a write error on the output streams.
+
+#### The report
+
+The dry run prints it after the tree, and the push prints it before the commit (`frameReport()`, `reportLines()`), so Claude and JL read it before a file is written. It is the facts and no more:
+
+- **Pace C's 2026 row, before and after,** as the metrics file of D + 1 reads it (`landmarkCounts()` over the stored findings and over the stored and the new): "N of M Landmarks with an AI role", or no row. It is
+  D + 1 because `landmarkCounts()` reads the entries recorded on or before the day before, so an entry recorded on the push day D first counts in the metrics file of D + 1.
+- **Check speed's overall cell, before and after,** over the same window, and the ids of the cases the batch adds, each with its days. It is **not zero by construction**: `checkSpeed()` skips a finding only when both its `first_published` and
+  its first counted entry precede `rules_v05_from`, so a frame finding whose first counted entry is dated on or after 2026-12-10 (a journal version, a later check) is a case, with its days counted from the first public
+  record, possibly a long one. The report prints the change and each added case's days, since the overall cell hides a case's length while it is too few for a median (`check_speed_min_cases`); Claude reads them, and JL before the go.
+  With no `rules_v05_from` in `config/run.json` it says check speed was not read.
+- **Each file** with its id, row, list, AI role and first public record, and whether C counts it, with the reason when it does not (`notCountedReason()`). A file C does not count is also a warning (a notice).
+- **The ledger counter `ancient_texts_ai`.** A file in the humanities' subfield `ancient-texts`, filed a result with an AI role at a counted rung, adds to that counter (§5.7), which no date gates: the
+  report warns for each such file, with the counter's figure before and after, as read for D + 1. The counter moves at the next Saturday's reading, and a `metrics --recompute` of an earlier Saturday's
+  file, which reads the findings as they are now (§8.4), differs in that counter.
+- **The decided file's counts:** kept and dropped rows by AI role, and the dropped rows by reason and role.
+
+#### The push (`--push`, Kobol)
+
+After JL merges the batch's PR and types the go, and the main checkout is fast-forwarded (§9.3, rule 4), one command in the main checkout publishes the batch:
+
+```
+PATH=/opt/homebrew/bin:$PATH npm run ledger:frame -- --in seed/ledger-frame/<batch> --verify --push
+```
+
+- **A dry run just before the push.** On the push day, from 05:30, `--verify --dry-run` is run once more in the same main checkout and read before JL's go: a morning can define a term or file a
+  finding after the last dry run, and the push then refuses with TERM_DEFINED or DUPLICATE and writes nothing, as the catch-up's first push did (§0.4 row 758). The CI rehearsal of
+  `docs/LEDGER-FRAME.md` (the dry-run tree copied to a scratch checkout, with `npm run check` and the site build run there) is a Kobol step with no code behind it, recorded in that recipe and the runbook.
+- **Refused before any work** (one line, `REFUSED <reason>`, exit 1, nothing written; the JSON object `{ ok: false, refused }` with `--json`), in this order (`tests/ledger-frame-cli.test.ts` CLR1 to CLR15, the order by
+  CLR13):
+  1. a set `UT_CONTENT_DIR` ("UT_CONTENT_DIR is set (<value>). --push reads and writes content/ only: unset it.");
+  2. an `--in` that is not this checkout's own `seed/ledger-frame/<batch>`, with the batch's name as its last part (the absolute form of the same folder passes; another clone, a sub-folder or a folder outside the checkout does not);
+  3. off native arm64 (`NOT_ARM64`);
+  4. outside 05:30 to before 11:00 Taipei (`PUSH_HOURS`: after this morning's run and the siblings', inside publish's own limit);
+  5. a checkout that is no main checkout (a worktree), is off `main`, has uncommitted or untracked changes, or cannot be read by git (`pushCheckoutProblem()`, `scripts/lib/git.ts`);
+  6. a file that git ignores in the batch folder or the decided file ("--push reads only what git tracks in <target>, and git ignores "<file>": no PR held it.");
+  7. a batch pushed before: `ledger-frame: <batch>` is already in `main`'s history ("The batch <b> was pushed before ... A batch is pushed once, and a correction goes in a new batch (SPEC §8.15)."); or in a commit
+     that GitHub lacks only (it is in `git log origin/main..HEAD`: an earlier push was stopped between its commit and its push, nothing is written again, and the next morning's start pushes that commit, or `git reset --hard
+     origin/main` drops it); or, when `origin/main` cannot be read, a refusal that says so. This is read before any page;
+  8. `logs/.lock` held or unreadable.
+- **Steps,** under the run lock, in `publishFrame()`'s order: the 11:00 limit; the target check and `syncMain()` as publish does (§8.7); a refusal (`PublishError` "pending commits") if `main` then holds a commit that GitHub lacks, since the push
+  would carry it unwatched; `prepare()` on the synced tree, which is every check of `--verify` (the pages from `cache/snapshots/` first, the rest taken only while the 11:00 limit leaves the rest of the push a minute, `READ_MARGIN_MS`), the
+  records built with the push's own stamp (the live Taipei time of its start) and the report, the warnings and the report printed before any file is written; the 11:00 limit again; a refusal (`PublishError` "already published") if a commit with
+  exactly the subject is in `origin/main` or in HEAD; the layout (`CONTENT_LAYOUT`) of each path; `checkLedgerFrameFiles()` (kinds `finding`, `glossary` and `archive` only, `archive-index.json` and at least one finding present, and a finding a stored
+  file already holds refused as "already published"); the whole tree as it will stand validated in a copy under `logs/ledger-frame-push/` with `{ config }` and no publishing target (above); only then the files written, validated again on the tree,
+  committed by explicit path (`exact: true`: a refusal if any other path is staged) and pushed with the edition calls' loop, a rebase after a rejected push checked and validated again. A failure at any step leaves `content/` as it was and
+  exits 1 (an input folder or a config that cannot be read is exit 2, `content/` as it was); a push that fails once its retries are used drops its own commit (§8.7 step 9), so none waits locally.
+- **The commit** is one commit, subject `ledger-frame: <batch>` (§8.7). Content-only pushes skip CI (§9.2) and Vercel rebuilds the site.
+- **No data PR may name a commit `ledger-frame: <batch>`.** The pushed-batch check compares whole commit subjects in `origin/main` and HEAD, read NUL-separated and compared as strings, so a rebase merge of a data PR
+  that kept a subject of that form would make the push refuse as already pushed. A PR's commits are named for what they hold, never in this form.
+- **Output.** `Pushed "ledger-frame: <batch>" (<sha7>) to main for <D>: N findings, M new terms.`, then `The commit holds N files:` with each path and the line of Pace C's row; `--json` prints `ok`, `pushed`, `date`, `batch`,
+  `subject`, `sha`, `findings`, `terms`, `files`, `report` and `warnings`, and sends the progress lines to stderr. A failure prints `Nothing was pushed: <code (codes)>. content/ is as it was.`, or, when the checks find errors,
+  each issue and `N errors: nothing was written and nothing was pushed.`.
+- **A stopping signal.** SIGTERM, SIGINT and SIGHUP kill the child processes, undo the push (`catchUpRollback()`), free the lock and exit with 128 plus the signal's number (143, 130, 129). After a SIGKILL or a power cut between the commit and
+  the push the lone `ledger-frame:` commit stays local: `isEditionSubject()` is a deny-list of `data-only: `, `edition: ` and `issue: ` and is false for it, so the next morning's `pushPending()` pushes it, and a second `--push` is refused with the
+  line above. A `git push` already sent when the process stopped may still land; the next push then refuses "already published".
+- **When to push.** Not on a day a same-day rerun is expected, since a rerun and the morning's preflight read the `content/` that the push moves; and, by the default of §0.4 row 875, not before the first supervised Saturday issue has been read (§10).
+
+#### Effects
+
+- **Pace C.** A stored frame Landmark counts as a seed does (§5.5): by the year of `first_published`, when its rung is counted, it is no setback and it meets the pre-v0.5 bar. `landmarkCounts()`, `meetsOldLandmarkBar()` and `V04_CHECKER_IDS` are not changed.
+  The row is date-gated only through the entries' `recorded` date: an entry recorded on the push day P first counts in the metrics file of P + 1. A stored metrics file is never edited, and the push writes none, so a row printed
+  before keeps what it printed. From the morning after, `ledgerQuotable()` makes `landmarks.this_year` quotable (§5.2).
+- **Check speed** may gain cases (the report). **A and B** count OpenAlex's papers and do not change. **D and the Hold rate** read no `history` finding (§5.6), so a frame finding is no case and cannot fall.
+  **The ledger counter `ancient_texts_ai`** (§5.7) reads every stored result of the humanities' `ancient-texts` with an AI role at a counted rung, with no test of when it was filed or recorded, so a frame finding
+  there moves it at the next Saturday's reading and a `metrics --recompute` of an earlier Saturday's file differs in that counter (the report warns, above); the other counters read no finding.
+- **The front page and the Ledger page.** `aiLandmarks()` and the Ledger's selectors list a frame finding as soon as its file is in `content/`, not from P + 1: of the numbers, only those that read an entry's `recorded` date (Pace C and check speed) wait for P + 1. A frame Landmark with an AI role leads the front page's AI
+  landmarks (newest `first_published` first, at most five, §7); one without stays in the Ledger and off the front page (JL's default, §0.3). A weekly issue's week (`filedThisWeek()`) excludes history findings, so no issue names one.
+- **Learn candidates.** A history finding may be a candidate (`learnCandidates()`, §4.15), so a frame finding can be named in a Learn piece's `based_on` by a later morning, with the reason `rotation` now and `anniversary` from 2027 (an anniversary needs a later calendar year than `first_published`,
+  which is 2026); its `by: "seed"` entries never give it `news`. The ranking puts a Landmark first and then the newest `first_published`, so in the weeks after a push the frame's Landmarks may fill most of the
+  ten candidate slots (`LEDGER_CANDIDATES_MAX`) until Learn pieces retell them; a cap would be a morning-side change that this PR does not make.
+- **The archive index and the glossary** gain the rows and terms above, and nothing else changes. **Chinese:** every `zh` is null, so a frame finding joins the backlog of §4.6 with the Ledger's seeds (P6); it is never a first showing, since it has no `first_brief`.
+- **What the morning sees afterwards.** A frame finding is a stored finding. The morning's DUPLICATE sees it by a DOI, arXiv id or trial id at any age, but not by a title alone, since a history finding carries no brief date for the 90 days to read:
+  the **title-only re-filing gap** is the morning's, not this tool's (stage 5 above reads every stored finding of any age by title). A `--force` rerun does not delete it (`applyDraft()` treats a history seed like the others).
+
+#### What is not changed
+
+`landmarkCounts()`, `meetsOldLandmarkBar()` and exclusion (c); every path of the morning (`daily.sh`, `daily.ts`, `preflight.ts`, `publish.ts`'s edition, state and issue calls, `isEditionSubject()`, `pushPending()` and
+`dropPendingEditions()`, whose comments only name the new form); the catch-up command and its files; the rules and their codes (no code is added); any stored finding, metrics file or Learn piece. `catchUpArchive()`'s output is byte-identical, and
+`FRAME_LISTS`, the decided file and the Keep line are the frame's own. The spec holds no finding count and no id list: a batch's ids and counts are in its dry run, its commit and `docs/LEDGER-FRAME.md`.
+
+#### What is committed
+
+This tool's PR carries `lib/frame-batch.ts`, `scripts/ledger-frame.ts`, `scripts/lib/ledger-frame.ts`, `publishFrame()` and `commitTitle()`'s new form in `scripts/publish.ts`, the `ledger:frame` script in `package.json`, the rewording of
+`charts.landmarksOldBar` and `methodology.paceCD` (§7 Page text), the tests below, `docs/LEDGER-FRAME.md` (the recipe, the lists read with their address and day, what was kept and dropped, C's row before and after) and this spec. A data batch's PR carries
+`seed/ledger-frame/<batch>/`, its rows of `docs/reports/frame-2026/decided.md`, a section of `docs/LEDGER-FRAME.md` and any `config/` entry a read found (read on Kobol first, §4.11), and no file of `content/`.
+
+**Tests** (offline, pages answered from `fixtures/feeds/` through `UT_FIXTURE_FEEDS`; the worlds are `tests/helpers/catchup-world.ts`, which gains the frame's): `tests/ledger-frame.test.ts` (`readFrameFiles()`; the closed list; `parseFrameDecided()`;
+the drop-rate notice; `frameStructureIssues()`; `ledgerFrameFindingOf()`; `buildLedgerFrameRecords()`; `verifyLedgerFrame()` without pages, with the Landmark bar's refusals and reading pages; `frameReport()`), `tests/ledger-frame-cli.test.ts` (the command line, the
+hours and the lock, the plain check and `--verify`, `--dry-run`, the strict judge, every push refusal, the commit, the warnings, the strict judge reaching the push, a failure at any step, a stopping signal),
+`tests/ledger-frame-publish.test.ts` (a batch's name and folder, the subject, `checkLedgerFrameFiles()`, `publishFrame()`'s commit, refusals, failures and signal, and that `isEditionSubject()`, `pushPending()` and `dropPendingEditions()` treat the commit as a catch-up or state
+commit), `tests/ledger-frame-world.test.ts` (the real `content/` with one built batch over it: the tree, C's row on the morning after, the stored metrics files untouched, the site's selectors, check speed, ids and a second batch, a Saturday issue, the content pins, a morning and a
+batch that file the same result, the files a frame commit may hold, writing a plan twice, the real `content/` left as it was), and cases of `tests/p3-contract.test.ts` (PC1), `tests/page-text.test.ts`, `tests/site-charts.test.tsx`,
+`tests/ledger-stats.test.ts` and `tests/rungs-routes.test.ts`. Two tests that read the real `content/` now count only entries recorded on or before the metrics day (the noBar tally of `tests/ledger-stats.test.ts` and "keeps every stored Landmark that is counted" of
+`tests/rungs-routes.test.ts`), so the first push cannot turn `main` red; the other tests that read `content/` were read for the same dependence and need no change (§0.4 row 872).
+
+#### State, and what waits
+
+The tool, its commit form, its page text and its tests are built (§0.4 rows 870 to 878). What waits is §10's "The 2026 Landmark frame": Kobol's milestone (the live reads of each list and of the Verify items, a dry run on the real `content/`), the data batches
+(Claude writes them from Kobol's reads, one PR each, JL merges), and the first push, which is one batch after the lists are out, on or after Sunday 2026-12-20 from 05:30 Taipei (21:30 UTC on the 19th), after the first supervised Saturday issue (2026-12-19), on JL's typed go.
 
 ---
 ## 9. Deployment and operations on Kobol
@@ -10223,7 +10547,7 @@ most 3 rounds, JL merges. Its "For JL" list holds only that phase's items of §0
 P2 PR and the `p5-golive` PR (§3). Milestones run on Kobol with `/opt/homebrew/bin` first on the PATH.
 
 **Design v0.5 (JL, 2026-12-08).** After P5 the order was R0, R1, the 2026 catch-up longlist (beside R1 and
-R2, no PR), R2, the 2026 catch-up publish, R3, then P6 and Calibration (§0.1 item 2 has the table). Each R phase
+R2, no PR), R2, the 2026 catch-up publish, R3, the 2026 Landmark frame (a tool, then data batches), then P6 and Calibration (§0.1 item 2 has the table). Each R phase
 wrote its target into this spec first and folded it into §1 to §11 as it built, with §0.4 rows, so that a fact
 lives in one place; the entries below record each phase's goal, what ran on Kobol and when it is done. The
 morning wrote its daily, Monday and Sunday editions until R3; a fix it needs goes through a `fix-<topic>` PR (`r3-fix-<topic>`
@@ -10929,6 +11253,38 @@ replies, the issue's chat edition, its word count and reading grades, the timed 
   `rungs.fast.not_reached` stays empty unless a request fails; the `machine_proof` search is made only for a finding of a field the `mathlib-prs`
   feed lists (mathematics), not for every field. Claude compares `logs/D.recheck.json`'s `rungs.fast` with these figures on the first mornings; a
   later morning's content changes them.
+
+### The 2026 Landmark frame
+
+**Branches:** `ledger-frame-tooling` (PR #27) for the tool, then one `ledger-frame-<batch>` data PR for each batch, after R3 is merged. **State:** the tool is built and
+written into §8.15 as built, with its commit form (§8.7), its page text (§7) and its tests; the first PR carries no `content/` and no batch, so nothing is
+pushed and Pace C's 2026 row is still empty. What waits is below. **Goal:** Pace C's 2026 row (AI's share of the Landmarks, §5.5) is filled the way
+its 2015 to 2025 rows were, from the Ledger's own AI-blind lists, not from the catch-up (§8.14 keeps JL's Drop answer for the catch-up). The tool
+reads a batch of Landmark files, checks them, rehearses them in a copy of the content folder and commits them once, as `ledger-frame: <batch>`
+(§0.2, §8.15). Four defaults are taken, and JL may overrule each (§0.4 row 875).
+
+**Kobol's milestone (waits for JL's go; Kobol works in a worktree under `/Users/kobol/Projects/UnveilingTracker-worktrees/`, rule 4, and `/opt/homebrew/bin`
+is first on the PATH):**
+
+1. `npm ci` only if `package-lock.json` changed, then `npm run check` on the PR's tip.
+2. Read the lists' own pages with the project's reader: Physics World's Top 10 Breakthroughs of the Year (its winner is revealed on 2026-12-17), the
+   Science list of the year (unreadable to our reader when this was written, so its rows would be dropped as `list_not_readable`), and each registry's own
+   page behind the `checker:<id>` lists. The Verify items of §8.15 ("The frame lists", "Checks") are read on the real pages and recorded in
+   `docs/LEDGER-FRAME.md` and `docs/reports/frame-2026/`, never in a code comment.
+3. The batch's `--verify`, then `--verify --dry-run`, in the worktree on the real `content/`: no error, the report's C row, check speed's change and
+   added cases read, each file's counted or not and its reason read, and `validate:all` gives 0 errors on the dry-run tree.
+4. The data batches: Claude writes each batch from Kobol's reads (the decided file with the `Non-AI Landmarks answer: Keep` line, then the files), one
+   PR for each, Codex reviews, JL merges. The first batch is one batch after the lists are out.
+
+**The first push (JL's typed go for each batch):** in the main checkout, `PATH=/opt/homebrew/bin:$PATH npm run ledger:frame -- --in seed/ledger-frame/<batch> --verify --push`, on or after
+Sunday 2026-12-20 from 05:30 Taipei (21:30 UTC on 2026-12-19), after the first supervised Saturday issue (2026-12-19), never on a day a same-day rerun is expected and
+before 11:00. The batch's PR is merged first and the main checkout is clean on `main` (§8.15, "The push"). Just before the go, on the push day and from 05:30, `--verify --dry-run` is run once more
+in that checkout, because a morning can define a term or file a finding after the last dry run, and the push then refuses with TERM_DEFINED or DUPLICATE and writes nothing (§0.4 row 758). **Done when:** `npm run check` passes; Codex's loop
+ends and JL merges; Kobol's `--verify` and `--dry-run` pass with no error and `validate:all` gives 0 errors on the dry-run tree; the push commits
+`ledger-frame: <batch>` to `main` and `validate:all` gives 0 errors there; the production site lists the new findings in the Ledger; the next morning
+publishes as usual and its metrics file reads Pace C's 2026 row as the report said. **Left for a later decision, not this phase:** the catch-up's
+Notable and Major findings with a null frame (they stay uncounted; `docs/LEDGER-FRAME.md` lists the overlaps), and AI-centred contests as a later
+catch-up batch (§0.4 rows 875 and 876).
 
 ### P6: The Chinese pass and the `/zh/` pages
 

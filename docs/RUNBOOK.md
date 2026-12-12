@@ -890,8 +890,116 @@ optional evidence link. Nothing else in an issue is read (SPEC §8.9). How an is
 The reader sees the outcome on the finding's page and the About page. To see what a morning read:
 `logs/DATE.recheck.json`, or `npm run recheck -- --date DATE --intake --json`.
 
+## ledger-frame refused
+
+`npm run ledger:frame` checks one batch of the 2026 Landmark frame and, once for each batch, pushes it to
+`main` (SPEC §8.15; the recipe is `docs/LEDGER-FRAME.md`). It is not part of the morning and nothing starts
+it by itself: Kobol runs it by hand, on JL's typed go. BATCH below is the batch's name, which is the last part
+of `--in`. The four forms:
+
+- `npm run ledger:frame -- --in seed/ledger-frame/BATCH` checks the files and reads no page.
+- `npm run ledger:frame -- --in seed/ledger-frame/BATCH --verify` also reads every source page.
+- `npm run ledger:frame -- --in seed/ledger-frame/BATCH --verify --dry-run` also writes the records into a
+  copy of the content folder, `logs/dry-run/ledger-frame/BATCH/`, and checks that copy. It writes page
+  snapshots in `cache/snapshots/` and leaves `content/` and `seed/` as they were.
+- `PATH=/opt/homebrew/bin:$PATH npm run ledger:frame -- --in seed/ledger-frame/BATCH --verify --push` is the
+  push. It runs in the main checkout `/Users/kobol/Projects/UnveilingTracker` only.
+
+`--verify` and `--dry-run` take `logs/.lock` and run from 05:30 and by 01:40, so that they never meet a
+morning's run. `--push` takes it too and runs from 05:30 and before 11:00. `--push` without `--verify`, with
+`--dry-run` or with `--date` is a usage error. Exit 0 is valid, written or pushed; 1 is invalid, refused or
+failed; 2 is a usage error, or an input folder or a config that cannot be read (the usage line is printed).
+
+**The lines `--push` refuses with.** Each is one line that starts `REFUSED` (with `--json`, the same text under
+the key `refused`), is printed before any page is read or any file is written, and exits 1. They are checked in
+this order, so the first that is true is the one printed.
+
+| Order | The line says | Why | Next step |
+|---|---|---|---|
+| 1 | `UT_CONTENT_DIR is set (VALUE). --push reads and writes content/ only: unset it.` | The variable points the tools at another content folder | `unset UT_CONTENT_DIR` in that shell, then run it again |
+| 2 | `--push reads only seed/ledger-frame/<batch> of the main checkout, the folder the merged PR holds, with the batch's name as the last part of --in (--in is "VALUE").` | `--in` is not this checkout's own batch folder: another clone, a sub-folder, a path outside the checkout, or a last part that is not the batch's name | Run it in the main checkout with `--in seed/ledger-frame/BATCH` exactly |
+| 3 | `Not native arm64: put /opt/homebrew/bin first on the PATH (SPEC Appendix C).` | The command ran on an Intel node | Put `PATH=/opt/homebrew/bin:$PATH` in front, as in the command above (AGENTS.md section 5, rule 2) |
+| 4 | `It is HH:MM Taipei. --push runs from 05:30 and before 11:00, ...` | The push runs after the morning's run and inside publish's own limit (SPEC §8.7) | Run it from 05:30 on a later morning. Nothing is pushed after 11:00 |
+| 5 | One of four: `--push needs the main checkout, and git could not be read here: ...`, `--push runs in the main checkout, not a worktree.`, `--push runs on main (this checkout is on BRANCH).` or `--push needs a clean checkout: commit or stash the changes first.` | The push needs the main checkout, on `main`, with nothing uncommitted or untracked | `cd` to the main checkout. For the last two, read `git status` and `git branch --show-current` and clear the cause as in "When git refuses (`E_GIT`)". Do not commit or stash in the main checkout to get past the line |
+| 6 | `--push reads only what git tracks in TARGET, and git ignores "FILE": no PR held it.` | A file in the batch folder, or the decided file `docs/reports/frame-2026/decided.md`, is hidden by an ignore rule, so no merged PR held it | Find it with `git status --ignored`. The batch is what the merged PR held: remove the stray file, or put a file the batch needs into a data PR. Tell Claude |
+| 7a | `The batch BATCH was pushed before: "ledger-frame: BATCH" is already in main's history. A batch is pushed once, and a correction goes in a new batch (SPEC §8.15).` | The batch's commit is in GitHub's `main` | Nothing to do: it is done. Check with `git log --oneline origin/main -5`. A correction is a new batch with a new name, in a data PR |
+| 7b | `The batch BATCH is in a commit that GitHub lacks ("ledger-frame: BATCH" is in git log origin/main..HEAD): an earlier push was stopped between its commit and its push, and nothing is written again. ...` | A process killed between the commit and the push left that one commit local | Nothing to do: the next morning's start pushes it with any other commit GitHub lacks. To drop it instead, which only JL decides, first check that `git log --oneline origin/main..HEAD` lists that commit alone and that no run holds the lock ("The lock", steps 1 and 2), then `git reset --hard origin/main`. The batch then counts as not pushed |
+| 7c | `Whether "ledger-frame: BATCH" is already in main's history could not be read (WHY); nothing was read or written.` | git could not read `origin/main`: no fetch yet, no network or a remote problem | `git fetch origin`, then `git log --oneline -1 origin/main`. For a network cause see `E_NET`. Run it again |
+| 8a | `The run lock logs/.lock is held (pid N since TIME); nothing was read or written.` | A morning run, a rerun, a check or another ledger-frame run holds it | Wait until it has ended. Never delete a lock a live process holds ("The lock") |
+| 8b | A line that starts `REFUSED logs/.lock` and ends `(CODE); nothing was read or written.` | The lock file itself is not usable, for example a folder is there | The folder case in "The lock" |
+
+`--verify` and `--dry-run` have two refusals only, each one `REFUSED` line that writes nothing: `It is HH:MM
+Taipei. The reading and the dry run run from 05:30 and by 01:40, ...` and the held-lock line of row 8a.
+
+**A push that fails after the refusals.** The command then takes the lock, syncs `main` with GitHub, runs every
+check of `--verify` on the tree as it stands, prints the warnings and the report (Pace C's 2026 row before and
+after, check speed, each file counted or not and why), validates the whole tree as it would stand in a copy
+under `logs/ledger-frame-push/`, and only then writes the files, commits and pushes. A failure at any step
+leaves `content/` as it was and exits 1. Two forms:
+
+- **`ERROR CODE path: message` lines, then `N errors: nothing was written and nothing was pushed.`** The checks
+  of `--verify` found errors on the tree as it is now. The batch is not changed in the main checkout: send the
+  codes and the file names to Claude, who fixes the batch in a data PR that JL merges. A code that the last dry
+  run did not show (a new term already defined, a title already filed) means `main` moved since that dry run;
+  the dry run on the push day exists to catch it first.
+- **`Nothing was pushed: CODE. content/ is as it was.`** CODE is one of the words below, and `validation` adds
+  the rule codes in brackets. A `main could not be synced with GitHub. ...` line in its place is the sync's own
+  refusal: read it with `E_GIT` and `E_NET`.
+
+| CODE | Why | Next step |
+|---|---|---|
+| `too late` | The 11:00 limit passed while the pages were being read, or before the files were written | Nothing was written. Try again on a later morning from 05:30 |
+| `wrong repository` | `origin` is not this project's repository | Stop and tell Claude. Do not push by another route |
+| `pending commits` | `main` holds a commit that GitHub lacks (the line before says which), and the push would carry it unwatched | Do not push the batch yet. The next morning's start pushes or drops those commits. Look at `git log --oneline origin/main..HEAD` |
+| `already published` | A commit with the batch's subject is in `main`'s history, or a finding file of the batch is already stored | As row 7a: a batch is pushed once, a correction goes in a new batch |
+| `validation` | The tree as it would stand fails the stored rules, with the rule codes listed | Send the codes to Claude. A data PR fixes the batch. Nothing is edited by hand |
+| `push` | GitHub did not take the push after its retries. The command drops its own commit, so none waits locally | First check `git log --oneline origin/main -3`: a push already sent may have landed, and the next try then says `already published`. If not, read `E_PUSH` (`gh auth status`, the network) and run the same command again |
+
+**A stop.** SIGTERM, SIGINT and SIGHUP kill the command's child processes, undo the push (a commit it made is
+dropped and the files it wrote are removed), free `logs/.lock` and exit 128 plus the signal's number: 143, 130
+or 129. Only a SIGKILL or a power cut between the commit and the push can leave the lone `ledger-frame: BATCH`
+commit local, which is row 7b.
+
+**The dry run immediately before the push.** On the push day, from 05:30, run the dry run once more just
+before the go. A term that a morning defined, or a finding it filed, after the last dry run can refuse the
+push (the catch-up's push met this: SPEC §10 and `docs/LEDGER-FRAME.md`). The dry run stamps the records with
+the push day, so its report is the push's.
+
+**Do not push on a day a same-day rerun is expected.** A rerun and the morning's preflight read the `content/`
+that the push moves. On the push day read that morning's `logs/DATE.summary.md` and the last lines of
+`logs/runs.jsonl`. If the morning failed, is data-only, or is a Saturday whose issue is still due, rerun it
+first and push on a later morning. The first push is not before Sunday 2026-12-20 (SPEC §0.4 row 875).
+
+**The CI rehearsal on the dry-run tree.** A content-only push skips CI, so a test that reads `content/` and
+fails on the new findings would show up on `main` first. Rehearse it: in a scratch worktree of `main`
+under `/Users/kobol/Projects/UnveilingTracker-worktrees/frame-rehearsal`, after its own real
+`/opt/homebrew/bin/npm ci`, replace `content/` with a copy of `logs/dry-run/ledger-frame/BATCH/`, then run
+npm run check, `npm run validate:all` and npm run build. All three must pass. A failing test that reads
+`content/` is a code fix in a PR (SPEC §0.4 row 872), and the push waits. Remove the worktree after, with
+`git worktree remove --force`.
+
+**No data-PR commit may be named exactly `ledger-frame: BATCH`.** The pushed-batch check compares whole commit
+subjects in `origin/main` and HEAD. A rebase merge keeps a PR's commit subjects, so a PR commit with that exact
+subject would make the push refuse as pushed before (row 7a). Name a data PR's commits, and a squash title,
+for what they hold.
+
+**Folders a stop can leave.** A stop that cannot be caught (a kill) in the middle of `--dry-run` or of the
+push's own validation can leave a half tree under `logs/dry-run/ledger-frame/BATCH/` or `logs/ledger-frame-push/`.
+Both are only copies under `logs/`, which is not tracked. The next call clears them, and they are safe to delete.
+A stop in the first moments of a push, while it fast-forwards `main` over a waiting local commit, can leave a
+half-done rebase in the main checkout: run `git rebase --abort` there, then read `git status` before the next
+morning.
+
+**Revert by PR.** A pushed batch is never edited, deleted by hand or force-pushed away. A mistake goes in a new
+batch with a new name, as a correction record, or as a revert PR (a branch with `git revert` of the batch's
+commit, opened ready for review) that JL merges (SPEC §8.15 and `docs/LEDGER-FRAME.md`). The Ledger lists a
+frame finding, and the front page its Landmarks with an AI role, as soon as its file is in `content/`, and
+Pace C counts it from the metrics file of the next day, so JL reads a revert for both.
+
 ## Things never to do
 
+- Never name a data PR's commit exactly `ledger-frame: BATCH`, and never push a ledger-frame batch on a day a
+  same-day rerun is expected ("ledger-frame refused").
 - Never touch a sibling tracker: its folder, repo, scheduled task, keychain item, CLI or Vercel project
   (`AGENTS.md` section 5, rule 1 names them). On Vercel, work only on the project `unveilingtracker`.
 - Never use the Intel tools: only `/opt/homebrew/bin/node` and `/opt/homebrew/bin/npm`.

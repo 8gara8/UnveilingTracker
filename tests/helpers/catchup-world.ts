@@ -251,7 +251,7 @@ export function frameRows(): FrameRowText[] {
   ];
 }
 
-/** `docs/reports/frame-2026/decided.md` as the frame writes it: JL's answer, then the table. */
+/** `docs/reports/frame-2026/decided.md` as the frame writes it: the answer line, then the table. */
 export function frameDecidedText(rows: readonly FrameRowText[] = frameRows(), answer = "Non-AI Landmarks answer: Keep"): string {
   return [
     "# SAMPLE decisions on the 2026 Landmark frame",

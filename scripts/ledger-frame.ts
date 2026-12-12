@@ -237,7 +237,7 @@ export function reportLines(r: FrameReport): string[] {
     out.push("Check speed was not read: config/run.json has no rules_v05_from.");
   } else {
     out.push(`Check speed, overall, over ${windowText(r.speed.window)}: before ${cellText(r.speed.before)}; after ${cellText(r.speed.after)}; `
-      + `${r.speed.added.length === 0 ? "the batch adds no case" : `the batch adds ${plural(r.speed.added.length, "case")} (${r.speed.added.join(", ")})`}.`);
+      + `${r.speed.added.length === 0 ? "the batch adds no case" : `the batch adds ${plural(r.speed.added.length, "case")} (${r.speed.added.map((id) => `${id}: ${plural(r.speed!.days[id] ?? 0, "day")}`).join(", ")})`}.`);
   }
   out.push(`Files of the batch ${r.batch} (${r.files.length}):`);
   for (const f of r.files) {

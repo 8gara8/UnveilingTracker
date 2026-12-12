@@ -12,6 +12,7 @@ import { addDays, daysBetween } from "@/lib/dates";
 import type { fetchFeed } from "@/lib/feeds/http";
 import { jsonText } from "@/lib/json";
 import { compareFindingIds } from "@/lib/ids";
+import { ancientTextsAi } from "@/lib/metrics/counters";
 import { landmarkCounts } from "@/lib/metrics/ledger-stats";
 import { Finding } from "@/lib/schema/finding";
 import { Term } from "@/lib/schema/glossary";
@@ -256,7 +257,7 @@ describe("the closed list of frame names", () => {
 // ── The decided file ─────────────────────────────────────────────────────────────────────────────
 
 describe("parseFrameDecided: the saved decisions", () => {
-  it("FD1 the base table reads: JL's answer is Keep, three rows, no issue", () => {
+  it("FD1 the base table reads: the answer is Keep, three rows, no issue", () => {
     const r = parseFrameDecided(frameDecidedText());
     expect(r.issues).toEqual([]);
     expect(r.decided.nonAi).toBe("keep");
@@ -400,7 +401,7 @@ describe("the drop-rate notice: a pattern of drops that follows the AI role", ()
     kept: { ai: keptAi, none: keptNone }, dropped: { ai: droppedAi, none: droppedNone },
   });
 
-  it("FN1 'sharply' is a named constant: a gap of thirty points, among groups of at least three rows", () => {
+  it("FN1 'sharply' is a named constant: a gap of thirty points, when both groups have a row and one has at least three", () => {
     expect(DROP_RATE_GAP).toBe(0.3);
     expect(DROP_RATE_MIN_ROWS).toBe(3);
   });
@@ -418,13 +419,56 @@ describe("the drop-rate notice: a pattern of drops that follows the AI role", ()
     expect(dropRateNotice(counts(5, 2, 7, 0))).toBeNull();
   });
 
-  it("FN3 it works in both directions, and a small group gives none", () => {
+  it("FN2b a gap of exactly thirty points is a notice for every group size, not only where floating point agrees: 7 of 10 against 4 of 10 reads 0.2999... as a float", () => {
+    // 0.7 - 0.4 is 0.29999999999999993 in floating point, so a comparison of the two rates in floats misses a gap that the spec says is a notice.
+    const seven = dropRateNotice(counts(3, 7, 6, 4));
+    expect(seven).not.toBeNull();
+    expect(seven!.message).toContain("7 of 10 rows with an AI role were dropped (70%)");
+    expect(seven!.message).toContain("4 of 10 rows with none (40%)");
+    expect(seven!.message).toContain("a gap of 30 points");
+    // Two other sizes where a gap of exactly thirty points misses in floats (2 of 5 against 7 of 10, and 14 of 20 against 2 of 5), the larger rate on either side.
+    expect(dropRateNotice(counts(3, 2, 3, 7))).not.toBeNull();
+    expect(dropRateNotice(counts(6, 14, 3, 2))).not.toBeNull();
+    // Thirty points of two groups of 20 (55% against 25%) is a notice and twenty-five (55% against 30%) is none.
+    expect(dropRateNotice(counts(9, 11, 15, 5))).not.toBeNull();
+    expect(dropRateNotice(counts(9, 11, 14, 6))).toBeNull();
+  });
+
+  it("FN3 it works in both directions, and a group with no row or two small groups give none", () => {
     expect(dropRateNotice(counts(10, 0, 7, 3))).not.toBeNull();
     expect(dropRateNotice(counts(10, 0, 0, 3))).not.toBeNull();
     expect(dropRateNotice(counts(0, 2, 0, 10))).toBeNull();
-    expect(dropRateNotice(counts(1, 1, 10, 0))).toBeNull();
     expect(dropRateNotice(counts(0, 0, 0, 0))).toBeNull();
     expect(dropRateNotice(counts(5, 5, 5, 5))).toBeNull();
+    // A group with no row has no rate to compare, whatever the other holds.
+    expect(dropRateNotice(counts(0, 0, 5, 5))).toBeNull();
+    expect(dropRateNotice(counts(5, 5, 0, 0))).toBeNull();
+    // Two groups that are both small (neither has three rows) are noise.
+    expect(dropRateNotice(counts(1, 1, 2, 0))).toBeNull();
+    expect(dropRateNotice(counts(0, 2, 2, 0))).toBeNull();
+  });
+
+  it("FN3b a small group is judged against a group of three or more: the usual case, a list that is mostly one role, is not a blind spot", () => {
+    // 2 rows with an AI role, both kept, against 10 rows with none, all dropped: the pattern the notice is for. Each group is below the old bar of three in one case or the other.
+    const pattern = dropRateNotice(counts(2, 0, 0, 10));
+    expect(pattern).not.toBeNull();
+    expect(pattern!.severity).toBe("warning");
+    expect(pattern!.message).toContain("0 of 2 rows with an AI role were dropped (0%)");
+    expect(pattern!.message).toContain("10 of 10 rows with none (100%)");
+    expect(pattern!.message).toContain("a gap of 100 points");
+    // And the other way round: one row with none dropped against ten rows with an AI role, all kept.
+    expect(dropRateNotice(counts(10, 0, 0, 1))).not.toBeNull();
+    // The same small group with alike rates is none, and so is a pattern with no drop at all.
+    expect(dropRateNotice(counts(2, 0, 10, 0))).toBeNull();
+    expect(dropRateNotice(counts(0, 2, 0, 10))).toBeNull();
+    // It reaches the decided file's parse as a warning, with the table read in full.
+    const rows: FrameRowText[] = [];
+    for (let i = 0; i < 2; i += 1) rows.push({ id: `L-${101 + i}`, list: "science-boty-2026", item: "a", date: "2026-05-01", role: "ai", mark: "Keep" });
+    for (let i = 0; i < 10; i += 1) rows.push({ id: `L-${103 + i}`, list: "science-boty-2026", item: "b", date: "unknown", role: "none", mark: "Drop (no_primary_page)" });
+    const r = parseFrameDecided(frameDecidedText(rows));
+    expect(errorsOf(r.issues)).toEqual([]);
+    expect(warningsOf(r.issues).map((i) => [i.code, i.path])).toEqual([["SCHEMA", FRAME_DECIDED_FILE]]);
+    expect(r.decided.rows.size).toBe(12);
   });
 
   it("FN4 parseFrameDecided carries the notice as a warning, never an error: the table is still read", () => {
@@ -531,9 +575,10 @@ describe("frameStructureIssues: what the files and the decided file say of each 
   it("FS6 each Keep row is used by exactly one file: a Keep row with no file is a notice, a file for a Drop row, for no row and for a row used twice are refused", () => {
     const unused = frameWorld({ decided: frameDecidedText([...frameRows(), { id: "L-104", list: "science-boty-2026", item: "later", date: "2026-06-01", role: "ai", mark: "Keep" }]) });
     const notice = structure(unused);
-    expect(pairs(notice)).toEqual([["SCHEMA", `${FRAME_DECIDED_FILE}: L-104`]]);
+    expect(pairs(notice)).toEqual([["SCHEMA", FRAME_DECIDED_FILE]]);
     expect(notice[0]!.severity).toBe("warning");
-    expect(notice[0]!.message).toContain("no file of the batch");
+    expect(notice[0]!.message).toContain("L-104 is marked Keep, but no file of the batch");
+    expect(notice[0]!.message).toContain("earlier or a later batch");
 
     const dropped = frameWorld({ decided: frameDecidedText(rowsWith("L-102", { mark: "Drop (bar_not_met)" })) });
     const d = errorsOf(structure(dropped));
@@ -547,6 +592,30 @@ describe("frameStructureIssues: what the files and the decided file say of each 
 
     const twice = frameWorld({ files: { [FRAME_FILE_AI]: frameAi(), [FRAME_FILE_NONE]: edited(frameNone, (f) => { f.longlist_id = "L-101"; }) } });
     expect(errorsOf(structure(twice)).some((i) => i.message.includes("both name L-101"))).toBe(true);
+  });
+
+  it("FS6b the Keep rows that no file names are one notice, however many: a later batch meets every earlier batch's rows again, and one line each would bury the notices that matter", () => {
+    const row = (n: number): FrameRowText => ({ id: `L-${104 + n}`, list: "science-boty-2026", item: `earlier ${n}`, date: "2026-06-01", role: n % 2 === 0 ? "ai" : "none", mark: "Keep" });
+    const few = frameWorld({ decided: frameDecidedText([...frameRows(), row(0), row(1), row(2)]) });
+    const notice = structure(few);
+    expect(pairs(notice)).toEqual([["SCHEMA", FRAME_DECIDED_FILE]]);
+    expect(notice[0]!.severity).toBe("warning");
+    expect(notice[0]!.message).toContain("3 rows are marked Keep (L-104, L-105, L-106), but no file of the batch");
+    expect(notice[0]!.message).toContain("names them; they may belong to an earlier or a later batch");
+    expect(notice[0]!.hint).toContain("Batches table of docs/LEDGER-FRAME.md");
+    // Past ten the ids are cut and the rest are counted.
+    const many = frameWorld({ decided: frameDecidedText([...frameRows(), ...Array.from({ length: 13 }, (_, n) => row(n))]) });
+    const long = structure(many);
+    expect(long).toHaveLength(1);
+    expect(long[0]!.message).toContain("13 rows are marked Keep (L-104, L-105, L-106, L-107, L-108, L-109, L-110, L-111, L-112, L-113, and 3 more)");
+    // The notice sits beside the errors of the same call and does not hide them: a Keep row with no file and a file with no row give both.
+    const both = frameWorld({
+      files: { [FRAME_FILE_AI]: frameAi(), [FRAME_FILE_NONE]: edited(frameNone, (f) => { f.longlist_id = "L-150"; }) },
+      decided: frameDecidedText([...frameRows(), row(0)]),
+    });
+    const found = structure(both);
+    expect(errorsOf(found).map((i) => i.path)).toContain(`findings/${FRAME_FILE_NONE}.json: longlist_id`);
+    expect(warningsOf(found).map((i) => i.path)).toEqual([FRAME_DECIDED_FILE]);
   });
 
   it("FS7 a related ref names a file of the batch (cu:<stem>) or a stored finding; one that names neither, or the file itself, is refused, and the words are the batch's", () => {
@@ -595,7 +664,7 @@ describe("frameStructureIssues: what the files and the decided file say of each 
     expect(frameStructureIssues(folder, decided, stored, o)).toEqual(frameStructureIssues(folder, decided, stored, o));
   });
 
-  it("FS11 JL's answer on non-AI Landmarks is checked here too: a decided file that is not Keep, or has no answer, is refused by a caller that skipped the parse", () => {
+  it("FS11 the answer on non-AI Landmarks is checked here too: a decided file that is not Keep, or has no answer, is refused by a caller that skipped the parse", () => {
     const w = frameWorld();
     const folder = readFrameFiles(w.dir).folder;
     const stored = readStored(w.contentDir);
@@ -1367,9 +1436,10 @@ describe("frameReport: Pace C's 2026 row before and after", () => {
     expect(rulesV05From(config)! > "2026-04-01").toBe(true);
     expect(r.speed).not.toBeNull();
     expect(r.speed!.added).toEqual([]);
+    expect(r.speed!.days).toEqual({});
     expect(r.speed!.after).toEqual(r.speed!.before);
     expect(r.speed!.window).toEqual({ from: addDays(addDays(D, 1), -7 * config.run.pace.check_speed_weeks), to: D });
-    const replay = { checkers: config.checkers, run: { ...config.run, rules_v05_from: undefined } };
+    const replay = { checkers: config.checkers, counters: config.counters, run: { ...config.run, rules_v05_from: undefined } };
     const none = frameReport({ folder, records, decided: decidedOf(w), stored, config: replay as typeof config, date: D });
     expect(none.speed).toBeNull();
   });
@@ -1385,14 +1455,17 @@ describe("frameReport: Pace C's 2026 row before and after", () => {
     expect(r.speed!.window).toEqual({ from: addDays(addDays(date, 1), -7 * config.run.pace.check_speed_weeks), to: date });
     expect(r.speed!.added).toEqual([AI_ID]);
     expect(r.speed!.before).toEqual({ cases: 0, median_days: null, at_first_record: 0, too_few: true });
-    // One case is fewer than check_speed_min_cases, so the cell has its count and no median.
+    // One case is fewer than check_speed_min_cases, so the cell has its count and no median ...
     expect(r.speed!.after).toEqual({ cases: 1, median_days: null, at_first_record: 0, too_few: true });
+    // ... and the report still says how long the case is, so a long case is seen before the push and not only when enough cases make a median.
+    expect(r.speed!.days).toEqual({ [AI_ID]: days });
     // With the minimum lowered to one, the median is the case's days.
-    const lowered = { checkers: config.checkers, run: { ...config.run, pace: { ...config.run.pace, check_speed_min_cases: 1 } } } as typeof config;
+    const lowered = { checkers: config.checkers, counters: config.counters, run: { ...config.run, pace: { ...config.run.pace, check_speed_min_cases: 1 } } } as typeof config;
     const one = frameReport({ folder, records, decided: decidedOf(w), stored, config: lowered, date });
     expect(one.speed!.before).toEqual({ cases: 0, median_days: null, at_first_record: 0, too_few: true });
     expect(one.speed!.after).toEqual({ cases: 1, median_days: days, at_first_record: 0, too_few: false });
     expect(one.speed!.added).toEqual([AI_ID]);
+    expect(one.speed!.days).toEqual({ [AI_ID]: days });
     // A case is in the window by the date of its entry: the same file reported two years on has its entry before the window, so it is no case.
     const stale = frameWorld({ files: { [FRAME_FILE_AI]: edited(frameAi, (f) => { f.rung_history[0].date = entry; }), [FRAME_FILE_NONE]: frameNone() } });
     expect(report(stale, "2028-12-20").r.speed!.added).toEqual([]);
@@ -1427,6 +1500,27 @@ describe("frameReport: Pace C's 2026 row before and after", () => {
     expect(r.row.after).toEqual({ year: 2026, ai: 0, all: 0 });
     expect(r.files.map((f) => [f.counted, f.reason])).toEqual([[false, `no entry at Checked or above is recorded on or before ${D}`], [false, `no entry at Checked or above is recorded on or before ${D}`]]);
     expect(r.notices).toHaveLength(2);
+  });
+
+  it("FP9 a file that adds to the ledger counter ancient_texts_ai is a warning, since no date gates that counter: it names the counter, its figures and the recompute", () => {
+    // A result of the humanities in ancient-texts, with an AI role, at a counted rung: the one shape the counter reads. The other file (no AI role) is the same shape without the role.
+    const ancient = (f: Record<string, any>): void => { f.field = "humanities"; f.subfield = "ancient-texts"; };
+    const w = frameWorld({ files: { [FRAME_FILE_AI]: edited(frameAi, ancient), [FRAME_FILE_NONE]: edited(frameNone, ancient) } });
+    const { r, stored } = report(w);
+    const counter = config.counters.counters.find((c) => c.id === "ancient_texts_ai")!;
+    const was = ancientTextsAi(counter, stored.findings, stored.corrections, r.asOf).value!;
+    const warned = r.notices.filter((n) => n.message.includes("ancient_texts_ai"));
+    expect(warned.map((n) => [n.code, n.severity, n.path])).toEqual([["SCHEMA", "warning", `findings/${FRAME_FILE_AI}.json`]]);
+    expect(warned[0]!.message).toContain(`(${was} before the batch, ${was + 1} after, as read for ${r.asOf})`);
+    expect(warned[0]!.message).toContain("No date gates that counter");
+    expect(warned[0]!.message).toContain("metrics --recompute of an earlier Saturday's file");
+    // Nothing else in the report changes for it: C counts both files, and the one file with no AI role adds nothing to the counter.
+    expect(r.files.map((f) => f.counted)).toEqual([true, true]);
+    expect(r.notices).toHaveLength(1);
+    // The same two files outside ancient-texts add nothing to it, and nor does an AI file there that is no result (the counter counts results only).
+    expect(report(frameWorld()).r.notices).toEqual([]);
+    const capability = frameWorld({ files: { [FRAME_FILE_AI]: edited(frameAi, (f) => { ancient(f); f.kind = "capability"; }), [FRAME_FILE_NONE]: frameNone() } });
+    expect(report(capability).r.notices.filter((n) => n.message.includes("ancient_texts_ai"))).toEqual([]);
   });
 
   it("FP6 a push on the last day of 2026 reads the 2026 row at 2027-01-01, where C has a 2027 row too", () => {

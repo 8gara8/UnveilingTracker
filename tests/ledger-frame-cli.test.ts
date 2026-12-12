@@ -577,6 +577,10 @@ describe("--dry-run", () => {
     expect(lines[1]).toBe(
       `Check speed, overall, over ${speed.window.from} to ${speed.window.to}: before ${speed.before.cases} cases, too few for a median; after ${speed.after.cases} cases, too few for a median; the batch adds no case.`,
     );
+    // A case the batch adds is printed with its own days, which the overall cell hides while it is too few for a median: "1 day" in the singular.
+    const added = reportLines({ ...j.report, speed: { ...speed, added: ["bio-2026-0004", "earth-2026-0005"], days: { "bio-2026-0004": 284, "earth-2026-0005": 1 } } })[1];
+    expect(added).toContain("the batch adds 2 cases (bio-2026-0004: 284 days, earth-2026-0005: 1 day).");
+    expect(reportLines({ ...j.report, speed: { ...speed, added: ["bio-2026-0004"], days: { "bio-2026-0004": 0 } } })[1]).toContain("the batch adds 1 case (bio-2026-0004: 0 days).");
     // A report with no speed says why, and a row that is not there is "no row".
     expect(reportLines({ ...j.report, speed: null })[1]).toBe("Check speed was not read: config/run.json has no rules_v05_from.");
     expect(reportLines({ ...j.report, row: { before: null, after: null } })[0]).toContain("before no row; after no row");
@@ -602,6 +606,22 @@ describe("--dry-run", () => {
     expect(j.warnings.map((x: ValidationIssue) => [x.code, x.severity])).toContainEqual(["SCHEMA", "warning"]);
     expect(j.report.notices).toHaveLength(1);
     expect(j.report.files.find((f: { id: string }) => f.id === NONE_ID)).toMatchObject({ counted: false });
+  });
+
+  it("CLD13b a Landmark that adds to the ledger counter ancient_texts_ai is a warning too: the dry run prints it before the report, exit 0, and --json carries it", async () => {
+    // A result of the humanities in ancient-texts with an AI role at a counted rung: no date gates the counter, so JL reads this before the go.
+    const ancient = (f: Rec): void => { f.field = "humanities"; f.subfield = "ancient-texts"; };
+    const w = frameWorld({ files: { [FRAME_FILE_AI]: edited(frameAi, ancient), [FRAME_FILE_NONE]: frameNone() } });
+    const r = await run(w, ["--in", IN, "--dry-run", "--date", D]);
+    expect(r.code, r.text).toBe(0);
+    const warning = r.out.findIndex((l) => l.startsWith(`warning SCHEMA findings/${FRAME_FILE_AI}.json`) && l.includes("ancient_texts_ai"));
+    expect(warning).toBeGreaterThanOrEqual(0);
+    expect(warning).toBeLessThan(r.out.findIndex((l) => l.startsWith("Pace C, the row of 2026")));
+    const j = JSON.parse((await run(w, ["--in", IN, "--dry-run", "--date", D, "--json"])).text);
+    expect(j.ok).toBe(true);
+    expect(j.report.notices).toHaveLength(1);
+    // The one warning besides the report's is the note that no page was read (this run has no --verify).
+    expect(j.warnings.map((x: ValidationIssue) => x.path)).toEqual(["(verify)", `findings/${FRAME_FILE_AI}.json`]);
   });
 
   it("CLD14 a Landmark made without AI builds, is stored with ai.role none and is reported as no AI role", async () => {

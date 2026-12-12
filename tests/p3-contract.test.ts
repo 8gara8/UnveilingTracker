@@ -1288,7 +1288,9 @@ describe("docs/RUNBOOK.md against the code", () => {
       const own = new Set([...read(/scripts\/[\w-]+\.ts/.exec(script!)![0]).match(FLAG)!, ...(script!.match(FLAG) ?? [])]);
       const args = m[2] ?? "";
       for (const f of args.match(FLAG) ?? []) expect(own.has(f), `${c}: ${f} is no flag of npm run ${m[1]}`).toBe(true);
-      for (const v of args.split(" ").filter((t) => t !== "" && !t.startsWith("--"))) expect(["DATE", "drafts/DATE.json"], c).toContain(v);
+      // `ledger:frame` (SPEC §8.15) also takes its batch folder, written with the placeholder BATCH.
+      const values = m[1] === "ledger:frame" ? ["DATE", "drafts/DATE.json", "seed/ledger-frame/BATCH"] : ["DATE", "drafts/DATE.json"];
+      for (const v of args.split(" ").filter((t) => t !== "" && !t.startsWith("--"))) expect(values, c).toContain(v);
       for (const v of args.matchAll(/--date (\S+)/g)) expect(v[1], c).toBe("DATE");
     }
     expect(seen).toBeGreaterThan(25);
