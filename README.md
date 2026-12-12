@@ -10,9 +10,10 @@ get a one-line reply. It is in English; the Traditional Chinese edition and page
 
 Status: built in phases (SPEC.md §10). The Foundation, the data contract, the feeds and the Landmark
 Ledger, the English morning pipeline, the English site, the supervised go-live, the evidence rules and
-records of design v0.5 (R1), the new site (R2) and the 2026 catch-up are merged. The weekly pipeline (R3,
-branch `r3-weekly`) is built and awaits its Kobol checks and review; until it merges, the morning runs the
-old way.
+records of design v0.5 (R1), the new site (R2), the 2026 catch-up and the weekly pipeline (R3) are merged.
+The morning runs the weekly pipeline from Sunday 2026-12-13: a one-line reply each morning, and the first
+weekly issue on Saturday 2026-12-19. Kobol's checks of R3 found three things that
+needed fixing, which PR #21 fixed on 2026-12-12 (SPEC.md §10, R3).
 
 - Design: [docs/DESIGN.md](docs/DESIGN.md) (v0.5, frozen; v0.4 below it as history)
 - Build spec: [SPEC.md](SPEC.md)
