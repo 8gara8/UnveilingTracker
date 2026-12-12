@@ -75,6 +75,12 @@ describe("PI1: the frame of the two files", () => {
     expect(REPAIR.split("\n").filter((l) => l.startsWith("#"))).toEqual(["# Repair the issue draft"]);
   });
 
+  it("PI1: REPAIR-ISSUE.md tells the repair that a fix must not break another rule: cut or drop, never join two sentences into a long one", () => {
+    // The first Kobol rehearsal of R3 ended E_ISSUE because a repair joined two sentences to fix a development's sentence count and made one of 28 words.
+    expect(FLAT_REPAIR).toContain("A fix must not break another rule. When a text has too many words or too many sentences, cut words or drop a sentence: never join two sentences into one long one.");
+    expect(FLAT_REPAIR).toContain("Check each text you changed against every length limit.");
+  });
+
   it("PI1: the intro says what the pass is: the issue writer, unattended, a Saturday, English only, one JSON file", () => {
     const intro = section("intro");
     expect(intro).toMatch(/You are the issue writer for the Unveiling Tracker/);

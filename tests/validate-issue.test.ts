@@ -672,10 +672,13 @@ describe("WORDS, SENTENCE_LENGTH and READING_LEVEL", () => {
   it("W2: a development has 2 or 3 sentences, and the week is one paragraph", () => {
     const one = draftOf();
     one.developments[0]!.text = "One short sentence only.";
-    expect(only(run(one), "WORDS", "developments[0].text").message).toContain("1 sentence; the budget is 2 or 3");
+    expect(only(run(one), "WORDS", "developments[0].text").message).toContain("1 sentence; the budget is 2 or 3. Add a sentence.");
     const four = draftOf();
     four.developments[0]!.text = "One short one. Two short ones. Three short ones. Four short ones.";
-    expect(only(run(four), "WORDS", "developments[0].text").message).toContain("4 sentences");
+    // The message says how to cut: the first Kobol rehearsal of R3 saw a repair join two sentences to fix this and trade it for SENTENCE_LENGTH.
+    expect(only(run(four), "WORDS", "developments[0].text").message).toContain(
+      "4 sentences; the budget is 2 or 3. Drop at least 1 sentence, or fold a point into another sentence in fewer words; a sentence still has at most 24 words.",
+    );
     const paragraphs = draftOf();
     paragraphs.week = `${paragraphs.week}\n\nA second paragraph.`;
     expect(only(run(paragraphs), "WORDS", "week").message).toContain("one paragraph");

@@ -193,7 +193,7 @@ function expectNoIssueFiles(h: Harness): void {
 
 // ── The first draft is invalid ───────────────────────────────────────────────────────────────────
 
-describe("an invalid issue draft, the single repair", () => {
+describe("an invalid issue draft and its repairs", () => {
   it("E2 the first draft fails ISSUE_ORDER, the one repair (the same session, resumed) fixes it, and the repaired draft is the one published: repair_rounds 1", async () => {
     const h = sat();
     fakeMorning(h, { mode: "repair", invalidDraft: unrankedDraft(), repair: issueDraftOf(ctx), fetches: issuePass(null).fetches });
@@ -223,16 +223,16 @@ describe("an invalid issue draft, the single repair", () => {
     expectWholeTree(h);
   }, TIMEOUT);
 
-  it("E3 a draft the repair cannot fix is E_ISSUE: the day file stands, exit 0, the reply names E_ISSUE and the next step, the bundle holds the issue's files, and no file of the issue is in content/", async () => {
+  it("E3 a draft the repairs cannot fix (two rounds, issue_repair_rounds 2) is E_ISSUE: the day file stands, exit 0, the reply names E_ISSUE and the next step, the bundle holds the issue's files, and no file of the issue is in content/", async () => {
     const h = sat();
     fakeMorning(h, { mode: "repair", invalidDraft: unrankedDraft(), repair: unrankedDraft(), fetches: issuePass(null).fetches });
     expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
 
     expect(subjects(h).map((x) => x.split(":")[0])).toEqual(["status", "data-only", "edition", "status"]);
-    expect(issueCalls(h)).toHaveLength(2);
+    expect(issueCalls(h)).toHaveLength(3);
     const r = lastRun(h);
     expect(r).toMatchObject({ outcome: "published_full", edition: "full", error_code: "E_ISSUE" });
-    expect(r.issue).toMatchObject({ attempted: true, repair_rounds: 1, outcome: "failed", development_count: null, learn: null, note: NOTES.issueFailed("E_VALIDATION") });
+    expect(r.issue).toMatchObject({ attempted: true, repair_rounds: 2, outcome: "failed", development_count: null, learn: null, note: NOTES.issueFailed("E_VALIDATION") });
     expect(r.deploy.shows_issue).toBeNull();
     expect(logOf(h)).toContain("Issue: failed (E_VALIDATION).");
     const summary = summaryOf(h);
@@ -240,11 +240,28 @@ describe("an invalid issue draft, the single repair", () => {
     expect(summary).toContain("daily.sh --no-deadline");
     expect(replyOf(h)).toContain(S);
     expectNoIssueFiles(h);
-    // The failure bundle: the draft that failed, both copies of the context, the last validation, both transcripts.
+    // The failure bundle: the draft that failed, both copies of the context, the last validation, the three transcripts.
     const bundle = fs.readdirSync(path.join(h.root, "needs-review", S));
-    for (const f of [`${S}.issue.json`, "issue-context.json", `${S}.issue-context.json`, `${S}.issue-validation.json`, `${S}.issue-1.jsonl`, `${S}.issue-1-repair-1.jsonl`, `${S}.daily.log`]) expect(bundle, f).toContain(f);
+    for (const f of [`${S}.issue.json`, "issue-context.json", `${S}.issue-context.json`, `${S}.issue-validation.json`, `${S}.issue-1.jsonl`, `${S}.issue-1-repair-1.jsonl`, `${S}.issue-1-repair-2.jsonl`, `${S}.daily.log`]) expect(bundle, f).toContain(f);
     expect(JSON.parse(fs.readFileSync(path.join(h.root, "needs-review", S, `${S}.issue-validation.json`), "utf8")).errors.map((e: { code: string }) => e.code)).toEqual(["ISSUE_ORDER", "ISSUE_ORDER"]);
     expectContentOnly(h);
+    expectWholeTree(h);
+  }, TIMEOUT);
+
+  it("E3b a first repair that leaves the draft broken is followed by a second, which fixes it: the issue is published, repair_rounds 2, and no error code (the Kobol rehearsal's Saturday)", async () => {
+    const h = sat();
+    fakeMorning(h, { mode: "repair", invalidDraft: unrankedDraft(), repairs: [unrankedDraft(), issueDraftOf(ctx)], fetches: issuePass(null).fetches });
+    expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);
+
+    expect(issueCalls(h)).toHaveLength(3);
+    expect(subjects(h).map((x) => x.split(":")[0])).toEqual(["status", "data-only", "edition", "issue", "status"]);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_full", error_code: null });
+    expect(r.issue).toMatchObject({ attempted: true, repair_rounds: 2, outcome: "ok", note: null });
+    expect(logOf(h)).toMatch(/Issue: repair 2 for \d+ errors? and 0 soft-gate warnings \(ISSUE_ORDER\)\./);
+    expect(fs.existsSync(path.join(h.root, "logs", `${S}.issue-1-repair-2.jsonl`))).toBe(true);
+    expect(fs.existsSync(path.join(h.root, "needs-review", S))).toBe(false);
+    expectDeployShowsIssue(h);
     expectWholeTree(h);
   }, TIMEOUT);
 

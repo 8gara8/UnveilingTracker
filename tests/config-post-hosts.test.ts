@@ -457,7 +457,7 @@ describe("RunFile: R3's six keys (SPEC §4.11)", () => {
   const run = (): any => raw("run.json");
 
   it("the seeds are the values of config/run.json, and the file holds each key where the spec prints it", () => {
-    expect(ISSUE_SEEDS).toEqual({ issue_start_by: "04:00", issue_minutes: 25, issue_repair_rounds: 1, issue_fetches: 15, open_claims_max: 15, fast_route_max: 20 });
+    expect(ISSUE_SEEDS).toEqual({ issue_start_by: "04:00", issue_minutes: 25, issue_repair_rounds: 2, issue_fetches: 15, open_claims_max: 15, fast_route_max: 20 });
     const r = run();
     expect(r.schedule.issue_start_by).toBe(ISSUE_SEEDS.issue_start_by);
     for (const key of ["issue_minutes", "issue_repair_rounds", "issue_fetches", "open_claims_max", "fast_route_max"] as const) expect(r.budgets[key], key).toBe(ISSUE_SEEDS[key]);
@@ -495,7 +495,7 @@ describe("RunFile: R3's six keys (SPEC §4.11)", () => {
     expectIssue(RunFile, old, "schedule.issue_start_by");
     const parsed = RunFileReplay.parse(old);
     expect(parsed.schedule.issue_start_by).toBe("04:00");
-    expect(parsed.budgets).toMatchObject({ issue_minutes: 25, issue_repair_rounds: 1, issue_fetches: 15, open_claims_max: 15, fast_route_max: 20 });
+    expect(parsed.budgets).toMatchObject({ issue_minutes: 25, issue_repair_rounds: 2, issue_fetches: 15, open_claims_max: 15, fast_route_max: 20 });
     expect(Object.keys(parsed.schedule)).toEqual(Object.keys(RunFile.shape.schedule.shape));
     expect(Object.keys(parsed.budgets)).toEqual(Object.keys(RunFile.shape.budgets.shape));
     const given = run();
@@ -542,7 +542,7 @@ describe("loadConfig(dir, { replay: true }) reads a config older than R1 (SPEC �
     expect(c.run.pace.check_speed_weeks).toBe(52);
     expect(c.run.pace.check_speed_min_cases).toBe(5);
     expect(c.run.schedule.issue_start_by).toBe("04:00");
-    expect(c.run.budgets).toMatchObject({ issue_minutes: 25, issue_repair_rounds: 1, issue_fetches: 15, open_claims_max: 15, fast_route_max: 20 });
+    expect(c.run.budgets).toMatchObject({ issue_minutes: 25, issue_repair_rounds: 2, issue_fetches: 15, open_claims_max: 15, fast_route_max: 20 });
     expect(c.checkers.checkers.length).toBe(SEED.checkers.checkers.length);
     for (const k of c.checkers.checkers) {
       expect(k.route, k.id).toBe("curator");

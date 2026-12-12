@@ -4,7 +4,9 @@ The validator rejected `{{ISSUE_DRAFT_PATH}}`, the issue draft for {{DATE}}. Fix
 warning listed below and change nothing else; prefer Edit to rewriting the file. Keep the finding ids and a
 new Learn piece's `l` source ids and `based_on` as they are unless an error names them, and keep the file
 valid against `{{ISSUE_SCHEMA_PATH}}`. A key the schema does not list is removed. `{{ISSUE_CONTEXT_PATH}}`
-is unchanged.
+is unchanged. A fix must not break another rule. When a text has too many words or too many sentences, cut
+words or drop a sentence: never join two sentences into one long one. Check each text you changed against every
+length limit.
 
 Fetch a page only to fix the sources of a new Learn piece, and only when an error can be fixed no other way,
 within {{FETCH_BUDGET}} WebFetch calls, and cite only what you opened. `{{STYLE_PATH}}` still binds every word

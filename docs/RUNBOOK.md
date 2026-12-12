@@ -74,7 +74,7 @@ first supervised Saturday after R3 merges replaces them with real ones.
 | about 03:31 | The day file is published (`edition: DATE (...)`). The issue's context is built into `logs/DATE.issue-context.json` |
 | to about 03:45 | The issue pass writes `drafts/DATE.issue.json` |
 | to about 03:48 | The validator checks it, with a round of snapshots of the cited pages |
-| to about 03:54 | One repair, only if the check found a hard error |
+| to about 03:54 | Up to two repairs, each only if the check found a hard error |
 | about 03:55 | The issue is published: `issue: DATE` |
 | 04:00 | The issue's start-by time (`issue_start_by`): stage 9a starts only at or before it, else it is skipped (`skipped_late`). The filing is sized to end by it |
 | by about 04:05 | The deploy check (the site shows the day file and the issue) and the link check |
@@ -457,7 +457,7 @@ issue line ("Weekly issue not published (E_ISSUE)" and the next step) and the is
 file carry it, and the issue's note names the cause when a sandbox, sign-in or usage-limit code (`E_SANDBOX`,
 `E_AUTH`, `E_LIMIT`) stopped the pass: the reply's line then gives that cause's own fix and ends with the rerun.
 
-**Why it usually happens.** The issue pass wrote no valid draft within its time or after its one repair; the
+**Why it usually happens.** The issue pass wrote no valid draft within its time or after its repairs; the
 agent's sandbox, sign-in or usage limit stopped it; the Saturday's metrics stage staged no file (`E_METRICS`),
 so the issue had no Pace week to point its trend at; the issue's context could not be built; or the issue's
 publish was refused or failed (a push error, or whole-tree validation failing on the issue). `logs/DATE.daily.log`

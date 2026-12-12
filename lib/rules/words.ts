@@ -318,7 +318,11 @@ export function issueWordIssues(entries: readonly StringEntry[]): ValidationIssu
     if (e.field === "development") {
       const sentences = splitSentences(e.text).filter((x) => countWords(x) > 0).length;
       if (sentences < DEVELOPMENT_SENTENCES.min || sentences > DEVELOPMENT_SENTENCES.max) {
-        out.push(error("WORDS", e.path, `A development's text has ${plural(sentences, "sentence")}; the budget is ${DEVELOPMENT_SENTENCES.min} or ${DEVELOPMENT_SENTENCES.max}.`));
+        // A fix that joins two sentences into one long one trades this error for SENTENCE_LENGTH (the issue's first Kobol rehearsal saw it), so the message says how to fix it.
+        const fix = sentences > DEVELOPMENT_SENTENCES.max
+          ? `Drop at least ${plural(sentences - DEVELOPMENT_SENTENCES.max, "sentence")}, or fold a point into another sentence in fewer words; a sentence still has at most ${SENTENCE_MAX} words.`
+          : "Add a sentence.";
+        out.push(error("WORDS", e.path, `A development's text has ${plural(sentences, "sentence")}; the budget is ${DEVELOPMENT_SENTENCES.min} or ${DEVELOPMENT_SENTENCES.max}. ${fix}`));
       }
     }
     const learn = e.field === null ? undefined : LEARN_TEXT.get(e.field);
