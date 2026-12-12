@@ -270,6 +270,7 @@ describe("PI5: the STYLE.md sections the prompt cites exist, by number and by wh
     { before: /Primary records only\*\* \(STYLE\.md §(\d+)\)/, n: 7, title: "Sources" },
     { before: /No dangerous detail\*\* \(STYLE\.md §(\d+)\)/, n: 9, title: "Dangerous detail" },
     { before: /No invisible character\*\* \(STYLE\.md §(\d+)\)/, n: 8, title: "Plain words" },
+    { before: /Short sentences\*\* \(STYLE\.md §(\d+)\)/, n: 8, title: "Plain words" },
     { before: /as warily as any lab's \(STYLE\.md §(\d+)\)/, n: 4, title: "The AI role" },
   ];
 
@@ -338,6 +339,18 @@ describe("PI6: what the steps tell the writer", () => {
     expect(output).toContain("the `ladder`, the `waiting` claims, the `breaking` ids and the finding facts are the context's, never yours");
     expect(output).toContain("You have no clock, so set `generated_at` to the context's `deadline`, copied exactly.");
     expect(output).toContain("English only. Never write a number a script computes.");
+  });
+
+  it("PI6: it teaches short sentences in words, as STYLE.md section 8 gives them: aim for twelve to eighteen, never past twenty-four", () => {
+    // The Kobol milestone of R3 saw the pass write habitually at 21 to 25 words and fail SENTENCE_LENGTH on its own draft about half the time,
+    // because the prompt only listed the code and told the writer to read section 11 first. The numbers are spelled out, since the prompt holds no digit (PI4).
+    const s8 = flat(/^## 8\. Plain words\n([\s\S]*?)^## 9\./m.exec(STYLE)![1]!);
+    expect(s8).toContain("Every sentence has at most 24 words (`SENTENCE_LENGTH`). Aim for 12 to 18.");
+    expect(rules).toContain("**Short sentences** (STYLE.md §8). Aim for twelve to eighteen words and never pass twenty-four, in every text you write, definitions included.");
+    expect(rules).toContain('Give a sentence one idea: split one that joins two ideas with "and".');
+    expect(rules).not.toMatch(/`SENTENCE_LENGTH`/);
+    const checklist = flat(PROMPT.slice(PROMPT.indexOf("## Self-check before writing")));
+    expect(checklist).toContain("sentence length, every sentence counted (`SENTENCE_LENGTH`)");
   });
 
   it("PI6: the deadline tells it to write the file in its first minutes and improve it with Edit, then reply DONE", () => {
