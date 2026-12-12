@@ -330,7 +330,7 @@ otherwise unexercised until about the eleventh Saturday.
 **No filing**: no `Attempt 1` line, no edition line, straight from the data-only edition to the issue, which is
 what the late wake should do. Each run's files were copied out between the two, since both are for one date.
 
-### What the eight issue drafts say about SENTENCE_LENGTH
+### What the eleven issue drafts say about SENTENCE_LENGTH
 
 | where | first pass | repair | result |
 |---|---|---|---|
@@ -346,9 +346,10 @@ what the late wake should do. Each run's files were copied out between the two, 
 | step 5 run A | SENTENCE_LENGTH | fixed it | published |
 | step 5 run B | LEARN_BASIS | fixed it | published |
 
-**Five of the nine issue drafts broke SENTENCE_LENGTH on the first pass.** The repair fixed it once, and once
-created it. So the pass trips the rule most of the time, and the repair round is a coin flip rather than a
-safety net.
+**Five of the eleven issue drafts broke SENTENCE_LENGTH on the first pass.** A repair round ran after two of
+those five, since the other three were `agent:check` tests, which run none: it fixed the rule's break in step
+5 run A, and in step 2's Saturday it made the break itself. So the pass trips the rule often, and the repair
+round is a coin flip rather than a safety net.
 
 ## Step 6: the Verify reads of the fast routes
 
