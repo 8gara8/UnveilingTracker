@@ -18,7 +18,7 @@ import {
   END_LINE, ENGLISH_ONLY_LABEL, ENGLISH_ONLY_NOTICE, EXPLAINER_PARTS, EXPLAINER_PART_INFO, FELL_RUNGS, FIELDS, FIELD_CODES, FIELD_CODE_OF,
   FIELD_INFO, FIELD_OF_CODE, FINDING_KINDS, FORMATS, FORMAT_INFO, GO_DEEPER_LABEL, ID_PATHS, ITEM_PARTS, KINDS, KIND_INFO, NONE_FOUND, NO_AI_PART,
   REMOVED_BEFORE, REMOVED_TEXT, REPORT_FORM_OPTIONS, REPORT_KINDS, REPORT_KIND_INFO, RUNGS, RUNG_INFO, SIGNIFICANCE, SIGNIFICANCE_INFO,
-  PARTIAL_NAMED_MAX, SOURCE_KINDS, SOURCE_KIND_INFO, blockedForm, blockedHostEntries, feedLabel, fieldGlyph, formatForWeekday, idLabel, partialNotice,
+  PARTIAL_NAMED_MAX, RUN_FORMAT, SOURCE_KINDS, SOURCE_KIND_INFO, blockedForm, blockedHostEntries, feedLabel, fieldGlyph, formatForRun, formatForWeekday, idLabel, partialNotice,
   reportFormOption, statusNote, correctionPathLabel,
   BRIEF_FORMATS, CHECKED_ROUTES, CONFIRMED_ROUTES, DAY_DATA_ONLY_NOTICE, ISSUE_FORMATS, ISSUE_FORMAT_INFO, LEARN_KINDS, LEARN_KIND_INFO, OPEN_BADGE,
   RUNG_ROUTES, RUNG_ROUTE_INFO, TREND_CHARTS, dayNote, routeBadge, routesOfRung,
@@ -445,6 +445,16 @@ describe("FORMATS and formatForWeekday()", () => {
 
   it("never give `day` for any weekday", () => {
     for (const d of [0, 1, 2, 3, 4, 5, 6]) expect(formatForWeekday(d)).not.toBe("day");
+  });
+
+  it("formatForRun() is `day` for every new run, whatever the date, and RUN_FORMAT is that one value (SPEC §4.16)", () => {
+    expect(RUN_FORMAT).toBe("day");
+    expect(formatForRun()).toBe("day");
+    for (const date of ["2026-11-22", "2026-11-23", "2026-11-24", "2026-11-28"]) expect(formatForRun(date), date).toBe("day");
+    expectTypeOf(formatForRun()).toEqualTypeOf<"day">();
+    expect((FORMATS as readonly string[]).includes(RUN_FORMAT)).toBe(true);
+    // The stored briefs' mapping is untouched by it.
+    expect(formatForWeekday(1)).toBe("monday_review");
   });
 });
 

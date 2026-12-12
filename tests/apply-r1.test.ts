@@ -4,7 +4,9 @@
 //
 // The fixture drafts of fixtures/src/drafts.ts are written in the shape of the version before R1, so this file keeps its own copy of the
 // weekday draft with the keys R1 makes required (`upgraded()`): the draft schema's `parse` is let through for that one builder, then the
-// real schema checks the upgraded draft itself. Nothing here reads a fixture that the redesign has still to rebuild.
+// real schema checks the upgraded draft itself. Nothing here reads a fixture that the redesign has still to rebuild. From R3 a run files a
+// day draft (SPEC §4.5): `run()` turns the upgraded weekday draft into one (`dayDraftOf()`, the story filed as an item), so every case still
+// reads the same findings, sources and corrections.
 //
 // New for this project.
 
@@ -23,7 +25,7 @@ import {
   type ApplyInput, type ContentChanges, type StoredWorld,
 } from "@/lib/apply";
 import { composeDataOnly } from "@/lib/data-only";
-import { Brief, WeekdayBrief } from "@/lib/schema/brief";
+import { Brief, DayFile } from "@/lib/schema/brief";
 import { DraftBrief } from "@/lib/schema/draft";
 import { Finding } from "@/lib/schema/finding";
 import { Term } from "@/lib/schema/glossary";
@@ -33,6 +35,13 @@ import type { ArchiveIndex } from "@/lib/schema/misc";
 import { countWords } from "@/lib/text";
 import { normalizeUrl } from "@/lib/urls";
 import { REMOVED_BEFORE, REMOVED_TEXT } from "@/lib/vocab";
+import { dayDraftOf } from "./helpers/day-world";
+
+// `applyDraft()` calls `rollbackIssue()` of lib/apply-issue.ts first (SPEC §8.7); it changes nothing when no issue D is stored, which is every case below.
+vi.mock("@/lib/apply-issue", () => ({
+  applyIssue: vi.fn(() => { throw new Error("applyIssue is not under test here"); }),
+  rollbackIssue: vi.fn((world: StoredWorld) => ({ world, issuesDropped: [], learnDropped: [], learnRewritten: [], termsDropped: [] })),
+}));
 
 const config = fixtureConfig();
 const clone = <T>(v: T): T => structuredClone(v);
@@ -80,7 +89,7 @@ function world(): StoredWorld {
 }
 
 const inputOf = (draft: DraftBrief, w: StoredWorld, over: Partial<ApplyInput> = {}): ApplyInput => ({
-  date: draft.date, edition: "full", draft, world: w, config, pace: missingPaceInput(draft.date), publishedAt: `${draft.date}T03:30:00+08:00`,
+  date: draft.date, edition: "full", draft: dayDraftOf(draft), world: w, config, pace: missingPaceInput(draft.date), publishedAt: `${draft.date}T03:30:00+08:00`,
   runId: RUN_ID, codeCommit: COMMIT, ...over,
 });
 const run = (draft: DraftBrief, w: StoredWorld, over: Partial<ApplyInput> = {}): ContentChanges => applyDraft(inputOf(draft, w, over));
@@ -143,8 +152,8 @@ describe("a new finding's R1 keys", () => {
     expect(out.findings.find((x) => x.title.en === target.title)!.sources[0]!.affiliation).toBeNull();
   });
 
-  it("is a brief the weekday schema accepts, with 0 stored-record errors", () => {
-    expect(WeekdayBrief.safeParse(m.brief).success).toBe(true);
+  it("is a day file the day schema accepts, with 0 stored-record errors", () => {
+    expect(DayFile.safeParse(m.brief).success).toBe(true);
     expect(m.validation.ok).toBe(true);
     expect(m.validation.errors).toEqual([]);
   });
@@ -551,10 +560,10 @@ describe("a data-only edition and the stored issues and Learn pieces", () => {
     date, config, world: w, pace: missingPaceInput(date), script: [], intake: null, publishedAt: `${date}T03:30:00+08:00`, runId: RUN_ID, codeCommit: COMMIT,
   });
 
-  it("is a weekday brief, with empty issues and learn lists in the index when the world holds none", () => {
+  it("is a day file, with empty issues and learn lists in the index when the world holds none", () => {
     const m = dataOnly(world());
     expect(m.brief.edition).toBe("data_only");
-    expect(WeekdayBrief.safeParse(m.brief).success).toBe(true);
+    expect(DayFile.safeParse(m.brief).success).toBe(true);
     expect(m.archiveIndex.issues).toEqual([]);
     expect(m.archiveIndex.learn).toEqual([]);
   });

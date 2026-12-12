@@ -91,6 +91,11 @@ export function isMonday(date: string): boolean {
   return weekday(date) === 1;
 }
 
+/** Whether `date` is a Saturday, the morning the weekly issue is written (SPEC §8.2). */
+export function isSaturday(date: string): boolean {
+  return weekday(date) === 6;
+}
+
 /**
  * The edition date minus 2 (SPEC §4.1 "Data cutoff"): the Pace's newest week is the newest ISO week
  * ending on or before it, `newestCompleteWeek(dataCutoffFor(D))`, and that week's Sunday is D's

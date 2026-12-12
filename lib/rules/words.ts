@@ -43,7 +43,7 @@ interface Range {
 }
 
 /** The fields whose budget is one cap on one string, with what a message calls them (the Lead, the explainer parts, the deep dive and the big picture have their own). */
-const FIELD_BUDGET: ReadonlyMap<StringField, { max: number; label: string }> = new Map<StringField, { max: number; label: string }>([
+export const FIELD_BUDGET: ReadonlyMap<StringField, { max: number; label: string }> = new Map<StringField, { max: number; label: string }>([
   ["title", { max: 12, label: "The title" }],
   ["update", { max: 60, label: "The returning update" }],
   ["since_then", { max: 60, label: "The returning update" }],
@@ -64,7 +64,7 @@ const FIELD_BUDGET: ReadonlyMap<StringField, { max: number; label: string }> = n
   ["learn_title", { max: 12, label: "The Learn title" }],
 ]);
 /** A Learn piece's text: a discovery's 400 to 500 words, a concept card's 200 to 300 (SPEC §4.12 Budgets). */
-const LEARN_TEXT: ReadonlyMap<StringField, { range: Range; label: string }> = new Map<StringField, { range: Range; label: string }>([
+export const LEARN_TEXT: ReadonlyMap<StringField, { range: Range; label: string }> = new Map<StringField, { range: Range; label: string }>([
   ["discovery_text", { range: { min: 400, max: 500 }, label: "The discovery text" }],
   ["concept_text", { range: { min: 200, max: 300 }, label: "The concept text" }],
 ]);
@@ -260,15 +260,28 @@ function pageTotalIssues(input: RuleInput, out: ValidationIssue[]): void {
   }
 }
 
-/** WORDS: the fixed budgets on every record, and the page total on a draft and on the brief being published. */
-function checkWords(input: RuleInput): ValidationIssue[] {
+/**
+ * WORDS' per-string caps (SPEC §4.12 Budgets): each string whose field has a fixed cap (`FIELD_BUDGET`: the title, a returning update, a rung note,
+ * a definition, an issue's week, a development, the trend note, a didn't-hold entry, a Learn title and the rest) is at most that many words. Over
+ * plain entries, so the published run reads a stored record's entries and R3's Saturday draft run (`validateIssueDraft()`) reads
+ * `draftIssueInventory()`'s through the one function; an entry whose field has no fixed cap, or that is not model prose, is left alone.
+ */
+export function fieldBudgetIssues(entries: readonly StringEntry[]): ValidationIssue[] {
   const out: ValidationIssue[] = [];
-  const prose = modelProse(input.inventory);
-  for (const e of prose) {
+  for (const e of entries) {
+    if (e.kind !== "prose" || e.lang !== "en" || e.removed || e.correction === "before") continue;
     const budget = e.field === null ? undefined : FIELD_BUDGET.get(e.field);
     const found = budget === undefined ? null : outOfRange(e.path, budget.label, countWords(e.text), { min: 0, max: budget.max });
     if (found !== null) out.push(found);
   }
+  return out;
+}
+
+/** WORDS: the fixed budgets on every record, and the page total on a draft and on the brief being published. */
+function checkWords(input: RuleInput): ValidationIssue[] {
+  const out: ValidationIssue[] = [];
+  const prose = modelProse(input.inventory);
+  out.push(...fieldBudgetIssues(prose));
   explainerIssues(input, out);
   correctionIssues(input, out);
   leadIssues(input, prose, removedProse(input.inventory), out);

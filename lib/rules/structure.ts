@@ -54,6 +54,14 @@ const isJudged = (input: RuleInput): input is Judged => input.mode !== "zh";
 /** A day file (SPEC §4.5): FORMAT_SECTIONS, WEEK_AGAINST, STORY_PICK and FIELD_CAP judge only the old formats, so they skip it. */
 const isDayFormat = (input: RuleInput): boolean => input.format === "day";
 
+/**
+ * The codes that judge the three old weekday formats only (SPEC §4.12): a day draft and a day file, which have no story, no Lead, no
+ * review and no deep dive, are not judged by them, and report none of them. The registry keeps their rows (`RULE_CODE_TABLE`: stored
+ * briefs of the old formats are still judged) and `dayDraftCodes()` (lib/rules/index.ts) leaves them out of the codes a day draft can
+ * fail. The four rules below return no issue when `input.format` is `day`; tests/rules-frame.test.ts holds this list to that behaviour.
+ */
+export const OLD_FORMAT_ONLY: readonly string[] = ["FORMAT_SECTIONS", "WEEK_AGAINST", "FIELD_CAP", "STORY_PICK"];
+
 // ── DATE_MISMATCH ────────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -116,6 +124,9 @@ function checkDates(input: RuleInput): ValidationIssue[] {
 /** What the context lists, said the way the agent knows its parts, for a message (`contextFindingIds()` is the list itself). */
 const CONTEXT_LISTS =
   "recent_findings, the week, the Sunday candidates, the open reports, the rung proposals, the standing stories, the flagged corrections or a pack candidate's stored_finding";
+/** The same for a filing context (format `day`, SPEC §4.15): it has open claims, and no week and no Sunday candidates. */
+const DAY_CONTEXT_LISTS =
+  "recent_findings, open_claims, the open reports, the rung proposals, the standing stories, the flagged corrections or a pack candidate's stored_finding";
 
 /**
  * The refs of the draft's own findings: where each of the Lead's refs, the story and the items sits, in that order (these
@@ -221,6 +232,7 @@ function checkRefs(input: RuleInput): ValidationIssue[] {
   // The id is known when any list of the context names it. Read from the context itself and not from a view of the id, since
   // a `related` id is no part of the roster the views are built from.
   const listed = contextFindingIds(input.draft.context);
+  const lists = input.draft.context.format === "day" ? DAY_CONTEXT_LISTS : CONTEXT_LISTS;
   const strange = (id: string): boolean => !listed.has(id);
 
   for (const { key, path } of refsOf(views)) {
@@ -231,7 +243,7 @@ function checkRefs(input: RuleInput): ValidationIssue[] {
       }
     } else if (strange(key)) {
       out.push(error("REF_UNKNOWN", path,
-        `${path} is ${key}, which is neither a new-N ref of new_findings nor a finding id the context lists (${CONTEXT_LISTS}). Cite a listed id or a new-N ref; never invent an id.`));
+        `${path} is ${key}, which is neither a new-N ref of new_findings nor a finding id the context lists (${lists}). Cite a listed id or a new-N ref; never invent an id.`));
     }
   }
 
@@ -246,7 +258,7 @@ function checkRefs(input: RuleInput): ValidationIssue[] {
   for (const { id, path } of named) {
     if (strange(id)) {
       out.push(error("REF_UNKNOWN", path,
-        `${path} is ${id}, which the context does not list (${CONTEXT_LISTS}). Name a finding id from the context; never invent an id.`));
+        `${path} is ${id}, which the context does not list (${lists}). Name a finding id from the context; never invent an id.`));
     }
   }
 
@@ -289,7 +301,8 @@ function contextSections(input: DraftInput): ValidationIssue[] {
   const { context } = input.draft;
   const deep = brief.deep_dive;
   if (input.edition === "sunday") {
-    const candidates = context.ledger_for_sunday;
+    // A Sunday edition is a weekday format, so its context is the legacy one; a filing context (format `day`) has no candidates.
+    const candidates = context.format === "day" ? [] : context.ledger_for_sunday;
     const ids = candidates.length === 0 ? "none" : list(candidates.map((c) => c.id));
     if (deep === null) {
       if (candidates.length > 0) {
@@ -309,7 +322,7 @@ function contextSections(input: DraftInput): ValidationIssue[] {
       }
     }
   }
-  const { week } = context;
+  const week = context.format === "day" ? null : context.week;
   const review = brief.review;
   if (isMondayEdition(input.edition) && week !== null && review !== null) {
     const remarkable = review.remarkable;
@@ -387,7 +400,8 @@ function weekProblems(input: Judged): Map<string, string[]> {
     needed.set(id, held.includes(why) ? held : [...held, why]);
   };
   if (input.mode === "draft") {
-    const { week } = input.draft.context;
+    const { context } = input.draft;
+    const week = context.format === "day" ? null : context.week;
     // The context files each finding on D already, by the stored corrections, so its own list of setbacks stands unless the
     // draft's corrections refile the finding's kind: then the finding is a setback only if the kind as filed with them says so.
     // (The draft's corrections are asked about themselves: a view of a stored finding that the run was given as a record has

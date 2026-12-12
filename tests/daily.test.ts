@@ -17,7 +17,7 @@ import { pathToFileURL } from "node:url";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { NEXT_STEP as CHAT_NEXT_STEP, renderReply } from "@/lib/chat";
 import { loadContent } from "@/lib/content";
-import { buildContext } from "@/lib/context";
+import { buildContext, buildIssueContext } from "@/lib/context";
 import { at } from "@/lib/dates";
 import { CONFIG_DIR, loadConfig } from "@/lib/config";
 import { Brief } from "@/lib/schema/brief";
@@ -29,8 +29,9 @@ import { ENGLISH_ONLY_NOTICE, feedLabel, partialNotice } from "@/lib/vocab";
 import { siteUrl } from "@/lib/site";
 import { validateAll } from "@/lib/validate";
 import {
-  attemptBudget, CONFIG, FIRST_ATTEMPT_SPARE_MS, installEntryGuards, main, metricsKey, NEXT_STEP, repairBudget, runEvidence, scrubToken, spawnSelf, STOP_SIGNALS,
-  TIMEOUTS, TOKEN_REMOVED, WatchdogTimeout, zhSeamP3, type Deps, type GuardedProcess, type ZhSeamInput, type ZhSeamResult,
+  attemptBudget, CONFIG, FILING_REPAIR_RESERVE_MS, filingBudget, filingRepairBudget, FIRST_ATTEMPT_SPARE_MS, installEntryGuards, issueFirstCallMs, issueFits,
+  issuePassMs, issueRepairBudget, issueRun, issueSnapshotDeadline, issueStartCheck, main, metricsKey, NEXT_STEP, repairBudget, runEvidence, scrubToken, spawnSelf,
+  STOP_SIGNALS, TIMEOUTS, TOKEN_REMOVED, WatchdogTimeout, zhSeamP3, type Deps, type GuardedProcess, type ZhSeamInput, type ZhSeamResult,
 } from "@/scripts/daily";
 import { collect, CollectTimeout } from "@/scripts/collect";
 import { MIN, P3_LIMITS } from "@/scripts/lib/clock";
@@ -39,7 +40,8 @@ import { waitForEdition } from "@/scripts/lib/deploy";
 import { isCandidateFeed } from "@/scripts/lib/feeds";
 import { releaseLock } from "@/scripts/lib/lock";
 import { readOpenAlexKey } from "@/scripts/lib/openalex";
-import { runPaths } from "@/scripts/lib/paths";
+import { readIssue } from "@/lib/stored-records";
+import { issueTranscript, runPaths } from "@/scripts/lib/paths";
 import { killChildren, liveChildCount, run as runCommand } from "@/scripts/lib/run";
 import { LINES, parseRunLine } from "@/scripts/lib/run-lines";
 import { snapshotUrls } from "@/scripts/lib/snapshot";
@@ -47,11 +49,16 @@ import type { Transcript } from "@/scripts/lib/transcript";
 import { NOTES } from "@/scripts/lib/status";
 import { runMetrics } from "@/scripts/metrics";
 import { scheduleFor } from "@/scripts/preflight";
-import { PublishError, publishDataOnly, publishFull, publishStatus } from "@/scripts/publish";
-import { checkLinks, intakeReports, recheckFindings, safetyFlags, writeRecheckLog } from "@/scripts/recheck";
+import { PublishError, publishDataOnly, publishFull, publishIssue, publishStatus, type PublishResult } from "@/scripts/publish";
+import { runIssueStage, type IssueStageCause, type IssueStageResult } from "@/scripts/lib/issue-loop";
+import type { DraftIssue } from "@/lib/schema/draft-issue";
+import type { Evidence } from "@/lib/schema/misc";
+import type { ValidationResult } from "@/lib/validate";
+import { taipeiTimestamp } from "@/lib/dates";
+import { checkLinks, forgetProposed, intakeReports, readRecheckLog, readRungWatchState, recheckFindings, safetyFlags, writeRecheckLog, writeRungWatch, type RungWatchResult } from "@/scripts/recheck";
 import { inRoot, makeHarness, PIPELINE_DATE, REPO, type Harness, type HarnessOptions } from "./helpers/harness";
 import {
-  buildPipelineFeeds, pipelineDraft, pipelineInvalidDraft, pipelineUrls, seedBeforeD, type PipelineFeeds,
+  buildPipelineFeeds, PIPELINE_SATURDAY, pipelineDraft, pipelineInvalidDraft, pipelineSaturdayDraft, pipelineSaturdayUrls, pipelineUrls, seedBeforeD, type PipelineFeeds,
 } from "./helpers/pipeline-world";
 import { stagedFilesForD } from "./helpers/publish-world";
 import { findingId } from "@/fixtures/src/world";
@@ -75,7 +82,13 @@ vi.mock("@/scripts/lib/lock", async (importOriginal) => {
 });
 vi.mock("@/lib/context", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/context")>();
-  return { ...actual, buildContext: vi.fn(actual.buildContext) };
+  return { ...actual, buildContext: vi.fn(actual.buildContext), buildIssueContext: vi.fn(actual.buildIssueContext) };
+});
+// The issue pass (scripts/lib/issue-loop.ts) and its publish (scripts/publish.ts) are seams of daily.ts (SPEC §8.2 stage 9a): the Saturday cases below give each a stand-in and read what
+// the run gave it and did with the answer. A case that does not name one gets the original, which a weekday never calls.
+vi.mock("@/scripts/lib/issue-loop", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/scripts/lib/issue-loop")>();
+  return { ...actual, runIssueStage: vi.fn(actual.runIssueStage) };
 });
 vi.mock("@/scripts/lib/openalex", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/scripts/lib/openalex")>();
@@ -99,14 +112,20 @@ vi.mock("@/scripts/publish", async (importOriginal) => {
     ...actual,
     publishDataOnly: vi.fn(actual.publishDataOnly),
     publishFull: vi.fn(actual.publishFull),
+    publishIssue: vi.fn(actual.publishIssue),
     publishStatus: vi.fn(actual.publishStatus),
   };
+});
+vi.mock("@/lib/stored-records", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/stored-records")>();
+  return { ...actual, readIssue: vi.fn(actual.readIssue) };
 });
 vi.mock("@/scripts/recheck", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/scripts/recheck")>();
   return {
     ...actual,
     recheckFindings: vi.fn(actual.recheckFindings),
+    forgetProposed: vi.fn(actual.forgetProposed),
     safetyFlags: vi.fn(actual.safetyFlags),
     intakeReports: vi.fn(actual.intakeReports),
     checkLinks: vi.fn(actual.checkLinks),
@@ -132,7 +151,7 @@ let errSpy: ReturnType<typeof vi.spyOn> | null = null;
 beforeEach(() => {
   logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
   errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-  for (const fn of [runMetrics, collect, runAgent, snapshotUrls, waitForEdition, publishDataOnly, publishFull, publishStatus, recheckFindings, safetyFlags, intakeReports, checkLinks, writeRecheckLog, releaseLock, buildContext, readOpenAlexKey]) {
+  for (const fn of [runMetrics, collect, runAgent, snapshotUrls, waitForEdition, publishDataOnly, publishFull, publishIssue, publishStatus, recheckFindings, forgetProposed, safetyFlags, intakeReports, checkLinks, writeRecheckLog, releaseLock, buildContext, buildIssueContext, runIssueStage, readOpenAlexKey]) {
     vi.mocked(fn).mockClear();
   }
 });
@@ -201,6 +220,29 @@ const runsJsonl = (h: Harness): Record<string, unknown>[] => {
 /** The daily log read back through the parser: each LINES form as its parts. */
 const parsedLog = (h: Harness) => dailyLog(h).split("\n").map((l) => parseRunLine(l)).filter((x) => x !== null);
 const statuses = (r: RunRecord): Record<string, string> => Object.fromEntries(r.stages.map((s) => [s.id, s.status]));
+
+/**
+ * A stand-in for the rung watch's stage as a morning with a fast proposal runs it: with `writeState` it remembers the address in `cache/rung-watch.json`
+ * (`proposed` and the finding's `fast` stamp) as the real one does, and it hands the proposal back. Everything else is empty.
+ */
+const FAST_ID = "math-2026-0003";
+const FAST_URL = "https://github.com/leanprover-community/mathlib4/pull/12345";
+const fastWatchStandIn = (fast: RungWatchResult["fast"] = null) => {
+  vi.mocked(recheckFindings).mockImplementation(async (o): Promise<RungWatchResult> => {
+    if (o.writeState) {
+      const st = readRungWatchState(o.root);
+      st.proposed[FAST_ID] = [...(st.proposed[FAST_ID] ?? []), FAST_URL];
+      st.fast[FAST_ID] = o.date;
+      writeRungWatch(o.root, st);
+    }
+    const proposal = { finding_id: FAST_ID, kind: "proof_accepted", to: "checked", date: null, url: FAST_URL, note: "A merged pull request names this finding's paper." } as const;
+    return { script: [], proposals: [proposal], listed: 1, findings_checked: 1, not_reached: [], checked: {}, fast };
+  });
+};
+const watchFile = (h: Harness) => path.join(h.root, "cache", "rung-watch.json");
+const remembered = (h: Harness) => readRungWatchState(h.root).proposed[FAST_ID] ?? [];
+const stamped = (h: Harness) => readRungWatchState(h.root).fast[FAST_ID] ?? null;
+
 
 /** Every case: no pushed commit touches a path outside content/ (`except`: commits the test itself put on the remote). */
 function expectContentOnly(h: Harness, except: readonly string[] = []): void {
@@ -350,6 +392,234 @@ describe("daily.ts budgets and exports", () => {
   });
 });
 
+// ── A Saturday's clock: the pure helpers (SPEC §8.2 "The Saturday clock", "Filing time", "Issue pass time", "Issue repair") ─────────────────────
+
+describe("daily.ts Saturday clock: the pure helpers", () => {
+  const SAT = "2026-10-24";   // a Saturday
+  const sch = (o: { noDeadline?: boolean; start?: string } = {}) =>
+    scheduleFor({ date: SAT, start: at(SAT, o.start ?? "03:20"), config, noDeadline: o.noDeadline ?? false, dryRun: false });
+  const t = (hhmm: string, plusMs = 0) => at(SAT, hhmm) + plusMs;
+
+  it("D25f issueRun is true on a Saturday unless --no-issue or --data-only, and never on another day", () => {
+    expect(issueRun({}, SAT)).toBe(true);
+    expect(issueRun({ noIssue: false, dataOnly: false }, SAT)).toBe(true);
+    expect(issueRun({ noIssue: true }, SAT)).toBe(false);
+    expect(issueRun({ dataOnly: true }, SAT)).toBe(false);
+    expect(issueRun({ noIssue: true, dataOnly: true }, SAT)).toBe(false);
+    for (const date of ["2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-25"]) {
+      expect(issueRun({}, date), date).toBe(false);
+      expect(issueRun({ noIssue: false, dataOnly: false }, date), date).toBe(false);
+    }
+  });
+
+  it("D25g filingBudget is min(30, issueStartBy - now - 12 min - 4 min): 19 minutes from 03:25, 10 from 03:34, 0 from 03:35, 29 from 03:15", () => {
+    const s = sch();
+    expect(s.issueStartBy).toBe(t("04:00"));
+    expect(filingBudget(s, t("03:25"), 2)).toBe(19 * MIN);
+    expect(filingBudget(s, t("03:34"), 2)).toBe(10 * MIN);
+    expect(filingBudget(s, t("03:34") + 1, 2)).toBe(0);   // a millisecond later it is 9 min 59.999 s, under agentMinMs
+    expect(filingBudget(s, t("03:35"), 2)).toBe(0);
+    expect(filingBudget(s, t("03:58"), 2)).toBe(0);
+    expect(filingBudget(s, t("04:30"), 2)).toBe(0);   // past the start-by time: never negative
+    expect(filingBudget(s, t("03:15"), 2)).toBe(29 * MIN);
+    expect(filingBudget(s, t("03:14"), 2)).toBe(30 * MIN);
+    expect(filingBudget(s, t("03:00"), 2)).toBe(30 * MIN);
+    // The limit is agent_minutes of the config, and the repair rounds are the ones the caller gives.
+    expect(CONFIG.budgets.agent_minutes).toBe(30);
+    expect(filingBudget(s, t("03:25"), 1)).toBe(25 * MIN);
+  });
+
+  it("D25g filingBudget with 0 repair rounds is capped at agent_minutes (35 - 4 = 31 becomes 30), and 3 rounds take 18 minutes off (13 at 03:25)", () => {
+    const s = sch();
+    expect(filingBudget(s, t("03:25"), 0)).toBe(30 * MIN);
+    expect(filingBudget(s, t("03:25"), 3)).toBe(13 * MIN);
+    expect(filingBudget(s, t("03:25"), 4)).toBe(0);   // 35 - 24 - 4 = 7 minutes, under agentMinMs
+  });
+
+  it("D25g the filing's whole worst case ends before issueStartBy: the first call, then the two repair rounds and the 4-minute spare", () => {
+    const s = sch();
+    for (let m = t("03:00"); m <= t("03:34"); m += MIN) {
+      const b = filingBudget(s, m, CONFIG.budgets.repair_rounds);
+      if (b === 0) continue;
+      expect(m + b + CONFIG.budgets.repair_rounds * P3_LIMITS.repairMaxMs + FIRST_ATTEMPT_SPARE_MS, String(m)).toBeLessThanOrEqual(s.issueStartBy);
+    }
+    // At 03:25 the numbers the spec states: 19 minutes of agent, 16 minutes after it (two repairs of 6 and the 4-minute spare).
+    expect(s.issueStartBy - (t("03:25") + filingBudget(s, t("03:25"), 2))).toBe(16 * MIN);
+  });
+
+  it("D25h attemptBudget on a Saturday is the filing's: attempt 1 is filingBudget, 0 (never attempt 2's budget) under 10 minutes, and there is no attempt 2", () => {
+    const s = sch();
+    expect(attemptBudget(1, s, t("03:25"), true)).toBe(19 * MIN);
+    expect(attemptBudget(1, s, t("03:34"), true)).toBe(10 * MIN);
+    expect(attemptBudget(1, s, t("03:35"), true)).toBe(0);
+    expect(attemptBudget(1, s, t("03:40"), true)).toBe(0);   // a weekday's attempt 1 would get attempt 2's 21 minutes here
+    expect(attemptBudget(1, s, t("03:40"), false)).toBe(21 * MIN);
+    expect(attemptBudget(1, s, t("03:40"))).toBe(21 * MIN);
+    for (const attempt of [2, 3]) expect(attemptBudget(attempt, s, t("03:20"), true), String(attempt)).toBe(0);
+    expect(attemptBudget(2, s, t("03:20"))).toBe(30 * MIN);
+    // Without the flag nothing about a weekday changed: the same numbers as D25b.
+    expect(attemptBudget(1, s, t("03:29"), false)).toBe(20 * MIN);
+    expect(attemptBudget(1, s, t("03:29"))).toBe(20 * MIN);
+  });
+
+  it("D25h attemptBudget on a Saturday reads issueStartBy, and a --no-deadline Saturday has it 25 minutes before its hard stop", () => {
+    const nd = sch({ noDeadline: true, start: "05:30" });
+    expect(nd.issueStartBy).toBe(nd.hardStop - 25 * MIN);
+    expect(attemptBudget(1, nd, t("05:30"), true)).toBe(30 * MIN);   // 50 minutes to issueStartBy less 16 is 34, capped at 30
+    expect(attemptBudget(1, nd, t("05:40"), true)).toBe(24 * MIN);   // issueStartBy is 06:20: 40 - 16
+    expect(attemptBudget(1, nd, t("05:54"), true)).toBe(10 * MIN);
+    expect(attemptBudget(1, nd, t("05:55"), true)).toBe(0);
+  });
+
+  it("D25i filingRepairBudget is issueStartBy - now - 1 min at most 6 minutes, and 0 under 2 minutes: 6 at 03:53, 2 at 03:57, 0 at 03:58", () => {
+    const by = t("04:00");
+    expect(FILING_REPAIR_RESERVE_MS).toBe(MIN);
+    expect(filingRepairBudget(by, t("03:53"))).toBe(6 * MIN);
+    expect(filingRepairBudget(by, t("03:52"))).toBe(6 * MIN);
+    expect(filingRepairBudget(by, t("03:40"))).toBe(6 * MIN);
+    expect(filingRepairBudget(by, t("03:54"))).toBe(5 * MIN);
+    expect(filingRepairBudget(by, t("03:55"))).toBe(4 * MIN);
+    expect(filingRepairBudget(by, t("03:56"))).toBe(3 * MIN);
+    expect(filingRepairBudget(by, t("03:57"))).toBe(2 * MIN);
+    expect(filingRepairBudget(by, t("03:57") + 1)).toBe(0);   // a millisecond past: 1 min 59.999 s of room is under the 2-minute floor
+    expect(filingRepairBudget(by, t("03:58"))).toBe(0);
+    expect(filingRepairBudget(by, t("03:59"))).toBe(0);
+    expect(filingRepairBudget(by, t("04:00"))).toBe(0);
+    expect(filingRepairBudget(by, t("04:10"))).toBe(0);
+    // It measures against the start-by time it is given, not the hard stop: the weekday rule (repairBudget) still gives a whole 6 minutes at 03:58.
+    expect(repairBudget(t("04:25"), t("03:58"))).toBe(6 * MIN);
+    expect(filingRepairBudget(by, t("03:58"))).toBe(0);
+    expect(filingRepairBudget(t("06:20"), t("06:13"))).toBe(6 * MIN);
+    expect(filingRepairBudget(t("06:20"), t("06:18"))).toBe(0);   // 2 minutes to the start-by time, less the 1-minute reserve
+  });
+
+  it("D25j issuePassMs is min(25, hardStop - now - 4 - 2 min): 25 minutes from 03:31, 19 from 04:00, 0 from 04:19, never reported as more than the config's issue_minutes", () => {
+    const stop = t("04:25");
+    expect(CONFIG.budgets.issue_minutes).toBe(25);
+    const reserve = CONFIG.budgets.publish_reserve_minutes;
+    expect(reserve).toBe(4);
+    expect(issuePassMs(stop, t("03:00"), reserve)).toBe(25 * MIN);
+    expect(issuePassMs(stop, t("03:31"), reserve)).toBe(25 * MIN);
+    expect(issuePassMs(stop, t("03:54"), reserve)).toBe(25 * MIN);   // the last start that gets the whole 25
+    expect(issuePassMs(stop, t("03:55"), reserve)).toBe(24 * MIN);
+    expect(issuePassMs(stop, t("04:00"), reserve)).toBe(19 * MIN);
+    expect(issuePassMs(stop, t("04:10"), reserve)).toBe(9 * MIN);
+    expect(issuePassMs(stop, t("04:19"), reserve)).toBe(0);
+    expect(issuePassMs(stop, t("04:20"), reserve)).toBe(-1 * MIN);   // raw: the caller decides with issueFits()
+    expect(issuePassMs(stop, t("04:25"), reserve)).toBeLessThan(0);
+    // The reserve is the config's, passed in, and a later hard stop (a --no-deadline run) moves the whole line.
+    expect(issuePassMs(stop, t("04:00"), 0)).toBe(23 * MIN);
+    expect(issuePassMs(t("06:45"), t("06:20"), reserve)).toBe(19 * MIN);
+  });
+
+  it("D25k issueFirstCallMs is issuePass - 9 minutes: 16 minutes from 03:31, 10 from 04:00; it keeps a 3-minute snapshot round and a 6-minute repair inside the pass", () => {
+    expect(issueFirstCallMs(25 * MIN)).toBe(16 * MIN);
+    expect(issueFirstCallMs(19 * MIN)).toBe(10 * MIN);
+    expect(issueFirstCallMs(10 * MIN)).toBe(1 * MIN);
+    expect(issueFirstCallMs(9 * MIN)).toBe(0);
+    expect(issueFirstCallMs(5 * MIN)).toBe(-4 * MIN);
+    expect(P3_LIMITS.issueTailMs).toBe(P3_LIMITS.issueSnapshotRoundMs + P3_LIMITS.issueRepairMaxMs);
+    expect(issueFirstCallMs(25 * MIN) + P3_LIMITS.issueSnapshotRoundMs + P3_LIMITS.issueRepairMaxMs).toBe(25 * MIN);
+    // From the clock: the first call of an issue stage started at 03:31 and at 04:00 on the config's numbers.
+    const stop = t("04:25");
+    expect(issueFirstCallMs(issuePassMs(stop, t("03:31"), 4))).toBe(16 * MIN);
+    expect(issueFirstCallMs(issuePassMs(stop, t("04:00"), 4))).toBe(10 * MIN);
+    // issueFits is true exactly while the first call has time.
+    expect(issueFits(19 * MIN)).toBe(true);
+    expect(issueFits(9 * MIN + 1)).toBe(true);
+    expect(issueFits(9 * MIN)).toBe(false);
+    expect(issueFits(0)).toBe(false);
+    expect(issueFits(-1)).toBe(false);
+  });
+
+  it("D25l issueRepairBudget is min(6 min, issueEnd - now), and 0 under 2 minutes, asked just before the round", () => {
+    const end = t("04:25");
+    expect(issueRepairBudget(end, t("04:19"))).toBe(6 * MIN);
+    expect(issueRepairBudget(end, t("04:00"))).toBe(6 * MIN);
+    expect(issueRepairBudget(end, t("04:20"))).toBe(5 * MIN);
+    expect(issueRepairBudget(end, t("04:23"))).toBe(2 * MIN);
+    expect(issueRepairBudget(end, t("04:23") + 1)).toBe(0);   // 1 min 59.999 s left is under the floor
+    expect(issueRepairBudget(end, t("04:24"))).toBe(0);
+    expect(issueRepairBudget(end, t("04:25"))).toBe(0);
+    expect(issueRepairBudget(end, t("04:40"))).toBe(0);
+    // Exactly 2 minutes and exactly 6 minutes are whole rounds.
+    expect(issueRepairBudget(t("05:00"), t("05:00") - 2 * MIN)).toBe(2 * MIN);
+    expect(issueRepairBudget(t("05:00"), t("05:00") - 6 * MIN)).toBe(6 * MIN);
+    expect(issueRepairBudget(t("05:00"), t("05:00") - 6 * MIN - 1)).toBe(6 * MIN);
+  });
+
+  it("D25m issueSnapshotDeadline is min(now + 3 min, issueEnd - 1 min), which may already be past", () => {
+    const end = t("04:25");
+    expect(issueSnapshotDeadline(end, t("04:10"))).toBe(t("04:13"));
+    expect(issueSnapshotDeadline(end, t("04:21"))).toBe(t("04:24"));
+    expect(issueSnapshotDeadline(end, t("04:22"))).toBe(t("04:24"));
+    expect(issueSnapshotDeadline(end, t("04:23"))).toBe(t("04:24"));
+    expect(issueSnapshotDeadline(end, t("04:24"))).toBe(t("04:24"));
+    expect(issueSnapshotDeadline(end, t("04:24") + 1)).toBe(t("04:24"));
+    expect(issueSnapshotDeadline(end, t("04:26"))).toBeLessThan(t("04:26"));   // already past: the round gets no time
+  });
+
+  describe("issueStartCheck, stage 9a's step 1", () => {
+    const base = { date: SAT, noIssue: false, dataOnly: false, dayFile: true, now: t("03:50"), issueStartBy: t("04:00"), hardStop: t("04:25") };
+
+    it("D25n runs with the issue pass on a Saturday with a day file before issueStartBy", () => {
+      expect(issueStartCheck(base)).toEqual({ run: true, outcome: null, note: null, issuePass: 25 * MIN });
+      expect(issueStartCheck({ ...base, now: t("04:00") })).toEqual({ run: true, outcome: null, note: null, issuePass: 19 * MIN });
+      expect(issueStartCheck({ ...base, now: t("03:00") })).toMatchObject({ run: true, issuePass: 25 * MIN });
+    });
+
+    it("D25n 04:00:00 itself starts and 04:00:00.001 and 04:00:01 are late, with the too-late note", () => {
+      expect(issueStartCheck({ ...base, now: t("04:00") }).run).toBe(true);
+      for (const plus of [1, 1_000]) {
+        expect(issueStartCheck({ ...base, now: t("04:00", plus) }), String(plus)).toEqual({ run: false, outcome: "skipped_late", note: NOTES.issueTooLate });
+      }
+      expect(issueStartCheck({ ...base, now: t("04:20") }).outcome).toBe("skipped_late");
+      expect(issueStartCheck({ ...base, now: t("09:00") }).outcome).toBe("skipped_late");
+    });
+
+    it("D25n --no-issue and --data-only are skipped_flag, whatever else is true, with the flag note", () => {
+      for (const o of [{ noIssue: true }, { dataOnly: true }, { noIssue: true, dataOnly: true }]) {
+        expect(issueStartCheck({ ...base, ...o }), JSON.stringify(o)).toEqual({ run: false, outcome: "skipped_flag", note: NOTES.issueFlag });
+        // The flag wins over a missing day file and over lateness.
+        expect(issueStartCheck({ ...base, ...o, dayFile: false, now: t("05:00") }).outcome, JSON.stringify(o)).toBe("skipped_flag");
+      }
+    });
+
+    it("D25n no day file D in the tree is not_run, with the no-day note, and wins over lateness", () => {
+      expect(issueStartCheck({ ...base, dayFile: false })).toEqual({ run: false, outcome: "not_run", note: NOTES.issueNoDay });
+      expect(issueStartCheck({ ...base, dayFile: false, now: t("05:00") })).toEqual({ run: false, outcome: "not_run", note: NOTES.issueNoDay });
+    });
+
+    it("D25n a day other than a Saturday gives no record at all, flags or not", () => {
+      for (const date of ["2026-10-19", "2026-10-23", "2026-10-25"]) {
+        for (const o of [{}, { noIssue: true }, { dataOnly: true }, { dayFile: false }, { now: t("09:00") }]) {
+          expect(issueStartCheck({ ...base, date, ...o }), `${date} ${JSON.stringify(o)}`).toEqual({ run: false, outcome: null, note: null });
+        }
+      }
+    });
+
+    it("D25n a pass whose first call would have no time is skipped_late too; the shipped config never gets there from a start by issueStartBy", () => {
+      // A start by 04:00 under the hard stop 04:25 always has the 19 minutes at least: the guard is for a configured start-by time later than that.
+      expect(issueStartCheck({ ...base, now: t("04:18"), issueStartBy: t("04:30") })).toEqual({ run: false, outcome: "skipped_late", note: NOTES.issueTooLate });
+      expect(issueStartCheck({ ...base, now: t("04:09"), issueStartBy: t("04:30") })).toEqual({ run: true, outcome: null, note: null, issuePass: 10 * MIN });
+      expect(issueStartCheck({ ...base, now: t("04:10"), issueStartBy: t("04:30") })).toEqual({ run: false, outcome: "skipped_late", note: NOTES.issueTooLate });
+    });
+
+    it("D25n a --no-deadline Saturday starts by hardStop - 25 minutes and its pass is the 19 minutes at the latest", () => {
+      const nd = sch({ noDeadline: true, start: "05:30" });
+      const o = { ...base, now: nd.issueStartBy, issueStartBy: nd.issueStartBy, hardStop: nd.hardStop };
+      expect(issueStartCheck(o)).toEqual({ run: true, outcome: null, note: null, issuePass: 19 * MIN });
+      expect(issueStartCheck({ ...o, now: nd.issueStartBy + 1 }).outcome).toBe("skipped_late");
+    });
+
+    it("D25n the three notes are the status templates", () => {
+      expect(NOTES.issueFlag).toBe("Weekly issue not written: --no-issue or --data-only was set.");
+      expect(NOTES.issueNoDay).toBe("Weekly issue not written: no day file is stored for this date.");
+      expect(NOTES.issueTooLate).toMatch(/^Weekly issue not written: too late/);
+    });
+  });
+});
+
 describe("scripts/daily.sh", () => {
   it("DS1 is SPEC §8.2's block byte for byte and is executable", () => {
     const spec = fs.readFileSync(path.join(REPO, "SPEC.md"), "utf8");
@@ -400,7 +670,7 @@ describe("daily.ts usage errors", () => {
       }
     }
   }
-  const USAGE_LINE = "Usage: tsx scripts/daily.ts [--date YYYY-MM-DD] [--trigger schedule|manual] [--dry-run] [--force] [--no-deadline] [--data-only] [--no-zh] [--simulate-failure] [--simulate-zh-failure]";
+  const USAGE_LINE = "Usage: tsx scripts/daily.ts [--date YYYY-MM-DD] [--trigger schedule|manual] [--dry-run] [--force] [--no-deadline] [--data-only] [--no-zh] [--no-issue] [--simulate-failure] [--simulate-issue-failure] [--simulate-zh-failure] [--clock-from HH:MM]";
 
   it("U1 an unknown flag, a positional, a flag without its value and a bad --trigger give exit 2 and the usage line", async () => {
     for (const argv of [["--nope"], ["extra"], ["--date"], ["--trigger", "cron"], ["--trigger"], ["--dry-run=1"]]) {
@@ -654,6 +924,37 @@ describe("daily.ts failures before a record exists", () => {
     expect(g.remoteLog()).toEqual([]);
   }, TIMEOUT);
 
+  it("E4c a dry run whose content folder is its own copy, holds it or sits in it is refused with exit 2 and a plain line before the log, the lock and any stage (SPEC §8.2, §8.7)", async () => {
+    const listing = (dir: string): string[] => fs.readdirSync(dir, { recursive: true, withFileTypes: true }).map((e) => path.join(e.parentPath, e.name)).sort();
+    for (const value of [`logs/dry-run/${D}`, "logs/dry-run", "logs", `logs/dry-run/${D}/briefs`, `./logs/dry-run/${D}/`]) {
+      const h = harness();
+      okAgent(h);
+      const before = listing(h.root);
+      errSpy!.mockClear();
+      expect(await run(h, ["--dry-run", "--no-deadline", "--trigger", "manual"], {}, value), value).toBe(2);
+      const err = errSpy!.mock.calls.flat().join("\n");
+      expect(err, value).toContain(`A dry run copies the content folder into ${path.join(h.root, "logs", "dry-run", D)}`);
+      expect(err, value).toContain("cp -R");
+      // nothing was written: no log, no lock, no summary, no runs.jsonl line, no E_PUSH record, no call of any stage
+      expect(listing(h.root), value).toEqual(before);
+      expect(fs.existsSync(path.join(h.root, "logs", ".lock"))).toBe(false);
+      expect(runsJsonl(h)).toEqual([]);
+      expect(h.remoteLog()).toEqual([]);
+      for (const fn of [collect, runMetrics, runAgent, publishStatus, publishDataOnly, publishFull]) expect(vi.mocked(fn), value).not.toHaveBeenCalled();
+      drop(h);
+    }
+    // a copy of the tree under another name, and another date's copy, are no overlap: the run goes through
+    for (const value of ["logs/dry-run/tree-due", "logs/dry-run/2026-10-01", "logs/dry-run/tree"]) {
+      const g = harness();
+      okAgent(g);
+      fs.mkdirSync(path.join(g.root, value), { recursive: true });
+      errSpy!.mockClear();
+      expect(await run(g, ["--dry-run", "--no-deadline", "--trigger", "manual"], {}, value), value).toBe(0);
+      expect(errSpy!.mock.calls.flat().join("\n"), value).not.toContain("A dry run copies");
+      drop(g);
+    }
+  }, TIMEOUT);
+
   it("E1 an Intel build gives E_ARCH before the lock is taken: failed, exit 1, a summary and a runs.jsonl line, no commit; a stale reply file is removed", async () => {
     const h = harness();
     okAgent(h);
@@ -780,7 +1081,9 @@ describe("daily.ts end to end", () => {
     expect(r.candidates).not.toBeNull();
     expect(r.feeds.length).toBe(config.sources.feeds.length);
     expect(briefOn(h)!.edition).toBe("full");
-    expect(summary(h)).toMatch(new RegExp(`^\\*\\*Unveiling Tracker ${D} · full edition, English-only, published \\d\\d:\\d\\d\\*\\*\\n`));
+    // The day file's chat edition (SPEC §8.8): the filed findings in one line, then each Breaking item in full, then the Notes line.
+    expect(summary(h)).toMatch(new RegExp(`^Unveiling Tracker ${D} · Filed 4: `));
+    expect(summary(h)).toContain("Notes: feeds stale: ");
     const calls = agentRuns(h);
     expect(calls).toHaveLength(1);
     expect(calls[0]!.argv).toContain("--session-id");
@@ -821,7 +1124,8 @@ describe("daily.ts end to end", () => {
     expect(fs.readFileSync(P.reply, "utf8")).toContain(`${siteUrl()}/findings/hum-2026-0148`);
     expect(logSpy!.mock.calls.at(-1)).toEqual([summary(h).replace(/\n$/, "")]);
     expect(summary(h)).not.toContain(EM_DASH);
-    expect(summary(h)).toContain("Chinese not run");
+    expect(summary(h)).toMatch(new RegExp(`^Unveiling Tracker ${D} · Filed 4: `));
+    expect(summary(h)).toContain(`Read it: ${siteUrl()}/findings/hum-2026-0148`);
   }, TIMEOUT);
 
   it("D1c each stage is given its own limits and inputs", async () => {
@@ -969,7 +1273,7 @@ describe("daily.ts end to end", () => {
   }, TIMEOUT);
 
   it("D69 a retry is refused for want of time when attempt 2's own budget is under 10 minutes, even though attempt 1's was not", async () => {
-    // With zh_start_by moved to 04:20 (and the retry cutoff to 04:19), a 03:52 start gives attempt 1 12 minutes (04:20 - 03:52 - 16) but
+    // With zh_start_by moved to 04:20 (and the retry cutoff to 04:18, issue_start_by between them at 04:19), a 03:52 start gives attempt 1 12 minutes (04:20 - 03:52 - 16) but
     // attempt 2 only 9 (04:25 - 03:52 - 14 - 10): the retry's own budget decides.
     const h = harness({
       start: "03:52",
@@ -978,7 +1282,8 @@ describe("daily.ts end to end", () => {
         const file = path.join(x.root, "config", "run.json");
         const j = JSON.parse(fs.readFileSync(file, "utf8")) as { schedule: Record<string, string> };
         j.schedule.zh_start_by = "04:20";
-        j.schedule.retry_cutoff = "04:19";
+        j.schedule.issue_start_by = "04:19";
+        j.schedule.retry_cutoff = "04:18";
         fs.writeFileSync(file, `${JSON.stringify(j, null, 2)}\n`);
       },
     });
@@ -987,7 +1292,7 @@ describe("daily.ts end to end", () => {
     near(vi.mocked(runAgent).mock.calls[0]![2]!.timeoutMs!, 12 * MIN, 30_000);
     expect(agentRuns(h)).toHaveLength(1);
     expect(statusOn(h)!.runs).toHaveLength(1);
-    expect(dailyLog(h)).toContain(LINES.noRetry("too_little_time", "04:19"));
+    expect(dailyLog(h)).toContain(LINES.noRetry("too_little_time", "04:18"));
     expect(runsJsonl(h)).toMatchObject([{ attempts: 1, outcome: "published_data_only", error_code: "E_AGENT" }]);
   }, TIMEOUT);
 
@@ -1003,7 +1308,7 @@ describe("daily.ts end to end", () => {
     const h = harness({ start: "03:30" });
     h.fakeAgent({ mode: "ok", attemptModes: ["nodraft", "ok"], draft: pipelineDraft(), fetches: pipelineUrls() });
     expect(await run(h, ["--dry-run", "--trigger", "schedule"])).toBe(0);
-    expect(summary(h).split("\n")[0]).toBe(`**Unveiling Tracker ${D} · dry run (full edition, English-only)**`);
+    expect(summary(h).split("\n")[0]).toBe(`**Unveiling Tracker ${D} · dry run (full edition)**`);
     expect(runsJsonl(h)).toMatchObject([{ outcome: "dry_run", error_code: null, attempts: 2 }]);
     expect(vi.mocked(runAgent)).toHaveBeenCalledTimes(2);
     // The retry record closes the first attempt against the dry-run copy's brief (the data-only edition), not against content/ (which holds none).
@@ -1249,7 +1554,7 @@ describe("daily.ts end to end", () => {
     const lines = summary(h).split("\n");
     expect(lines[0]).toBe(`**Unveiling Tracker ${D} · failed** (E_VALIDATION)`);
     expect(lines).toContain("First errors:");
-    expect(lines).toContain("- HYPE_WORDS at lead[0].text");
+    expect(lines).toContain("- HYPE_WORDS at new_findings[1].explainer.found");
     expectContentOnly(h);
   }, TIMEOUT);
 
@@ -1296,7 +1601,7 @@ describe("daily.ts end to end", () => {
     expect(log).not.toContain("Attempt 2: repair 2");
     expect(fs.existsSync(path.join(h.root, "logs", `${D}.agent-2-repair-1.jsonl`))).toBe(true);
     expect(briefOn(h)!.edition).toBe("full");
-    expect(summary(h)).toContain("2 attempts, 3 repairs");
+    expect(summary(h)).toMatch(new RegExp(`^Unveiling Tracker ${D} · Filed 4: `));
     expect(runsJsonl(h).at(-1)).toMatchObject({ outcome: "published_full", attempts: 2, repairs: 3, error_code: null });
     expectContentOnly(h);
   }, TIMEOUT);
@@ -1738,7 +2043,7 @@ describe("daily.ts end to end", () => {
     expect(runs[0]!.full_published_at).toBe(b.published_at);
     expect(validateAll(P.dryRunCopy, { publishing: D, config: loadConfig(path.join(h.root, "config")) }).errors).toEqual([]);
     expect(dailyLog(h)).toContain(LINES.dryRunComplete(D));
-    expect(summary(h).split("\n")[0]).toBe(`**Unveiling Tracker ${D} · dry run (full edition, English-only)**`);
+    expect(summary(h).split("\n")[0]).toBe(`**Unveiling Tracker ${D} · dry run (full edition)**`);
     expect(runsJsonl(h)).toMatchObject([{ trigger: "dry_run", outcome: "dry_run" }]);
     expect(fs.existsSync(P.needsReview)).toBe(false);
     expect(fs.existsSync(P.reply)).toBe(false);
@@ -2318,7 +2623,7 @@ describe("daily.ts end to end", () => {
     expect(note.zh).toContain(`（arXiv API、bioRxiv API、medRxiv API、PubMed E-utilities、Crossref works 及另外 ${labels.length - 5} 個）`);
     expect(note.en).not.toContain("stat.ML");
     expect(briefOn(h)!.edition).toBe("partial");
-    expect(summary(h).split("\n")[0]).toMatch(/ · partial edition, English-only, published \d\d:\d\d\*\*$/);
+    expect(summary(h).split("\n")[0]).toContain(`Partial edition: arXiv API, bioRxiv API, medRxiv API, PubMed E-utilities, Crossref works and ${labels.length - 5} more failed.`);
     expect(dailyLog(h)).toContain(NOTES.collectorFailed("timeout"));
     expect(fs.readFileSync(path.join(h.root, "packs", `${D}.md`), "utf8").length).toBeGreaterThan(0);
     drop(h);
@@ -2478,6 +2783,119 @@ describe("daily.ts end to end", () => {
     expect(vi.mocked(publishDataOnly).mock.calls[0]![0].intake).not.toBeNull();
   }, TIMEOUT);
 
+  it("D55c a morning whose filing pass failed takes its fast proposals back, so the rerun proposes them again; a published full edition keeps them", async () => {
+    const real = await vi.importActual<typeof import("../scripts/recheck")>("../scripts/recheck");
+    try {
+      const h = harness();
+      h.fakeAgent({ mode: "nodraft" });
+      fastWatchStandIn();
+      expect(await run(h, ["--trigger", "schedule"])).toBe(3);
+      expect(vi.mocked(recheckFindings).mock.calls[0]![0].writeState).toBe(true);
+      // The pass wrote no draft, so no edition carried the proposal: neither its address nor the finding's stamp is remembered.
+      expect(remembered(h)).toEqual([]);
+      expect(stamped(h)).toBeNull();
+      expect(vi.mocked(forgetProposed)).toHaveBeenCalledTimes(1);
+      // The rerun reads the finding again and proposes it again, and this time the full edition goes out and carries it.
+      okAgent(h);
+      h.clock.set(h.clock() + 2 * MIN);
+      expect(await run(h, ["--trigger", "manual"])).toBe(0);
+      expect(JSON.parse(fs.readFileSync(path.join(h.root, "logs", `${D}.recheck.json`), "utf8")).proposals).toHaveLength(1);
+      expect(remembered(h)).toEqual([FAST_URL]);
+      expect(stamped(h)).toBe(D);
+      expect(statusOn(h)!.runs.at(-1)!.outcome).toBe("published_full");
+      drop(h);
+    } finally {
+      vi.mocked(recheckFindings).mockImplementation(real.recheckFindings);
+    }
+  }, TIMEOUT);
+
+  it("D55d a data-only run and an attempt-1 failure that the retry fixes: --data-only takes the proposals back, a retry that publishes the full edition keeps them", async () => {
+    const real = await vi.importActual<typeof import("../scripts/recheck")>("../scripts/recheck");
+    try {
+      const h = harness();
+      h.fakeAgent({ mode: "nodraft" });
+      fastWatchStandIn();
+      expect(await run(h, ["--trigger", "manual", "--data-only"])).toBe(3);
+      expect(remembered(h)).toEqual([]);
+      expect(stamped(h)).toBeNull();
+      drop(h);
+
+      // A retry: attempt 1 fails and attempt 2 publishes the full edition, which carried the proposal.
+      vi.mocked(forgetProposed).mockClear();
+      const g = harness({ start: "03:30" });
+      g.fakeAgent({ mode: "ok", attemptModes: ["nodraft", "ok"], draft: pipelineDraft(), fetches: pipelineUrls() });
+      expect(await run(g, ["--trigger", "schedule"])).toBe(0);
+      expect(statusOn(g)!.runs.at(-1)!).toMatchObject({ trigger: "retry", outcome: "published_full" });
+      expect(remembered(g)).toEqual([FAST_URL]);
+      expect(stamped(g)).toBe(D);
+      expect(vi.mocked(forgetProposed)).not.toHaveBeenCalled();
+    } finally {
+      vi.mocked(recheckFindings).mockImplementation(real.recheckFindings);
+    }
+  }, TIMEOUT * 2);
+
+  it("D55e a dry run writes no memory and takes none back; a run stopped before its finish is made up for at the next run's re-check", async () => {
+    const real = await vi.importActual<typeof import("../scripts/recheck")>("../scripts/recheck");
+    try {
+      // A dry run: the file the morning left is byte for byte what it was.
+      const h = harness();
+      h.fakeAgent({ mode: "nodraft" });
+      fastWatchStandIn();
+      writeRungWatch(h.root, { checked: {}, proposed: { [FAST_ID]: [FAST_URL] }, fast: { [FAST_ID]: "2026-10-13" } });
+      const before = fs.readFileSync(watchFile(h), "utf8");
+      expect(await run(h, ["--trigger", "manual", "--dry-run"])).toBe(0);
+      expect(vi.mocked(recheckFindings).mock.calls[0]![0].writeState).toBe(false);
+      expect(fs.readFileSync(watchFile(h), "utf8")).toBe(before);
+      expect(vi.mocked(forgetProposed)).not.toHaveBeenCalled();
+      drop(h);
+
+      // A run that a signal or the watchdog stopped left its log and its memory and never reached finish(): the next run of the morning, at its re-check,
+      // takes back what that log lists before it reads again.
+      const k = harness();
+      okAgent(k);
+      writeRungWatch(k.root, { checked: {}, proposed: { [FAST_ID]: [FAST_URL] }, fast: { [FAST_ID]: D } });
+      const stopped = { date: D, script: [], proposals: [{ finding_id: FAST_ID, kind: "proof_accepted", to: "checked", date: null, url: FAST_URL, note: "A merged pull request names this finding's paper." }], flagged: [], reports: null, rungs: null, intake: null, links: null };
+      fs.mkdirSync(path.join(k.root, "logs"), { recursive: true });
+      fs.writeFileSync(path.join(k.root, "logs", `${D}.recheck.json`), `${JSON.stringify(stopped)}\n`);
+      vi.mocked(recheckFindings).mockImplementation(async () => {
+        // At this call the earlier run's memory is already gone.
+        expect(remembered(k)).toEqual([]);
+        expect(stamped(k)).toBeNull();
+        return { script: [], proposals: [], listed: 0, findings_checked: 0, not_reached: [], checked: {}, fast: null };
+      });
+      expect(await run(k, ["--trigger", "schedule"])).toBe(0);
+      expect(vi.mocked(forgetProposed).mock.calls.map((c) => c[1].length)).toContain(1);
+    } finally {
+      vi.mocked(recheckFindings).mockImplementation(real.recheckFindings);
+    }
+  }, TIMEOUT * 2);
+
+  it("D55f the morning's re-check log carries the fast routes' account (rungs.fast), whole when they ran and null when they did not", async () => {
+    const real = await vi.importActual<typeof import("../scripts/recheck")>("../scripts/recheck");
+    const logOf = (h: Harness) => JSON.parse(fs.readFileSync(path.join(h.root, "logs", `${D}.recheck.json`), "utf8")) as { rungs: { listed: number; fast?: unknown } | null };
+    try {
+      const summary = { read: [FAST_ID], not_reached: ["bio-2026-0002", "chem-2026-0019"], proposals: 1, requests: { mathlib_prs: 2, openalex: 1, curator: 0 } };
+      const h = harness();
+      okAgent(h);
+      fastWatchStandIn(summary);
+      expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+      expect(logOf(h).rungs).toEqual({ listed: 1, findings_checked: 1, not_reached: [], fast: summary });
+      expect(readRecheckLog(h.root, D)!.rungs!.fast).toEqual(summary);
+      drop(h);
+
+      // The fast routes did not run (fast_route_max 0 or no time): the log is as valid with a null.
+      const g = harness();
+      okAgent(g);
+      fastWatchStandIn(null);
+      expect(await run(g, ["--trigger", "schedule"])).toBe(0);
+      expect(logOf(g).rungs).toEqual({ listed: 1, findings_checked: 1, not_reached: [], fast: null });
+      expect(readRecheckLog(g.root, D)!.rungs!.fast).toBeNull();
+      expect(statusOn(g)!.runs[0]!.recheck).not.toBeNull();
+    } finally {
+      vi.mocked(recheckFindings).mockImplementation(real.recheckFindings);
+    }
+  }, TIMEOUT * 2);
+
   it("D56 a report intake that throws is noted as unavailable and the data-only edition carries no reports", async () => {
     const h = harness();
     okAgent(h);
@@ -2543,7 +2961,7 @@ describe("daily.ts end to end", () => {
     expect(await run(g, ["--trigger", "schedule"])).toBe(0);
     r = statusOn(g)!.runs[0]!;
     expect(stageOf(r, "deploy")).toMatchObject({ status: "failed" });
-    expect(r.deploy).toEqual({ triggered: true, ready_at: null, shows_date: null, shows_edition: null });
+    expect(r.deploy).toEqual({ triggered: true, ready_at: null, shows_date: null, shows_edition: null, shows_issue: null });
     expect(dailyLog(g)).toContain("site check broke");
   }, TIMEOUT);
 
@@ -2644,7 +3062,7 @@ describe("daily.ts end to end", () => {
     okAgent(h);
     h.env.NODE_ENV = "production";
     expect(await run(h, ["--dry-run", "--trigger", "schedule"])).toBe(0);
-    expect(summary(h).split("\n")[0]).toBe(`**Unveiling Tracker ${D} · dry run (full edition, English-only)**`);
+    expect(summary(h).split("\n")[0]).toBe(`**Unveiling Tracker ${D} · dry run (full edition)**`);
     expect(vi.mocked(collect).mock.calls[0]![0]).toMatchObject({ fixtureOk: true });
   }, TIMEOUT);
 });
@@ -2867,7 +3285,7 @@ describe("daily.ts: a run that is stopped (M1-02, M1-05)", () => {
 
 // ── The OpenAlex key ─────────────────────────────────────────────────────────────────────────────────
 
-describe("daily.ts: the OpenAlex key reaches the metrics and nothing else (M1-03)", () => {
+describe("daily.ts: the OpenAlex key reaches the metrics and the rung watch's rerun read, and nothing else (M1-03)", () => {
   const KEY = "oa-key-SENTINEL-0123456789abcdef";
 
   it("K1 metricsKey: a given reader decides, a fixture run has no key and never reads the keychain, any other run reads it", () => {
@@ -2900,14 +3318,41 @@ describe("daily.ts: the OpenAlex key reaches the metrics and nothing else (M1-03
     expect(h.remoteLog().length).toBeGreaterThan(0);
   }, TIMEOUT);
 
-  it("K3 a fixture run with no reader gives runMetrics no key and reads no keychain", async () => {
+  it("K3 a fixture run with no reader gives runMetrics and the rung watch no key and reads no keychain", async () => {
     const h = harness();
     okAgent(h);
     expect(await run(h, ["--trigger", "schedule"])).toBe(0);
     expect(vi.mocked(runMetrics).mock.calls).toHaveLength(1);
     expect(vi.mocked(runMetrics).mock.calls[0]![0].apiKey).toBeNull();
+    expect(vi.mocked(recheckFindings).mock.calls[0]![0].openalexKey).toBeNull();
     expect(vi.mocked(readOpenAlexKey)).not.toHaveBeenCalled();
   }, TIMEOUT);
+
+  it("K4 the key is read once and the rung watch's rerun read gets it; the key is in no log, file or record; a reader that throws is a keyless morning", async () => {
+    const h = harness();
+    okAgent(h);
+    let reads = 0;
+    // The re-check runs keyless here (the fixture feeds answer no keyed request): the case is what main() hands over.
+    const real = await vi.importActual<typeof import("../scripts/recheck")>("../scripts/recheck");
+    vi.mocked(recheckFindings).mockImplementationOnce((o) => real.recheckFindings({ ...o, openalexKey: null }));
+    expect(await run(h, ["--trigger", "schedule"], { readOpenAlexKey: () => { reads += 1; return KEY; } })).toBe(0);
+    expect(reads).toBe(1);
+    expect(vi.mocked(recheckFindings).mock.calls[0]![0].openalexKey).toBe(KEY);
+    expect(vi.mocked(runMetrics).mock.calls[0]![0].apiKey).toBe(KEY);
+    expect(holding(h, KEY)).toEqual([]);
+    expect(JSON.stringify([logSpy!.mock.calls, errSpy!.mock.calls])).not.toContain(KEY);
+    expect(JSON.stringify(statusOn(h))).not.toContain(KEY);
+    drop(h);
+
+    // A reader that throws: no key for either, the morning goes on and publishes.
+    const g = harness();
+    okAgent(g);
+    expect(await run(g, ["--trigger", "schedule"], { readOpenAlexKey: () => { throw new Error("keychain unreadable"); } })).toBe(0);
+    expect(vi.mocked(runMetrics).mock.calls.at(-1)![0].apiKey).toBeNull();
+    expect(vi.mocked(recheckFindings).mock.calls.at(-1)![0].openalexKey).toBeNull();
+    expect(dailyLog(g)).toContain("keychain unreadable");
+    expect(statusOn(g)!.runs[0]!.outcome).toBe("published_full");
+  }, TIMEOUT * 2);
 });
 
 // ── An unusable logs/ ────────────────────────────────────────────────────────────────────────────────
@@ -3329,5 +3774,855 @@ describe("daily.ts: an agent that hangs, crashes or leaves a bad file (F1-05)", 
     expect(agentRuns(h)).toHaveLength(6);
     expect(fs.statSync(draftFile(h)).isDirectory()).toBe(true);
     expectOnlySchemaIssues(h);
+  }, TIMEOUT);
+});
+
+// ── R3: the Saturday and its weekly issue (SPEC §8.2 "Saturday", stage 9a) ───────────────────────────────────────────────────────────
+
+/** The Saturday's own date, as the cases below read the world. */
+const S = PIPELINE_SATURDAY;
+
+/** A stage-9a result with a draft: `developments` entries in the draft's list, a new Learn piece when `learnNew`. Only what the run reads is filled in. */
+function issueOk(o: {
+  developments?: number; learnNew?: boolean; repairs?: number; agentMs?: number; transcripts?: Transcript[]; droppedRepair?: boolean; attempted?: boolean;
+} = {}): IssueStageResult {
+  const draft = {
+    developments: Array.from({ length: o.developments ?? 3 }, (_, i) => ({ finding_id: `stand-in-${i + 1}` })),
+    learn: { new: o.learnNew ? { id: "stand-in-learn" } : null },
+  } as unknown as DraftIssue;
+  return {
+    ok: true, cause: null, draft, evidence: { texts: {}, types: {}, fetched: [] } as unknown as Evidence, validation: { errors: [], warnings: [] } as unknown as ValidationResult,
+    attempted: o.attempted ?? true, repairs: o.repairs ?? 0, transcripts: o.transcripts ?? [], agentMs: o.agentMs ?? 90_000, snapshots: {}, droppedRepair: o.droppedRepair ?? false,
+  };
+}
+
+/** A stage-9a result with no draft: `cause` is the stage's own. */
+function issueFailed(cause: IssueStageCause, o: { attempted?: boolean; repairs?: number; agentMs?: number; transcripts?: Transcript[] } = {}): IssueStageResult {
+  return {
+    ok: false, cause, draft: null, evidence: null, validation: null, attempted: o.attempted ?? true, repairs: o.repairs ?? 0, transcripts: o.transcripts ?? [],
+    agentMs: o.agentMs ?? 0, snapshots: {}, droppedRepair: false,
+  };
+}
+
+/**
+ * Stands in for `publishIssue()` (the real one writes the issue's records, which are tested in tests/publish-issue.test.ts): an empty commit `issue: D` pushed through the clone, so the pre-receive hook
+ * judges it, and the site's `ut-issue` meta then shows D. The commit holds no file because the status commit after it validates the whole tree,
+ * and a made-up issue record would not pass. A push the remote refuses leaves nothing behind and throws the error publish throws. A dry run commits nothing.
+ */
+function standInPublishIssue(h: Harness, calls: Parameters<typeof publishIssue>[0][] = [], show = true): void {
+  vi.mocked(publishIssue).mockImplementation(async (a): Promise<PublishResult> => {
+    calls.push(a);
+    const publishedAt = taipeiTimestamp(new Date(a.now()));
+    if (a.dryRun) return { sha: null, publishedAt, record: a.records.at(-1)!, files: [] };
+    h.git("commit", "-q", "--allow-empty", "-m", `issue: ${a.date}`);
+    try {
+      h.git("push", "-q", "origin", "main");
+    } catch {
+      h.git("reset", "-q", "--hard", "origin/main");
+      throw new PublishError("push");
+    }
+    if (show) h.siteIssue(a.date);
+    return { sha: h.git("rev-parse", "HEAD"), publishedAt, record: a.records.at(-1)!, files: [] };
+  });
+}
+
+describe("daily.ts: a Saturday and its weekly issue (SPEC §8.2 stage 9a)", () => {
+  let satFeeds: PipelineFeeds;
+  beforeAll(() => {
+    satFeeds = buildPipelineFeeds(S);
+  });
+  afterAll(() => satFeeds?.dispose());
+  beforeEach(() => {
+    for (const fn of [runIssueStage, publishIssue, buildIssueContext, readIssue]) vi.mocked(fn).mockReset();
+  });
+
+  /** A harness for the Saturday at 03:20, with the feeds that give no feed a reason to fail on that date and the site showing no issue until one publishes. */
+  function sat(o: HarnessOptions = {}): Harness {
+    const h = makeHarness({ date: S, start: "03:20", seed: seedBeforeD, ...o });
+    h.env.UT_FIXTURE_FEEDS = satFeeds.dir;
+    h.siteIssue(null);
+    harnesses.push(h);
+    return h;
+  }
+  const satAgent = (h: Harness, draft: unknown = pipelineSaturdayDraft()) => h.fakeAgent({ mode: "ok", draft, fetches: pipelineSaturdayUrls() });
+  const statusOf = (h: Harness): StatusFile => StatusFile.parse(JSON.parse(h.remoteFile(`content/status/${S}.json`)!));
+  const lastRun = (h: Harness): RunRecord => statusOf(h).runs.at(-1)!;
+  const dayFile = (h: Harness) => JSON.parse(h.remoteFile(`content/briefs/${S}.json`)!) as { format?: string; edition: string; late: boolean };
+  const satLog = (h: Harness) => fs.readFileSync(path.join(h.root, "logs", `${S}.daily.log`), "utf8");
+  const satSummary = (h: Harness) => fs.readFileSync(path.join(h.root, "logs", `${S}.summary.md`), "utf8");
+
+  it("D99 a weekday files a day file with no issue stage: four commits, `issue` null on the record, and no seam called", async () => {
+    const h = harness();
+    okAgent(h);
+    expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+    expect(subjects(h)).toHaveLength(4);
+    expect(JSON.parse(h.remoteFile(`content/briefs/${D}.json`)!)).toMatchObject({ format: "day", edition: "full" });
+    const r = statusOn(h)!.runs[0]!;
+    expect(r.issue).toBeNull();
+    expect(r.budgets.issue_agent_seconds).toBe(0);
+    expect(r.deploy.shows_issue).toBeNull();
+    expect(vi.mocked(runIssueStage)).not.toHaveBeenCalled();
+    expect(vi.mocked(publishIssue)).not.toHaveBeenCalled();
+    expect(vi.mocked(buildIssueContext)).not.toHaveBeenCalled();
+    expect(dailyLog(h)).not.toMatch(/Issue:/);
+    expect(fs.existsSync(path.join(h.root, "drafts", "issue-context.json"))).toBe(false);
+  }, TIMEOUT);
+
+  it("D100 a Saturday files the day file then the weekly issue: five commits in order, the issue ok, the deploy check waits for the ut-issue meta, exit 0", async () => {
+    const h = sat();
+    satAgent(h);
+    const calls: Parameters<typeof publishIssue>[0][] = [];
+    standInPublishIssue(h, calls);
+    const inputs = stage(issueOk({ developments: 4, learnNew: true }));
+    expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+    // The publish is given the stage's end plus the publish reserve, less 30 seconds (SPEC §8.2 stage 9a step 6), the stage's own results and the context it built.
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.deadline).toBe(inputs[0]!.clock.issueEnd + CONFIG.budgets.publish_reserve_minutes * MIN - 30_000);
+    expect(calls[0]).toMatchObject({ date: S, dryRun: false, force: false });
+    expect(calls[0]!.context).toBe(inputs[0]!.context);
+    const s = subjects(h);
+    expect(s).toHaveLength(5);
+    expect(s[0]).toMatch(new RegExp(`^status: ${S} · run \\d{8}-\\d{6} started$`));
+    expect(s[1]).toBe(`data-only: ${S}`);
+    expect(s[2]).toBe(`edition: ${S} (full, English-only)`);
+    expect(s[3]).toBe(`issue: ${S}`);
+    expect(s[4]).toMatch(new RegExp(`^status: ${S} · run \\d{8}-\\d{6} finished \\(published_full\\)$`));
+    expect(dayFile(h)).toMatchObject({ format: "day", edition: "full", late: false });
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_full", edition: "full", error_code: null });
+    expect(r.issue).toMatchObject({ attempted: true, repair_rounds: 0, outcome: "ok", development_count: 4, learn: "new", note: null });
+    expect(r.issue!.started_at).not.toBeNull();
+    expect(r.issue!.ended_at).not.toBeNull();
+    expect(r.deploy).toMatchObject({ triggered: true, shows_date: S, shows_edition: "full", shows_issue: S });
+    expect(statuses(r).deploy).toBe("ok");
+    expect(vi.mocked(waitForEdition).mock.calls.at(-1)![3]).toMatchObject({ issueDate: S });
+    expect(vi.mocked(runIssueStage)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(publishIssue)).toHaveBeenCalledTimes(1);
+    expect(satLog(h)).toMatch(/Issue published at \d\d:\d\d \([0-9a-f]{7}\): 4 developments, Learn piece new\./);
+    expect(h.git("status", "--porcelain", "--untracked-files=all")).toBe("");
+    expect(fs.existsSync(path.join(h.root, "needs-review", S))).toBe(false);
+    expectContentOnly(h);
+  }, TIMEOUT);
+
+  /** The stage's stand-in: answers with `result` and keeps what it was given. */
+  function stage(result: IssueStageResult | ((i: Parameters<typeof runIssueStage>[0]) => Promise<IssueStageResult> | IssueStageResult)) {
+    const inputs: Parameters<typeof runIssueStage>[0][] = [];
+    vi.mocked(runIssueStage).mockImplementation(async (i) => {
+      inputs.push(i);
+      return typeof result === "function" ? result(i) : result;
+    });
+    return inputs;
+  }
+  /** What the real stage leaves for the failure bundle: the draft the pass wrote and the first call's transcript. */
+  const leaveFiles = (i: Parameters<typeof runIssueStage>[0]): void => {
+    fs.mkdirSync(path.dirname(i.paths.issueDraft), { recursive: true });
+    fs.writeFileSync(i.paths.issueDraft, "{}\n");
+    fs.mkdirSync(path.dirname(issueTranscript(i.paths)), { recursive: true });
+    fs.writeFileSync(issueTranscript(i.paths), "{}\n");
+    fs.writeFileSync(i.paths.issueValidation, "{}\n");
+  };
+
+  it("D101 a Saturday whose filing fails makes one attempt with its two repairs, keeps the data-only day file and still writes the issue: four commits, exit 3, E_VALIDATION, the issue ok", async () => {
+    const h = sat();
+    h.fakeAgent({ mode: "ok", draft: { ...pipelineSaturdayDraft(), items: ["new-9"] }, fetches: pipelineSaturdayUrls() });
+    standInPublishIssue(h);
+    const inputs = stage(issueOk());
+    expect(await run(h, ["--trigger", "schedule"])).toBe(3);
+    const s = subjects(h);
+    expect(s).toHaveLength(4);
+    expect(s[1]).toBe(`data-only: ${S}`);
+    expect(s[2]).toBe(`issue: ${S}`);
+    expect(s[3]).toMatch(new RegExp(`^status: ${S} · run \\d{8}-\\d{6} finished \\(published_data_only\\)$`));
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_data_only", edition: "data_only", error_code: "E_VALIDATION" });
+    expect(r.issue).toMatchObject({ outcome: "ok", attempted: true });
+    expect(dayFile(h).edition).toBe("data_only");
+    expect(agentRuns(h)).toHaveLength(3);
+    expect(agentRuns(h).filter((c) => c.argv.includes("--session-id"))).toHaveLength(1);
+    expect(r.deploy).toMatchObject({ triggered: true, shows_edition: "data_only", shows_issue: S });
+    expect(inputs).toHaveLength(1);
+    expectContentOnly(h);
+  }, TIMEOUT);
+
+  it("D102 a Saturday that starts after 03:34 has no time to file (E_TIMEOUT, no agent call) and the issue starts once the data-only day file is out: four commits, exit 3", async () => {
+    const h = sat({ start: "03:36" });
+    satAgent(h);
+    standInPublishIssue(h);
+    const inputs = stage(issueOk());
+    expect(await run(h, ["--trigger", "schedule"])).toBe(3);
+    expect(subjects(h)).toHaveLength(4);
+    expect(subjects(h)[2]).toBe(`issue: ${S}`);
+    expect(agentRuns(h)).toEqual([]);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_data_only", error_code: "E_TIMEOUT" });
+    expect(r.issue).toMatchObject({ outcome: "ok" });
+    expect(statuses(r)).toMatchObject({ draft: "failed", validate: "skipped", publish: "skipped" });
+    expect(inputs).toHaveLength(1);
+    // Attempt 1 would have had under 10 minutes and a Saturday has no attempt 2 to fall back on (SPEC §8.2 "Filing time").
+    expect(vi.mocked(runAgent)).not.toHaveBeenCalled();
+  }, TIMEOUT);
+
+  it("D103 the worst case: a filing that ends at 03:59:50 leaves the issue 19 minutes, a 10 minute first call, a 6 minute repair and a snapshot round that ends before the pass does", async () => {
+    // The numbers, as the unit functions give them (SPEC §8.2 "Filing time", "Issue pass time").
+    const sch = scheduleFor({ date: S, start: at(S, "03:20"), config, noDeadline: false, dryRun: false });
+    expect([filingBudget(sch, at(S, "03:25"), 2) / MIN, filingBudget(sch, at(S, "03:34"), 2) / MIN, filingBudget(sch, at(S, "03:35"), 2) / MIN]).toEqual([19, 10, 0]);
+    expect([filingRepairBudget(sch.issueStartBy, at(S, "03:53")) / MIN, filingRepairBudget(sch.issueStartBy, at(S, "03:57")) / MIN, filingRepairBudget(sch.issueStartBy, at(S, "03:58"))]).toEqual([6, 2, 0]);
+    // And the run: the fake agent's call ends with the clock at 03:59:50.
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    const call = vi.mocked(runAgent).getMockImplementation()!;
+    vi.mocked(runAgent).mockImplementation(async (...args) => {
+      const r = await call(...args);
+      h.clock.set(at(S, "03:59") + 50_000);
+      return r;
+    });
+    let seen: { now: number; repair: number; snapshotLeft: number } | null = null;
+    const inputs = stage((i) => {
+      seen = { now: i.clock.now(), repair: i.clock.repairBudgetMs(), snapshotLeft: i.clock.issueEnd - i.clock.snapshotDeadline() };
+      return issueOk();
+    });
+    try {
+      expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+    } finally {
+      vi.mocked(runAgent).mockImplementation(call);
+    }
+    expect(inputs).toHaveLength(1);
+    const c = inputs[0]!.clock;
+    near(c.issueEnd - seen!.now, 19 * MIN + 10_000, 15_000);
+    near(c.firstCallMs, 10 * MIN, 15_000);
+    expect(seen!.repair).toBe(6 * MIN);
+    expect(seen!.snapshotLeft).toBeGreaterThan(0);
+    expect(c.issueEnd).toBeLessThanOrEqual(at(S, "04:25") - CONFIG.budgets.publish_reserve_minutes * MIN - 2 * MIN + 20_000);
+    expect(satLog(h)).toMatch(/Issue: starting, to be started by 04:00; pass 19 min to 04:19, first call 10 min\./);
+    expect(lastRun(h)).toMatchObject({ outcome: "published_full", error_code: null });
+    expect(lastRun(h).issue).toMatchObject({ outcome: "ok" });
+    expect(Date.parse(lastRun(h).finished_at!)).toBeLessThan(at(S, "04:25"));
+    expect(dayFile(h).edition).toBe("full");
+  }, TIMEOUT);
+
+  it("D104 a run that reaches stage 9a after issueStartBy writes no issue: skipped_late, the note, no agent call and no stage call", async () => {
+    const h = sat({ start: "04:01" });
+    satAgent(h);
+    standInPublishIssue(h);
+    const inputs = stage(issueOk());
+    expect(await run(h, ["--trigger", "schedule"])).toBe(3);
+    const r = lastRun(h);
+    expect(r.issue).toEqual({ attempted: false, repair_rounds: 0, outcome: "skipped_late", started_at: null, ended_at: null, development_count: null, learn: null, note: NOTES.issueTooLate });
+    expect(inputs).toEqual([]);
+    expect(agentRuns(h)).toEqual([]);
+    expect(subjects(h).some((x) => x.startsWith("issue:"))).toBe(false);
+    // No filing (the budget is 0 after 03:34) and no issue: the start record, the data-only day file and the end record.
+    expect(subjects(h)).toHaveLength(3);
+    expect(satLog(h)).toContain("Issue: skipped (past 04:00).");
+    expect(r.error_code).toBe("E_TIMEOUT");
+    expect(r.deploy.shows_issue).toBeNull();
+  }, TIMEOUT);
+
+  it("D105 --no-issue files the day file and writes no issue: skipped_flag with its note, four commits, exit 0, no stage call", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    const inputs = stage(issueOk());
+    expect(await run(h, ["--trigger", "schedule", "--no-issue"])).toBe(0);
+    expect(subjects(h)).toHaveLength(4);
+    expect(subjects(h)[2]).toBe(`edition: ${S} (full, English-only)`);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_full", error_code: null });
+    expect(r.issue).toEqual({ attempted: false, repair_rounds: 0, outcome: "skipped_flag", started_at: null, ended_at: null, development_count: null, learn: null, note: NOTES.issueFlag });
+    expect(inputs).toEqual([]);
+    expect(satLog(h)).toContain("Issue: skipped (--no-issue or --data-only).");
+    expect(satLog(h)).not.toContain("Issue: starting");
+  }, TIMEOUT);
+
+  it("D106 --data-only stops after the data-only day file: no filing and no issue (skipped_flag), three commits, exit 3", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    const inputs = stage(issueOk());
+    expect(await run(h, ["--trigger", "schedule", "--data-only"])).toBe(3);
+    expect(subjects(h)).toHaveLength(3);
+    expect(subjects(h)[1]).toBe(`data-only: ${S}`);
+    const r = lastRun(h);
+    expect(r.outcome).toBe("published_data_only");
+    expect(r.issue).toMatchObject({ outcome: "skipped_flag", attempted: false, note: NOTES.issueFlag });
+    expect(inputs).toEqual([]);
+    expect(agentRuns(h)).toEqual([]);
+  }, TIMEOUT);
+
+  it("D107 --simulate-issue-failure needs --dry-run (exit 2, the text); in a dry run the stage's E_SIMULATED is a failed issue with the exact note and the run's code E_ISSUE", async () => {
+    const h = sat();
+    satAgent(h);
+    expect(await run(h, ["--trigger", "schedule", "--simulate-issue-failure"])).toBe(2);
+    expect(errSpy!.mock.calls.map((c: unknown[]) => String(c[0])).join("\n")).toContain("--simulate-issue-failure needs --dry-run.");
+    expect(h.remoteLog()).toEqual([]);
+    expect(vi.mocked(runIssueStage)).not.toHaveBeenCalled();
+    drop(h);
+
+    const g = sat();
+    satAgent(g);
+    standInPublishIssue(g);
+    const inputs = stage(issueFailed("E_SIMULATED", { attempted: true, repairs: 1 }));
+    expect(await run(g, ["--dry-run", "--trigger", "schedule", "--simulate-issue-failure"])).toBe(0);
+    expect(inputs).toHaveLength(1);
+    expect(inputs[0]!.simulateFailure).toBe(true);
+    expect(vi.mocked(publishIssue)).not.toHaveBeenCalled();
+    const rec = runsJsonl(g)[0]!;
+    expect(rec).toMatchObject({ trigger: "dry_run", outcome: "dry_run", error_code: "E_ISSUE" });
+    expect(satLog(g)).toContain("Issue: failed (E_SIMULATED).");
+    const sum = satSummary(g);
+    expect(sum).toContain("E_ISSUE");
+    expect(g.remoteLog()).toEqual([]);
+  }, TIMEOUT);
+
+  it("D107a --simulate-issue-failure on a date that is not a Saturday is refused with exit 2 and the date, before the log, the lock and any stage (SPEC §8.2)", async () => {
+    const h = sat();
+    satAgent(h);
+    for (const argv of [["--dry-run", "--trigger", "schedule", "--simulate-issue-failure", "--date", D], ["--dry-run", "--no-deadline", "--simulate-issue-failure", "--date", "2026-10-14"]]) {
+      errSpy!.mockClear();
+      expect(await run(h, argv), argv.join(" ")).toBe(2);
+      const err = errSpy!.mock.calls.map((c: unknown[]) => String(c[0])).join("\n");
+      expect(err).toContain(`--simulate-issue-failure needs a Saturday date; ${argv.at(-1)} is not one.`);
+      expect(fs.existsSync(path.join(h.root, "logs", `${argv.at(-1)}.daily.log`))).toBe(false);
+      expect(fs.existsSync(path.join(h.root, "logs", ".lock"))).toBe(false);
+      expect(runsJsonl(h)).toEqual([]);
+      expect(vi.mocked(runIssueStage)).not.toHaveBeenCalled();
+      for (const fn of [collect, runMetrics, runAgent]) expect(vi.mocked(fn)).not.toHaveBeenCalled();
+    }
+    // Without --dry-run the older refusal is the one printed, whatever the date.
+    errSpy!.mockClear();
+    expect(await run(h, ["--simulate-issue-failure", "--date", D])).toBe(2);
+    expect(errSpy!.mock.calls.map((c: unknown[]) => String(c[0])).join("\n")).toContain("--simulate-issue-failure needs --dry-run.");
+    // The Saturday case is D107's.
+  }, TIMEOUT);
+
+  it("D108 --clock-from needs --dry-run and a time like 03:22; with both the run reads that time on its clock, and the lock keeps the real one", async () => {
+    const h = sat({ start: "14:05" });
+    satAgent(h);
+    for (const [argv, text] of [
+      [["--clock-from", "03:22"], "--clock-from needs --dry-run."],
+      [["--dry-run", "--clock-from", "3:22"], "--clock-from needs a time like 03:22."],
+      [["--dry-run", "--clock-from", "24:00"], "--clock-from needs a time like 03:22."],
+      [["--dry-run", "--clock-from", "03:60"], "--clock-from needs a time like 03:22."],
+      [["--dry-run", "--clock-from"], "--clock-from <value>' argument missing"],
+    ] as const) {
+      errSpy!.mockClear();
+      expect(await run(h, ["--trigger", "schedule", ...argv]), argv.join(" ")).toBe(2);
+      expect(errSpy!.mock.calls.map((c: unknown[]) => String(c[0])).join("\n"), argv.join(" ")).toContain(text);
+    }
+    expect(h.remoteLog()).toEqual([]);
+
+    // 03:22 on the harness's Saturday, at a real clock of 14:05: the morning's own numbers, the stage's clock on the offset clock, the lock on the real one.
+    let lock: { pid: number; started: string } | null = null;
+    const inputs = stage((i) => {
+      lock = JSON.parse(fs.readFileSync(path.join(h.root, "logs", ".lock"), "utf8")) as { pid: number; started: string };
+      expect(i.clock.now()).toBeGreaterThanOrEqual(at(S, "03:22"));
+      expect(i.clock.now()).toBeLessThan(at(S, "03:30"));
+      return issueOk();
+    });
+    standInPublishIssue(h);
+    expect(await run(h, ["--trigger", "schedule", "--dry-run", "--clock-from", "03:22"])).toBe(0);
+    expect(inputs).toHaveLength(1);
+    expect(satLog(h).split("\n")[0]).toMatch(/^03:22:\d\d Unveiling Tracker daily run for 2026-10-17 \(schedule\) \(dry run\); Pace data to 2026-10-11; hard stop 04:25; retry cutoff 03:50; issue by 04:00\.$/);
+    near(Date.parse(lock!.started), at(S, "14:05"), 120_000);
+    expect(satLog(h)).toMatch(/Issue: starting, to be started by 04:00; pass 25 min to 03:4\d, first call 16 min\./);
+    drop(h);
+
+    // 05:30 with --no-deadline: a manual rerun's clock, whose hard stop is 75 minutes on and whose issueStartBy is 25 minutes before it.
+    const g = sat({ start: "14:05" });
+    satAgent(g);
+    standInPublishIssue(g);
+    const inputs2 = stage(issueOk());
+    expect(await run(g, ["--trigger", "manual", "--dry-run", "--no-deadline", "--clock-from", "05:30"])).toBe(0);
+    expect(inputs2).toHaveLength(1);
+    expect(satLog(g).split("\n")[0]).toMatch(/^05:30:\d\d Unveiling Tracker daily run for 2026-10-17 \(manual\) \(dry run\); Pace data to 2026-10-11; hard stop 06:4\d; retry cutoff 0\d:\d\d; issue by 06:2\d\.$/);
+    expect(inputs2[0]!.clock.issueEnd).toBeGreaterThan(at(S, "05:30"));
+  }, TIMEOUT);
+
+  it("D109 a rerun that finds the day file and no issue is issue_due: no collect, no filing and no publish, only the issue (three commits), published_full, and its re-check writes no state", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    const inputs = stage(issueOk({ developments: 2 }));
+    expect(await run(h, ["--trigger", "schedule", "--no-issue"])).toBe(0);
+    expect(subjects(h)).toHaveLength(4);
+    expect(inputs).toEqual([]);
+    const before = { collect: vi.mocked(collect).mock.calls.length, metrics: vi.mocked(runMetrics).mock.calls.length, agent: vi.mocked(runAgent).mock.calls.length };
+    h.clock.set(h.clock() + 2 * MIN);
+    expect(await run(h, ["--trigger", "manual"])).toBe(0);
+    const s = subjects(h);
+    expect(s).toHaveLength(7);
+    expect(s[4]).toMatch(new RegExp(`^status: ${S} · run \\d{8}-\\d{6} started$`));
+    expect(s[5]).toBe(`issue: ${S}`);
+    expect(s[6]).toMatch(new RegExp(`^status: ${S} · run \\d{8}-\\d{6} finished \\(published_full\\)$`));
+    expect(vi.mocked(collect).mock.calls.length).toBe(before.collect);
+    expect(vi.mocked(runMetrics).mock.calls.length).toBe(before.metrics);
+    expect(vi.mocked(runAgent).mock.calls.length).toBe(before.agent);
+    expect(inputs).toHaveLength(1);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ trigger: "manual", outcome: "published_full", edition: "full", late: false, error_code: null });
+    expect(r.issue).toMatchObject({ outcome: "ok", attempted: true, development_count: 2, learn: "stored" });
+    expect(statuses(r)).toMatchObject({ collect: "skipped", data_only: "skipped", draft: "skipped", validate: "skipped", publish: "skipped", deploy: "ok" });
+    expect(stageOf(r, "preflight").note).toContain(NOTES.issueDue);
+    expect(r.deploy).toMatchObject({ triggered: true, shows_issue: S });
+    const rf = vi.mocked(recheckFindings).mock.calls.map((c) => c[0].writeState);
+    expect(rf).toEqual([true, false]);
+    expect(dayFile(h)).toMatchObject({ format: "day", edition: "full", late: false });
+    expectContentOnly(h);
+  }, TIMEOUT);
+
+  it("D109a an issue_due rerun whose start record is rejected (E_PUSH) is failed with the code and a needs-review bundle, not a published_full with no code", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    const inputs = stage(issueOk());
+    expect(await run(h, ["--trigger", "schedule", "--no-issue"])).toBe(0);
+    expect(subjects(h)).toHaveLength(4);
+    h.clock.set(h.clock() + 2 * MIN);
+    h.pushes("reject");
+    expect(await run(h, ["--trigger", "manual"])).toBe(1);
+    // The stage never ran: no issue record, no call, nothing past the refused start record.
+    expect(inputs).toEqual([]);
+    expect(subjects(h)).toHaveLength(4);
+    const last = runsJsonl(h).at(-1)!;
+    expect(last).toMatchObject({ outcome: "failed", error_code: "E_PUSH" });
+    expect(satLog(h)).toContain("Run ended: failed.");
+    expect(satSummary(h).split("\n")[0]).toBe(`**Unveiling Tracker ${S} · failed** (E_PUSH)`);
+    expect(fs.existsSync(path.join(h.root, "needs-review", S, `${S}.daily.log`))).toBe(true);
+  }, TIMEOUT);
+
+  it("D109b an issue_due rerun that throws before stage 9a (E_INTERNAL) is failed with the code and a bundle, while one whose issue stage fails (E_AUTH) stays published_full with E_ISSUE", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    stage(issueOk());
+    expect(await run(h, ["--trigger", "schedule", "--no-issue"])).toBe(0);
+    h.clock.set(h.clock() + 2 * MIN);
+    // The rerun's re-check runs after the preflight's own reads and before stage 9a: the next read of the stored issue after it throws once.
+    const real = await vi.importActual<typeof import("@/lib/stored-records")>("@/lib/stored-records");
+    const recheck = vi.mocked(recheckFindings).getMockImplementation()!;
+    let armed = false;
+    vi.mocked(recheckFindings).mockImplementationOnce(async (...args) => {
+      armed = true;
+      return recheck(...args);
+    });
+    vi.mocked(readIssue).mockImplementation((...args) => {
+      if (armed) {
+        armed = false;
+        throw new Error("stored issue unreadable");
+      }
+      return real.readIssue(...args);
+    });
+    expect(await run(h, ["--trigger", "manual"])).toBe(1);
+    expect(satLog(h)).toContain("stored issue unreadable");
+    expect(runsJsonl(h).at(-1)).toMatchObject({ outcome: "failed", error_code: "E_INTERNAL" });
+    expect(lastRun(h)).toMatchObject({ outcome: "failed", error_code: "E_INTERNAL", issue: null });
+    expect(fs.existsSync(path.join(h.root, "needs-review", S, `${S}.daily.log`))).toBe(true);
+    drop(h);
+
+    // An issue that fails inside the stage carries the failure itself: the day file stands, the run keeps exit 0 and E_ISSUE (§8.2 "Reruns").
+    vi.mocked(readIssue).mockReset();
+    const g = sat();
+    satAgent(g);
+    standInPublishIssue(g);
+    stage(issueOk());
+    expect(await run(g, ["--trigger", "schedule", "--no-issue"])).toBe(0);
+    g.clock.set(g.clock() + 2 * MIN);
+    g.token(null);
+    expect(await run(g, ["--trigger", "manual"])).toBe(0);
+    expect(lastRun(g)).toMatchObject({ outcome: "published_full", error_code: "E_ISSUE" });
+    expect(lastRun(g).issue).toMatchObject({ outcome: "failed", attempted: false });
+  }, TIMEOUT * 2);
+
+  it("D109c an issue_due rerun's re-check writes no state and takes none back: the memory the morning left is byte for byte what it was", async () => {
+    const real = await vi.importActual<typeof import("../scripts/recheck")>("../scripts/recheck");
+    try {
+      const h = sat();
+      satAgent(h);
+      standInPublishIssue(h);
+      stage(issueOk());
+      fastWatchStandIn();
+      expect(await run(h, ["--trigger", "schedule", "--no-issue"])).toBe(0);
+      expect(remembered(h)).toEqual([FAST_URL]);
+      const kept = fs.readFileSync(watchFile(h), "utf8");
+      vi.mocked(forgetProposed).mockClear();
+      h.clock.set(h.clock() + 2 * MIN);
+      // The rerun reuses the stored metrics, and the key is read all the same: the rerun read draws on it.
+      expect(await run(h, ["--trigger", "manual"], { readOpenAlexKey: () => "oa-key-D109C-SENTINEL" })).toBe(0);
+      expect(vi.mocked(recheckFindings).mock.calls.map((c) => c[0].writeState)).toEqual([true, false]);
+      expect(vi.mocked(recheckFindings).mock.calls.map((c) => c[0].openalexKey)).toEqual([null, "oa-key-D109C-SENTINEL"]);
+      expect(fs.readFileSync(watchFile(h), "utf8")).toBe(kept);
+      expect(vi.mocked(forgetProposed)).not.toHaveBeenCalled();
+    } finally {
+      vi.mocked(recheckFindings).mockImplementation(real.recheckFindings);
+    }
+  }, TIMEOUT);
+
+  it("D109d an issue_due rerun keeps the morning's feeds-stale note: its records collected nothing, so the note reads the stored status file's feed rows", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    stage(issueOk());
+    expect(await run(h, ["--trigger", "schedule", "--no-issue"])).toBe(0);
+    const stale = (text: string) => text.match(/feeds stale: (.+?)(?: · |\. https?:|\n|$)/)?.[1];
+    const morning = stale(satSummary(h));
+    expect(morning).toMatch(/^arxiv-math, /);
+    h.clock.set(h.clock() + 2 * MIN);
+    expect(await run(h, ["--trigger", "manual"])).toBe(0);
+    const r = lastRun(h);
+    expect(r.feeds).toEqual([]);
+    expect(statuses(r).collect).toBe("skipped");
+    expect(stale(satSummary(h))).toBe(morning);
+  }, TIMEOUT);
+
+  it("D110 --force on a Saturday replaces the day file and then writes the issue again: publishIssue is told to replace, the issue stage runs after the new day file", async () => {
+    const h = sat();
+    satAgent(h);
+    const calls: Parameters<typeof publishIssue>[0][] = [];
+    standInPublishIssue(h, calls);
+    const inputs = stage(issueOk());
+    expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+    expect(calls.map((c) => c.force)).toEqual([false]);
+    h.clock.set(h.clock() + 2 * MIN);
+    // The first run stored the correction that answered the reader's report, so the new draft leaves it out (as D11 does).
+    satAgent(h, { ...pipelineSaturdayDraft(), corrections: [] });
+    expect(await run(h, ["--trigger", "manual", "--force"])).toBe(0);
+    expect(calls.map((c) => c.force)).toEqual([false, true]);
+    expect(inputs).toHaveLength(2);
+    const s = subjects(h);
+    expect(s.slice(5).map((x) => x.replace(/ run \d{8}-\d{6}/, ""))).toEqual([
+      `status: ${S} · started`, `edition: ${S} (full, English-only)`, `issue: ${S}`, `status: ${S} · finished (published_full)`,
+    ]);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_full", error_code: null });
+    expect(r.issue).toMatchObject({ outcome: "ok" });
+    expect(stageOf(r, "data_only").status).toBe("skipped");
+  }, TIMEOUT);
+
+  it("D111 a stage that ends failed after the clock passed the end of its pass (E_TIMEOUT): the day file stands, the run keeps exit 0 and takes E_ISSUE, and no issue is committed", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    stage((i) => {
+      leaveFiles(i);
+      h.clock.set(i.clock.issueEnd + 1_000);
+      return issueFailed("E_TIMEOUT", { attempted: true, repairs: 1, agentMs: 25 * MIN });
+    });
+    expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+    expect(subjects(h)).toHaveLength(4);
+    expect(subjects(h).some((x) => x.startsWith("issue:"))).toBe(false);
+    expect(vi.mocked(publishIssue)).not.toHaveBeenCalled();
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_full", edition: "full", error_code: "E_ISSUE" });
+    expect(r.issue).toMatchObject({ outcome: "failed", attempted: true, repair_rounds: 1, development_count: null, learn: null, note: NOTES.issueFailed("E_TIMEOUT") });
+    expect(r.issue!.started_at).not.toBeNull();
+    expect(r.budgets.issue_agent_seconds).toBe(25 * 60);
+    expect(r.deploy).toMatchObject({ triggered: true, shows_edition: "full", shows_issue: null });
+    expect(satLog(h)).toContain("Issue: failed (E_TIMEOUT).");
+    expect(satSummary(h)).toContain("Weekly issue not published (E_ISSUE):");
+    expect(dayFile(h).edition).toBe("full");
+  }, TIMEOUT);
+
+  it("D112 every cause the stage can name is a failed issue with its own note, the run's E_ISSUE, and a needs-review bundle that holds the issue's files", async () => {
+    for (const cause of ["E_SANDBOX", "E_AUTH", "E_LIMIT", "E_AGENT", "E_VALIDATION"] as const) {
+      const h = sat();
+      satAgent(h);
+      standInPublishIssue(h);
+      stage((i) => {
+        leaveFiles(i);
+        return issueFailed(cause, { attempted: true, repairs: cause === "E_VALIDATION" ? 1 : 0, agentMs: 60_000 });
+      });
+      expect(await run(h, ["--trigger", "schedule"]), cause).toBe(0);
+      const r = lastRun(h);
+      expect(r, cause).toMatchObject({ outcome: "published_full", error_code: "E_ISSUE" });
+      expect(r.issue, cause).toMatchObject({ outcome: "failed", attempted: true, note: NOTES.issueFailed(cause) });
+      expect(subjects(h), cause).toHaveLength(4);
+      expect(satLog(h), cause).toContain(`Issue: failed (${cause}).`);
+      expect(satSummary(h), cause).toContain("Weekly issue not published (E_ISSUE):");
+      const bundle = fs.readdirSync(path.join(h.root, "needs-review", S)).sort();
+      for (const f of [`${S}.issue.json`, "issue-context.json", `${S}.issue-context.json`, `${S}.issue-validation.json`, `${S}.issue-1.jsonl`, `${S}.daily.log`]) expect(bundle, `${cause} ${f}`).toContain(f);
+      drop(h);
+    }
+  }, TIMEOUT * 2);
+
+  it("D113 no metrics file on a Saturday (E_METRICS): the data-only day file goes out, the issue is failed without a call, the run keeps E_METRICS and exit 3", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    const inputs = stage(issueOk());
+    vi.mocked(runMetrics).mockResolvedValueOnce({ code: 1, firstLine: "Metrics failed: SAMPLE.", lines: ["Metrics failed: SAMPLE."], wrote: [], status: null, errorCode: "E_METRICS" });
+    expect(await run(h, ["--trigger", "schedule"])).toBe(3);
+    expect(subjects(h)).toHaveLength(3);
+    expect(inputs).toEqual([]);
+    expect(agentRuns(h)).toEqual([]);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_data_only", error_code: "E_METRICS" });
+    expect(r.issue).toEqual({
+      attempted: false, repair_rounds: 0, outcome: "failed", started_at: expect.any(String), ended_at: expect.any(String), development_count: null, learn: null, note: NOTES.issueFailed("E_METRICS"),
+    });
+    expect(satLog(h)).toContain("Issue: failed (E_METRICS).");
+    expect(vi.mocked(buildIssueContext)).not.toHaveBeenCalled();
+  }, TIMEOUT);
+
+  it("D113a after a Saturday E_METRICS and the state fix a plain rerun is `resume`, not issue_due: it collects again, files with one agent call, publishes the full edition and the staged metrics, then the issue", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    const inputs = stage(issueOk({ developments: 2 }));
+    vi.mocked(runMetrics).mockResolvedValueOnce({ code: 1, firstLine: "Metrics failed: SAMPLE.", lines: ["Metrics failed: SAMPLE."], wrote: [], status: null, errorCode: "E_METRICS" });
+    expect(await run(h, ["--trigger", "schedule"])).toBe(3);
+    expect(subjects(h)).toHaveLength(3);
+    expect(inputs).toEqual([]);
+    expect(agentRuns(h)).toEqual([]);
+    expect(lastRun(h)).toMatchObject({ outcome: "published_data_only", error_code: "E_METRICS" });
+    expect(h.remoteFile(`content/metrics/${S}.json`)).toBeNull();
+    const upAt = (JSON.parse(h.remoteFile(`content/briefs/${S}.json`)!) as { published_at: string }).published_at.slice(11, 16);
+    const before = { collect: vi.mocked(collect).mock.calls.length, metrics: vi.mocked(runMetrics).mock.calls.length };
+
+    // The state is fixed (the stand-in for the failed read was a one-off, so the real stage runs and stages the file), and the operator reruns on the morning's clock.
+    h.clock.set(h.clock() + 2 * MIN);
+    expect(await run(h, ["--trigger", "manual"])).toBe(0);
+
+    // A data-only day file is `resume` before it is `issue_due` (SPEC §8.2 "Reruns"): the filing is redone, so this is not an issue-only run.
+    const r = lastRun(h);
+    expect(stageOf(r, "data_only")).toMatchObject({ status: "skipped", note: NOTES.dataOnlyUpSince(upAt) });
+    expect(stageOf(r, "preflight").note ?? "").not.toContain(NOTES.issueDue);
+    // D109's issue_due rerun has collect, draft, validate and publish all `skipped`; here the filing's stages ran.
+    expect(statuses(r)).toMatchObject({ collect: "ok", data_only: "skipped", draft: "ok", validate: "ok", publish: "ok", deploy: "ok" });
+    expect(vi.mocked(collect).mock.calls.length).toBe(before.collect + 1);
+    expect(vi.mocked(runMetrics).mock.calls.length).toBe(before.metrics + 1);
+    expect(agentRuns(h)).toHaveLength(1);
+    expect(inputs).toHaveLength(1);
+    expect(vi.mocked(publishDataOnly)).toHaveBeenCalledTimes(1);
+    const s = subjects(h);
+    expect(s).toHaveLength(7);
+    expect(s[3]).toMatch(new RegExp(`^status: ${S} · run \\d{8}-\\d{6} started$`));
+    expect(s[4]).toBe(`edition: ${S} (full, English-only)`);
+    expect(s[5]).toBe(`issue: ${S}`);
+    expect(s[6]).toMatch(new RegExp(`^status: ${S} · run \\d{8}-\\d{6} finished \\(published_full\\)$`));
+    expect(s.filter((x) => x === `data-only: ${S}`)).toHaveLength(1);
+    expect(r).toMatchObject({ trigger: "manual", outcome: "published_full", edition: "full", late: false, error_code: null });
+    expect(r.issue).toMatchObject({ outcome: "ok", attempted: true, development_count: 2 });
+    expect(r.deploy).toMatchObject({ triggered: true, shows_edition: "full", shows_issue: S });
+    expect(dayFile(h)).toMatchObject({ format: "day", edition: "full", late: false });
+    expect(h.remoteFile(`content/metrics/${S}.json`)).not.toBeNull();
+    expectContentOnly(h);
+  }, TIMEOUT);
+
+  it("D114 a missing token (E_AUTH at preflight) leaves no agent to call: the filing is skipped, the issue is failed with attempted false, the run keeps E_AUTH", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    const inputs = stage(issueOk());
+    h.token(null);
+    expect(await run(h, ["--trigger", "schedule"])).toBe(3);
+    expect(inputs).toEqual([]);
+    expect(subjects(h)).toHaveLength(3);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_data_only", error_code: "E_AUTH" });
+    expect(r.issue).toMatchObject({ outcome: "failed", attempted: false, note: NOTES.issueFailed("E_AUTH") });
+    expect(satLog(h)).toContain("Issue: failed (E_AUTH).");
+  }, TIMEOUT);
+
+  it("D115 an issue context that cannot be built is E_INTERNAL with attempted false and no stage call; a publish that throws is E_PUBLISH after the stage's own work", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    const inputs = stage(issueOk());
+    vi.mocked(buildIssueContext).mockImplementation(() => {
+      throw new Error("issue context broke");
+    });
+    expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+    expect(inputs).toEqual([]);
+    let r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_full", error_code: "E_ISSUE" });
+    expect(r.issue).toMatchObject({ outcome: "failed", attempted: false, note: NOTES.issueFailed("E_INTERNAL") });
+    expect(satLog(h)).toContain("issue context broke");
+    expect(satLog(h)).toContain("Issue: failed (E_INTERNAL).");
+    drop(h);
+
+    // The remote refuses a commit whose subject is `issue: D`: the stand-in resets its commit and throws publish's push error.
+    vi.mocked(buildIssueContext).mockReset();
+    const g = sat();
+    satAgent(g);
+    standInPublishIssue(g);
+    const inputs2 = stage(issueOk({ repairs: 1 }));
+    g.pushes("reject-issues");
+    expect(await run(g, ["--trigger", "schedule"])).toBe(0);
+    expect(inputs2).toHaveLength(1);
+    expect(subjects(g).some((x) => x.startsWith("issue:"))).toBe(false);
+    r = lastRun(g);
+    expect(r).toMatchObject({ outcome: "published_full", error_code: "E_ISSUE" });
+    expect(r.issue).toMatchObject({ outcome: "failed", attempted: true, repair_rounds: 1, note: NOTES.issueFailed("E_PUBLISH") });
+    expect(r.deploy).toMatchObject({ shows_issue: null });
+    expect(satLog(g)).toContain("Issue: failed (E_PUBLISH).");
+    expect(dayFile(g).edition).toBe("full");
+  }, TIMEOUT);
+
+  it("D116 an issue already stored when stage 9a starts is skipped with its log line and no record, and nothing is called", async () => {
+    const real = await vi.importActual<typeof import("@/lib/stored-records")>("@/lib/stored-records");
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    const inputs = stage(issueOk());
+    // The first read is the preflight's, which sees no issue (else the run would be skipped as published); the stage's own read then finds one.
+    let reads = 0;
+    vi.mocked(readIssue).mockImplementation((...args) => (++reads === 1 ? real.readIssue(...args) : ({} as never)));
+    expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+    expect(reads).toBeGreaterThanOrEqual(2);
+    expect(inputs).toEqual([]);
+    expect(vi.mocked(publishIssue)).not.toHaveBeenCalled();
+    expect(lastRun(h).issue).toBeNull();
+    expect(lastRun(h)).toMatchObject({ outcome: "published_full", error_code: null });
+    expect(satLog(h)).toContain("Issue: skipped (an issue is already stored).");
+    expect(subjects(h)).toHaveLength(4);
+  }, TIMEOUT);
+
+  it("D117 the issue pass's numbers join the run's budgets: its seconds in issue_agent_seconds, its fetches, searches, tokens and safety stops added to the filing's, its usage reading kept", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    const t = {
+      toolUses: { WebFetch: 5, WebSearch: 2 }, usage: { input: 1_000, output: 400 }, rateLimitUsage: { window: "seven_day", utilization: 0.86 }, safetyStops: 1,
+    } as unknown as Transcript;
+    stage(issueOk({ agentMs: 123_000, transcripts: [t, t], repairs: 1 }));
+    expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+    const r = lastRun(h);
+    expect(r.budgets.issue_agent_seconds).toBe(123);
+    expect(r.budgets.agent_seconds).toBeGreaterThanOrEqual(0);
+    expect(r.budgets.agent_seconds).toBeLessThan(123);
+    expect(r.budgets.web_fetches).toBeGreaterThanOrEqual(10);
+    expect(r.budgets.web_searches).toBeGreaterThanOrEqual(4);
+    expect(r.budgets.tokens_in).toBeGreaterThanOrEqual(2_000);
+    expect(r.budgets.tokens_out).toBeGreaterThanOrEqual(800);
+    expect(r.budgets.safety_stops).toBeGreaterThanOrEqual(2);
+    expect(r.budgets.usage).toEqual({ window: "seven_day", utilization: 0.86 });
+    expect(r.issue).toMatchObject({ outcome: "ok", repair_rounds: 1 });
+    // The filing's own repair count is not the issue's.
+    expect(r.budgets.repair_rounds).toBe(0);
+    expect(satSummary(h)).toContain("usage 86% of weekly limit");
+  }, TIMEOUT);
+
+  it("D118 the deploy check of a Saturday whose issue the site does not show is noted as the issue, the edition being shown", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h, [], false);
+    stage(issueOk());
+    expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+    const r = lastRun(h);
+    expect(r.issue).toMatchObject({ outcome: "ok" });
+    expect(r.deploy).toMatchObject({ triggered: true, shows_date: S, shows_edition: "full", shows_issue: null });
+    expect(stageOf(r, "deploy")).toMatchObject({ status: "ok", note: NOTES.siteNotShowing(0, "issue") });
+    expect(vi.mocked(waitForEdition).mock.calls.at(-1)![3]).toMatchObject({ issueDate: S });
+  }, TIMEOUT);
+
+  it("D119 --simulate-failure on a Saturday stops the filing after a valid draft (E_SIMULATED, the data-only day file stands) and the issue still runs from it", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    const inputs = stage(issueOk());
+    expect(await run(h, ["--trigger", "manual", "--simulate-failure"])).toBe(3);
+    const s = subjects(h);
+    expect(s).toHaveLength(4);
+    expect(s[1]).toBe(`data-only: ${S}`);
+    expect(s[2]).toBe(`issue: ${S}`);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "published_data_only", error_code: "E_SIMULATED" });
+    expect(r.issue).toMatchObject({ outcome: "ok", attempted: true });
+    expect(inputs).toHaveLength(1);
+    expect(inputs[0]!.simulateFailure).toBe(false);
+    expect(agentRuns(h)).toHaveLength(1);
+  }, TIMEOUT);
+
+  it("D120 a Saturday on which neither the data-only nor the full day file is published has no day file for the issue to cover: not_run with its note, no stage call, exit 1", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    const inputs = stage(issueOk());
+    h.pushes("reject-briefs");
+    expect(await run(h, ["--trigger", "schedule"])).toBe(1);
+    expect(h.remoteFile(`content/briefs/${S}.json`)).toBeNull();
+    expect(subjects(h).every((x) => x.startsWith("status:"))).toBe(true);
+    const r = lastRun(h);
+    expect(r).toMatchObject({ outcome: "failed", edition: null });
+    expect(r.error_code).not.toBeNull();
+    expect(r.error_code).not.toBe("E_ISSUE");
+    expect(r.issue).toEqual({ attempted: false, repair_rounds: 0, outcome: "not_run", started_at: null, ended_at: null, development_count: null, learn: null, note: NOTES.issueNoDay });
+    expect(inputs).toEqual([]);
+    expect(vi.mocked(buildIssueContext)).not.toHaveBeenCalled();
+    expect(satLog(h)).toContain("Issue: skipped (no day file is stored).");
+    expect(r.deploy.shows_issue).toBeNull();
+    expect(satSummary(h)).toContain("Weekly issue not written");
+  }, TIMEOUT);
+
+  it("D121 a Saturday filing's repair is measured against issueStartBy, not the hard stop: from 03:56:30 it gets under 3 minutes (a weekday's gets 6), and from 03:58:30 none is started", async () => {
+    // The fake clock stands still while the repairs run, so from 03:56:30 each of the run's repair rounds is offered the same 2.5 minutes.
+    const rounds = CONFIG.budgets.repair_rounds;
+    for (const c of [{ jump: at(S, "03:56") + 30_000, repairs: rounds, repair: true }, { jump: at(S, "03:58") + 30_000, repairs: 0, repair: false }]) {
+      const h = sat();
+      h.fakeAgent({ mode: "ok", draft: { ...pipelineSaturdayDraft(), items: ["new-9"] }, fetches: pipelineSaturdayUrls() });
+      standInPublishIssue(h);
+      const inputs = stage(issueOk());
+      const call = vi.mocked(runAgent).getMockImplementation()!;
+      const budgets: number[] = [];
+      vi.mocked(runAgent).mockImplementation(async (prompt, cfg, o) => {
+        budgets.push(o.timeoutMs!);
+        const r = await call(prompt, cfg, o);
+        if (budgets.length === 1) h.clock.set(c.jump);
+        return r;
+      });
+      try {
+        expect(await run(h, ["--trigger", "schedule"]), String(c.jump)).toBe(3);
+      } finally {
+        vi.mocked(runAgent).mockImplementation(call);
+      }
+      expect(budgets, String(c.jump)).toHaveLength(1 + c.repairs);
+      for (const repairMs of budgets.slice(1)) {
+        expect(repairMs).toBeGreaterThanOrEqual(2 * MIN);
+        expect(repairMs).toBeLessThan(3 * MIN);
+      }
+      const r = lastRun(h);
+      expect(r).toMatchObject({ outcome: "published_data_only", error_code: "E_VALIDATION" });
+      expect(r.budgets.repair_rounds).toBe(c.repairs);
+      // The filing ended before 04:00, so the issue stage still started.
+      expect(inputs, String(c.jump)).toHaveLength(1);
+      expect(r.issue).toMatchObject({ outcome: "ok" });
+      drop(h);
+    }
+  }, TIMEOUT * 2);
+
+  it("D122 a Saturday filing's snapshot round ends by issueStartBy less the snapshot reserve, where a weekday's ends 3 minutes on", async () => {
+    const h = sat();
+    satAgent(h);
+    standInPublishIssue(h);
+    stage(issueOk());
+    const call = vi.mocked(runAgent).getMockImplementation()!;
+    vi.mocked(runAgent).mockImplementation(async (...args) => {
+      const r = await call(...args);
+      h.clock.set(at(S, "03:55"));
+      return r;
+    });
+    try {
+      expect(await run(h, ["--trigger", "schedule"])).toBe(0);
+    } finally {
+      vi.mocked(runAgent).mockImplementation(call);
+    }
+    expect(vi.mocked(snapshotUrls)).toHaveBeenCalled();
+    const snap = vi.mocked(snapshotUrls).mock.calls[0]![0];
+    // 04:00 less the 4 minute reserve is 03:56, one minute after the clock stood; the weekday's cap, the 3 minute round, would be 03:58.
+    near(snap.deadline! - Date.now(), MIN, 20_000);
+    expect(lastRun(h)).toMatchObject({ outcome: "published_full", error_code: null });
+    drop(h);
+  }, TIMEOUT);
+
+  it("D123 --clock-from with a past --date is a timed rehearsal of that morning, not a no-deadline run: the first line shows the morning's own hard stop", async () => {
+    const h = sat({ start: "14:05" });
+    satAgent(h);
+    standInPublishIssue(h);
+    stage(issueOk());
+    h.clock.set(at(S, "14:05") + 3 * 24 * 60 * MIN);
+    expect(await run(h, ["--trigger", "schedule", "--dry-run", "--date", S, "--clock-from", "03:22"])).toBe(0);
+    expect(satLog(h).split("\n")[0]).toMatch(/^03:22:\d\d Unveiling Tracker daily run for 2026-10-17 \(schedule\) \(dry run\); Pace data to 2026-10-11; hard stop 04:25; retry cutoff 03:50; issue by 04:00\.$/);
+    drop(h);
   }, TIMEOUT);
 });

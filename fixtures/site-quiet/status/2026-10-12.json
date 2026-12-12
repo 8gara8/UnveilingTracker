@@ -619,7 +619,7 @@
           "note": null
         },
         {
-          "id": "erdos",
+          "id": "mathlib-prs",
           "status": "ok",
           "newest": "2026-10-11T22:46:00+08:00",
           "checked_at": "2026-10-12T03:15:40+08:00",
@@ -628,7 +628,7 @@
           "note": null
         },
         {
-          "id": "scrollprize",
+          "id": "erdos",
           "status": "ok",
           "newest": "2026-10-11T23:53:00+08:00",
           "checked_at": "2026-10-12T03:15:40+08:00",
@@ -637,18 +637,28 @@
           "note": null
         },
         {
-          "id": "naer-terms",
+          "id": "scrollprize",
           "status": "ok",
           "newest": "2026-10-11T20:00:00+08:00",
           "checked_at": "2026-10-12T03:15:40+08:00",
           "stale_since": null,
           "records": 7,
           "note": null
+        },
+        {
+          "id": "naer-terms",
+          "status": "ok",
+          "newest": "2026-10-11T21:07:00+08:00",
+          "checked_at": "2026-10-12T03:15:40+08:00",
+          "stale_since": null,
+          "records": 12,
+          "note": null
         }
       ],
       "budgets": {
         "agent_seconds": 1500,
         "zh_agent_seconds": 540,
+        "issue_agent_seconds": 0,
         "web_fetches": 22,
         "web_searches": 6,
         "repair_rounds": 0,
@@ -679,11 +689,13 @@
         "backlog": 0,
         "outcome": "ok"
       },
+      "issue": null,
       "deploy": {
         "triggered": true,
         "ready_at": "2026-10-12T03:58:53+08:00",
         "shows_date": "2026-10-12",
-        "shows_edition": "full"
+        "shows_edition": "full",
+        "shows_issue": null
       },
       "recheck": {
         "findings_checked": 8,

@@ -26,7 +26,7 @@
 //
 // From R1 (SPEC §4.3, §4.16) the draft also carries the routes and checks of a rung entry, `big_if_holds`, `artefacts.released`
 // and a source's `affiliation`, all required here (the stored forms in common.ts and finding.ts read a default for a key a stored
-// record lacks); a correction's five targets; and `DraftDay`, the day file's draft, which R3 writes and nothing writes yet.
+// record lacks); a correction's five targets; and `DraftDay`, the day file's draft, which every morning's filing pass writes from R3 on (SPEC §4.5).
 //
 // Cyber's lib/schema/draft-brief.ts at the fork commit 3ced1fb, adapted: its Lead sentences, angles, region raises,
 // regional blocks, scored predictions and week in review give way to this project's refs, new and returning findings,
@@ -434,8 +434,8 @@ export const DraftBrief = z.strictObject({
 });
 
 /**
- * The day file's draft (SPEC §12.3 "The draft forms"), `drafts/D.json` from R3: a `DraftBrief` without its reader-facing prose
- * (no `lead`, `story`, `ideas`, `also`, `deep_dive` or `review`). The schema and its type are R1's; R3 writes it. Publish adds
+ * The day file's draft (SPEC §4.5, `DraftDay`), `drafts/D.json` of every new morning: a `DraftBrief` without its reader-facing prose
+ * (no `lead`, `story`, `ideas`, `also`, `deep_dive` or `review`). The schema and its type are R1's; the morning's English pass writes it. Publish adds
  * `breaking`, `note` and the S fields; the agent writes each new entry's `route` in its `DraftRung`.
  */
 export const DraftDay = z.strictObject({
@@ -450,6 +450,24 @@ export const DraftDay = z.strictObject({
   report_decisions: z.array(DraftReportDecision).describe("One for each open report of the context"),
   sources: z.array(DraftBriefSource).describe("b1 to bN, in order, no gaps: cited only by returning entries and rung changes"),
 });
+
+/**
+ * True for a day draft: `schema_version` 2 (SPEC §4.5). A narrowing of a draft already parsed by one of the two schemas, not a check of
+ * its other keys: the validator parses a day draft with `DraftDay` and a legacy one with `DraftBrief`, whose literals tell the two apart.
+ */
+export function isDraftDay(draft: { readonly schema_version: number }): draft is DraftDay {
+  return draft.schema_version === 2;
+}
+
+/**
+ * A day draft lifted to the shape the validator's views and its draft side read (`DraftBrief`): the keys a day draft does not have are
+ * empty (no Lead, no story, no ideas, no Also noted, no deep dive, no review) and `schema_version` is 1. The lift is for the views only
+ * (`buildDraftInput()`); it is never stored, never shown to the agent and never parsed by a schema. Its `items` are the day's own, and
+ * with no story every new finding is an item, which is what a day file's findings are (`depth` `item`, SPEC §4.5).
+ */
+export function dayAsBrief(draft: DraftDay): DraftBrief {
+  return { ...draft, schema_version: 1, lead: [], story: null, ideas: [], also: [], deep_dive: null, review: null };
+}
 
 export type FindingRef = z.infer<typeof FindingRef>;
 export type DraftRung = z.infer<typeof DraftRung>;

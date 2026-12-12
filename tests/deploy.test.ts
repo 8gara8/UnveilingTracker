@@ -1,14 +1,19 @@
 // The deploy check (scripts/lib/deploy.ts; SPEC §8.2 stage 10 and its TIMEOUTS, §6's `ut-edition` meta). Every GET goes to an injected
 // fetchImpl (a scripted one here, the harness router in one case), never the network; the wait runs on a test clock whose sleep jumps
-// it, so no case waits 20 s for real. `deployWaitMs()` is §8.2's `deployWait`.
+// it, so no case waits 20 s for real. `deployWaitMs()` is §8.2's `deployWait`. R3: a Saturday's check also reads the `ut-issue` meta from the same GET
+// (`issueDate`, `shows_issue`, `deployShortfall()`), and both meta names are pinned to the ones `lib/site-meta.ts` writes.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import run from "@/config/run.json";
 import { at } from "@/lib/dates";
+import type { Issue } from "@/lib/schema/issue";
 import { siteUrl } from "@/lib/site";
 import type { Edition } from "@/lib/vocab";
 import { MIN, P3_LIMITS, testClock } from "@/scripts/lib/clock";
-import { DEPLOY_WAIT_ENV, EDITION_META_NAME, deployWaitMs, parseEditionMeta, waitForEdition, type EditionMeta } from "@/scripts/lib/deploy";
+import { EDITION_META_NAME as SITE_EDITION_META_NAME, ISSUE_META_NAME as SITE_ISSUE_META_NAME, editionMarker, issueMarker } from "@/lib/site-meta";
+import {
+  DEPLOY_WAIT_ENV, EDITION_META_NAME, ISSUE_META_NAME, deployShortfall, deployWaitMs, parseEditionMeta, parseIssueMeta, waitForEdition, type EditionMeta,
+} from "@/scripts/lib/deploy";
 import { inRoot, makeHarness, type Harness } from "./helpers/harness";
 
 const D = "2026-10-14";
@@ -19,7 +24,11 @@ const page = (meta: string | null) =>
 const metaTag = (m: EditionMeta) => `<meta name="ut-edition" content="${m.date} ${m.edition} ${m.published_at}">`;
 const shown = (edition: Edition, date = D): EditionMeta => ({ date, edition, published_at: `${date}T03:56:44+08:00` });
 
-type Answer = EditionMeta | null | 404 | "throw";
+/** A page that carries both markers: `edition` may be null (no ut-edition meta) and `issue` may be null (no ut-issue meta). */
+interface Both { edition: EditionMeta | null; issue: string | null }
+type Answer = EditionMeta | Both | null | 404 | "throw";
+const isBoth = (a: Answer): a is Both => a !== null && a !== 404 && a !== "throw" && "issue" in a;
+const issueTag = (date: string) => `<meta name="ut-issue" content="${date}">`;
 
 interface Call { url: string; method: string; signal: AbortSignal | null; init: RequestInit }
 
@@ -31,6 +40,7 @@ function scripted(answers: Answer[]) {
     const a = answers[Math.min(calls.length - 1, answers.length - 1)];
     if (a === "throw") throw new TypeError("fetch failed");
     if (a === 404) return new Response("Not found", { status: 404 });
+    if (a !== null && isBoth(a)) return new Response(page(`${a.edition ? metaTag(a.edition) : ""}${a.issue ? issueTag(a.issue) : ""}`), { status: 200, headers: { "Content-Type": "text/html" } });
     return new Response(page(a ? metaTag(a) : null), { status: 200, headers: { "Content-Type": "text/html" } });
   }) as typeof fetch;
   return { impl, calls };
@@ -94,7 +104,7 @@ describe("waitForEdition", () => {
         shows: true, shows_date: D, shows_edition: "partial" });
       harness.site("from-remote");   // no briefs/D.json on the remote: 404
       expect(await waitForEdition(D, "data_only", 0, { now: harness.clock, fetchImpl: harness.deps.fetchImpl })).toEqual({
-        ready_at: null, shows_date: null, shows_edition: null, shows: false });
+        ready_at: null, shows_date: null, shows_edition: null, shows: false, shows_issue: null });
     });
     expect(harness.requests().filter((r) => r.url === `${SITE}/`)).toHaveLength(2);
   });
@@ -103,19 +113,19 @@ describe("waitForEdition", () => {
     const { clock, sleep } = clockAt("04:10");
     const { impl, calls } = scripted([shown("full", "2026-10-13"), shown("data_only")]);
     const d = await waitForEdition(D, "full", 60_000, { now: clock, fetchImpl: impl, sleep });
-    expect(d).toEqual({ ready_at: null, shows_date: D, shows_edition: "data_only", shows: false });
+    expect(d).toEqual({ ready_at: null, shows_date: D, shows_edition: "data_only", shows: false, shows_issue: null });
     expect(calls).toHaveLength(4);   // at 0, 20, 40 and 60 s
 
     // A last GET that fails leaves the fields of the last response that arrived.
     const c2 = clockAt("04:10");
     const s2 = scripted([shown("data_only"), "throw"]);
     expect(await waitForEdition(D, "full", 30_000, { now: c2.clock, fetchImpl: s2.impl, sleep: c2.sleep })).toEqual({
-      ready_at: null, shows_date: D, shows_edition: "data_only", shows: false });
+      ready_at: null, shows_date: D, shows_edition: "data_only", shows: false, shows_issue: null });
     expect(s2.calls).toHaveLength(3);   // at 0, 20 and 30 s
     // A page without the meta is a response that shows nothing.
     const c3 = clockAt("04:10");
     expect(await waitForEdition(D, "full", 20_000, { now: c3.clock, fetchImpl: scripted([shown("data_only"), null]).impl, sleep: c3.sleep }))
-      .toEqual({ ready_at: null, shows_date: null, shows_edition: null, shows: false });
+      .toEqual({ ready_at: null, shows_date: null, shows_edition: null, shows: false, shows_issue: null });
   });
 
   it("the right date with the wrong edition does not match, and neither does the right edition for another date", async () => {
@@ -210,7 +220,7 @@ describe("waitForEdition", () => {
     await vi.advanceTimersByTimeAsync(40_000);
     expect(calls).toBe(4);   // at 0, 20, 40 and 60 s
     expect(done).toBe(true);
-    expect(await p).toEqual({ ready_at: null, shows_date: null, shows_edition: null, shows: false });
+    expect(await p).toEqual({ ready_at: null, shows_date: null, shows_edition: null, shows: false, shows_issue: null });
   });
 
   it("maxMs 0 (or less, not a number or not finite) makes one GET only", async () => {
@@ -221,21 +231,21 @@ describe("waitForEdition", () => {
       const d = await waitForEdition(D, "full", maxMs, { now: clock, fetchImpl: impl, sleep: async (ms) => { slept.push(ms); await sleep(ms); } });
       expect(calls, String(maxMs)).toHaveLength(1);
       expect(slept).toEqual([]);
-      expect(d).toEqual({ ready_at: null, shows_date: D, shows_edition: "data_only", shows: false });
+      expect(d).toEqual({ ready_at: null, shows_date: D, shows_edition: "data_only", shows: false, shows_issue: null });
     }
   });
 
   it("with nothing published for D (edition null), a site that shows another day matches it, with ready_at still null; one claiming D does not", async () => {
     const { clock } = clockAt("04:28");
     expect(await waitForEdition(D, null, 0, { now: clock, fetchImpl: scripted([shown("full", "2026-10-13")]).impl })).toEqual({
-      ready_at: null, shows_date: "2026-10-13", shows_edition: "full", shows: true });
+      ready_at: null, shows_date: "2026-10-13", shows_edition: "full", shows: true, shows_issue: null });
     expect(await waitForEdition(D, null, 0, { now: clock, fetchImpl: scripted([404]).impl })).toEqual({
-      ready_at: null, shows_date: null, shows_edition: null, shows: true });
+      ready_at: null, shows_date: null, shows_edition: null, shows: true, shows_issue: null });
     expect(await waitForEdition(D, null, 0, { now: clock, fetchImpl: scripted([null]).impl })).toMatchObject({ shows: true });
     expect(await waitForEdition(D, null, 0, { now: clock, fetchImpl: scripted([shown("data_only")]).impl })).toMatchObject({ shows: false });
     // A request that fails shows nothing, so it neither matches nor claims D.
     expect(await waitForEdition(D, null, 0, { now: clock, fetchImpl: scripted(["throw"]).impl })).toEqual({
-      ready_at: null, shows_date: null, shows_edition: null, shows: false });
+      ready_at: null, shows_date: null, shows_edition: null, shows: false, shows_issue: null });
   });
 
   it("each GET is cut at 15 s: the request is aborted and the wait goes on", async () => {
@@ -257,7 +267,7 @@ describe("waitForEdition", () => {
     expect(done).toBe(true);
     expect(signal!.aborted).toBe(true);
     expect(calls).toBe(1);
-    expect(await p).toEqual({ ready_at: null, shows_date: null, shows_edition: null, shows: false });
+    expect(await p).toEqual({ ready_at: null, shows_date: null, shows_edition: null, shows: false, shows_issue: null });
     expect(P3_LIMITS.deployGetMs).toBe(15_000);
   });
 
@@ -268,7 +278,7 @@ describe("waitForEdition", () => {
     })) as typeof fetch;
     const p = waitForEdition(D, "full", 0, { now: () => at(D, "04:12"), fetchImpl: onAbort, getMs: 5_000 });
     await vi.advanceTimersByTimeAsync(5_000);
-    expect(await p).toEqual({ ready_at: null, shows_date: null, shows_edition: null, shows: false });
+    expect(await p).toEqual({ ready_at: null, shows_date: null, shows_edition: null, shows: false, shows_issue: null });
   });
 
   it("a cut GET is followed by the next poll, with the default 20 s between GETs", async () => {
@@ -367,6 +377,8 @@ describe("deployWaitMs (§8.2's deployWait)", () => {
 describe("parseEditionMeta", () => {
   it("names the meta `ut-edition`, the one P4's layout writes", () => {
     expect(EDITION_META_NAME).toBe("ut-edition");
+    // The app never imports scripts/lib/deploy.ts, so the two spellings are two constants held equal by this test.
+    expect(EDITION_META_NAME).toBe(SITE_EDITION_META_NAME);
   });
 
   it("reads the ut-edition meta in its variants and refuses malformed ones", () => {
@@ -412,5 +424,178 @@ describe("parseEditionMeta", () => {
       expect(() => parseEditionMeta(html), html).not.toThrow();
       expect(parseEditionMeta(html), html).toBeNull();
     }
+  });
+});
+
+// ── R3: the Saturday's second marker, `ut-issue` (SPEC §8.2 "Deploy check", §7 "Page frame") ──────────────────────────────────────────────
+
+const SAT = "2026-10-17";
+const SAT_BEFORE = "2026-10-10";
+const both = (edition: Edition | null, issue: string | null, date = SAT): Both => ({ edition: edition === null ? null : shown(edition, date), issue });
+
+describe("parseIssueMeta and the two meta names", () => {
+  it("names the meta `ut-issue`, the one the site's layout writes, and holds both names equal to lib/site-meta.ts's", () => {
+    expect(ISSUE_META_NAME).toBe("ut-issue");
+    expect(ISSUE_META_NAME).toBe(SITE_ISSUE_META_NAME);
+    expect(EDITION_META_NAME).toBe(SITE_EDITION_META_NAME);
+    expect(ISSUE_META_NAME).not.toBe(EDITION_META_NAME);
+  });
+
+  it("reads back what the site's own writers put in the two metas, on the one page", () => {
+    const brief = { date: SAT, edition: "full" as const, published_at: `${SAT}T03:56:44+08:00` };
+    const issue = { id: SAT, date: SAT, format: "weekly" } as unknown as Issue;
+    const html = page(`<meta name="${SITE_EDITION_META_NAME}" content="${editionMarker(brief)}"><meta name="${SITE_ISSUE_META_NAME}" content="${issueMarker({ issues: [issue] })}">`);
+    expect(parseEditionMeta(html)).toEqual({ date: SAT, edition: "full", published_at: `${SAT}T03:56:44+08:00` });
+    expect(parseIssueMeta(html)).toEqual({ date: SAT });
+    // The layout writes no ut-issue when no weekly issue is loaded: the marker is null and a page without the tag has none to read.
+    expect(issueMarker({ issues: [] })).toBeNull();
+    expect(parseIssueMeta(page(`<meta name="${SITE_EDITION_META_NAME}" content="${editionMarker(brief)}">`))).toBeNull();
+  });
+
+  it("reads the ut-issue meta in its variants and refuses malformed ones", () => {
+    const want = { date: SAT };
+    expect(parseIssueMeta(page(issueTag(SAT)))).toEqual(want);
+    // Attribute order, quotes, case of the name, white space around the date, the meta in the body.
+    expect(parseIssueMeta(`<meta content='${SAT}' name='ut-issue'>`)).toEqual(want);
+    expect(parseIssueMeta(`<META NAME="UT-Issue" CONTENT="  ${SAT}\t">`)).toEqual(want);
+    expect(parseIssueMeta(`<meta name=" ut-issue " content="${SAT}">`)).toEqual(want);
+    expect(parseIssueMeta(`<html><body><meta name="ut-issue" content="${SAT}"></body></html>`)).toEqual(want);
+    // The first meta wins; other metas, even with a date, are ignored.
+    expect(parseIssueMeta(`<meta name="description" content="${SAT_BEFORE}">${issueTag(SAT)}${issueTag(SAT_BEFORE)}`)).toEqual(want);
+    // Refused: none, empty, a second word, a date that is not real, a timestamp, a differently written date, another attribute, another name.
+    for (const bad of [
+      page(null), "", "not html at all", `<meta name="ut-issue">`, `<meta name="ut-issue" content="">`, `<meta name="ut-issue" content="   ">`,
+      `<meta name="ut-issue" content="${SAT} full">`, `<meta name="ut-issue" content="${SAT} ${SAT_BEFORE}">`, `<meta name="ut-issue" content="2026-02-30">`,
+      `<meta name="ut-issue" content="2026-13-01">`, `<meta name="ut-issue" content="${SAT}T03:56:44+08:00">`, `<meta name="ut-issue" content="17 Oct 2026">`,
+      `<meta name="ut-issue" content="2026-10-7">`, `<meta property="ut-issue" content="${SAT}">`, `<meta name="ct-issue" content="${SAT}">`,
+      `<meta name="issue" content="${SAT}">`, `<meta name="ut-edition" content="${SAT}">`,
+    ]) {
+      expect(parseIssueMeta(bad), bad).toBeNull();
+    }
+  });
+
+  it("is not fooled by the ut-edition meta, and parseEditionMeta is not fooled by the ut-issue one", () => {
+    expect(parseIssueMeta(page(metaTag(shown("full", SAT))))).toBeNull();
+    expect(parseEditionMeta(page(issueTag(SAT)))).toBeNull();
+  });
+
+  it("never throws on broken markup", () => {
+    for (const html of ["<<<>>>", "<meta", "<meta name=", `<meta name="ut-issue" content="`, "\u0000\u0001", "<!--", "<meta name='ut-issue' content=2026-10-17>"]) {
+      expect(() => parseIssueMeta(html), html).not.toThrow();
+    }
+    expect(parseIssueMeta("<meta name='ut-issue' content=2026-10-17>")).toEqual({ date: SAT });
+    expect(parseIssueMeta("<<<>>>")).toBeNull();
+  });
+});
+
+describe("waitForEdition with an issue date (a Saturday whose issue published)", () => {
+  it("matches only when one GET shows both D's edition and the issue, and says so with ready_at, shows_date, shows_edition and shows_issue", async () => {
+    const { clock, sleep } = clockAt("04:05");
+    const { impl, calls } = scripted([both("full", SAT_BEFORE), both("full", null), both("full", SAT)]);
+    const d = await waitForEdition(SAT, "full", 8 * MIN, { now: clock, fetchImpl: impl, sleep, issueDate: SAT });
+    expect(d).toMatchObject({ shows: true, shows_date: SAT, shows_edition: "full", shows_issue: SAT });
+    expect(d.ready_at).toMatch(/^2026-10-14T04:05:\d\d\+08:00$/);
+    expect(calls).toHaveLength(3);
+    // Still one URL and one GET per poll: the page carries both metas.
+    expect(new Set(calls.map((c) => c.url))).toEqual(new Set([`${SITE}/`]));
+  });
+
+  it("an edition that shows with the previous issue, or none, does not match: the check goes on and ends with shows false and the last issue it saw", async () => {
+    const { clock, sleep } = clockAt("04:05");
+    const { impl, calls } = scripted([both("full", SAT_BEFORE)]);
+    const d = await waitForEdition(SAT, "full", 60_000, { now: clock, fetchImpl: impl, sleep, issueDate: SAT });
+    expect(d).toEqual({ ready_at: null, shows_date: SAT, shows_edition: "full", shows: false, shows_issue: SAT_BEFORE });
+    expect(calls).toHaveLength(4);   // at 0, 20, 40 and 60 s
+    // No ut-issue meta at all: shows_issue is null.
+    const c2 = clockAt("04:05");
+    expect(await waitForEdition(SAT, "full", 20_000, { now: c2.clock, fetchImpl: scripted([both("full", null)]).impl, sleep: c2.sleep, issueDate: SAT })).toEqual({
+      ready_at: null, shows_date: SAT, shows_edition: "full", shows: false, shows_issue: null });
+  });
+
+  it("the issue alone is not enough: the right ut-issue with another day's edition, a wrong edition or no ut-edition does not match", async () => {
+    const wrong: Answer[] = [both("full", SAT, "2026-10-16"), both("partial", SAT), both("data_only", SAT), both(null, SAT)];
+    for (const a of wrong) {
+      const { clock, sleep } = clockAt("04:05");
+      const d = await waitForEdition(SAT, "full", 20_000, { now: clock, fetchImpl: scripted([a]).impl, sleep, issueDate: SAT });
+      expect(d.shows, JSON.stringify(a)).toBe(false);
+      expect(d.ready_at).toBeNull();
+      expect(d.shows_issue).toBe(SAT);
+    }
+  });
+
+  it("a later issue date than the one asked for does not match either: the issue is compared for equality", async () => {
+    const { clock, sleep } = clockAt("04:05");
+    const d = await waitForEdition(SAT, "full", 0, { now: clock, fetchImpl: scripted([both("full", "2026-10-24")]).impl, sleep, issueDate: SAT });
+    expect(d).toMatchObject({ shows: false, shows_issue: "2026-10-24" });
+  });
+
+  it("a failed or cut GET and a 404 show no issue; shows_issue keeps the last response that arrived", async () => {
+    const { clock, sleep } = clockAt("04:05");
+    expect(await waitForEdition(SAT, "full", 0, { now: clock, fetchImpl: scripted(["throw"]).impl, sleep, issueDate: SAT })).toEqual({
+      ready_at: null, shows_date: null, shows_edition: null, shows: false, shows_issue: null });
+    expect(await waitForEdition(SAT, "full", 0, { now: clock, fetchImpl: scripted([404]).impl, sleep, issueDate: SAT })).toEqual({
+      ready_at: null, shows_date: null, shows_edition: null, shows: false, shows_issue: null });
+    const c2 = clockAt("04:05");
+    expect(await waitForEdition(SAT, "full", 30_000, { now: c2.clock, fetchImpl: scripted([both("full", SAT_BEFORE), "throw"]).impl, sleep: c2.sleep, issueDate: SAT }))
+      .toEqual({ ready_at: null, shows_date: SAT, shows_edition: "full", shows: false, shows_issue: SAT_BEFORE });
+    // A later 404 is a response that arrived and shows nothing: it replaces the issue the earlier one showed.
+    const c3 = clockAt("04:05");
+    expect(await waitForEdition(SAT, "full", 20_000, { now: c3.clock, fetchImpl: scripted([both("full", SAT_BEFORE), 404]).impl, sleep: c3.sleep, issueDate: SAT }))
+      .toEqual({ ready_at: null, shows_date: null, shows_edition: null, shows: false, shows_issue: null });
+  });
+
+  it("with no issue date (or null) the wait is the old one: the edition alone matches, and shows_issue stays null even when the page has a ut-issue", async () => {
+    for (const o of [{}, { issueDate: null }, { issueDate: undefined }]) {
+      const { clock, sleep } = clockAt("04:05");
+      const d = await waitForEdition(SAT, "full", 0, { now: clock, fetchImpl: scripted([both("full", SAT)]).impl, sleep, ...o });
+      expect(d, JSON.stringify(o)).toMatchObject({ shows: true, shows_date: SAT, shows_edition: "full", shows_issue: null });
+      const c2 = clockAt("04:05");
+      const miss = await waitForEdition(SAT, "full", 0, { now: c2.clock, fetchImpl: scripted([both("partial", SAT)]).impl, sleep: c2.sleep, ...o });
+      expect(miss, JSON.stringify(o)).toEqual({ ready_at: null, shows_date: SAT, shows_edition: "partial", shows: false, shows_issue: null });
+    }
+  });
+
+  it("maxMs 0 makes one GET with an issue date too, and the poll interval and GET limit are the same", async () => {
+    const { clock } = clockAt("04:05");
+    const slept: number[] = [];
+    const { impl, calls } = scripted([both("full", SAT_BEFORE), both("full", SAT)]);
+    const d = await waitForEdition(SAT, "full", 0, { now: clock, fetchImpl: impl, sleep: async (ms) => { slept.push(ms); }, issueDate: SAT });
+    expect(d.shows).toBe(false);
+    expect(calls).toHaveLength(1);
+    expect(slept).toEqual([]);
+  });
+
+  it("an edition of null (nothing published for D) with an issue date matches a site that does not show D and shows the issue", async () => {
+    const { clock } = clockAt("04:05");
+    expect(await waitForEdition(SAT, null, 0, { now: clock, fetchImpl: scripted([both("full", SAT, "2026-10-16")]).impl, issueDate: SAT })).toMatchObject({
+      shows: true, ready_at: null, shows_issue: SAT });
+    expect(await waitForEdition(SAT, null, 0, { now: clock, fetchImpl: scripted([both("full", SAT_BEFORE, "2026-10-16")]).impl, issueDate: SAT })).toMatchObject({
+      shows: false, shows_issue: SAT_BEFORE });
+  });
+});
+
+describe("deployShortfall", () => {
+  const miss = (shows_date: string | null, shows_edition: Edition | null) => ({ shows: false, shows_date, shows_edition });
+
+  it("is null when the site shows what was asked", () => {
+    expect(deployShortfall({ shows: true, shows_date: SAT, shows_edition: "full" }, { date: SAT, edition: "full", issueDate: SAT })).toBeNull();
+    expect(deployShortfall({ shows: true, shows_date: null, shows_edition: null }, { date: SAT, edition: null, issueDate: null })).toBeNull();
+  });
+
+  it("is 'issue' when the site shows D's edition and the run asked for an issue, so the note says 'this issue'", () => {
+    expect(deployShortfall(miss(SAT, "full"), { date: SAT, edition: "full", issueDate: SAT })).toBe("issue");
+    expect(deployShortfall(miss(SAT, "partial"), { date: SAT, edition: "partial", issueDate: SAT })).toBe("issue");
+  });
+
+  it("is 'edition' when the edition itself was not showing, whatever the issue did", () => {
+    expect(deployShortfall(miss(null, null), { date: SAT, edition: "full", issueDate: SAT })).toBe("edition");
+    expect(deployShortfall(miss(SAT_BEFORE, "full"), { date: SAT, edition: "full", issueDate: SAT })).toBe("edition");
+    expect(deployShortfall(miss(SAT, "data_only"), { date: SAT, edition: "full", issueDate: SAT })).toBe("edition");
+    expect(deployShortfall(miss(SAT, "full"), { date: SAT, edition: null, issueDate: SAT })).toBe("edition");
+  });
+
+  it("is 'edition' on a run that published no issue, even when D's edition shows (it cannot then have missed an issue)", () => {
+    expect(deployShortfall(miss(SAT, "full"), { date: SAT, edition: "full", issueDate: null })).toBe("edition");
+    expect(deployShortfall(miss(null, null), { date: SAT, edition: "full", issueDate: null })).toBe("edition");
   });
 });

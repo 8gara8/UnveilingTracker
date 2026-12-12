@@ -1,0 +1,15 @@
+{
+  "total_count": 1,
+  "incomplete_results": false,
+  "items": [
+    {
+      "number": 990001,
+      "state": "closed",
+      "title": "feat: sample formalisation of a sample theorem",
+      "html_url": "https://github.com/leanprover-community/mathlib4/pull/990001",
+      "pull_request": {
+        "merged_at": "2026-10-20T03:15:00Z"
+      }
+    }
+  ]
+}

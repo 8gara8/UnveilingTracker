@@ -6,6 +6,8 @@
 //
 // Cyber's scripts/lib/deploy.ts at the fork commit 3ced1fb, adapted: the meta is `ut-edition` (the site's layout writes it in P4);
 // `deployWaitMs()` is new here (Cyber's daily.ts computed it inline), with this project's variable `UT_DEPLOY_WAIT_MS`.
+// R3: on a Saturday whose issue published, the same GET also reads the `ut-issue` meta (lib/site-meta.ts `ISSUE_META_NAME`, the newest weekly
+// issue's date) and the site shows D only when both metas do (SPEC §8.2 "Deploy check"); `tests/deploy.test.ts` pins both names to the site's.
 
 import { load } from "cheerio";
 import run from "../../config/run.json";
@@ -17,6 +19,9 @@ import { MIN, P3_LIMITS, type Clock } from "./clock";
 /** The `name` of the meta tag the site's layout writes: `<meta name="ut-edition" content="DATE EDITION PUBLISHED_AT">`. */
 export const EDITION_META_NAME = "ut-edition";
 
+/** The `name` of the layout's second marker meta: `<meta name="ut-issue" content="DATE">`, the newest weekly issue's date (a duplicate of lib/site-meta.ts's, pinned by a test). */
+export const ISSUE_META_NAME = "ut-issue";
+
 /** The variable that overrides the wait, in milliseconds; tests set it to 0. */
 export const DEPLOY_WAIT_ENV = "UT_DEPLOY_WAIT_MS";
 
@@ -26,21 +31,19 @@ export interface EditionMeta {
   published_at: string;
 }
 
+export interface IssueMeta {
+  date: string;
+}
+
 /** An ISO timestamp with an offset or Z, as Brief.published_at is written (§4.1). */
 const TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
 
-/**
- * <meta name="ut-edition" content="DATE EDITION PUBLISHED_AT">: the first such meta in the page, its three words separated by white
- * space. Null when there is none, or when a word is not a real date, one of EDITIONS or a timestamp.
- */
-export function parseEditionMeta(html: string): EditionMeta | null {
-  let content: string | undefined;
-  try {
-    const $ = load(html);
-    content = $("meta").filter((_, el) => ($(el).attr("name") ?? "").trim().toLowerCase() === EDITION_META_NAME).first().attr("content");
-  } catch {
-    return null;
-  }
+/** The `content` of the first `<meta name="NAME">` of a parsed page, or undefined; the name is read trimmed and in lower case. */
+function metaContent($: ReturnType<typeof load>, name: string): string | undefined {
+  return $("meta").filter((_, el) => ($(el).attr("name") ?? "").trim().toLowerCase() === name).first().attr("content");
+}
+
+const editionOf = (content: string | undefined): EditionMeta | null => {
   if (typeof content !== "string") return null;
   const words = content.trim().split(/\s+/);
   if (words.length !== 3) return null;
@@ -48,6 +51,46 @@ export function parseEditionMeta(html: string): EditionMeta | null {
   if (!isValidDate(date) || !(EDITIONS as readonly string[]).includes(edition) || !TIMESTAMP_RE.test(published)) return null;
   if (Number.isNaN(Date.parse(published))) return null;
   return { date, edition: edition as Edition, published_at: published };
+};
+
+const issueOf = (content: string | undefined): IssueMeta | null => {
+  if (typeof content !== "string") return null;
+  const date = content.trim();
+  return isValidDate(date) ? { date } : null;
+};
+
+/**
+ * <meta name="ut-edition" content="DATE EDITION PUBLISHED_AT">: the first such meta in the page, its three words separated by white
+ * space. Null when there is none, or when a word is not a real date, one of EDITIONS or a timestamp.
+ */
+export function parseEditionMeta(html: string): EditionMeta | null {
+  try {
+    return editionOf(metaContent(load(html), EDITION_META_NAME));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * <meta name="ut-issue" content="DATE">: the first such meta in the page, its content one real date (surrounding white space ignored): the
+ * newest weekly issue's. Null when there is none, or when the content is not a real date, holds a second word or is empty.
+ */
+export function parseIssueMeta(html: string): IssueMeta | null {
+  try {
+    return issueOf(metaContent(load(html), ISSUE_META_NAME));
+  } catch {
+    return null;
+  }
+}
+
+/** Both markers of one page, from one parse of it. */
+function parseMetas(html: string): { edition: EditionMeta | null; issue: IssueMeta | null } {
+  try {
+    const $ = load(html);
+    return { edition: editionOf(metaContent($, EDITION_META_NAME)), issue: issueOf(metaContent($, ISSUE_META_NAME)) };
+  } catch {
+    return { edition: null, issue: null };
+  }
 }
 
 /**
@@ -68,10 +111,15 @@ export interface DeployCheck {
   shows_date: string | null;
   shows_edition: Edition | null;
   shows: boolean;
+  /**
+   * The `ut-issue` date of the last response that arrived: set only when the caller asked for an issue (`issueDate`), else null; null too
+   * when that response carried no such meta, or when none arrived.
+   */
+  shows_issue: string | null;
 }
 
-/** The meta of one GET, or "error" when the request failed or passed getMs (no response to read). */
-async function getOnce(url: string, fetchImpl: typeof fetch, getMs: number): Promise<EditionMeta | null | "error"> {
+/** The metas of one GET, or "error" when the request failed or passed getMs (no response to read). */
+async function getOnce(url: string, fetchImpl: typeof fetch, getMs: number): Promise<{ edition: EditionMeta | null; issue: IssueMeta | null } | "error"> {
   const ac = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const cut = new Promise<"error">((resolve) => {
@@ -86,8 +134,8 @@ async function getOnce(url: string, fetchImpl: typeof fetch, getMs: number): Pro
         method: "GET", redirect: "follow", cache: "no-store", signal: ac.signal,
         headers: { Accept: "text/html", "User-Agent": run.user_agent },
       });
-      // A 404 or a page without the meta is a response that shows nothing; it still counts as the last one.
-      return parseEditionMeta(await res.text());
+      // A 404 or a page without the metas is a response that shows nothing; it still counts as the last one.
+      return parseMetas(await res.text());
     } catch {
       return "error" as const;
     }
@@ -108,31 +156,54 @@ const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(reso
  * that arrived (null when it carried no meta, or when none arrived) and `ready_at` is null. With `edition`
  * null (nothing for D on GitHub), the site matches when a response shows no edition for D: `shows` is
  * then true and `ready_at` stays null, since nothing became ready.
+ *
+ * With `o.issueDate` (a Saturday whose issue published, SPEC §8.2 "Deploy check") a response also has to show `ut-issue` equal to it before
+ * the site matches, and `shows_issue` is the last response's `ut-issue` date. One GET of `/` carries both metas. Without it the behaviour is
+ * the one above and `shows_issue` is null.
  */
 export async function waitForEdition(date: string, edition: Edition | null, maxMs: number, o: {
   now: Clock; fetchImpl: typeof fetch; siteUrl?: string; pollMs?: number; getMs?: number; sleep?: (ms: number) => Promise<void>;
+  issueDate?: string | null;
 }): Promise<DeployCheck> {
   const url = `${(o.siteUrl ?? configuredSiteUrl()).replace(/\/+$/, "")}/`;
   const pollMs = Math.max(1, o.pollMs ?? P3_LIMITS.deployPollMs);
   const getMs = o.getMs ?? P3_LIMITS.deployGetMs;
   const sleep = o.sleep ?? realSleep;
+  const issueDate = o.issueDate ?? null;
   const once = !(Number.isFinite(maxMs) && maxMs > 0);
   const end = o.now() + (once ? 0 : maxMs);
   let last: EditionMeta | null = null;
-  const matches = (m: EditionMeta | null) => (edition === null ? m?.date !== date : m?.date === date && m.edition === edition);
+  let lastIssue: IssueMeta | null = null;
+  const editionMatches = (m: EditionMeta | null) => (edition === null ? m?.date !== date : m?.date === date && m.edition === edition);
+  const issueMatches = (m: IssueMeta | null) => issueDate === null || m?.date === issueDate;
+  const shownIssue = () => (issueDate === null ? null : lastIssue?.date ?? null);
 
   for (;;) {
     const r = await getOnce(url, o.fetchImpl, getMs);
     if (r !== "error") {
-      last = r;
-      if (matches(r)) {
+      last = r.edition;
+      lastIssue = r.issue;
+      if (editionMatches(r.edition) && issueMatches(r.issue)) {
         const readyAt = edition === null ? null : taipeiTimestamp(new Date(o.now()));
-        return { ready_at: readyAt, shows_date: r?.date ?? null, shows_edition: r?.edition ?? null, shows: true };
+        return { ready_at: readyAt, shows_date: r.edition?.date ?? null, shows_edition: r.edition?.edition ?? null, shows: true, shows_issue: shownIssue() };
       }
     }
     const left = end - o.now();
     if (once || left <= 0) break;
     await sleep(Math.min(pollMs, left));
   }
-  return { ready_at: null, shows_date: last?.date ?? null, shows_edition: last?.edition ?? null, shows: false };
+  return { ready_at: null, shows_date: last?.date ?? null, shows_edition: last?.edition ?? null, shows: false, shows_issue: shownIssue() };
+}
+
+/**
+ * What a deploy check that did not match was missing (§8.2 "Deploy check"): `"issue"` when the site showed D's edition and only the issue was
+ * not there (so the note says "this issue"), `"edition"` when the edition itself was not showing, null when the site matched. `issueDate` is the
+ * date `waitForEdition()` was asked to wait for, null on a run that published no issue.
+ */
+export function deployShortfall(check: Pick<DeployCheck, "shows" | "shows_date" | "shows_edition">, o: {
+  date: string; edition: Edition | null; issueDate: string | null;
+}): "edition" | "issue" | null {
+  if (check.shows) return null;
+  if (o.issueDate !== null && o.edition !== null && check.shows_date === o.date && check.shows_edition === o.edition) return "issue";
+  return "edition";
 }

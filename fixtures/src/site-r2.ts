@@ -250,6 +250,14 @@ function findingAsOf(spec: R2Finding, v: Variant, asOf: string): Finding | null 
   });
 }
 
+/**
+ * The findings of sample `v` as they stood after the filing of `date`: the old week's records as they are and each R2 finding as `findingAsOf()` reads it
+ * (the issue fixtures of `issue-inputs.ts` read the world of a Saturday morning from it).
+ */
+export function r2StoredAsOf(v: "busy" | "quiet", date: string): Finding[] {
+  return [...buildSample().state.findings, ...specsOf(v).flatMap((s) => { const f = findingAsOf(s, v, date); return f === null ? [] : [f]; })];
+}
+
 // ── One sample (busy or quiet) ───────────────────────────────────────────────────────────────────
 
 interface Built {

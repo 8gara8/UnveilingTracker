@@ -1,5 +1,6 @@
-// The agents' JSON Schema files (SPEC §4.1, §4.5, §4.6, §8.1, §9.5, §10 P1 item 4): routine/schema/draft-brief.schema.json and
-// draft-zh.schema.json are current (this is `schema:check`), compact (every line under 1,000 characters), closed (an unknown
+// The agents' JSON Schema files (SPEC §4.1, §4.5, §4.6, §8.1, §9.5, §10 P1 item 4): routine/schema/draft-brief.schema.json (from R3 the
+// day file's draft, `DraftDay`), draft-issue.schema.json (the Saturday issue's draft, `DraftIssue`) and draft-zh.schema.json
+// are current (this is `schema:check`), compact (every line under 1,000 characters), closed (an unknown
 // key fails), hold every `.describe()` text of the Zod schemas at the node it describes, accept what Zod accepts, reject
 // what breaks the structure (a sweep that breaks every node of a full draft) and say nothing of the Zod-only
 // refinements, which a draft can still break. No JSON Schema library is installed, so `check` below implements exactly the
@@ -17,12 +18,13 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
-  DRAFT_SCHEMA_PATH, DRAFT_ZH_SCHEMA_PATH, SCHEMA_FILES, SCHEMA_LINE_LIMIT, draftSchema, draftZhSchema, printJson,
-  renderDraftSchema, renderDraftZhSchema, schemaFileStats,
+  DRAFT_ISSUE_SCHEMA_PATH, DRAFT_SCHEMA_PATH, DRAFT_ZH_SCHEMA_PATH, SCHEMA_FILES, SCHEMA_LINE_LIMIT, draftIssueSchema, draftSchema, draftZhSchema,
+  printJson, renderDraftIssueSchema, renderDraftSchema, renderDraftZhSchema, schemaFileStats,
 } from "@/lib/json-schema";
 import { FIGURE_LICENCES, ID_PATTERNS, TERM_ID_MAX } from "@/lib/schema/common";
 import { WHY_TODAY } from "@/lib/schema/brief";
-import { DraftBrief } from "@/lib/schema/draft";
+import { DraftBrief, DraftDay } from "@/lib/schema/draft";
+import { DraftIssue } from "@/lib/schema/draft-issue";
 import { DraftZh } from "@/lib/schema/draft-zh";
 import { CORRECTION_TYPES, DECIDED_REPORT_STATUS } from "@/lib/schema/misc";
 import { AI_CONFIDENCE, AI_ROLES, ALL_RUNGS, FIELDS, FIELD_CODES, FINDING_KINDS, SIGNIFICANCE, SOURCE_KINDS } from "@/lib/vocab";
@@ -192,16 +194,11 @@ const correction = (over: Record<string, unknown>): any => ({
   reason: "The title was unclear.", source_url: null, report_id: null, ...over,
 });
 
-/** Every part of the draft in use at once (a Monday review and a Sunday deep dive both): a kitchen sink, not a real edition. */
+/** Every part of the day's draft in use at once: a kitchen sink, not a real edition. */
 const fullDraft = (): any => withR1Keys({
-  schema_version: 1,
+  schema_version: 2,
   date: "2026-11-24",
   generated_at: "2026-11-24T04:10:00+08:00",
-  lead: [
-    { text: "A sample protein result leads today.", refs: ["new-1", "new-2"] },
-    { text: "A proof is now published.", refs: ["math-2026-0002"] },
-  ],
-  story: "new-1",
   items: ["new-2", "math-2026-0002"],
   new_findings: [aiFinding(), plainFinding()],
   returning: [
@@ -209,14 +206,6 @@ const fullDraft = (): any => withR1Keys({
     { finding_id: "phys-2026-0003", update: "A lab posted a notice.", source_ids: ["b2", "s1"], rung: null },
   ],
   rung_changes: [{ finding_id: "earth-2026-0004", rung: { rung: "disputed", date: "2026-11-23", source_id: "b2", note: "The lab posted a notice." } }],
-  ideas: [{ text: "A made-up argument about method.", who: "A. Example", source_id: "b2" }],
-  also: [{ title: "A made-up soil study", field: "earth", source_id: "b3" }],
-  deep_dive: { finding_id: "bio-2026-0002", text: "A made-up deep dive.", source_ids: ["b1", "b2"], why_today: "rotation" },
-  review: {
-    big_picture: "A made-up week in review.",
-    remarkable: { finding_id: "bio-2026-0002", note: "A made-up note." },
-    strongest_against: { text: "A made-up counterpoint.", finding_ids: ["phys-2026-0003"], source_ids: ["b2"] },
-  },
   corrections: [
     correction({ finding_id: "chem-2026-0004", path: "explainer.how_sure", after: "Checked by Example Journal.", source_url: "https://example.org/notice/1", report_id: "R-0002" }),
     correction({ edition_date: "2026-11-23", type: "clarification", path: "lead.0.text", after: "A clearer sentence." }),
@@ -231,22 +220,56 @@ const fullDraft = (): any => withR1Keys({
 
 /** A quiet day: no finding, every list empty, every nullable null. */
 const quietDraft = (): any => ({
-  schema_version: 1,
+  schema_version: 2,
   date: "2026-11-24",
   generated_at: "2026-11-24T04:10:00Z",
-  lead: [{ text: "A quiet day: no finding met the bar.", refs: [] }],
-  story: null,
   items: [],
   new_findings: [],
   returning: [],
   rung_changes: [],
-  ideas: [],
-  also: [],
-  deep_dive: null,
-  review: null,
   corrections: [],
   report_decisions: [],
   sources: [],
+});
+
+/** A source of a new Learn piece: the id is l1, l2, ... and the affiliation key is there, null. */
+const learnSource = (n: number): any => ({ ...draftSource(`l${n}`, 30 + n, "2026-11-20"), affiliation: null });
+
+/** The Saturday issue's draft with every part in use: a new Learn piece, a ranked list, a chart and a fall. */
+const fullIssue = (): any => ({
+  schema_version: 1,
+  date: "2026-11-28",
+  generated_at: "2026-11-28T04:05:00+08:00",
+  week: "A busy week: a protein result was checked, a proof was published and one claim fell.",
+  developments: [
+    { finding_id: "bio-2026-0001", text: "A journal checked the protein result. The paper now sits with the reviewers' own words." },
+    { finding_id: "math-2026-0002", text: "A proof assistant accepted the proof, which a person had first sketched." },
+  ],
+  trend: { text: "AI's share of the leading journals' papers rose a little again this week.", chart: "pace" },
+  learn: {
+    id: null,
+    new: {
+      kind: "discovery",
+      title: "How a protein folds",
+      text: "A sample text about how a chain curls into a shape.\n\nA second short paragraph.",
+      based_on: ["bio-2026-0001"],
+      sources: [learnSource(1)],
+      terms: [{ new: true, term: "protein folding", definition: "How a chain of amino acids curls into a shape." }, { new: false, id: "enzyme" }],
+    },
+  },
+  didnt_hold: [{ finding_id: "earth-2026-0004", text: "A lab withdrew the claim after others could not repeat it." }],
+});
+
+/** A quiet Saturday: nothing ranked, no chart, a stored Learn piece and no fall. */
+const quietIssue = (): any => ({
+  schema_version: 1,
+  date: "2026-11-28",
+  generated_at: "2026-11-28T04:05:00Z",
+  week: "A quiet week: nothing new passed the bar.",
+  developments: [],
+  trend: { text: "The trends held steady this week.", chart: null },
+  learn: { id: "how-a-proof-assistant-checks-a-proof", new: null },
+  didnt_hold: [],
 });
 
 const fullZh = (): any => ({
@@ -306,12 +329,12 @@ function breakages(valid: unknown, maps: readonly string[] = []): { label: strin
   return out;
 }
 
-// ── The two files, in one table ──────────────────────────────────────────────────────────────────
+// ── The three files, in one table ──────────────────────────────────────────────────────────────────
 
 const FILES = [
   {
-    name: "draft-brief", path: DRAFT_SCHEMA_PATH, render: renderDraftSchema, object: draftSchema, zod: DraftBrief as z.ZodType,
-    title: "Unveiling Tracker DraftBrief",
+    name: "draft-brief", path: DRAFT_SCHEMA_PATH, render: renderDraftSchema, object: draftSchema, zod: DraftDay as z.ZodType,
+    title: "Unveiling Tracker DraftDay", maps: [] as readonly string[], minDescribed: 80, minNodes: 180,
     says: [
       "drafts/YYYY-MM-DD.json (SPEC.md §4.5)", "Generated from lib/schema/draft.ts by", "no other key is allowed, and each value has the type, enum, id pattern, length or item count shown",
       "are enforced by the validator (SPEC.md §4.12)", "such as a real calendar date and ai_helped agreeing with ai.role",
@@ -319,11 +342,19 @@ const FILES = [
   },
   {
     name: "draft-zh", path: DRAFT_ZH_SCHEMA_PATH, render: renderDraftZhSchema, object: draftZhSchema, zod: DraftZh as z.ZodType,
-    title: "Unveiling Tracker DraftZh",
+    title: "Unveiling Tracker DraftZh", maps: ["$.strings", "$.terms"] as readonly string[], minDescribed: 8, minNodes: 15,
     says: [
       "drafts/YYYY-MM-DD.zh.json (SPEC.md §4.6)", "Generated from lib/schema/draft-zh.ts by", "no other key is allowed, except in the maps strings and terms, whose keys come from the context file",
       "The validator enforces the rest: that strings has exactly the context's keys and terms exactly its terms with no Chinese yet, each string's character cap,",
       "that you add no number, name or link the English lacks, Taiwan usage", "such as a real calendar date",
+    ],
+  },
+  {
+    name: "draft-issue", path: DRAFT_ISSUE_SCHEMA_PATH, render: renderDraftIssueSchema, object: draftIssueSchema, zod: DraftIssue as z.ZodType,
+    title: "Unveiling Tracker DraftIssue", maps: [] as readonly string[], minDescribed: 25, minNodes: 50,
+    says: [
+      "drafts/YYYY-MM-DD.issue.json (SPEC.md §4.5)", "Generated from lib/schema/draft-issue.ts by", "no other key is allowed, and each value has the type, enum, id pattern, length or item count shown",
+      "are enforced by the validator (SPEC.md §4.12)", "such as a real calendar date",
     ],
   },
 ] as const;
@@ -467,7 +498,7 @@ describe.each(FILES)("$path", (f) => {
       }
     }
     // Only the Chinese pass's strings and terms are maps: their keys come from its context file.
-    expect(maps).toEqual(f.name === "draft-zh" ? ["$.strings", "$.terms"] : []);
+    expect(maps).toEqual([...f.maps]);
   });
 
   it("holds every .describe() text of the Zod schema at the node it describes, and no other text", () => {
@@ -477,28 +508,34 @@ describe.each(FILES)("$path", (f) => {
     // The walk reached the whole tree, and the header is the only description the schema does not have.
     const texts = schemaNodes(parsed).filter(({ s }) => s.description !== undefined);
     expect(texts.length).toBe(found.described + 1);
-    expect(found.described).toBeGreaterThanOrEqual(f.name === "draft-zh" ? 8 : 80);
-    expect(found.nodes).toBeGreaterThanOrEqual(f.name === "draft-zh" ? 15 : 180);
+    expect(found.described).toBeGreaterThanOrEqual(f.minDescribed);
+    expect(found.nodes).toBeGreaterThanOrEqual(f.minNodes);
   });
 });
 
-describe("the English file shows what the agent must produce", () => {
+describe("the day file's schema shows what the agent must produce (R3: DraftDay)", () => {
   const parsed = JSON.parse(read(DRAFT_SCHEMA_PATH)) as Schema;
   const finding = nodeAt(parsed, "properties.new_findings.items");
 
   it("states the budgets and rules the validator enforces, so the agent sees them", () => {
     const text = JSON.stringify(parsed);
     for (const part of [
-      "At most 12 words", "Story at most 55 words", "Story at most 60 words", "230 to 280 words", "70 to 100 words", "450 to 550 words", "270 to 330 words",
-      "at most 120 in a week of fewer than 3 findings", "At most 25 words", "At most 40 words", "0 to 2", "0 to 5", "At most 4", "At most 5 existing findings",
-      "1 to 3 ids of this finding's primary sources", "1 to 3 sentences, at most 60 words in all", "null exactly when ai.role is none",
-      "Non-null exactly on Mondays", "Sundays only", "Never press, an archive or a redirect wrapper",
+      "At most 12 words", "Story at most 55 words", "Story at most 60 words", "230 to 280 words", "70 to 100 words", "At most 25 words", "At most 40 words",
+      "0 to 2", "At most 4", "At most 5 existing findings", "1 to 3 ids of this finding's primary sources", "null exactly when ai.role is none",
+      "Never press, an archive or a redirect wrapper", "at most the context's budgets.findings_max", "One for each new-N ref, in order",
+      "One for each existing finding that items shows", "One for each open report of the context", "b1 to bN, in order, no gaps",
     ]) expect(text.includes(part), part).toBe(true);
+  });
+
+  it("holds none of the weekday brief's own parts: the lead, the story, the ideas, the also list, the deep dive and the review are the issue's now", () => {
+    const text = JSON.stringify(parsed);
+    for (const part of ["Non-null exactly on Mondays", "Sundays only", "450 to 550 words", "270 to 330 words", "at most 120 in a week of fewer than 3 findings"]) {
+      expect(text.includes(part), part).toBe(false);
+    }
   });
 
   it("lists the vocabularies the agent must use, in their order", () => {
     expect(finding.properties.field.enum).toEqual([...FIELDS]);
-    expect(nodeAt(parsed, "properties.also.items.properties.field.enum")).toEqual([...FIELDS]);
     expect(finding.properties.kind.enum).toEqual([...FINDING_KINDS]);
     expect(finding.properties.kind.enum).not.toContain("idea");
     expect(finding.properties.significance.enum).toEqual([...SIGNIFICANCE]);
@@ -508,7 +545,6 @@ describe("the English file shows what the agent must produce", () => {
     expect(finding.properties.sources.items.properties.kind.enum).toEqual([...SOURCE_KINDS]);
     expect(finding.properties.figure.anyOf[0].properties.licence.enum).toEqual([...FIGURE_LICENCES]);
     expect(nodeAt(parsed, "properties.corrections.items.properties.type.enum")).toEqual([...CORRECTION_TYPES]);
-    expect(nodeAt(parsed, "properties.deep_dive.anyOf.0.properties.why_today.enum")).toEqual([...WHY_TODAY]);
     expect(nodeAt(parsed, "properties.report_decisions.items.properties.outcome.enum")).toEqual([...DECIDED_REPORT_STATUS]);
   });
 
@@ -520,7 +556,6 @@ describe("the English file shows what the agent must produce", () => {
     expect(finding.properties.ref.pattern).toBe(ID_PATTERNS.newRef.source);
     expect(finding.properties.go_deeper.items.pattern).toBe(ID_PATTERNS.findingSource.source);
     expect(nodeAt(parsed, "properties.sources.items.properties.id.pattern")).toBe(ID_PATTERNS.briefSource.source);
-    expect(nodeAt(parsed, "properties.ideas.items.properties.source_id.pattern")).toBe(ID_PATTERNS.briefSource.source);
     expect(finding.properties.rung_history.items.properties.source_id.pattern).toBe(ID_PATTERNS.findingSource.source);
     expect(nodeAt(parsed, "properties.returning.items.properties.source_ids.items.pattern")).toBe(ID_PATTERNS.findingOrBriefSource.source);
     expect(finding.properties.terms.items.oneOf[1].properties.id.pattern).toBe(ID_PATTERNS.term.source);
@@ -531,12 +566,12 @@ describe("the English file shows what the agent must produce", () => {
     expect(nodeAt(parsed, "properties.generated_at.pattern")).toContain("T\\d{2}:\\d{2}");
   });
 
-  it("keeps the explainer's six parts in order, every one required, and the draft's sixteen keys in the spec's order", () => {
+  it("keeps the explainer's six parts in order, every one required, and the draft's ten keys in the spec's order", () => {
     expect(Object.keys(finding.properties.explainer.properties)).toEqual(["found", "matters", "ai_helped", "how_sure", "background", "could_lead"]);
     expect(parsed.required).toEqual([
-      "schema_version", "date", "generated_at", "lead", "story", "items", "new_findings", "returning", "rung_changes", "ideas", "also",
-      "deep_dive", "review", "corrections", "report_decisions", "sources",
+      "schema_version", "date", "generated_at", "items", "new_findings", "returning", "rung_changes", "corrections", "report_decisions", "sources",
     ]);
+    expect(nodeAt(parsed, "properties.schema_version")).toEqual({ type: "number", const: 2 });
     expect(finding.required).toEqual([
       "ref", "field", "subfield", "kind", "title", "explainer", "go_deeper", "ai", "significance", "big_if_holds", "rung_history", "sources",
       "reactions", "artefacts", "figure", "who", "terms", "related", "first_published",
@@ -545,7 +580,10 @@ describe("the English file shows what the agent must produce", () => {
 
   it("holds no key for a field a script or the config fills (a draft that writes one fails)", () => {
     const top = Object.keys(parsed.properties as object);
-    for (const k of ["format", "languages", "published_at", "late", "pace", "computed", "provenance", "status_note", "reports", "disclosure"]) expect(top, k).not.toContain(k);
+    for (const k of [
+      "format", "languages", "published_at", "late", "pace", "computed", "provenance", "status_note", "reports", "disclosure",
+      "lead", "story", "ideas", "also", "deep_dive", "review", "breaking", "note",
+    ]) expect(top, k).not.toContain(k);
     for (const k of ["id", "depth", "first_brief", "briefs", "since_then", "updated", "rung", "seen_as", "added"]) {
       expect(Object.keys(finding.properties), k).not.toContain(k);
     }
@@ -562,6 +600,44 @@ describe("the English file shows what the agent must produce", () => {
     expect(finding.properties.figure.anyOf[0].properties.credit.maxLength).toBe(120);
     expect(nodeAt(parsed, "properties.corrections.items.properties.after.maxLength")).toBe(300);
     expect(nodeAt(parsed, "properties.corrections.items.properties.path.maxLength")).toBe(60);
+  });
+});
+
+describe("the issue file shows what the Saturday pass must produce (SPEC §4.5)", () => {
+  const parsed = JSON.parse(read(DRAFT_ISSUE_SCHEMA_PATH)) as Schema;
+
+  it("has the eight keys of the draft in order, every one required, and version 1", () => {
+    expect(parsed.required).toEqual(["schema_version", "date", "generated_at", "week", "developments", "trend", "learn", "didnt_hold"]);
+    expect(Object.keys(parsed.properties as object)).toEqual(["schema_version", "date", "generated_at", "week", "developments", "trend", "learn", "didnt_hold"]);
+    expect(nodeAt(parsed, "properties.schema_version")).toEqual({ type: "number", const: 1 });
+  });
+
+  it("states the budgets the validator enforces, so the agent sees them", () => {
+    const text = JSON.stringify(parsed);
+    for (const part of [
+      "At most 150 words, one paragraph", "2 or 3 sentences, at most 70 words", "At most 40 words: what fell and who says so", "At most 120 words",
+      "Ranked, most important first; at most 12, at most 3 for each field", "Exactly one for each ladder move to disputed or retracted, in the ladder's order",
+      "A discovery 400 to 500 words, a concept 200 to 300", "A discovery 1 to 3 finding ids", "At most 12 words, plain, no hype word",
+      "after the issue context's built_at and before its deadline",
+    ]) expect(text.includes(part), part).toBe(true);
+  });
+
+  it("gives each id its format and the chart its five values", () => {
+    expect(nodeAt(parsed, "properties.developments.items.properties.finding_id.pattern")).toBe(ID_PATTERNS.finding.source);
+    expect(nodeAt(parsed, "properties.didnt_hold.items.properties.finding_id.pattern")).toBe(ID_PATTERNS.finding.source);
+    expect(nodeAt(parsed, "properties.date.pattern")).toBe("^\\d{4}-\\d{2}-\\d{2}$");
+    expect(nodeAt(parsed, "properties.trend.properties.chart.anyOf.0.enum")).toEqual(["pace", "check_speed", "landmarks", "hold", "counters"]);
+    expect(nodeAt(parsed, "properties.trend.properties.chart.anyOf.1")).toEqual({ type: "null" });
+    expect(nodeAt(parsed, "properties.learn.properties.id.anyOf.1")).toEqual({ type: "null" });
+    expect(nodeAt(parsed, "properties.learn.properties.new.anyOf.1")).toEqual({ type: "null" });
+    expect(nodeAt(parsed, "properties.learn.properties.new.anyOf.0.properties.kind.enum")).toEqual(["discovery", "concept"]);
+    expect(nodeAt(parsed, "properties.learn.properties.new.anyOf.0.properties.sources.items.properties.id.pattern")).toBe(ID_PATTERNS.learnSource.source);
+  });
+
+  it("holds no key for what publish fills: the issue's id, its dates, the ladder, the waiting list, snapshots and corrections", () => {
+    const top = Object.keys(parsed.properties as object);
+    for (const k of ["id", "covers", "ladder", "waiting", "waiting_total", "breaking", "corrections", "findings", "format", "published_at", "snapshots", "pace"]) expect(top, k).not.toContain(k);
+    expect(Object.keys(nodeAt(parsed, "properties.learn.properties.new.anyOf.0.properties"))).toEqual(["kind", "title", "text", "based_on", "sources", "terms"]);
   });
 });
 
@@ -597,11 +673,8 @@ describe("the Chinese file shows what the pass must produce", () => {
 
 describe("the drafts these tests use are valid for Zod, so that what the files accept is what the validator accepts", () => {
   it("the full draft uses every part of the draft", () => {
-    expect(DraftBrief.safeParse(fullDraft()).error?.issues ?? []).toEqual([]);
+    expect(DraftDay.safeParse(fullDraft()).error?.issues ?? []).toEqual([]);
     const d = fullDraft();
-    expect(d.story).not.toBeNull();
-    expect(d.deep_dive).not.toBeNull();
-    expect(d.review.remarkable).not.toBeNull();
     expect(d.new_findings[0].figure).not.toBeNull();
     expect(d.new_findings[0].terms.map((t: { new: boolean }) => t.new)).toEqual([true, false]);
     expect(d.new_findings[1].ai.role).toBe("none");
@@ -611,7 +684,23 @@ describe("the drafts these tests use are valid for Zod, so that what the files a
   });
 
   it("the quiet draft has every list empty and every nullable null", () => {
-    expect(DraftBrief.safeParse(quietDraft()).error?.issues ?? []).toEqual([]);
+    expect(DraftDay.safeParse(quietDraft()).error?.issues ?? []).toEqual([]);
+  });
+
+  it("the full issue draft writes a new Learn piece and the quiet one names a stored piece, and both are valid", () => {
+    expect(DraftIssue.safeParse(fullIssue()).error?.issues ?? []).toEqual([]);
+    expect(DraftIssue.safeParse(quietIssue()).error?.issues ?? []).toEqual([]);
+    const d = fullIssue();
+    expect(d.learn.id).toBeNull();
+    expect(d.learn.new.terms.map((t: { new: boolean }) => t.new)).toEqual([true, false]);
+    expect(d.developments.length).toBeGreaterThan(0);
+    expect(d.trend.chart).not.toBeNull();
+    expect(d.didnt_hold.length).toBeGreaterThan(0);
+    const q = quietIssue();
+    expect(q.learn.new).toBeNull();
+    expect(q.developments).toEqual([]);
+    expect(q.trend.chart).toBeNull();
+    expect(q.didnt_hold).toEqual([]);
   });
 
   it("the Chinese drafts hold terms with and without an official term, and none at all", () => {
@@ -628,17 +717,13 @@ describe("the drafts these tests use are valid for Zod, so that what the files a
   });
 });
 
-describe("the English file against drafts", () => {
+describe("the day file's schema against drafts", () => {
   const schema = JSON.parse(read(DRAFT_SCHEMA_PATH)) as Schema;
 
   it("accepts the full draft, the quiet draft and a draft with each optional part in turn, as Zod does", () => {
     expect(check(schema, fullDraft())).toEqual([]);
     expect(check(schema, quietDraft())).toEqual([]);
     for (const [label, change] of [
-      ["no story", (d: any) => { d.story = null; }],
-      ["no deep dive", (d: any) => { d.deep_dive = null; }],
-      ["no review", (d: any) => { d.review = null; }],
-      ["a review with no remarkable finding", (d: any) => { d.review.remarkable = null; }],
       ["no figure", (d: any) => { d.new_findings[0].figure = null; }],
       ["no rung entry note", (d: any) => { d.new_findings[0].rung_history[0].note = null; }],
       ["a source with no date", (d: any) => { d.new_findings[0].sources[0].published_at = null; }],
@@ -648,7 +733,7 @@ describe("the English file against drafts", () => {
     ] as const) {
       const d = fullDraft();
       change(d);
-      expect(DraftBrief.safeParse(d).success, label).toBe(true);
+      expect(DraftDay.safeParse(d).success, label).toBe(true);
       expect(check(schema, d), label).toEqual([]);
     }
   });
@@ -662,7 +747,6 @@ describe("the English file against drafts", () => {
       ["source kind", (d: any, v: string) => { d.new_findings[0].sources[0].kind = v; }, SOURCE_KINDS],
       ["licence", (d: any, v: string) => { d.new_findings[0].figure.licence = v; }, FIGURE_LICENCES],
       ["correction type", (d: any, v: string) => { d.corrections[0].type = v; }, CORRECTION_TYPES],
-      ["why today", (d: any, v: string) => { d.deep_dive.why_today = v; }, WHY_TODAY],
       ["outcome", (d: any, v: string) => { d.report_decisions[0].outcome = v; }, DECIDED_REPORT_STATUS],
       ["AI confidence", (d: any, v: string) => { d.new_findings[0].ai.confidence = v; }, AI_CONFIDENCE],
     ] as const) {
@@ -683,10 +767,12 @@ describe("the English file against drafts", () => {
     const run = (change: (d: any) => void) => {
       const d = fullDraft();
       change(d);
-      expect(DraftBrief.safeParse(d).success).toBe(false);
+      expect(DraftDay.safeParse(d).success).toBe(false);
       return check(schema, d);
     };
-    expect(run((d) => { delete d.review; })).toEqual(["$: missing review"]);
+    expect(run((d) => { delete d.rung_changes; })).toEqual(["$: missing rung_changes"]);
+    expect(run((d) => { d.story = null; })).toEqual(["$: unknown key story"]);
+    expect(run((d) => { d.lead = []; })).toEqual(["$: unknown key lead"]);
     expect(run((d) => { d.gap = { quoted: [] }; })).toEqual(["$: unknown key gap"]);
     expect(run((d) => { d.new_findings[0].cves = []; })).toEqual(["$.new_findings[0]: unknown key cves"]);
     expect(run((d) => { d.sources[0].tier = 1; })).toEqual(["$.sources[0]: unknown key tier"]);
@@ -695,14 +781,14 @@ describe("the English file against drafts", () => {
     expect(run((d) => { d.new_findings[0].ai.evidence[0].from_claimant = "no"; })).toEqual(["$.new_findings[0].ai.evidence[0].from_claimant: expected boolean"]);
     expect(run((d) => { d.new_findings[0].field = "biologyx"; })).toEqual(["$.new_findings[0].field: not in enum"]);
     expect(run((d) => { d.new_findings[0].kind = "idea"; })).toEqual(["$.new_findings[0].kind: not in enum"]);
-    expect(run((d) => { d.deep_dive.why_today = "weekly"; })).toEqual(["$.deep_dive: matches no anyOf branch"]);
+    expect(run((d) => { d.corrections[0].type = "weekly"; })).toEqual(["$.corrections[0].type: not in enum"]);
     expect(run((d) => { d.items = ["BAD"]; })[0]).toBe(`$.items[0]: does not match ${nodeAt(schema, "properties.items.items.pattern")}`);
     expect(run((d) => { d.new_findings[0].ref = "new-0"; })).toEqual([`$.new_findings[0].ref: does not match ${ID_PATTERNS.newRef.source}`]);
     expect(run((d) => { d.sources[0].id = "s1"; })).toEqual([`$.sources[0].id: does not match ${ID_PATTERNS.briefSource.source}`]);
     expect(run((d) => { d.new_findings[0].sources[0].id = "b1"; })).toEqual([`$.new_findings[0].sources[0].id: does not match ${ID_PATTERNS.findingSource.source}`]);
     expect(run((d) => { d.report_decisions[0].report_id = "R-1"; })).toEqual([`$.report_decisions[0].report_id: does not match ${ID_PATTERNS.report.source}`]);
     expect(run((d) => { d.date = "24 Nov 2026"; })).toEqual(["$.date: does not match ^\\d{4}-\\d{2}-\\d{2}$"]);
-    expect(run((d) => { d.schema_version = 2; })).toEqual(["$.schema_version: expected 1"]);
+    expect(run((d) => { d.schema_version = 1; })).toEqual(["$.schema_version: expected 2"]);
     expect(run((d) => { d.new_findings[0].terms[0].new = "yes"; })).toEqual(["$.new_findings[0].terms[0]: matches 0 oneOf branches, not 1"]);
     expect(run((d) => { d.new_findings[0].terms[1].term = "enzyme"; })).toEqual(["$.new_findings[0].terms[1]: matches 0 oneOf branches, not 1"]);
   });
@@ -711,7 +797,7 @@ describe("the English file against drafts", () => {
     const run = (change: (d: any) => void) => {
       const d = fullDraft();
       change(d);
-      expect(DraftBrief.safeParse(d).success).toBe(false);
+      expect(DraftDay.safeParse(d).success).toBe(false);
       return check(schema, d);
     };
     expect(run((d) => { d.new_findings[0].title = ""; })).toEqual(["$.new_findings[0].title: shorter than 1"]);
@@ -731,14 +817,14 @@ describe("the English file against drafts", () => {
       const ms = breakages(valid);
       const surprises: string[] = [];
       for (const { label, value } of ms) {
-        if (DraftBrief.safeParse(value).success) surprises.push(`Zod accepts: ${label}`);
+        if (DraftDay.safeParse(value).success) surprises.push(`Zod accepts: ${label}`);
         if (check(schema, value).length === 0) surprises.push(`the file accepts: ${label}`);
       }
       expect(surprises).toEqual([]);
     }
     // The full draft has many nodes: the sweep is not a handful of cases.
-    expect(breakages(fullDraft()).length).toBeGreaterThan(700);
-    expect(breakages(quietDraft()).length).toBeGreaterThan(30);
+    expect(breakages(fullDraft()).length).toBeGreaterThan(600);
+    expect(breakages(quietDraft()).length).toBeGreaterThan(20);
   });
 
   it("says nothing of the refinements Zod adds: a draft Zod refuses for them satisfies the file", () => {
@@ -757,7 +843,111 @@ describe("the English file against drafts", () => {
     for (const [label, change] of cases) {
       const d = fullDraft();
       change(d);
-      expect(DraftBrief.safeParse(d).success, `Zod refuses ${label}`).toBe(false);
+      expect(DraftDay.safeParse(d).success, `Zod refuses ${label}`).toBe(false);
+      expect(check(schema, d), `the file accepts ${label}`).toEqual([]);
+    }
+  });
+});
+
+describe("the issue file against drafts", () => {
+  const schema = JSON.parse(read(DRAFT_ISSUE_SCHEMA_PATH)) as Schema;
+
+  it("accepts the full issue draft, the quiet one and a draft with each variation in turn, as Zod does", () => {
+    expect(check(schema, fullIssue())).toEqual([]);
+    expect(check(schema, quietIssue())).toEqual([]);
+    for (const [label, change] of [
+      ["a chart of each kind", (d: any) => { d.trend.chart = "counters"; }],
+      ["no chart", (d: any) => { d.trend.chart = null; }],
+      ["a stored Learn piece in place of a new one", (d: any) => { d.learn = { id: "how-a-proof-assistant-checks-a-proof", new: null }; }],
+      ["a concept card", (d: any) => { d.learn.new.kind = "concept"; }],
+      ["no source in the new piece", (d: any) => { d.learn.new.sources = []; d.learn.new.terms = []; }],
+      ["no development and no fall", (d: any) => { d.developments = []; d.didnt_hold = []; }],
+      ["a UTC timestamp", (d: any) => { d.generated_at = "2026-11-28T04:05:00Z"; }],
+    ] as const) {
+      const d = fullIssue();
+      change(d);
+      expect(DraftIssue.safeParse(d).success, label).toBe(true);
+      expect(check(schema, d), label).toEqual([]);
+    }
+  });
+
+  it("accepts every chart value and both Learn kinds", () => {
+    for (const chart of ["pace", "check_speed", "landmarks", "hold", "counters"]) {
+      const d = fullIssue();
+      d.trend.chart = chart;
+      expect(check(schema, d), chart).toEqual([]);
+    }
+    for (const kind of ["discovery", "concept"]) {
+      const d = fullIssue();
+      d.learn.new.kind = kind;
+      expect(check(schema, d), kind).toEqual([]);
+    }
+  });
+
+  it("rejects a missing key, an unknown key, a wrong type, a wrong enum value and a bad id, each with its own message", () => {
+    const run = (change: (d: any) => void) => {
+      const d = fullIssue();
+      change(d);
+      expect(DraftIssue.safeParse(d).success).toBe(false);
+      return check(schema, d);
+    };
+    expect(run((d) => { delete d.week; })).toEqual(["$: missing week"]);
+    expect(run((d) => { delete d.didnt_hold; })).toEqual(["$: missing didnt_hold"]);
+    expect(run((d) => { d.id = "2026-11-28"; })).toEqual(["$: unknown key id"]);
+    expect(run((d) => { d.corrections = []; })).toEqual(["$: unknown key corrections"]);
+    expect(run((d) => { d.developments[0].rank = 1; })).toEqual(["$.developments[0]: unknown key rank"]);
+    expect(run((d) => { d.schema_version = 2; })).toEqual(["$.schema_version: expected 1"]);
+    expect(run((d) => { d.date = 20261128; })).toEqual(["$.date: expected string"]);
+    expect(run((d) => { d.date = "28 Nov 2026"; })).toEqual(["$.date: does not match ^\\d{4}-\\d{2}-\\d{2}$"]);
+    expect(run((d) => { d.developments = "none"; })).toEqual(["$.developments: expected array"]);
+    expect(run((d) => { d.trend.chart = "pie"; })).toEqual(["$.trend.chart: matches no anyOf branch"]);
+    expect(run((d) => { d.developments[0].finding_id = "bio-26-1"; })).toEqual([`$.developments[0].finding_id: does not match ${ID_PATTERNS.finding.source}`]);
+    expect(run((d) => { d.didnt_hold[0].finding_id = "new-1"; })).toEqual([`$.didnt_hold[0].finding_id: does not match ${ID_PATTERNS.finding.source}`]);
+    expect(run((d) => { d.learn.new.kind = "story"; })).toEqual(["$.learn.new: matches no anyOf branch"]);
+    expect(run((d) => { d.learn.new.sources[0].id = "s1"; })).toEqual(["$.learn.new: matches no anyOf branch"]);
+  });
+
+  it("rejects text that is empty, and a Learn id that is no id", () => {
+    const run = (change: (d: any) => void) => {
+      const d = fullIssue();
+      change(d);
+      expect(DraftIssue.safeParse(d).success).toBe(false);
+      return check(schema, d);
+    };
+    expect(run((d) => { d.week = ""; })).toEqual(["$.week: shorter than 1"]);
+    expect(run((d) => { d.developments[0].text = ""; })).toEqual(["$.developments[0].text: shorter than 1"]);
+    expect(run((d) => { d.trend.text = ""; })).toEqual(["$.trend.text: shorter than 1"]);
+    expect(run((d) => { d.didnt_hold[0].text = ""; })).toEqual(["$.didnt_hold[0].text: shorter than 1"]);
+    const q = quietIssue();
+    q.learn.id = "Not An Id";
+    expect(DraftIssue.safeParse(q).success).toBe(false);
+    expect(check(schema, q)).toEqual(["$.learn.id: matches no anyOf branch"]);
+  });
+
+  it("rejects every structural breakage of a valid draft, and Zod rejects each too", () => {
+    for (const valid of [fullIssue(), quietIssue()]) {
+      const surprises: string[] = [];
+      for (const { label, value } of breakages(valid)) {
+        if (DraftIssue.safeParse(value).success) surprises.push(`Zod accepts: ${label}`);
+        if (check(schema, value).length === 0) surprises.push(`the file accepts: ${label}`);
+      }
+      expect(surprises).toEqual([]);
+    }
+    expect(breakages(fullIssue()).length).toBeGreaterThan(100);
+    expect(breakages(quietIssue()).length).toBeGreaterThan(25);
+  });
+
+  it("says nothing of the refinements Zod adds: a draft Zod refuses for them satisfies the file", () => {
+    const cases: [string, (d: any) => void][] = [
+      ["a date that is no real day", (d) => { d.date = "2026-02-30"; }],
+      ["a timestamp that is no real instant", (d) => { d.generated_at = "2026-11-28T25:00:00+08:00"; }],
+      ["a Learn piece that is both a stored id and a new piece", (d) => { d.learn.id = "how-a-proof-assistant-checks-a-proof"; }],
+      ["a Learn piece that is neither", (d) => { d.learn.new = null; }],
+    ];
+    for (const [label, change] of cases) {
+      const d = fullIssue();
+      change(d);
+      expect(DraftIssue.safeParse(d).success, `Zod refuses ${label}`).toBe(false);
       expect(check(schema, d), `the file accepts ${label}`).toEqual([]);
     }
   });
@@ -833,20 +1023,30 @@ describe("the valid fixture drafts (SPEC §4.12, Fixtures)", () => {
     return fs.existsSync(abs) ? fs.readdirSync(abs).filter((n) => pattern.test(n)).sort() : [];
   };
 
-  it("the English ones satisfy draft-brief.schema.json, as they satisfy Zod, and the file refuses a changed copy of each", () => {
+  /** The day file a legacy valid fixture draft holds: the weekday brief's own parts dropped, the version the day file's. */
+  const dayOf = (legacy: Record<string, unknown>): Record<string, unknown> => {
+    const day: Record<string, unknown> = { ...legacy, schema_version: 2 };
+    for (const k of ["lead", "story", "ideas", "also", "deep_dive", "review"]) delete day[k];
+    return day;
+  };
+
+  it("the English ones, as day files, satisfy draft-brief.schema.json, as they satisfy Zod, and the file refuses a changed copy of each", () => {
     const schema = JSON.parse(read(DRAFT_SCHEMA_PATH)) as Schema;
     const names = validDrafts("fixtures/drafts", ".json");
     expect(names).toEqual(expect.arrayContaining(["valid-weekday.json", "valid-sunday.json", "valid-monday.json", "valid-monday-short.json"]));
     for (const name of names) {
-      const draft = JSON.parse(read(`fixtures/drafts/${name}`));
+      // The fixtures are still the legacy brief's drafts (the validator keeps `DraftBrief` for them); their day file is the same findings.
+      const draft = dayOf(JSON.parse(read(`fixtures/drafts/${name}`)));
       expect(check(schema, draft), name).toEqual([]);
-      expect(DraftBrief.safeParse(draft).success, name).toBe(true);
+      expect(DraftDay.safeParse(draft).success, name).toBe(true);
       // The check is not vacuous: an extra key, a missing key and a wrong type each fail it.
       expect(check(schema, { ...draft, extra: 1 }), name).toEqual(["$: unknown key extra"]);
       const without = { ...draft };
-      delete without.story;
-      expect(check(schema, without), name).toEqual(["$: missing story"]);
+      delete without.items;
+      expect(check(schema, without), name).toEqual(["$: missing items"]);
       expect(check(schema, { ...draft, items: "none" }), name).toEqual(["$.items: expected array"]);
+      // The legacy form is not a day file: the version and its brief parts are refused.
+      expect(check(schema, JSON.parse(read(`fixtures/drafts/${name}`))).length, name).toBeGreaterThan(0);
     }
   });
 
@@ -1071,6 +1271,7 @@ describe("printJson", () => {
       [[[]], [[1, 2, 3]], "s"],
       draftSchema(),
       draftZhSchema(),
+      draftIssueSchema(),
     ]) expect(JSON.parse(printJson(v))).toEqual(JSON.parse(JSON.stringify(v)));
   });
 });
@@ -1096,31 +1297,42 @@ describe("schemaFileStats", () => {
 });
 
 describe("the module's exports", () => {
-  it("names the two files as the spec does, and lists both for the script", () => {
-    expect([DRAFT_SCHEMA_PATH, DRAFT_ZH_SCHEMA_PATH]).toEqual(["routine/schema/draft-brief.schema.json", "routine/schema/draft-zh.schema.json"]);
+  it("names the three files as the spec does, and lists all three for the script", () => {
+    expect([DRAFT_SCHEMA_PATH, DRAFT_ZH_SCHEMA_PATH, DRAFT_ISSUE_SCHEMA_PATH]).toEqual([
+      "routine/schema/draft-brief.schema.json", "routine/schema/draft-zh.schema.json", "routine/schema/draft-issue.schema.json",
+    ]);
     expect(SCHEMA_LINE_LIMIT).toBe(1000);
-    expect(SCHEMA_FILES.map((s) => s.path)).toEqual([DRAFT_SCHEMA_PATH, DRAFT_ZH_SCHEMA_PATH]);
+    expect(SCHEMA_FILES.map((s) => s.path)).toEqual([DRAFT_SCHEMA_PATH, DRAFT_ZH_SCHEMA_PATH, DRAFT_ISSUE_SCHEMA_PATH]);
     expect(SCHEMA_FILES[0]!.render()).toBe(renderDraftSchema());
     expect(SCHEMA_FILES[1]!.render()).toBe(renderDraftZhSchema());
-    expect(renderDraftSchema()).not.toBe(renderDraftZhSchema());
+    expect(SCHEMA_FILES[2]!.render()).toBe(renderDraftIssueSchema());
+    expect(new Set([renderDraftSchema(), renderDraftZhSchema(), renderDraftIssueSchema()]).size).toBe(3);
   });
 
   it("builds each file from its own schema", () => {
-    expect(draftSchema().title).toBe("Unveiling Tracker DraftBrief");
+    expect(draftSchema().title).toBe("Unveiling Tracker DraftDay");
     expect(draftZhSchema().title).toBe("Unveiling Tracker DraftZh");
-    expect(Object.keys((draftSchema().properties as object))).toEqual(Object.keys(DraftBrief.shape));
+    expect(draftIssueSchema().title).toBe("Unveiling Tracker DraftIssue");
+    expect(Object.keys((draftSchema().properties as object))).toEqual(Object.keys(DraftDay.shape));
     expect(Object.keys((draftZhSchema().properties as object))).toEqual(Object.keys(DraftZh.shape));
+    expect(Object.keys((draftIssueSchema().properties as object))).toEqual(Object.keys(DraftIssue.shape));
+    expect(Object.keys((draftIssueSchema().properties as object))).toEqual(["schema_version", "date", "generated_at", "week", "developments", "trend", "learn", "didnt_hold"]);
     expect(renderDraftSchema()).toBe(`${printJson(draftSchema())}\n`);
     expect(renderDraftZhSchema()).toBe(`${printJson(draftZhSchema())}\n`);
+    expect(renderDraftIssueSchema()).toBe(`${printJson(draftIssueSchema())}\n`);
   });
 
   it("describes each file for the agent that reads it: the draft's name and place, and its spec section", () => {
     const en = draftSchema().description as string;
     const zh = draftZhSchema().description as string;
-    expect(en.startsWith("The English drafting agent's one output file, drafts/YYYY-MM-DD.json (SPEC.md §4.5). ")).toBe(true);
+    const issue = draftIssueSchema().description as string;
+    expect(en.startsWith("The English drafting agent's one output file of a morning, drafts/YYYY-MM-DD.json (SPEC.md §4.5). ")).toBe(true);
+    expect(issue.startsWith("The English drafting agent's one output file of a Saturday's issue pass, drafts/YYYY-MM-DD.issue.json (SPEC.md §4.5). ")).toBe(true);
     expect(zh.startsWith("The Chinese pass's one output file, drafts/YYYY-MM-DD.zh.json (SPEC.md §4.6). ")).toBe(true);
     expect(en).toContain("Generated from lib/schema/draft.ts by `npm run schema:gen`");
     expect(zh).toContain("Generated from lib/schema/draft-zh.ts by `npm run schema:gen`");
+    expect(issue).toContain("Generated from lib/schema/draft-issue.ts by `npm run schema:gen`");
+    expect(issue).toContain("The word budgets, counts, cross-references and other rules in the descriptions are enforced by the validator (SPEC.md §4.12)");
     expect(en).toContain("The word budgets, counts, cross-references and other rules in the descriptions are enforced by the validator (SPEC.md §4.12)");
     expect(en).toContain("such as a real calendar date and ai_helped agreeing with ai.role");
     expect(zh).toContain("except in the maps strings and terms, whose keys come from the context file");
@@ -1135,8 +1347,8 @@ describe("the module's exports", () => {
 describe("the spec", () => {
   const spec = read("SPEC.md");
 
-  it("lists both files in the tree, and has the Chinese pass read the second (§9.5)", () => {
-    expect(spec).toContain("schema/draft-brief.schema.json, draft-zh.schema.json  # Generated from Zod; CI checks they are current");
+  it("lists all three files in the tree, and has the Chinese pass read its own (§9.5)", () => {
+    expect(spec).toContain("schema/draft-brief.schema.json, draft-zh.schema.json, draft-issue.schema.json  # Generated from Zod; CI checks they are current");
     expect(spec).toContain(`"Read(${DRAFT_ZH_SCHEMA_PATH})"`);
     expect(spec).toContain("`routine/schema/draft-brief.schema.json`");
   });
@@ -1320,7 +1532,7 @@ describe("scripts/gen-json-schema.ts", () => {
 
 describe("the files of this change", () => {
   it("hold no em dash and no en dash outside a digit range", () => {
-    for (const rel of ["lib/json-schema.ts", "scripts/gen-json-schema.ts", "tests/json-schema.test.ts", DRAFT_SCHEMA_PATH, DRAFT_ZH_SCHEMA_PATH]) {
+    for (const rel of ["lib/json-schema.ts", "scripts/gen-json-schema.ts", "tests/json-schema.test.ts", DRAFT_SCHEMA_PATH, DRAFT_ZH_SCHEMA_PATH, DRAFT_ISSUE_SCHEMA_PATH]) {
       const body = read(rel);
       expect(body, rel).not.toContain(EM);
       expect(body, rel).not.toMatch(new RegExp(`(?<!\\d)${EN}|${EN}(?!\\d)`));

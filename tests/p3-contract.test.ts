@@ -34,7 +34,7 @@ import { DEFAULT_CLAUDE_BIN, DEFAULT_CLAUDE_CONFIG_DIR } from "@/scripts/lib/age
 import { MIN, P3_LIMITS } from "@/scripts/lib/clock";
 import { KEYCHAIN_SERVICE } from "@/scripts/lib/keychain";
 import { STALE_AFTER_MS } from "@/scripts/lib/lock";
-import { agentTranscript, runPaths } from "@/scripts/lib/paths";
+import { agentTranscript, issueTranscript, runPaths } from "@/scripts/lib/paths";
 import { KEEP_DAYS, pruneCache, pruneRunFiles } from "@/scripts/lib/prune";
 import { LINES, parseRunLine } from "@/scripts/lib/run-lines";
 import { SNAPSHOT_HEADERS, SNAPSHOT_LIMITS } from "@/scripts/lib/snapshot";
@@ -111,6 +111,12 @@ const P4_SCRIPTS = ["scripts/color-check.ts"] as const;
 /** The script helpers that R1 added (SPEC §4.11 "Read and snapshotted, or it does not count"): a post read from its platform's public data. */
 const R1_SCRIPTS = ["scripts/lib/posts.ts"] as const;
 
+/**
+ * The script helpers that R3 added: the Saturday issue stage (`issue-loop.ts`), which runs the issue pass, its snapshot round and its repair (SPEC §8.2 stage 9a), and the rung watch's fast routes
+ * (SPEC §5.8): `fast-routes.ts` and `page-hash.ts`, the page-text hash that the link check and the curator read share.
+ */
+const R3_SCRIPTS = ["scripts/lib/issue-loop.ts", "scripts/lib/fast-routes.ts", "scripts/lib/page-hash.ts"] as const;
+
 /** The scripts that the 2026 catch-up added (SPEC §8.14): the command and its reader. They are not P3's and carry no P3 contract; `tests/catchup.test.ts` holds theirs. */
 const CATCHUP_SCRIPTS = ["scripts/catchup.ts", "scripts/lib/catchup.ts"] as const;
 
@@ -135,10 +141,11 @@ describe("the P3 contract", () => {
 
   it("PC1: every script and script helper is a P3 module or an earlier phase's, so a new one must be listed here", () => {
     const found = [...tsFilesIn("scripts"), ...tsFilesIn("scripts/lib")].sort();
-    const listed = [...MODULES.filter((m) => m.startsWith("@/scripts/")).map(relOf), ...EARLIER, ...P4_SCRIPTS, ...R1_SCRIPTS, ...CATCHUP_SCRIPTS].sort();
+    const listed = [...MODULES.filter((m) => m.startsWith("@/scripts/")).map(relOf), ...EARLIER, ...P4_SCRIPTS, ...R1_SCRIPTS, ...R3_SCRIPTS, ...CATCHUP_SCRIPTS].sort();
     expect(found).toEqual(listed);
     for (const m of MODULES) expect(exists(relOf(m)), relOf(m)).toBe(true);
-    expect(new Set([...MODULES.map(relOf), ...EARLIER, ...P4_SCRIPTS, ...R1_SCRIPTS, ...CATCHUP_SCRIPTS]).size).toBe(MODULES.length + EARLIER.length + P4_SCRIPTS.length + R1_SCRIPTS.length + CATCHUP_SCRIPTS.length);
+    expect(new Set([...MODULES.map(relOf), ...EARLIER, ...P4_SCRIPTS, ...R1_SCRIPTS, ...R3_SCRIPTS, ...CATCHUP_SCRIPTS]).size)
+      .toBe(MODULES.length + EARLIER.length + P4_SCRIPTS.length + R1_SCRIPTS.length + R3_SCRIPTS.length + CATCHUP_SCRIPTS.length);
   });
 
   it("PC2: P3_LIMITS keeps §8.2's TIMEOUTS (every number), the 60 000 ms minute and the re-export", () => {
@@ -169,7 +176,14 @@ describe("the P3 contract", () => {
       watchdogLateStartMs: 600_000,
       noDeadlineMs: 4_500_000,
       noDeadlineRetryGapMs: 2_100_000,
+      noDeadlineIssueGapMs: 1_500_000,
       noDeadlineZhGapMs: 1_200_000,
+      issueRepairMaxMs: 360_000,
+      issueRepairFloorMs: 120_000,
+      issueSnapshotRoundMs: 180_000,
+      issueSnapshotReserveMs: 60_000,
+      issuePassSlackMs: 120_000,
+      issueTailMs: 540_000,
       windowWaitMs: 900_000,
       cliVersionMs: 30_000,
       keychainMs: 10_000,
@@ -183,8 +197,8 @@ describe("the P3 contract", () => {
 
   it("PC2: the config's budgets and times are the ones §8.2's clock table and the runbook name", () => {
     expect(run.schedule).toEqual({
-      timezone: "Asia/Taipei", start: "03:15", data_only_target: "03:35", full_target: "04:15", retry_cutoff: "03:50", zh_start_by: "04:05",
-      hard_stop: "04:25", stale_after: "08:00", publish_until: "11:00",
+      timezone: "Asia/Taipei", start: "03:15", data_only_target: "03:35", full_target: "04:15", retry_cutoff: "03:50", issue_start_by: "04:00",
+      zh_start_by: "04:05", hard_stop: "04:25", stale_after: "08:00", publish_until: "11:00",
     });
     const b = run.budgets;
     expect([b.agent_minutes, b.zh_minutes, b.zh_reserve_minutes, b.repair_rounds, b.zh_repair_rounds, b.attempts_max, b.publish_reserve_minutes, b.deploy_wait_minutes, b.web_fetches, b.reports_max])
@@ -341,6 +355,10 @@ describe("the run-log lines (RL1)", () => {
       restarting: LINES.restarting("a1b2c3d"),
       watchdog: LINES.watchdog("04:27"),
       runEnded: LINES.runEnded("failed"),
+      issueStart: LINES.issueStart({ startBy: "04:00", passMin: 25, firstCallMin: 16, end: "04:25" }),
+      issueSkipped: LINES.issueSkipped("late", "04:00"),
+      issuePublished: LINES.issuePublished({ hhmm: "04:12", sha7: "a1b2c3d", developments: 6, learn: "new" }),
+      issueFailed: LINES.issueFailed("E_TIMEOUT"),
     };
     expect(Object.keys(LINES).sort()).toEqual(Object.keys(lines).sort());
     for (const l of Object.values(lines)) {
@@ -350,7 +368,7 @@ describe("the run-log lines (RL1)", () => {
       expect(parseRunLine(`03:15:01 ${l}`), l).toEqual(parseRunLine(l));
     }
     // Each writer's line reads back into the parts it was given.
-    expect(parseRunLine(lines.first)).toEqual({ kind: "first", date: "2026-12-04", trigger: "schedule", dryRun: true, dataCutoff: "2026-11-30", hardStop: "04:25", retryCutoff: "03:50" });
+    expect(parseRunLine(lines.first)).toEqual({ kind: "first", date: "2026-12-04", trigger: "schedule", dryRun: true, dataCutoff: "2026-11-30", hardStop: "04:25", retryCutoff: "03:50", issueBy: null });
     expect(parseRunLine(lines.cli)).toEqual({ kind: "cli", version: "2.1.316" });
     expect(parseRunLine(lines.agent)).toEqual({ kind: "agent", attempt: 1, repair: null, exitCode: 0, timedOutMin: null, turns: 2, tools: { Read: 1 }, fetches: 0, budget: 40, isError: true });
     expect(parseRunLine(lines.noDraft)).toEqual({ kind: "no_draft", attempt: 1 });
@@ -363,6 +381,10 @@ describe("the run-log lines (RL1)", () => {
     expect(parseRunLine(lines.restarting)).toEqual({ kind: "restarting", sha7: "a1b2c3d" });
     expect(parseRunLine(lines.watchdog)).toEqual({ kind: "watchdog", time: "04:27" });
     expect(parseRunLine(lines.runEnded)).toEqual({ kind: "run_ended", outcome: "failed" });
+    expect(parseRunLine(lines.issueStart)).toEqual({ kind: "issue_start", startBy: "04:00", passMin: 25, firstCallMin: 16, end: "04:25" });
+    expect(parseRunLine(lines.issueSkipped)).toEqual({ kind: "issue_skipped", reason: "late", startBy: "04:00" });
+    expect(parseRunLine(lines.issuePublished)).toEqual({ kind: "issue_published", time: "04:12", sha7: "a1b2c3d", developments: 6, learn: "new" });
+    expect(parseRunLine(lines.issueFailed)).toEqual({ kind: "issue_failed", code: "E_TIMEOUT" });
     // Timed out and stopped agent lines hold no exit code; the other reasons for no retry hold no cutoff.
     expect(parseRunLine(LINES.agent({ ...o, exitCode: null, timedOutMin: 30, repair: 2 })))
       .toEqual({ kind: "agent", attempt: 1, repair: 2, exitCode: null, timedOutMin: 30, turns: 2, tools: { Read: 1 }, fetches: 0, budget: 40, isError: true });
@@ -613,7 +635,7 @@ describe("the lock, the files and the pruning the runbook describes", () => {
     expect(pruneRunFiles(root, "2026-12-04", KEEP_DAYS, "2026-01-01").removed).toBe(1);
     for (const f of own) expect(fs.existsSync(f), f).toBe(true);
     expect(fs.existsSync(other)).toBe(false);
-    expect(read("scripts", "daily.ts")).toContain("pruneRunFiles(root, today, KEEP_DAYS, D);");
+    expect(read("scripts", "daily.ts")).toContain("pruneRunFiles(root, realToday, KEEP_DAYS, D);");
     expect(has(read("docs", "RUNBOOK.md"), "except the files of the run's own date")).toBe(true);
   });
 });
@@ -685,7 +707,7 @@ describe("docs/RUNBOOK.md against the code", () => {
   it("RB3: it has one entry for every error code, in the code's own order, each with what it means, why and the next step", () => {
     const headings = [...RUNBOOK.matchAll(/^### `(E_[A-Z_]+)`$/gm)].map((m) => m[1]);
     expect(headings).toEqual([...ERROR_CODES]);
-    expect(ERROR_CODES).toHaveLength(21);
+    expect(ERROR_CODES).toHaveLength(22);
     for (const code of ERROR_CODES) {
       const sec = entry(code);
       const labels = [...sec.matchAll(/^\*\*([A-Za-z ]+)\.\*\*/gm)].map((m) => m[1]);
@@ -798,7 +820,7 @@ describe("docs/RUNBOOK.md against the code", () => {
     const usage = text.split("\n").at(-1)!;
     expect(usage).toMatch(/^Usage: tsx scripts\/daily\.ts /);
     const flags = [...usage.matchAll(/--[a-z-]+/g)].map((m) => m[0]);
-    expect(flags).toEqual(["--date", "--trigger", "--dry-run", "--force", "--no-deadline", "--data-only", "--no-zh", "--simulate-failure", "--simulate-zh-failure"]);
+    expect(flags).toEqual(["--date", "--trigger", "--dry-run", "--force", "--no-deadline", "--data-only", "--no-zh", "--no-issue", "--simulate-failure", "--simulate-issue-failure", "--simulate-zh-failure", "--clock-from"]);
     const section = sectionOf("## Manual runs and dry runs");
     for (const f of flags) expect(section, f).toMatch(new RegExp(`^- \`${f}[ \`]`, "m"));
     expect(section).toContain("Every flag of `daily.sh` is listed here");
@@ -822,9 +844,9 @@ describe("docs/RUNBOOK.md against the code", () => {
     }
     const flagsIn = (s: string): string[] => [...s.matchAll(/--[a-z-]+/g)].map((m) => m[0]);
     expect(flagsIn(recheck)).toEqual(["--date", "--rungs", "--intake", "--links", "--dry-run", "--json"]);
-    expect(flagsIn(context)).toEqual(["--date", "--deadline", "--out"]);
-    expect(flagsIn(PUBLISH_USAGE)).toEqual(["--date", "--data-only", "--state", "--force", "--dry-run"]);
-    expect(flagsIn(AGENT_CHECK_USAGE)).toEqual(["--sandbox", "--canary", "--all", "--json"]);
+    expect(flagsIn(context)).toEqual(["--date", "--issue", "--deadline", "--out"]);
+    expect(flagsIn(PUBLISH_USAGE)).toEqual(["--date", "--data-only", "--state", "--issue", "--force", "--dry-run"]);
+    expect(flagsIn(AGENT_CHECK_USAGE)).toEqual(["--sandbox", "--canary", "--issue", "--all", "--json"]);
     for (const f of [...flagsIn(recheck), ...flagsIn(context), ...flagsIn(PUBLISH_USAGE), ...flagsIn(AGENT_CHECK_USAGE)]) {
       expect(RUNBOOK, f).toMatch(new RegExp(`(?:^|[ \`])${f}(?![a-z-])`, "m"));
     }
@@ -1082,12 +1104,12 @@ describe("docs/RUNBOOK.md against the code", () => {
       return [...para.matchAll(/\b(\d\d:\d\d)\b/g)].map((m) => m[1]!);
     };
     const allowed = new Set<string>([
-      sch.start, sch.data_only_target, sch.retry_cutoff, sch.zh_start_by, sch.full_target, sch.hard_stop, sch.stale_after, sch.publish_until,
+      sch.start, sch.data_only_target, sch.retry_cutoff, sch.issue_start_by, sch.zh_start_by, sch.full_target, sch.hard_stop, sch.stale_after, sch.publish_until,
       CYBER_RUN.start, CYBER_RUN.end, RERUN_FROM, RERUN_BEFORE, run.pack.window_end,
       // The watchdog and the task's reply, the 15 minutes' wait before the window, and the dry run's latest start (SPEC §9.3, §10 P3).
       "04:27", "04:28", "03:00", "01:40",
-      // The spec's estimates for a normal morning, and the backfill's hours (SPEC §5.4, §8.4).
-      ...fromSpec("**A normal morning**"), "02:00",
+      // The spec's estimates for a normal morning and for a Saturday (§8.2), and the backfill's hours (SPEC §5.4, §8.4).
+      ...fromSpec("**A normal morning**"), ...fromSpec("**A Saturday morning**"), "02:00",
       // The runbook's own: the Pace's cutoff hour (00:00 UTC), the start in UTC the day before, the reply that is late, the 06:00 session.
       "00:00", "19:15", "04:35", "06:00",
     ]);
@@ -1270,8 +1292,9 @@ describe("docs/RUNBOOK.md against the code", () => {
     // The placeholder is DATE alone or the start of a file name this run writes (runPaths); never DATE with letters after it.
     expect(RUNBOOK.match(/\bDATE[A-Za-z]/g)).toBeNull();
     const p = runPaths(ROOT, D);
-    const names = [...Object.values(p).filter((v): v is string => typeof v === "string"), agentTranscript(p, 7), agentTranscript(p, 7, 8)]
-      .map((f) => path.relative(ROOT, f).replaceAll(path.sep, "/").replaceAll(D, DATE).replace(/agent-7-repair-8/, "agent-N-repair-K").replace(/agent-7/, "agent-N"));
+    // The issue pass's transcripts (SPEC §8.2 stage 9a) have the repair round written K, as the agent's do.
+    const names = [...Object.values(p).filter((v): v is string => typeof v === "string"), agentTranscript(p, 7), agentTranscript(p, 7, 8), issueTranscript(p), issueTranscript(p, 8)]
+      .map((f) => path.relative(ROOT, f).replaceAll(path.sep, "/").replaceAll(D, DATE).replace(/agent-7-repair-8/, "agent-N-repair-K").replace(/agent-7/, "agent-N").replace(/issue-1-repair-8/, "issue-1-repair-K"));
     for (const t of new Set(RUNBOOK.match(/\bDATE\.[A-Za-z][\w.-]*[A-Za-z0-9]/g))) {
       const generic = t.replace(/agent-\d+-repair-\d+/, "agent-N-repair-K").replace(/agent-\d+/, "agent-N");
       expect(names.some((n) => n.includes(generic)), `${t} is no file name of runPaths()`).toBe(true);

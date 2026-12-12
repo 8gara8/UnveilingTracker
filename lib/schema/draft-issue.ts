@@ -1,5 +1,5 @@
-// The English agent's Saturday file, `drafts/D.issue.json` (SPEC §12.3 "The draft forms"), from which a later stage generates
-// `routine/schema/draft-issue.schema.json`. R1 builds the schema and its type; R3's Saturday pass writes the draft.
+// The English agent's Saturday file, `drafts/D.issue.json` (SPEC §4.5, `DraftIssue`), from which `npm run schema:gen` generates
+// `routine/schema/draft-issue.schema.json`. R1 built the schema and its type; the Saturday issue pass (SPEC §8.2, A Saturday morning) writes the draft.
 //
 // Only M fields, English strings only, as draft.ts explains: the draft has no key for the issue's id, `covers`, ladder, waiting
 // list or snapshots, which publish fills from the stored records on the date. It has no corrections either: the morning's day
@@ -7,7 +7,7 @@
 // ("Unknown key"). The rules (word budgets, ISSUE_SECTIONS, LEARN_BASIS, REF_UNKNOWN, NUMBER_SOURCED) are lib/rules', and the
 // budgets appear in `.describe()` text for the agent.
 //
-// `DraftLearn` is a new Learn piece inside the draft; the 2026 catch-up writes its Learn pieces in the same shape (SPEC §12.3).
+// `DraftLearn` is a new Learn piece inside the draft; the 2026 catch-up writes its Learn pieces in the same shape (SPEC §4.5, `DraftLearn`).
 
 import { z } from "zod";
 import { DraftLearnSource, FindingId, IsoDate, IsoTimestamp, LearnId, LearnKind, TrendChart, words } from "./common";
@@ -47,7 +47,7 @@ export const DraftIssueLearn = z.strictObject({
 export const DraftIssue = z.strictObject({
   schema_version: z.literal(1),
   date: IsoDate.describe("The Saturday, from the issue context"),
-  generated_at: IsoTimestamp.describe("When you finished: after the day draft validated and before the issue deadline"),
+  generated_at: IsoTimestamp.describe("When you finished: after the issue context's built_at and before its deadline"),
   week: words("At most 150 words, one paragraph: what moved, and whether it was busy or quiet"),
   developments: z.array(DraftIssueDevelopment).describe("Ranked, most important first; at most 12, at most 3 for each field"),
   trend: DraftIssueTrend,

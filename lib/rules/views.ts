@@ -206,8 +206,8 @@ export interface FindingView {
   /** First published in this edition: a new finding of a draft, or a stored finding whose first brief is D. */
   readonly isNew: boolean;
   /**
-   * True in draft mode and for a finding first briefed on the date being published, which is judged whole (SPEC §4.12 "Stored records").
-   * A returning finding that the date gave text is false: only its new entries are being published, which `RungView.publishing` and
+   * True in draft mode and for a finding first briefed on the date being published, which is judged whole (SPEC §4.12 "Stored records"), a Ledger seed
+   * and a catch-up finding excepted. A returning finding that the date gave text, such as one of those two, is false: only its new entries are being published, which `RungView.publishing` and
    * `SourceView.publishing` say, and the inventory's strings each.
    */
   readonly publishing: boolean;
@@ -651,7 +651,7 @@ interface ContextParts {
 
 /**
  * Every finding id the context lists, whatever the list (SPEC §4.12 REF_UNKNOWN: "a finding id in the context"): the recent
- * findings, the week's findings, setbacks and rung changes, the Sunday candidates, the reports, the rung proposals, the
+ * findings, a filing context's open claims, a weekday context's week (its findings, setbacks and rung changes) and Sunday candidates, the reports, the rung proposals, the
  * standing stories, the flagged records, and the stored finding a pack candidate matches (`stored_finding`, §4.14). A week's
  * setback or fall and a candidate's `stored_finding` may name a finding older than 30 days that no other list holds, yet a
  * draft has to name it: in a returning entry for the finding a candidate matches by its trial number (DUPLICATE), and in a
@@ -660,11 +660,15 @@ interface ContextParts {
 export function contextFindingIds(context: AgentContext): Set<string> {
   const ids = new Set<string>();
   for (const f of context.recent_findings) ids.add(f.id);
-  for (const f of context.week?.findings ?? []) ids.add(f.id);
-  for (const id of context.week?.setbacks ?? []) ids.add(id);
-  for (const r of context.week?.rung_changes ?? []) ids.add(r.finding_id);
+  // A filing context (format `day`) has no week and no Sunday candidates, only the open claims a second route could lift (SPEC §4.15);
+  // the weekday formats' contexts have the week and the Sunday candidates and no open claims.
+  for (const f of context.format === "day" ? context.open_claims : []) ids.add(f.id);
+  const week = context.format === "day" ? null : context.week;
+  for (const f of week?.findings ?? []) ids.add(f.id);
+  for (const id of week?.setbacks ?? []) ids.add(id);
+  for (const r of week?.rung_changes ?? []) ids.add(r.finding_id);
   for (const c of context.candidates) if (c.stored_finding !== null) ids.add(c.stored_finding);
-  for (const f of context.ledger_for_sunday) ids.add(f.id);
+  for (const f of context.format === "day" ? [] : context.ledger_for_sunday) ids.add(f.id);
   for (const r of context.reports) ids.add(r.finding_id);
   for (const p of context.rung_proposals) ids.add(p.finding_id);
   for (const s of context.standing_stories) for (const id of s.finding_ids) ids.add(id);
@@ -807,8 +811,8 @@ function buildDraftViews(src: ViewSourceDraft): Views {
   };
   if (context !== null) {
     for (const f of context.recent_findings) { part(f.id).recent = f; roster.add(f.id, "recent"); }
-    for (const f of context.week?.findings ?? []) { part(f.id).week = f; roster.add(f.id, "week"); }
-    for (const f of context.ledger_for_sunday) { part(f.id).stored = f; roster.add(f.id, "ledger"); }
+    for (const f of context.format === "day" ? [] : context.week?.findings ?? []) { part(f.id).week = f; roster.add(f.id, "week"); }
+    for (const f of context.format === "day" ? [] : context.ledger_for_sunday) { part(f.id).stored = f; roster.add(f.id, "ledger"); }
     for (const r of context.reports) { part(r.finding_id).stored = r.finding; roster.add(r.finding_id, "report"); }
   }
   for (const b of src.backlog ?? []) roster.add(b.id, "backlog");

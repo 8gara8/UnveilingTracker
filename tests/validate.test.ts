@@ -1362,8 +1362,8 @@ type Kind = "F" | "S" | "T" | "Z";
  * The rows the table lists a kind of test for that nothing here can run: SEED_SOURCES is reported by the Landmark Ledger seeder (SPEC 8.13),
  * which P2 writes, and its T cases are that seeder's; CATCHUP_SPAN is reported by the 2026 catch-up script (SPEC §8.14), and its T cases are
  * tests/rules-catchup.test.ts's and that script's. R1's five issue and Learn codes (SPEC §4.16) run on stored issues and Learn pieces only,
- * until R3 and the catch-up wire them into the draft passes, so no draft or brief of this file can show them: their T cases are in
- * tests/rules-issues.test.ts. Any other row without its case is a missing case, and the test below lists it.
+ * and on the Saturday issue's draft (the `issue` scope, tests/validate-issue.test.ts), never on a day or weekday draft, so no draft or brief of this file
+ * can show them: their T cases are in tests/rules-issues.test.ts and tests/validate-issue.test.ts. Any other row without its case is a missing case, and the test below lists it.
  */
 const ISSUE_CODES: readonly string[] = ["ISSUE_SECTIONS", "ISSUE_FIELD_CAP", "ISSUE_ORDER", "LEARN_BASIS", "BREAKING"];
 const EXEMPT: readonly string[] = ["T:SEED_SOURCES", "T:CATCHUP_SPAN", ...ISSUE_CODES.map((code) => `T:${code}`)];
@@ -1426,7 +1426,8 @@ describe("the code table is covered by cases that run", () => {
     expect(EXEMPT).toEqual(["T:SEED_SOURCES", "T:CATCHUP_SPAN", "T:ISSUE_SECTIONS", "T:ISSUE_FIELD_CAP", "T:ISSUE_ORDER", "T:LEARN_BASIS", "T:BREAKING"]);
     for (const code of ISSUE_CODES) {
       const issue = RULE_CODE_TABLE.find((r) => r.code === code)!;
-      expect(issue.scopes, code).toEqual(["published"]);
+      // BREAKING judges the day file (a stored record in every mode); the other four also judge the Saturday issue's draft (the `issue` scope)
+      expect(issue.scopes, code).toEqual(code === "BREAKING" ? ["published"] : ["published", "issue"]);
       expect(issue.tests, code).toEqual(["T"]);
     }
     const row = RULE_CODE_TABLE.find((r) => r.code === "SEED_SOURCES")!;

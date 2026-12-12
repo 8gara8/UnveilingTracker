@@ -27,7 +27,7 @@ import path from "node:path";
 import zlib from "node:zlib";
 import { load, type Cheerio, type CheerioAPI } from "cheerio";
 import type { Element } from "domhandler";
-import { isValidDate, taipeiTimestamp, utcDateOf } from "../../lib/dates";
+import { isValidDate, taipeiDateOf, taipeiTimestamp, utcDateOf } from "../../lib/dates";
 import {
   arxivListFor, lookbackAnnouncements, nextAnnouncementMs, parseArxivEntries, arxivRawItems, submittedDateClause, windowAnnouncement, type ArxivList,
 } from "../../lib/feeds/arxiv";
@@ -84,6 +84,8 @@ export interface GetOptions {
   max?: MaxKey;
   /** Requests of the feed's budget this one leaves for a later request (a fallback): the retry is skipped when the retry would eat into them. */
   reserve?: number;
+  /** The Accept header, when the host asks for a particular one (GitHub's API: `application/vnd.github+json`); the default is any type. */
+  accept?: string;
 }
 
 /**
@@ -109,6 +111,7 @@ export async function get(ctx: FeedCtx, spend: Spend, url: string, o: GetOptions
   const deadline = Math.min(ctx.budget.deadline(), ctx.deadline);
   const r = await ctx.fetch(url, {
     timeoutMs: FEED_TIMEOUTS[o.limit ?? "default"], maxBytes: FEED_MAX_BYTES[o.max ?? "default"], deadline,
+    ...(o.accept === undefined ? {} : { accept: o.accept }),
     ...(left - (o.reserve ?? 0) <= 1 ? { retryDelayMs: 0 } : {}),
   });
   spend.used += r.attempts;
@@ -1801,12 +1804,251 @@ export async function readMathlib(entry: FeedEntry, ctx: FeedCtx): Promise<Read<
   });
 }
 
+// ── mathlib's merged pull requests (SPEC §5.8, "Fast routes") ───────────────────────────────────
+
+/** The repository whose merged pull requests and files the machine-proof read looks in; every request and every address built here names it. */
+export const MATHLIB_REPO = "leanprover-community/mathlib4";
+
+/** The most results one search asks for: an arXiv id or a DOI names one paper, so a handful of pull requests is plenty to find a merged one. */
+export const MATHLIB_PRS_PER_PAGE = 5;
+
+/**
+ * The requests of `openalex`'s budget (§4.13) that the rung watch's rerun read may make in a morning. Collect's DOI lookup leaves them out of its own
+ * allowance (`budget` less the metrics stage's 88 less these), so the registry's 110 is 88, 12 and 10 and no stage can take another's.
+ */
+export const FAST_OPENALEX_REQUESTS = 10;
+
+/** What GitHub's REST API asks for in `Accept`. */
+export const GITHUB_ACCEPT = "application/vnd.github+json";
+
+/**
+ * GitHub's API host. The code names it and the registry does not: `api.github.com` is on BLOCKED_HOSTS (§9.5), so no config entry may carry it, and `mathlib-prs`'s `url`
+ * is the repository's pull request page, the record the feed reads. The rung watch and the reader-report intake (§8.9) build their API addresses from this host in code,
+ * and the drafting agent, which the list is for, never fetches it.
+ */
+export const GITHUB_API_ORIGIN = "https://api.github.com";
+
+/** An id that can stand inside the quotes of a search: no quote, backslash, control character or space, and a sane length. */
+const SEARCHABLE_ID = /^[^"\\\s\u0000-\u001f\u007f]{1,200}$/u;
+
+/** True when `id` can be searched for as a quoted phrase (an arXiv id or a DOI as the stored finding holds it). */
+export const isSearchableId = (id: string): boolean => SEARCHABLE_ID.test(id);
+
+/**
+ * `https://api.github.com/search/issues?q=repo:<repo> is:pr is:merged "<id>"&per_page=<n>`, built with `URL` and `searchParams` so that nothing of `id` reaches the address
+ * unescaped. `id` is an arXiv id or a DOI; one that cannot stand inside the quotes (`isSearchableId()`) throws a `RangeError`.
+ */
+export function mathlibSearchUrl(id: string, perPage: number = MATHLIB_PRS_PER_PAGE): string {
+  if (!isSearchableId(id)) throw new RangeError("A pull request search names an id with no quote, backslash, space or control character");
+  const u = new URL("/search/issues", GITHUB_API_ORIGIN);
+  u.searchParams.set("q", `repo:${MATHLIB_REPO} is:pr is:merged "${id}"`);
+  u.searchParams.set("per_page", String(perPage));
+  return u.toString();
+}
+
+/** The fixed query `sources:check` asks, with no id: the newest merged pull request of the repository. */
+export function mathlibProbeUrl(): string {
+  const u = new URL("/search/issues", GITHUB_API_ORIGIN);
+  u.searchParams.set("q", `repo:${MATHLIB_REPO} is:pr is:merged`);
+  u.searchParams.set("per_page", "1");
+  return u.toString();
+}
+
+/** A merged mathlib pull request as the machine-proof read keeps it: its address and the Taipei day it was merged. */
+export interface MathlibPr {
+  /** `https://github.com/leanprover-community/mathlib4/pull/<n>`; for a file read, the file's address on `master`. */
+  url: string;
+  /** The Taipei day the pull request was merged; empty for a file read, which has no merge day. */
+  merged: string;
+}
+
+const MATHLIB_PR_URL = new RegExp(`^https://github\\.com/${MATHLIB_REPO.replace(/[/.-]/g, "\\$&")}/pull/[1-9]\\d{0,8}$`);
+
+/**
+ * The first merged pull request of a search answer: an item whose `state` is `closed`, whose `pull_request.merged_at` is a timestamp and whose `html_url` is a pull
+ * request of the repository (anything else in the answer is never read). `total` is `total_count` (0 when the answer has none), `items` the length of the list and `incomplete` GitHub's
+ * `incomplete_results` (true: the search timed out and the list may lack what exists; only a literal true counts). An answer with no `items` list is a `schema` failure; a list with no such
+ * item gives `first: null`.
+ */
+export function parseMathlibPrs(body: Buffer): { total: number; items: number; first: MathlibPr | null; incomplete: boolean } {
+  const root = jsonObject(body, "mathlib-prs");
+  if (!Array.isArray(root.items)) throw new FeedParseError("schema", "mathlib-prs: the answer has no items list");
+  let first: MathlibPr | null = null;
+  for (const item of root.items) {
+    if (!isObj(item) || item.state !== "closed" || !isObj(item.pull_request)) continue;
+    const mergedAt = item.pull_request.merged_at;
+    const url = typeof item.html_url === "string" ? item.html_url.trim() : "";
+    if (typeof mergedAt !== "string" || !Number.isFinite(Date.parse(mergedAt)) || !MATHLIB_PR_URL.test(url)) continue;
+    first = { url, merged: taipeiDateOf(mergedAt) };
+    break;
+  }
+  const total = typeof root.total_count === "number" && Number.isSafeInteger(root.total_count) && root.total_count >= 0 ? root.total_count : 0;
+  return { total, items: root.items.length, first, incomplete: root.incomplete_results === true };
+}
+
+/** What a search or file read of mathlib gives. */
+export interface MathlibPrsData {
+  /**
+   * Each id (or path) asked and answered: for a search its first merged pull request or null when none names the id, for a file read `{ url, merged: "" }` of the file on
+   * `master` or null when it is not there. GitHub answering a query with a refusal of that query (a 4xx but 403 and 429) is an answer of none. An id not answered is not in the map.
+   */
+  found: Map<string, MathlibPr | null>;
+  /** True when GitHub answered HTTP 403 or 429: the rest were not asked, and no GitHub read follows this morning. */
+  limited: boolean;
+}
+
+/** True for the two statuses GitHub uses for its rate limit; the answer ends every GitHub read of the morning. */
+const gitHubLimited = (r: Pick<FetchResult, "status">): boolean => r.status === 403 || r.status === 429;
+
+/** True for a 4xx that is no limit: GitHub answered and refused this query, so it will refuse it tomorrow too, and the id has had its turn. */
+const gitHubRefused = (r: Pick<FetchResult, "status">): boolean => r.status !== null && r.status >= 400 && r.status < 500 && !gitHubLimited(r);
+
+/**
+ * The merged pull requests of the repository that name each id (§5.8): one search for each id in the order given, serial and unauthenticated (GitHub allows 10 search requests a
+ * minute and the registry's budget is 6, so no queue is needed), each inside `spend`, which the caller may share with `readMathlibFiles()`. The read stops at the budget, at the
+ * run's deadline and at the first answer of 403 or 429, which sets `limited`. An id GitHub refuses with another 4xx is answered with none; one that got no usable answer (a timeout, a
+ * network failure, a 5xx, a body that does not parse) is left out of `found`, so the finding keeps its turn. A body is data read for two fields: only its hash is noted (`fetched`), and nothing is written to the cache.
+ */
+export async function readMathlibPrs(entry: FeedEntry, ctx: FeedCtx, spend: Spend, ids: readonly string[]): Promise<Read<MathlibPrsData>> {
+  const t = trace(ctx);
+  const found = new Map<string, MathlibPr | null>();
+  let limited = false;
+  let error: FetchErrorClass | null = null;
+  let urlUsed: string | null = null;
+  for (const id of [...new Set(ids)]) {
+    if (!isSearchableId(id)) {
+      ctx.log(`${entry.id}: ${JSON.stringify(id.slice(0, 40))} cannot be searched for and is not asked`);
+      continue;
+    }
+    if (!hasBudget(spend) || ctx.now() >= ctx.deadline) break;
+    const url = mathlibSearchUrl(id);
+    urlUsed = url;
+    const r = await get(ctx, spend, url, { accept: GITHUB_ACCEPT });
+    if (gitHubLimited(r)) {
+      limited = true;
+      error = r.error ?? "network";
+      ctx.log(`${entry.id}: GitHub answered HTTP ${r.status}; no more GitHub reads this morning`);
+      break;
+    }
+    if (!r.ok || !r.body) {
+      error = r.error ?? "network";
+      if (gitHubRefused(r)) found.set(id, null);
+      continue;
+    }
+    try {
+      const parsed = parseMathlibPrs(r.body);
+      t.keep(r, r.body);
+      // GitHub answers HTTP 200 with `incomplete_results: true` when its search timed out, and the list may then lack a pull request that exists: with no merged item in it, that is no answer
+      // of none (the id is left out of `found`, so its finding keeps its turn); a merged item in it is a hit all the same.
+      if (parsed.incomplete && parsed.first === null) {
+        ctx.log(`${entry.id}: GitHub's answer for ${JSON.stringify(id.slice(0, 40))} is incomplete (its search timed out), so the id is not answered`);
+        error = "schema";
+        continue;
+      }
+      found.set(id, parsed.first);
+    } catch (e) {
+      ctx.log(`${entry.id}: ${url} did not parse: ${(e as Error).message.slice(0, 300)}`);
+      error = parseClass(e);
+    }
+  }
+  const data: MathlibPrsData = { found, limited };
+  return error === null ? finished(spend, t, data, { urlUsed }) : { ...failedRead<MathlibPrsData>(spend, t, error, urlUsed), data };
+}
+
+/** The path of a `.lean` file of the repository in an address `github.com/<repo>/blob/<ref>/<path>` or `raw.githubusercontent.com/<repo>/<ref>/<path>`; null for any other address. */
+export function mathlibFilePath(url: string): string | null {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== "https:" || u.username !== "" || u.password !== "" || u.port !== "") return null;
+  const host = u.hostname.toLowerCase();
+  const parts = u.pathname.split("/").slice(1);
+  const repo = MATHLIB_REPO.split("/");
+  if (parts[0] !== repo[0] || parts[1] !== repo[1]) return null;
+  let rest: string[];
+  if (host === "github.com") {
+    if (parts[2] !== "blob") return null;
+    rest = parts.slice(4);
+  } else if (host === "raw.githubusercontent.com") {
+    rest = parts.slice(3);
+  } else {
+    return null;
+  }
+  if (rest.length === 0) return null;
+  let decoded: string[];
+  try {
+    decoded = rest.map((seg) => decodeURIComponent(seg));
+  } catch {
+    return null;
+  }
+  const clean = decoded.every((seg) => seg !== "." && seg !== ".." && /^[\p{L}\p{N}_.'-]+$/u.test(seg));
+  const path = decoded.join("/");
+  return clean && path.endsWith(".lean") && path.length <= 300 ? path : null;
+}
+
+/** The address of a file of the repository on `master`, the one a proposal for it cites. */
+export const mathlibMasterUrl = (path: string): string => `https://github.com/${MATHLIB_REPO}/blob/master/${path.split("/").map(encodeURIComponent).join("/")}`;
+
+/** `https://api.github.com/repos/<repo>/contents/<path>?ref=master`: GitHub's own answer to whether the file is on `master`. */
+export function mathlibContentsUrl(path: string): string {
+  const u = new URL(`/repos/${MATHLIB_REPO}/contents/${path.split("/").map(encodeURIComponent).join("/")}`, GITHUB_API_ORIGIN);
+  u.searchParams.set("ref", "master");
+  return u.toString();
+}
+
+/**
+ * Whether each file of the repository (a path as `mathlibFilePath()` gives it) exists on `master` (§5.8): one request each, serial, inside `spend`, stopping as `readMathlibPrs()` does. A
+ * 200 answers with `{ url: mathlibMasterUrl(path), merged: "" }`, a 404 with none; a 403 or 429 sets `limited`; any other answer leaves the path out of `found`. The body is not read.
+ */
+export async function readMathlibFiles(entry: FeedEntry, ctx: FeedCtx, spend: Spend, paths: readonly string[]): Promise<Read<MathlibPrsData>> {
+  const t = trace(ctx);
+  const found = new Map<string, MathlibPr | null>();
+  let limited = false;
+  let error: FetchErrorClass | null = null;
+  let urlUsed: string | null = null;
+  for (const path of [...new Set(paths)]) {
+    if (!hasBudget(spend) || ctx.now() >= ctx.deadline) break;
+    const url = mathlibContentsUrl(path);
+    urlUsed = url;
+    const r = await get(ctx, spend, url, { accept: GITHUB_ACCEPT });
+    if (gitHubLimited(r)) {
+      limited = true;
+      error = r.error ?? "network";
+      ctx.log(`${entry.id}: GitHub answered HTTP ${r.status}; no more GitHub reads this morning`);
+      break;
+    }
+    if (r.ok) {
+      found.set(path, { url: mathlibMasterUrl(path), merged: "" });
+      if (r.body) t.keep(r, r.body);
+    } else if (r.status === 404) {
+      found.set(path, null);
+    } else {
+      error = r.error ?? "network";
+    }
+  }
+  const data: MathlibPrsData = { found, limited };
+  return error === null ? finished(spend, t, data, { urlUsed }) : { ...failedRead<MathlibPrsData>(spend, t, error, urlUsed), data };
+}
+
+/** `sources:check`'s read of the search: one request for the repository's newest merged pull request, which must come back as a list of results. The body is kept as `mathlib-prs.json`. */
+export async function readMathlibPrsProbe(entry: FeedEntry, ctx: FeedCtx): Promise<Read<{ total: number; items: number }>> {
+  const spend = spendOf(entry);
+  return withFallback(ctx, entry, spend, mathlibProbeUrl(), (body) => {
+    const parsed = parseMathlibPrs(body);
+    if (parsed.items === 0) throw new FeedParseError("schema", "mathlib-prs: the probe's answer has no result, and the repository has merged pull requests");
+    return { total: parsed.total, items: parsed.items };
+  }, { accept: GITHUB_ACCEPT, body: (body) => cacheWrite(ctx, ctx.paths.feedBody(entry.id, "json"), body) });
+}
+
 // ── Which reader a feed has ──────────────────────────────────────────────────────────────────────
 
 /** The reader of a registry feed (`readerKind()`): `none` for `parser: none` (a feed that is never read), the others as named. */
 export type ReaderKind =
   | "arxiv" | "biorxiv" | "pubmed" | "crossref-journals" | "rss" | "smc" | "page"
-  | "crossref-updates" | "ctgov" | "rcsb" | "rcsb-unreleased" | "retraction-watch" | "mathlib" | "openalex" | "none";
+  | "crossref-updates" | "ctgov" | "rcsb" | "rcsb-unreleased" | "retraction-watch" | "mathlib" | "mathlib-prs" | "openalex" | "none";
 
 /** The kinds that give candidates (`readFeed()` reads them); the others are data feeds read by their own function, or never. */
 const CANDIDATE_READERS: ReadonlySet<ReaderKind> = new Set(["arxiv", "biorxiv", "pubmed", "crossref-journals", "rss", "smc", "page"]);
@@ -1830,6 +2072,7 @@ export function readerKind(entry: Pick<FeedEntry, "id" | "parser">): ReaderKind 
     case "rcsb-unreleased": return entry.parser === "json" ? "rcsb-unreleased" : null;
     case "retraction-watch": return entry.parser === "csv" ? "retraction-watch" : null;
     case "mathlib-stats": return entry.parser === "html" ? "mathlib" : null;
+    case "mathlib-prs": return entry.parser === "json" ? "mathlib-prs" : null;
     case "smc-reactions": return entry.parser === "rss" ? "smc" : null;
     default:
   }
@@ -1873,6 +2116,7 @@ export async function probeDataFeed(entry: FeedEntry, ctx: FeedCtx, run: FeedRun
     case "rcsb-unreleased": return readRcsbUnreleased(entry, ctx);
     case "retraction-watch": return readRetractionWatch(entry, ctx, run.date);
     case "mathlib": return readMathlib(entry, ctx);
+    case "mathlib-prs": return readMathlibPrsProbe(entry, ctx);
     default: return null;
   }
 }

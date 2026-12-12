@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { SITE_NAME } from "@/lib/site";
 import { RUN_OUTCOMES } from "@/lib/schema/status";
-import { LINES, parseRunLine, type AgentLine, type FirstLine, type NoRetryReason } from "@/scripts/lib/run-lines";
+import { LINES, parseRunLine, type AgentLine, type FirstLine, type IssueSkipReason, type NoRetryReason } from "@/scripts/lib/run-lines";
 
 const EM_DASH = String.fromCharCode(0x2014);
 
@@ -68,6 +68,39 @@ describe("the writers", () => {
       "Attempt 1: repair 1 for 4 errors and 0 snapshot warnings (B_CODE, A_CODE, C_CODE).");
   });
 
+  it("first adds '; issue by HH:MM' before the full stop on a Saturday's issue run only, and a weekday's line is unchanged", () => {
+    expect(LINES.first({ ...first, issueBy: "04:00" })).toBe(
+      "Unveiling Tracker daily run for 2026-10-14 (schedule); Pace data to 2026-10-04; hard stop 04:25; retry cutoff 03:50; issue by 04:00.");
+    expect(LINES.first({ ...first, trigger: "manual", dryRun: true, issueBy: "06:20" })).toBe(
+      "Unveiling Tracker daily run for 2026-10-14 (manual) (dry run); Pace data to 2026-10-04; hard stop 04:25; retry cutoff 03:50; issue by 06:20.");
+    // The weekday line, with the key absent or set to undefined, is byte for byte the line before R3.
+    const weekday = "Unveiling Tracker daily run for 2026-10-14 (schedule); Pace data to 2026-10-04; hard stop 04:25; retry cutoff 03:50.";
+    expect(LINES.first(first)).toBe(weekday);
+    expect(LINES.first({ ...first, issueBy: undefined })).toBe(weekday);
+  });
+
+  it("the issue stage's lines give the spec's words: a start, four kinds of skip, a publish (with and without a commit) and a failure", () => {
+    expect(LINES.issueStart({ startBy: "04:00", passMin: 25, firstCallMin: 16, end: "04:25" }))
+      .toBe("Issue: starting, to be started by 04:00; pass 25 min to 04:25, first call 16 min.");
+    expect(LINES.issueSkipped("flag", "04:00")).toBe("Issue: skipped (--no-issue or --data-only).");
+    expect(LINES.issueSkipped("no_day", "04:00")).toBe("Issue: skipped (no day file is stored).");
+    expect(LINES.issueSkipped("late", "04:00")).toBe("Issue: skipped (past 04:00).");
+    expect(LINES.issueSkipped("stored", "04:00")).toBe("Issue: skipped (an issue is already stored).");
+    // Only a late skip names the time; the other two read the same whatever start-by time is passed.
+    expect(LINES.issueSkipped("flag", "03:50")).toBe(LINES.issueSkipped("flag", "04:00"));
+    expect(LINES.issueSkipped("no_day", "03:50")).toBe(LINES.issueSkipped("no_day", "04:00"));
+    expect(LINES.issueSkipped("stored", "03:50")).toBe(LINES.issueSkipped("stored", "04:00"));
+    expect(LINES.issueSkipped("late", "03:50")).toBe("Issue: skipped (past 03:50).");
+    expect(LINES.issuePublished({ hhmm: "04:12", sha7: "abc1234", developments: 6, learn: "new" }))
+      .toBe("Issue published at 04:12 (abc1234): 6 developments, Learn piece new.");
+    expect(LINES.issuePublished({ hhmm: "04:12", sha7: "abc1234", developments: 1, learn: "stored" }))
+      .toBe("Issue published at 04:12 (abc1234): 1 development, Learn piece stored.");
+    expect(LINES.issuePublished({ hhmm: "04:12", sha7: null, developments: 0, learn: "stored" }))
+      .toBe("Issue published at 04:12: 0 developments, Learn piece stored.");
+    expect(LINES.issueFailed("E_TIMEOUT")).toBe("Issue: failed (E_TIMEOUT).");
+    expect(LINES.issueFailed("E_SIMULATED")).toBe("Issue: failed (E_SIMULATED).");
+  });
+
   it("dryRunComplete, fullPublished, waitingForWindow, restarting, watchdog and runEnded give the spec's words", () => {
     expect(LINES.dryRunComplete("2026-10-14")).toBe("Dry run complete: drafts/2026-10-14.json is valid.");
     expect(LINES.fullPublished("04:07", "abc1234")).toBe("Full edition published at 04:07 (abc1234).");
@@ -84,6 +117,10 @@ describe("the writers", () => {
       LINES.noRetry("cutoff", "03:50"), LINES.noRetry("not_retryable", "03:50"), LINES.noRetry("too_little_time", "03:50"), LINES.dryRunComplete("2026-10-14"),
       LINES.fullPublished("04:07", "abc1234"), LINES.waitingForWindow("03:15"), LINES.restarting("abc1234"), LINES.watchdog("04:27"),
       ...RUN_OUTCOMES.map((o) => LINES.runEnded(o)),
+      LINES.first({ ...first, issueBy: "04:00" }), LINES.issueStart({ startBy: "04:00", passMin: 25, firstCallMin: 16, end: "04:25" }),
+      ...(["flag", "no_day", "late", "stored"] as const).map((why) => LINES.issueSkipped(why, "04:00")),
+      LINES.issuePublished({ hhmm: "04:12", sha7: "abc1234", developments: 6, learn: "new" }), LINES.issuePublished({ hhmm: "04:12", sha7: null, developments: 1, learn: "stored" }),
+      LINES.issueFailed("E_ISSUE_X"),
     ];
     for (const l of lines) {
       expect(l, l).toMatch(/\.$/);
@@ -95,8 +132,8 @@ describe("the writers", () => {
 
 describe("parseRunLine", () => {
   it("reads back every writer's line into the values it was given", () => {
-    expect(parseRunLine(LINES.first(first))).toEqual({ kind: "first", ...first });
-    expect(parseRunLine(LINES.first({ ...first, trigger: "manual", dryRun: true }))).toEqual({ kind: "first", ...first, trigger: "manual", dryRun: true });
+    expect(parseRunLine(LINES.first(first))).toEqual({ kind: "first", ...first, issueBy: null });
+    expect(parseRunLine(LINES.first({ ...first, trigger: "manual", dryRun: true }))).toEqual({ kind: "first", ...first, trigger: "manual", dryRun: true, issueBy: null });
     expect(parseRunLine(LINES.cli("2.1.316"))).toEqual({ kind: "cli", version: "2.1.316" });
     expect(parseRunLine(LINES.agent(agent))).toEqual({ kind: "agent", ...agent, repair: null });
     expect(parseRunLine(LINES.agent({ ...agent, repair: 2, isError: true }))).toEqual({ kind: "agent", ...agent, repair: 2, isError: true });
@@ -108,6 +145,49 @@ describe("parseRunLine", () => {
     expect(parseRunLine(LINES.restarting("abc1234"))).toEqual({ kind: "restarting", sha7: "abc1234" });
     expect(parseRunLine(LINES.watchdog("04:27"))).toEqual({ kind: "watchdog", time: "04:27" });
     for (const o of RUN_OUTCOMES) expect(parseRunLine(LINES.runEnded(o))).toEqual({ kind: "run_ended", outcome: o });
+  });
+
+  it("reads a Saturday's first line with its issue-by time, and a weekday's with none", () => {
+    expect(parseRunLine(LINES.first({ ...first, issueBy: "04:00" }))).toEqual({ kind: "first", ...first, issueBy: "04:00" });
+    expect(parseRunLine(LINES.first({ ...first, trigger: "manual", dryRun: true, issueBy: "06:20" }))).toEqual({
+      kind: "first", ...first, trigger: "manual", dryRun: true, issueBy: "06:20" });
+    expect(parseRunLine(`03:15:02 ${LINES.first({ ...first, issueBy: "04:00" })}`)).toEqual({ kind: "first", ...first, issueBy: "04:00" });
+    // The clause is HH:MM and sits before the full stop: nothing else after the retry cutoff is a first line.
+    expect(parseRunLine(LINES.first({ ...first, issueBy: "4:00" }))).toBeNull();
+    expect(parseRunLine(LINES.first(first).replace(/\.$/, "; issue by 04:00; issue by 04:05."))).toBeNull();
+    expect(parseRunLine(LINES.first(first).replace(/\.$/, "; zh by 04:10."))).toBeNull();
+  });
+
+  it("reads each of the issue stage's lines back into the values it was given", () => {
+    expect(parseRunLine(LINES.issueStart({ startBy: "04:00", passMin: 25, firstCallMin: 16, end: "04:25" })))
+      .toEqual({ kind: "issue_start", startBy: "04:00", passMin: 25, firstCallMin: 16, end: "04:25" });
+    expect(parseRunLine(LINES.issueStart({ startBy: "03:50", passMin: 19, firstCallMin: 10, end: "04:09" })))
+      .toEqual({ kind: "issue_start", startBy: "03:50", passMin: 19, firstCallMin: 10, end: "04:09" });
+    const reasons: IssueSkipReason[] = ["flag", "no_day", "late", "stored"];
+    for (const reason of reasons) {
+      expect(parseRunLine(LINES.issueSkipped(reason, "04:00"))).toEqual({ kind: "issue_skipped", reason, startBy: reason === "late" ? "04:00" : null });
+    }
+    expect(parseRunLine(LINES.issuePublished({ hhmm: "04:12", sha7: "abc1234", developments: 6, learn: "new" })))
+      .toEqual({ kind: "issue_published", time: "04:12", sha7: "abc1234", developments: 6, learn: "new" });
+    expect(parseRunLine(LINES.issuePublished({ hhmm: "04:12", sha7: "abc1234", developments: 1, learn: "stored" })))
+      .toEqual({ kind: "issue_published", time: "04:12", sha7: "abc1234", developments: 1, learn: "stored" });
+    expect(parseRunLine(LINES.issuePublished({ hhmm: "04:12", sha7: null, developments: 0, learn: "stored" })))
+      .toEqual({ kind: "issue_published", time: "04:12", sha7: null, developments: 0, learn: "stored" });
+    expect(parseRunLine(LINES.issueFailed("E_VALIDATION"))).toEqual({ kind: "issue_failed", code: "E_VALIDATION" });
+    expect(parseRunLine(`03:15:02 ${LINES.issueFailed("E_AGENT")}`)).toEqual({ kind: "issue_failed", code: "E_AGENT" });
+  });
+
+  it("does not read the issue pass's own 'Issue: ...' lines, the stage lines with a wrong shape or a Full edition line as an issue line", () => {
+    for (const text of [
+      "Issue: starting.", "Issue: starting, to be started by 4:00; pass 25 min to 04:25, first call 16 min.",
+      "Issue: starting, to be started by 04:00; pass x min to 04:25, first call 16 min.",
+      "Issue: skipped.", "Issue: skipped (because).", "Issue: skipped (past 4:00).", "Issue: skipped (past 04:00)",
+      "Issue published at 04:12: many developments, Learn piece new.", "Issue published at 04:12: 6 developments, Learn piece old.",
+      "Issue published at 04:12 (abc1234) (def5678): 6 developments, Learn piece new.", "Issue published at 4:12: 6 developments, Learn piece new.",
+      "Issue: failed (e_timeout).", "Issue: failed ().", "Issue: failed (E_TIMEOUT)", "Issue failed (E_TIMEOUT).",
+    ]) {
+      expect(parseRunLine(text), JSON.stringify(text)).toBeNull();
+    }
   });
 
   it("reads the repair line with its codes, with none, and with a repeated code listed once", () => {
@@ -139,7 +219,7 @@ describe("parseRunLine", () => {
 
   it("ignores the HH:MM:SS stamp RunLog puts in front of a line, and only that", () => {
     expect(parseRunLine(`03:15:02 ${LINES.cli("2.1.316")}`)).toEqual({ kind: "cli", version: "2.1.316" });
-    expect(parseRunLine(`03:15:02 ${LINES.first(first)}`)).toEqual({ kind: "first", ...first });
+    expect(parseRunLine(`03:15:02 ${LINES.first(first)}`)).toEqual({ kind: "first", ...first, issueBy: null });
     expect(parseRunLine(`03:15 ${LINES.cli("2.1.316")}`)).toBeNull();
     expect(parseRunLine(`2026-10-14 ${LINES.cli("2.1.316")}`)).toBeNull();
     expect(parseRunLine(` ${LINES.cli("2.1.316")}`)).toBeNull();

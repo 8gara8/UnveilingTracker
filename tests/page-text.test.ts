@@ -1486,7 +1486,7 @@ describe("the finding components' builders", () => {
     expect(rungRecorded("seed", "2026-10-09")).toEqual({ en: "Recorded 9 Oct 2026 in the Ledger", zh: "2026 年 10 月 9 日記錄於發現紀錄" });
   });
 
-  it("rungRecorded words a catch-up entry as a Ledger entry until R2 words it (no page throws on one)", () => {
+  it("rungRecorded words a catch-up entry as a Ledger entry, as SPEC §7 says (no page throws on one)", () => {
     expect(rungRecorded("catch_up", "2026-10-09")).toEqual(rungRecorded("seed", "2026-10-09"));
   });
 

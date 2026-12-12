@@ -1,13 +1,15 @@
 // The rules of the weekly issue, the Learn piece and Breaking (SPEC §4.12, the code table): ISSUE_SECTIONS, ISSUE_FIELD_CAP,
-// ISSUE_ORDER, LEARN_BASIS and BREAKING. They belong to the structure group (the shape and the counts of a record), and
+// ISSUE_ORDER, LEARN_BASIS and BREAKING (whose test and facts live in lib/items.ts with `breakingOf()`, so that publish's pick and the rule read
+// one predicate; this file words its causes). They belong to the structure group (the shape and the counts of a record), and
 // lib/rules/structure.ts adds `issuesRules` to its own list.
 //
 // Two layers, so that each rule is written once for the stored record and for the draft that will become it:
 //   - A PURE CHECK FUNCTION over plain values (`issueSectionsProblems()`, `issueFieldCapProblems()`, `issueOrderProblems()`,
-//     `learnBasisProblems()`, `breakingProblems()` and `issueLearnChoiceProblems()`). It reads no input, no file and no clock, and
-//     names each problem by a path inside the record it judges. R3 wires the same functions to the issue context for a draft
-//     issue (SPEC §12.6, which owns that context), and the 2026 catch-up wires them to its own file forms (§8.14), with no
-//     redesign: they take plain arrays.
+//     `learnBasisProblems()`, `breakingProblems()`, `issueLearnChoiceProblems()` and `issueTrendChartProblems()`). It reads no input, no file and
+//     no clock, and names each problem by a path inside the record it judges. `validateIssueDraft()` (`lib/validate-issue.ts`, SPEC §4.12 "The
+//     issue scope") wires the issue's checks (all but `breakingProblems()`, which judges a day file) to the issue context for a draft
+//     issue (SPEC §4.15, `IssueContext`), and the 2026 catch-up wires them to its own file forms (§8.14), with no redesign: they take
+//     plain arrays.
 //   - A RULE in published mode, over the stored records of a whole content folder (`PublishedFolder`, types.ts): every stored issue
 //     with the briefs and day files of its week, every stored Learn piece with the findings it is based on, and every stored day
 //     file with the finding it calls Breaking. These run on the run over every stored record (`validateAll()`); a run for one
@@ -20,7 +22,7 @@
 // New in R1; Cyber has no issue, no Learn piece and no Breaking. Cyber's lib/rules/items.ts `checkCap` is the idiom of the cap.
 
 import { termIdOf } from "../ids";
-import { filedAs, hasAiRole, significanceAtLeast } from "../items";
+import { breakingCause, breakingFacts, filedAs, significanceAtLeast, type BreakingDay, type BreakingFacts } from "../items";
 import { isCountedRung, isFellRung, rungAt } from "../rungs";
 import type { Brief, DayFile } from "../schema/brief";
 import type { FieldId, FindingKind, IsoDate, Rung, Significance } from "../schema/common";
@@ -31,6 +33,10 @@ import { isDayFile } from "../schema/brief";
 import { isPublished } from "./shared";
 import { files, removedPaths } from "./strings";
 import { defineRule, error, list, plural, type PublishedInput, type Rule, type ValidationIssue } from "./types";
+
+// Breaking's test and its facts moved to lib/items.ts in R3 (`breakingOf()` needs them and cannot import this file); they are named here as before.
+export { breakingFacts };
+export type { BreakingDay, BreakingFacts };
 
 // ── The constants of the rules ───────────────────────────────────────────────────────────────────
 
@@ -69,7 +75,7 @@ export interface SectionsIssue {
 /** What ISSUE_SECTIONS reads besides the issue. */
 export interface SectionsContext {
   /**
-   * The findings of the week, as a draft's context lists them (`findings`, SPEC §12.6); null on a stored issue, whose test that each
+   * The findings of the week, as a draft's context lists them (`findings`, SPEC §4.15, `IssueContext`); null on a stored issue, whose test that each
    * development is one of the week's is XREF's (a stored brief or day file dated in `covers` shows or names it), so it is not made twice.
    */
   readonly weekFindings: ReadonlySet<string> | null;
@@ -141,7 +147,7 @@ export function issueSectionsProblems(issue: SectionsIssue, ctx: SectionsContext
 }
 
 /**
- * The draft form of ISSUE_SECTIONS' Learn test (SPEC §12.3, R3's writer and §12.6's context): `learn.id` names a piece of the issue
+ * The draft form of ISSUE_SECTIONS' Learn test (SPEC §4.5, `DraftIssue`, and the issue context of §4.15): `learn.id` names a piece of the issue
  * context's `learn.stored`, and `learn.new` is set only when `learn.stored` is empty; exactly one of the two is set. A stored piece
  * is also named by none of the 25 weekly issues before it (`earlierLearn`).
  */
@@ -167,6 +173,17 @@ export function issueLearnChoiceProblems(
     out.push(problem("learn.id", `learn.id is ${id}, which one of the ${LEARN_REPEAT_ISSUES} weekly issues before this one named. Name another piece.`));
   }
   return out;
+}
+
+/**
+ * The draft form of ISSUE_SECTIONS' chart test (SPEC §4.12, §4.15 "IssueContext"): a `trend.chart` that is set is one of the issue context's
+ * `trend.charts`, the charts the metrics file can draw (`trendChartsOf()`); null (no chart) is always allowed. The issue is judged as it
+ * was written, so a stored issue's chart is never held to the list: the list is the context's, and the context of that Saturday is not stored.
+ */
+export function issueTrendChartProblems(chart: string | null, offered: readonly string[]): Problem[] {
+  if (chart === null || offered.includes(chart)) return [];
+  return [problem("trend.chart", `trend.chart is ${chart}, which the metrics file cannot draw this week; the context's trend.charts offers ${offered.length === 0 ? "none" : list(offered)}. Name one of them, or set chart to null.`,
+    "The page draws the chart the metrics file holds (SPEC §4.15 trend.charts); a chart with no data is an empty box.")];
 }
 
 // ── ISSUE_FIELD_CAP ──────────────────────────────────────────────────────────────────────────────
@@ -289,70 +306,33 @@ export function learnBasisProblems(piece: LearnBasisPiece, first: LearnFirstFact
 
 // ── BREAKING ─────────────────────────────────────────────────────────────────────────────────────
 
-/** What BREAKING reads of a day file. */
-export interface BreakingDay {
-  readonly date: IsoDate;
-  readonly edition: "full" | "partial" | "data_only";
-  readonly breaking: string | null;
-  readonly items: readonly { readonly finding_id: string; readonly new: boolean }[];
-  readonly rung_changes: readonly { readonly finding_id: string; readonly to: Rung }[];
-}
-
-/** The finding as the day file's date reads it (SPEC §4.5 `breaking`): its filing and its rung that day. */
-export interface BreakingFacts {
-  readonly significance: Significance;
-  /** `ai.role` is not `none`, as filed on the date (`hasAiRole()`). */
-  readonly ai: boolean;
-  /** The finding's rung on the date: its newest `rung_history` entry recorded on or before it. */
-  readonly rung: Rung | null;
-  /** True when an entry recorded on the date moved the finding onto that counted rung. */
-  readonly reachedToday: boolean;
-}
-
-/** The facts BREAKING reads of a finding, on a date, with the corrections in force. */
-export function breakingFacts(finding: Finding, corrections: Parameters<typeof filedAs>[1], date: IsoDate): BreakingFacts {
-  const filed = filedAs(finding, corrections, date);
-  const rung = rungAt(finding.rung_history, date);
-  return {
-    significance: filed.significance,
-    ai: hasAiRole(filed),
-    rung,
-    reachedToday: rung !== null && isCountedRung(rung) && finding.rung_history.some((e) => e.recorded === date && e.rung === rung),
-  };
-}
-
 /**
  * BREAKING (SPEC §4.5): a day file's `breaking` is null or names a finding that is filed Major or Landmark with an AI role on the
  * date, and either (a) the day file's items show it, at a counted rung, new or reached that counted rung through an entry recorded on
  * the date, or (b) the day file's `rung_changes` move it to disputed or retracted. A data-only day file may hold only a fall (b). A
  * Landmark made without AI is never Breaking. `facts` is null when the finding is not known (XREF's, not this rule's).
+ * The test itself is `breakingCause()` (lib/items.ts), which `breakingOf()` asks too, so that the pick and this rule never disagree;
+ * this function words each cause as a problem at the path `breaking`.
  */
 export function breakingProblems(day: BreakingDay, facts: BreakingFacts | null): Problem[] {
   const id = day.breaking;
-  if (id === null || facts === null) return [];
+  const cause = breakingCause(day, facts);
+  if (id === null || facts === null || cause === null) return [];
   const at = "breaking";
-  if (facts.significance !== "major" && facts.significance !== "landmark") {
-    return [problem(at, `breaking is ${id}, filed as ${facts.significance} on ${day.date}; only a Major or Landmark finding can be Breaking. Set breaking to null.`)];
+  switch (cause) {
+    case "significance":
+      return [problem(at, `breaking is ${id}, filed as ${facts.significance} on ${day.date}; only a Major or Landmark finding can be Breaking. Set breaking to null.`)];
+    case "no_ai":
+      return [problem(at, `breaking is ${id}, which has no AI role as filed on ${day.date}; a finding with no AI role is never Breaking, a Landmark made without AI included (it stays in the Ledger). Set breaking to null.`)];
+    case "data_only":
+      return [problem(at, `breaking is ${id}, but a data-only day file holds only a fall: a Major or Landmark finding the day's rung_changes move to disputed or retracted. Set breaking to null.`)];
+    case "not_shown":
+      return [problem(at, `breaking is ${id}, which neither the day file's items show nor its rung_changes move to disputed or retracted. Name a finding it files today, or set breaking to null.`)];
+    case "rung":
+      return [problem(at, `breaking is ${id}, at ${facts.rung === null ? "no rung" : facts.rung} on ${day.date}; a Breaking finding is Checked or above, or one that fell today. Set breaking to null.`)];
+    case "not_new":
+      return [problem(at, `breaking is ${id}, a returning finding that did not reach ${facts.rung} today (no rung entry recorded on ${day.date} moved it there); only a new finding or one that reached a counted rung this morning is Breaking. Set breaking to null.`)];
   }
-  if (!facts.ai) {
-    return [problem(at, `breaking is ${id}, which has no AI role as filed on ${day.date}; a finding with no AI role is never Breaking, a Landmark made without AI included (it stays in the Ledger). Set breaking to null.`)];
-  }
-  const fell = facts.rung !== null && isFellRung(facts.rung) && day.rung_changes.some((c) => c.finding_id === id && isFellRung(c.to));
-  if (fell) return [];
-  if (day.edition === "data_only") {
-    return [problem(at, `breaking is ${id}, but a data-only day file holds only a fall: a Major or Landmark finding the day's rung_changes move to disputed or retracted. Set breaking to null.`)];
-  }
-  const item = day.items.find((i) => i.finding_id === id);
-  if (item === undefined) {
-    return [problem(at, `breaking is ${id}, which neither the day file's items show nor its rung_changes move to disputed or retracted. Name a finding it files today, or set breaking to null.`)];
-  }
-  if (facts.rung === null || !isCountedRung(facts.rung)) {
-    return [problem(at, `breaking is ${id}, at ${facts.rung === null ? "no rung" : facts.rung} on ${day.date}; a Breaking finding is Checked or above, or one that fell today. Set breaking to null.`)];
-  }
-  if (!item.new && !facts.reachedToday) {
-    return [problem(at, `breaking is ${id}, a returning finding that did not reach ${facts.rung} today (no rung entry recorded on ${day.date} moved it there); only a new finding or one that reached a counted rung this morning is Breaking. Set breaking to null.`)];
-  }
-  return [];
 }
 
 // ── The published rules ──────────────────────────────────────────────────────────────────────────

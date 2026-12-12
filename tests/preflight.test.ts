@@ -14,7 +14,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import run from "@/config/run.json";
 import { CYBER_RUN, chatInputFor, renderChat } from "@/lib/chat";
 import { loadConfig, type LoadedConfig } from "@/lib/config";
-import { addDays, at } from "@/lib/dates";
+import { addDays, at, isSaturday, taipeiTime } from "@/lib/dates";
 import { sha256Hex } from "@/lib/json";
 import { RunRecord } from "@/lib/schema/status";
 import { SITE_NAME, siteUrl } from "@/lib/site";
@@ -161,9 +161,9 @@ describe("step 3: scheduleFor, every limit of the clock table", () => {
   const s = (start: string, o: { noDeadline?: boolean; dryRun?: boolean; config?: LoadedConfig; date?: string } = {}): Schedule =>
     scheduleFor({ date: o.date ?? D, start: at(o.date ?? D, start), config: o.config ?? config, noDeadline: o.noDeadline ?? false, dryRun: o.dryRun ?? false });
 
-  it("PF2 a normal morning: hardStop 04:25, retryCutoff 03:50, zhStartBy 04:05, publishUntil 11:00, staleAfter 08:00, the watchdog at 04:27, windowEnd 03:15", () => {
+  it("PF2 a normal morning: hardStop 04:25, retryCutoff 03:50, issueStartBy 04:00, zhStartBy 04:05, publishUntil 11:00, staleAfter 08:00, the watchdog at 04:27, windowEnd 03:15", () => {
     expect(s("03:16")).toEqual({
-      hardStop: t("04:25"), retryCutoff: t("03:50"), zhStartBy: t("04:05"), publishUntil: t("11:00"), staleAfter: t("08:00"),
+      hardStop: t("04:25"), retryCutoff: t("03:50"), issueStartBy: t("04:00"), zhStartBy: t("04:05"), publishUntil: t("11:00"), staleAfter: t("08:00"),
       endLimit: t("04:25"), watchdogAt: t("04:27"), windowEnd: t("03:15"),
     });
     // The same on any start before the hard stop: the limits come from the date, never from the start.
@@ -176,37 +176,55 @@ describe("step 3: scheduleFor, every limit of the clock table", () => {
       overrides: {
         run: {
           ...base,
-          schedule: { ...base.schedule, start: "03:10", retry_cutoff: "03:40", zh_start_by: "04:00", hard_stop: "04:20", stale_after: "07:30", publish_until: "10:30" },
+          schedule: { ...base.schedule, start: "03:10", retry_cutoff: "03:40", issue_start_by: "03:50", zh_start_by: "04:00", hard_stop: "04:20", stale_after: "07:30", publish_until: "10:30" },
           pack: { ...base.pack, window_end: "03:20" },
         },
       },
     });
     expect(s("03:16", { config: other })).toEqual({
-      hardStop: t("04:20"), retryCutoff: t("03:40"), zhStartBy: t("04:00"), publishUntil: t("10:30"), staleAfter: t("07:30"),
+      hardStop: t("04:20"), retryCutoff: t("03:40"), issueStartBy: t("03:50"), zhStartBy: t("04:00"), publishUntil: t("10:30"), staleAfter: t("07:30"),
       endLimit: t("04:20"), watchdogAt: t("04:22"), windowEnd: t("03:20"),
     });
     // --no-deadline caps at the configured publish_until too.
-    expect(s("10:00", { config: other, noDeadline: true })).toMatchObject({ hardStop: t("10:30"), retryCutoff: t("09:55"), zhStartBy: t("10:10") });
+    expect(s("10:00", { config: other, noDeadline: true })).toMatchObject({ hardStop: t("10:30"), retryCutoff: t("09:55"), issueStartBy: t("10:05"), zhStartBy: t("10:10") });
   });
 
-  it("PF2 --no-deadline: hardStop = start + 75 min, retryCutoff = hardStop − 35 min, zhStartBy = hardStop − 20 min, the watchdog 2 min after", () => {
+  it("PF2 --no-deadline: hardStop = start + 75 min, retryCutoff = hardStop − 35 min, issueStartBy = hardStop − 25 min, zhStartBy = hardStop − 20 min, the watchdog 2 min after", () => {
     expect(s("05:30", { noDeadline: true })).toEqual({
-      hardStop: t("06:45"), retryCutoff: t("06:10"), zhStartBy: t("06:25"), publishUntil: t("11:00"), staleAfter: t("08:00"),
+      hardStop: t("06:45"), retryCutoff: t("06:10"), issueStartBy: t("06:20"), zhStartBy: t("06:25"), publishUntil: t("11:00"), staleAfter: t("08:00"),
       endLimit: t("06:45"), watchdogAt: t("06:47"), windowEnd: t("03:15"),
     });
     expect(P3_LIMITS.noDeadlineMs).toBe(75 * MIN);
     expect(P3_LIMITS.noDeadlineRetryGapMs).toBe(35 * MIN);
+    expect(P3_LIMITS.noDeadlineIssueGapMs).toBe(25 * MIN);
     expect(P3_LIMITS.noDeadlineZhGapMs).toBe(20 * MIN);
     // 09:45 is the latest start that gets its full 75 minutes (SPEC §9.3: "by 09:45"); 09:46 is capped at 11:00 all the same.
-    expect(s("09:45", { noDeadline: true })).toMatchObject({ hardStop: t("11:00"), retryCutoff: t("10:25"), zhStartBy: t("10:40"), watchdogAt: t("11:02") });
-    expect(s("09:46", { noDeadline: true })).toMatchObject({ hardStop: t("11:00"), retryCutoff: t("10:25"), zhStartBy: t("10:40") });
-    expect(s("09:44", { noDeadline: true }).hardStop).toBe(t("10:59"));
+    expect(s("09:45", { noDeadline: true })).toMatchObject({ hardStop: t("11:00"), retryCutoff: t("10:25"), issueStartBy: t("10:35"), zhStartBy: t("10:40"), watchdogAt: t("11:02") });
+    expect(s("09:46", { noDeadline: true })).toMatchObject({ hardStop: t("11:00"), retryCutoff: t("10:25"), issueStartBy: t("10:35"), zhStartBy: t("10:40") });
+    expect(s("09:44", { noDeadline: true })).toMatchObject({ hardStop: t("10:59"), issueStartBy: t("10:34") });
+  });
+
+  it("PF2 issueStartBy sits between the retry cutoff and the Chinese pass's start, 25 minutes before the hard stop under --no-deadline, and reads config's issue_start_by otherwise", () => {
+    expect(run.schedule.issue_start_by).toBe("04:00");
+    for (const start of ["03:16", "05:30", "08:00", "09:45"]) {
+      for (const noDeadline of [false, true]) {
+        const sch = s(start, { noDeadline });
+        expect(sch.retryCutoff, `${start} ${noDeadline}`).toBeLessThan(sch.issueStartBy);
+        expect(sch.issueStartBy, `${start} ${noDeadline}`).toBeLessThan(sch.zhStartBy);
+        expect(sch.zhStartBy, `${start} ${noDeadline}`).toBeLessThan(sch.hardStop);
+      }
+    }
+    expect(s("03:16").hardStop - s("03:16").issueStartBy).toBe(25 * MIN);
+    for (const start of ["05:30", "09:45", "10:30"]) {
+      const sch = s(start, { noDeadline: true });
+      expect(sch.hardStop - sch.issueStartBy, start).toBe(P3_LIMITS.noDeadlineIssueGapMs);
+    }
   });
 
   it("PF2 --no-deadline at 10:30: capped at 11:00 unless a dry run, which has no publish limit", () => {
-    expect(s("10:30", { noDeadline: true })).toMatchObject({ hardStop: t("11:00"), retryCutoff: t("10:25"), zhStartBy: t("10:40"), endLimit: t("11:00"), watchdogAt: t("11:02") });
+    expect(s("10:30", { noDeadline: true })).toMatchObject({ hardStop: t("11:00"), retryCutoff: t("10:25"), issueStartBy: t("10:35"), zhStartBy: t("10:40"), endLimit: t("11:00"), watchdogAt: t("11:02") });
     expect(s("10:30", { noDeadline: true, dryRun: true })).toEqual({
-      hardStop: t("11:45"), retryCutoff: t("11:10"), zhStartBy: t("11:25"), publishUntil: Number.POSITIVE_INFINITY, staleAfter: t("08:00"),
+      hardStop: t("11:45"), retryCutoff: t("11:10"), issueStartBy: t("11:20"), zhStartBy: t("11:25"), publishUntil: Number.POSITIVE_INFINITY, staleAfter: t("08:00"),
       endLimit: t("11:45"), watchdogAt: t("11:47"), windowEnd: t("03:15"),
     });
   });
@@ -219,7 +237,7 @@ describe("step 3: scheduleFor, every limit of the clock table", () => {
     // SPEC §8.2 test: a start at 04:40 publishes the data-only edition after its re-check, with its watchdog at 11:02.
     expect(s("04:40")).toMatchObject({ hardStop: t("04:25"), endLimit: t("11:00"), watchdogAt: t("11:02"), publishUntil: t("11:00") });
     expect(s("11:05")).toMatchObject({ hardStop: t("04:25"), endLimit: t("11:00"), watchdogAt: t("11:15") });
-    expect(s("11:05", { noDeadline: true })).toMatchObject({ hardStop: t("11:00"), retryCutoff: t("10:25"), zhStartBy: t("10:40"), endLimit: t("11:00"), watchdogAt: t("11:15") });
+    expect(s("11:05", { noDeadline: true })).toMatchObject({ hardStop: t("11:00"), retryCutoff: t("10:25"), issueStartBy: t("10:35"), zhStartBy: t("10:40"), endLimit: t("11:00"), watchdogAt: t("11:15") });
     // A dry run after the hard stop without --no-deadline keeps the hard stop as its end limit and a watchdog that has not passed.
     expect(s("04:40", { dryRun: true })).toMatchObject({ hardStop: t("04:25"), endLimit: t("04:25"), watchdogAt: t("04:40") + 77 * MIN });
     expect(s("11:05", { dryRun: true })).toMatchObject({ endLimit: t("04:25"), watchdogAt: t("11:05") + 77 * MIN });
@@ -984,7 +1002,7 @@ describe("step 6: idempotency", () => {
 
   it("PF7 none: a normal run, forced or not, after the hard stop too", () => {
     for (const [clock, force] of [["normal", false], ["normal", true], ["after_hard_stop", false], ["after_hard_stop", true]] as const) {
-      expect(states("2026-11-05", clock, force)).toEqual({ state: "new", existing: null, note: null });
+      expect(states("2026-11-05", clock, force)).toEqual({ state: "new", existing: null, existingIssue: null, note: null });
     }
   });
 
@@ -1062,6 +1080,161 @@ describe("step 6: idempotency", () => {
     expect(NOTES.tooLate(run.schedule.publish_until)).toBe("Too late: nothing is published after 11:00.");
     expect(NOTES.tooEarly(run.pack.window_end)).toBe("Too early: the news window ends at 03:15; start the run then.");
     expect(NOTES.cyberRun(CYBER_RUN.start, CYBER_RUN.end)).toBe("Cyber's morning run is from 04:30 to 05:30: start the rerun from 05:30.");
+  });
+});
+
+describe("step 6: idempotency on a Saturday, the issue_due state (SPEC §8.2 \"Reruns\")", () => {
+  // 2026-10-24 and 2026-10-31 are Saturdays of the busy sample with a day file and a weekly issue; 2026-10-17 is a Saturday with an old-style brief and no issue;
+  // 2026-11-07 is a Saturday with nothing stored. A temp content folder holds a copy of 2026-10-24's day file with the edition the case needs.
+  const SAT = "2026-10-24";
+  const SAT_NO_ISSUE = "2026-10-17";
+  const dayFile = (edition: "full" | "partial" | "data_only", o: { issue?: boolean } = {}): string => {
+    const dir = tempDir("ut-idem-sat-");
+    fs.mkdirSync(path.join(dir, "briefs"));
+    const brief = JSON.parse(fs.readFileSync(path.join(SITE_CONTENT, "briefs", `${SAT}.json`), "utf8"));
+    const v = edition === "data_only" ? { ...brief, edition, note: null } : { ...brief, edition };
+    fs.writeFileSync(path.join(dir, "briefs", `${SAT}.json`), JSON.stringify(v));
+    if (o.issue) {
+      fs.mkdirSync(path.join(dir, "issues"));
+      fs.copyFileSync(path.join(SITE_CONTENT, "issues", `${SAT}.json`), path.join(dir, "issues", `${SAT}.json`));
+    }
+    return dir;
+  };
+  const idem = (contentDir: string, o: { date?: string; clock?: ClockState; force?: boolean; dataOnly?: boolean; noIssue?: boolean } = {}) =>
+    idempotency({ contentDir, date: o.date ?? SAT, clock: o.clock ?? "normal", force: o.force ?? false, ...(o.dataOnly === undefined ? {} : { dataOnly: o.dataOnly }),
+      ...(o.noIssue === undefined ? {} : { noIssue: o.noIssue }) });
+
+  it("PF7 the sample's Saturdays are what the cases below need", () => {
+    for (const d of [SAT, SAT_NO_ISSUE, "2026-10-31", "2026-11-07"]) expect(isSaturday(d), d).toBe(true);
+    expect(isSaturday(D)).toBe(false);
+    expect(fs.existsSync(path.join(SITE_CONTENT, "issues", `${SAT}.json`))).toBe(true);
+    expect(fs.existsSync(path.join(SITE_CONTENT, "issues", `${SAT_NO_ISSUE}.json`))).toBe(false);
+    expect(fs.existsSync(path.join(SITE_CONTENT, "briefs", "2026-11-07.json"))).toBe(false);
+  });
+
+  it("PF7 a full day file with no issue on a Saturday is issue_due on the normal clock, with the issueDue note, the day file and no issue returned", () => {
+    const r = idem(dayFile("full"), { clock: "normal" });
+    expect(r.state).toBe("issue_due");
+    expect(r.note).toBe(NOTES.issueDue);
+    expect(r.existing?.edition).toBe("full");
+    expect(r.existingIssue).toBeNull();
+    // The same for a partial one.
+    const partial = idem(dayFile("partial"));
+    expect(partial).toMatchObject({ state: "issue_due", note: NOTES.issueDue, existingIssue: null });
+    expect(partial.existing?.edition).toBe("partial");
+    // The old-style brief the sample holds for 2026-10-17 counts as a stored day file here too: the issue is what is missing.
+    expect(idem(SITE_CONTENT, { date: SAT_NO_ISSUE })).toMatchObject({ state: "issue_due", note: NOTES.issueDue, existingIssue: null });
+  });
+
+  it("PF7 after the hard stop a Saturday day file with no issue is skip_published as before R3, never issue_due (the issue pass could only end skipped_late)", () => {
+    // `after_hard_stop` is a start without --no-deadline after 04:25; a `--no-deadline` rerun has the normal clock and is the remedy.
+    for (const edition of ["full", "partial"] as const) {
+      const r = idem(dayFile(edition), { clock: "after_hard_stop" });
+      expect(r.state, edition).toBe("skip_published");
+      expect(r.note, edition).toBe(NOTES.alreadyPublished(taipeiTime(r.existing!.published_at)));
+      expect(r.existing?.edition, edition).toBe(edition);
+      expect(r.existingIssue, edition).toBeNull();
+    }
+    expect(idem(SITE_CONTENT, { date: SAT_NO_ISSUE, clock: "after_hard_stop" }).state).toBe("skip_published");
+  });
+
+  it("PF7 both stored: skipped as published, with the issue returned and the alreadyPublished note", () => {
+    const r = idem(SITE_CONTENT);
+    expect(r.state).toBe("skip_published");
+    expect(r.existing?.date).toBe(SAT);
+    expect(r.existingIssue?.id).toBe(SAT);
+    expect(r.note).toBe(NOTES.alreadyPublished(taipeiTime(r.existing!.published_at)));
+    expect(idem(dayFile("full", { issue: true })).state).toBe("skip_published");
+    expect(idem(dayFile("partial", { issue: true })).state).toBe("skip_published");
+    expect(idem(SITE_CONTENT, { date: "2026-10-31" }).state).toBe("skip_published");
+  });
+
+  it("PF7 --force replaces the day file whatever the issue, on a normal clock only; it is never issue_due", () => {
+    for (const dir of [dayFile("full"), dayFile("full", { issue: true }), dayFile("partial")]) {
+      expect(idem(dir, { force: true })).toMatchObject({ state: "replace", note: null });
+    }
+    // After the hard stop nothing can be drafted: a forced run falls to the plain skip, never to issue_due.
+    expect(idem(dayFile("full"), { force: true, clock: "after_hard_stop" }).state).toBe("skip_published");
+    // --force with --data-only drafts nothing: skip_published, and issue_due needs neither flag.
+    expect(idem(dayFile("full"), { force: true, dataOnly: true }).state).toBe("skip_published");
+  });
+
+  it("PF7 --data-only or --no-issue leaves nothing for the run to do on a published day file: skip_published, with the note", () => {
+    for (const o of [{ dataOnly: true }, { noIssue: true }, { dataOnly: true, noIssue: true }]) {
+      const r = idem(dayFile("full"), o);
+      expect(r.state, JSON.stringify(o)).toBe("skip_published");
+      expect(r.note, JSON.stringify(o)).toBe(NOTES.alreadyPublished(taipeiTime(r.existing!.published_at)));
+    }
+    // The flags set false are the same as not given.
+    expect(idem(dayFile("full"), { dataOnly: false, noIssue: false }).state).toBe("issue_due");
+  });
+
+  it("PF7 a data-only day file on a Saturday is resume (the filing is not done), with or without an issue stored, and --force changes nothing", () => {
+    for (const o of [{}, { force: true }, { clock: "after_hard_stop" as const }, { noIssue: true }, { dataOnly: true }]) {
+      const r = idem(dayFile("data_only"), o);
+      expect(r.state, JSON.stringify(o)).toBe("resume");
+      expect(r.existing?.edition).toBe("data_only");
+      expect(r.note).toBeNull();
+    }
+    expect(idem(dayFile("data_only", { issue: true })).state).toBe("resume");
+  });
+
+  it("PF7 nothing stored on a Saturday is new, forced or not", () => {
+    for (const force of [false, true]) {
+      expect(idem(SITE_CONTENT, { date: "2026-11-07", force })).toEqual({ state: "new", existing: null, existingIssue: null, note: null });
+    }
+    // An issue with no day file (the day file was lost) is still new: the filing comes first.
+    const dir = tempDir("ut-idem-sat-issue-");
+    fs.mkdirSync(path.join(dir, "issues"));
+    fs.copyFileSync(path.join(SITE_CONTENT, "issues", `${SAT}.json`), path.join(dir, "issues", `${SAT}.json`));
+    const r = idem(dir);
+    expect(r).toMatchObject({ state: "new", existing: null, note: null });
+    expect(r.existingIssue?.id).toBe(SAT);
+  });
+
+  it("PF7 too late, too early and Cyber's run skip first, whatever the Saturday holds", () => {
+    const want = { too_late: "skip_late", too_early: "skip_early", cyber_run: "skip_cyber_run" } as const;
+    for (const dir of [dayFile("full"), dayFile("full", { issue: true }), dayFile("data_only"), SITE_CONTENT]) {
+      for (const force of [false, true]) {
+        for (const clock of ["too_late", "too_early", "cyber_run"] as const) {
+          expect(idem(dir, { clock, force }).state, `${clock} ${force}`).toBe(want[clock]);
+        }
+      }
+    }
+    expect(idem(dayFile("full"), { clock: "too_late" }).note).toBe(NOTES.tooLate(run.schedule.publish_until));
+  });
+
+  it("PF7 a weekday never reads an issue and is never issue_due, with a full edition and no issue stored", () => {
+    for (const date of ["2026-10-14", "2026-10-13", "2026-10-26"]) {
+      const r = idempotency({ contentDir: SITE_CONTENT, date, clock: "normal", force: false });
+      expect(r.state, date).toBe("skip_published");
+      expect(r.existingIssue, date).toBeNull();
+    }
+    // Even with a weekly issue's file named for a weekday in the content folder, nothing is read: issues are filed under Saturdays.
+    const dir = dayFile("full");
+    fs.mkdirSync(path.join(dir, "issues"));
+    fs.copyFileSync(path.join(SITE_CONTENT, "issues", `${SAT}.json`), path.join(dir, "issues", "2026-10-26.json"));
+    fs.copyFileSync(path.join(dir, "briefs", `${SAT}.json`), path.join(dir, "briefs", "2026-10-26.json"));
+    expect(idempotency({ contentDir: dir, date: "2026-10-26", clock: "normal", force: false }).existingIssue).toBeNull();
+  });
+
+  it("PF7 an issue file that does not parse counts as none: the issue is still due", () => {
+    const dir = dayFile("full");
+    fs.mkdirSync(path.join(dir, "issues"));
+    fs.writeFileSync(path.join(dir, "issues", `${SAT}.json`), "{ broken");
+    expect(idem(dir)).toMatchObject({ state: "issue_due", existingIssue: null });
+    // An issue file that holds another id is not this Saturday's.
+    fs.writeFileSync(path.join(dir, "issues", `${SAT}.json`), fs.readFileSync(path.join(SITE_CONTENT, "issues", "2026-10-31.json")));
+    expect(idem(dir)).toMatchObject({ state: "issue_due", existingIssue: null });
+  });
+
+  it("PF7 the state set holds exactly the seven morning states and issue_due", () => {
+    const seen = new Set([
+      idem(dayFile("full")).state, idem(SITE_CONTENT).state, idem(dayFile("data_only")).state, idem(dayFile("full"), { force: true }).state,
+      idem(SITE_CONTENT, { date: "2026-11-07" }).state, idem(SITE_CONTENT, { clock: "too_late" }).state, idem(SITE_CONTENT, { clock: "too_early" }).state,
+      idem(SITE_CONTENT, { clock: "cyber_run" }).state,
+    ]);
+    expect([...seen].sort()).toEqual(["issue_due", "new", "replace", "resume", "skip_cyber_run", "skip_early", "skip_late", "skip_published"]);
   });
 });
 

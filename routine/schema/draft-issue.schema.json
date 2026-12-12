@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Unveiling Tracker DraftIssue",
+  "description": "The English drafting agent's one output file of a Saturday's issue pass, drafts/YYYY-MM-DD.issue.json (SPEC.md §4.5). Generated from lib/schema/draft-issue.ts by `npm run schema:gen`; do not edit by hand. This file shows structure only: every key of an object is required, no other key is allowed, and each value has the type, enum, id pattern, length or item count shown. The word budgets, counts, cross-references and other rules in the descriptions are enforced by the validator (SPEC.md §4.12), together with checks no JSON Schema keyword can state, such as a real calendar date. A draft that satisfies this file can still fail validation.",
+  "type": "object",
+  "properties": {
+    "schema_version": {"type":"number","const":1},
+    "date": {"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$","description":"The Saturday, from the issue context"},
+    "generated_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,9})?)?(?:Z|[+-]\\d{2}:\\d{2})$",
+      "description": "When you finished: after the issue context's built_at and before its deadline"
+    },
+    "week": {
+      "type": "string",
+      "minLength": 1,
+      "description": "At most 150 words, one paragraph: what moved, and whether it was busy or quiet"
+    },
+    "developments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "pattern": "^(?:math|phys|chem|bio|earth|soc|hum)-\\d{4}-\\d{4}$",
+            "description": "A finding of the issue context's findings"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "2 or 3 sentences, at most 70 words: new words, never the finding's own text"
+          }
+        },
+        "required": ["finding_id","text"],
+        "additionalProperties": false
+      },
+      "description": "Ranked, most important first; at most 12, at most 3 for each field"
+    },
+    "trend": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "At most 120 words; every number is one of the metrics file's quotable values"
+        },
+        "chart": {
+          "anyOf": [{"type":"string","enum":["pace","check_speed","landmarks","hold","counters"]},{"type":"null"}],
+          "description": "The chart the page draws beside the text, or null"
+        }
+      },
+      "required": ["text","chart"],
+      "additionalProperties": false
+    },
+    "learn": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "anyOf": [{"type":"string","maxLength":60,"pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$"},{"type":"null"}],
+          "description": "The id of a stored piece of the issue context's learn.stored, or null"
+        },
+        "new": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {"type":"string","enum":["discovery","concept"]},
+                "title": {"type":"string","minLength":1,"description":"At most 12 words, plain, no hype word"},
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A discovery 400 to 500 words, a concept 200 to 300; short paragraphs in one string, a blank line between them"
+                },
+                "based_on": {
+                  "type": "array",
+                  "items": {"type":"string","pattern":"^(?:math|phys|chem|bio|earth|soc|hum)-\\d{4}-\\d{4}$"},
+                  "description": "A discovery 1 to 3 finding ids, the first the finding it retells; a concept 0 to 5 examples"
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^l[1-9][0-9]*$",
+                        "description": "s1, s2, ... in a finding, b1, b2, ... in a brief or day file and l1, l2, ... in a Learn piece, in array order, no gaps"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "paper",
+                          "preprint",
+                          "proof",
+                          "dataset",
+                          "registry",
+                          "statement",
+                          "lab_post",
+                          "checker",
+                          "reaction",
+                          "notice",
+                          "post"
+                        ]
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200,
+                        "description": "As published, at most 200 characters, in any language"
+                      },
+                      "publisher": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80,
+                        "description": "At most 80 characters, e.g. \"Nature\", \"arXiv\", \"ClinicalTrials.gov\"; for a post, the person's name from their own page"
+                      },
+                      "affiliation": {
+                        "anyOf": [{"type":"string","minLength":1,"maxLength":100},{"type":"null"}],
+                        "description": "A post's person's institution, 1 to 100 characters, from the person's own page only; null on every other kind"
+                      },
+                      "url": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "An https URL of a primary record, from the pack, a page you fetched or a search result. Never press, an archive or a redirect wrapper"
+                      },
+                      "doi": {
+                        "anyOf": [{"type":"string","pattern":"^10\\.\\d{4,9}\\/\\S+$"},{"type":"null"}],
+                        "description": "Lower case, without https://doi.org/; null when the source has none"
+                      },
+                      "published_at": {
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,9})?)?(?:Z|[+-]\\d{2}:\\d{2})$"
+                              },
+                              {"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}$"}
+                            ]
+                          },
+                          {"type":"null"}
+                        ],
+                        "description": "ISO 8601 timestamp with offset when the source gives a time, YYYY-MM-DD when it gives only the day, else null. Never invent a time"
+                      }
+                    },
+                    "required": ["id","kind","title","publisher","affiliation","url","doi","published_at"],
+                    "additionalProperties": false
+                  },
+                  "description": "l1 to lN, in order, no gaps: what the text cites beyond the findings it is based on"
+                },
+                "terms": {
+                  "type": "array",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "new": {"type":"boolean","const":true},
+                          "term": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60,
+                            "description": "The English term, at most 60 characters, with at least one letter a to z or digit; its id is its kebab-case form, which no glossary term and no other new term of the draft may have"
+                          },
+                          "definition": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "At most 40 words, plain, using no other undefined jargon"
+                          }
+                        },
+                        "required": ["new","term","definition"],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "new": {"type":"boolean","const":false},
+                          "id": {
+                            "type": "string",
+                            "maxLength": 60,
+                            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                            "description": "The id of a term already in the glossary"
+                          }
+                        },
+                        "required": ["new","id"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "description": "The glossary terms the text uses: a new one with its definition, or an existing one by id"
+                }
+              },
+              "required": ["kind","title","text","based_on","sources","terms"],
+              "additionalProperties": false
+            },
+            {"type":"null"}
+          ],
+          "description": "A new piece, only when learn.stored is empty; else null"
+        }
+      },
+      "required": ["id","new"],
+      "additionalProperties": false
+    },
+    "didnt_hold": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "pattern": "^(?:math|phys|chem|bio|earth|soc|hum)-\\d{4}-\\d{4}$",
+            "description": "A finding that fell this week, in the order of the issue context's ladder"
+          },
+          "text": {"type":"string","minLength":1,"description":"At most 40 words: what fell and who says so"}
+        },
+        "required": ["finding_id","text"],
+        "additionalProperties": false
+      },
+      "description": "Exactly one for each ladder move to disputed or retracted, in the ladder's order"
+    }
+  },
+  "required": ["schema_version","date","generated_at","week","developments","trend","learn","didnt_hold"],
+  "additionalProperties": false
+}

@@ -225,7 +225,24 @@ export const FORMAT_INFO: Record<Format, Bilingual & { weekday: number | null }>
   day: { en: "Day's filing", zh: "當日歸檔", weekday: null },
 };
 
-/** A stored brief's format from the weekday of its date (0 is Sunday, 6 is Saturday): Monday and Sunday have their own, every other day is daily. Never `day`. */
+/**
+ * The format of every new run from R3 on, whatever the weekday: the day file's (SPEC §4.16). Stored briefs keep the format
+ * `formatForWeekday()` gave them.
+ */
+export const RUN_FORMAT = "day" as const satisfies Format;
+
+/**
+ * The format a NEW run writes and its context carries: always `day`. The date is accepted so a caller can pass the run's date, and
+ * is not read, since no weekday decides it any more (SPEC §4.16).
+ */
+export function formatForRun(_date?: string): typeof RUN_FORMAT {
+  return RUN_FORMAT;
+}
+
+/**
+ * A stored brief's format from the weekday of its date (0 is Sunday, 6 is Saturday): Monday and Sunday have their own, every other day is daily. Never `day`.
+ * This is the mapping of the stored weekday briefs only, which it still judges; a new run uses `formatForRun()`.
+ */
 export function formatForWeekday(weekday: number): BriefFormat {
   if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6) throw new RangeError(`Not a weekday: ${weekday}`);
   return BRIEF_FORMATS.find((f) => FORMAT_INFO[f].weekday === weekday) ?? "daily";

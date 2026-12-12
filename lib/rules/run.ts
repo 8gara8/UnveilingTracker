@@ -17,7 +17,7 @@ import { byCodeUnit } from "../ids";
 import type { Brief } from "../schema/brief";
 import type { IsoDate } from "../schema/common";
 import type { AgentContext } from "../schema/context";
-import type { DraftBrief } from "../schema/draft";
+import { dayAsBrief, isDraftDay, type DraftBrief, type DraftDay } from "../schema/draft";
 import type { Finding } from "../schema/finding";
 import type { Term } from "../schema/glossary";
 import type { Issue } from "../schema/issue";
@@ -27,7 +27,7 @@ import type { Correction, Evidence, Report } from "../schema/misc";
 import type { Pack } from "../schema/pack";
 import { RULES } from "./index";
 import { editionKindOf, lacksInput } from "./shared";
-import { NEW_PARTS, draftInventory, judgedOf, publishedInventory } from "./strings";
+import { NEW_PARTS, dayDraftInventory, draftInventory, judgedOf, publishedInventory } from "./strings";
 import {
   error, plural, warning, type BeingPublished, type DraftInput, type NewParts, type PublishedInput, type Rule, type RuleInput, type RuleNeed,
   type StoredRecords, type ValidationIssue,
@@ -48,7 +48,7 @@ export const ARCHIVE_WARNING_CODES: readonly string[] = ["DUAL_USE", "BLOCKED_HO
 
 /** Everything `validateDraft()` reads besides the draft, from memory (SPEC §8.2 stage 7) or from files through scripts/validate.ts. */
 export interface DraftInputs {
-  /** The copy in memory, never `drafts/context.json` (SPEC §4.15). */
+  /** The copy in memory, never `drafts/context.json` (SPEC §4.15): a weekday brief's context, or from R3 a filing context. */
   context: AgentContext;
   /** `logs/D.evidence.json`; absent or null skips the rules that need it, with one INPUT_MISSING warning. */
   evidence?: Evidence | null;
@@ -73,23 +73,28 @@ export interface DraftInputs {
  * corrections count as `filedAs()` reads them, dated D (SPEC §4.10), with ids that publish will give them. Given the stored
  * records, those are counted on from the highest stored id and the stored corrections file every finding too; without them
  * the ids count from C-0001 and the context's findings are already filed on D by the stored corrections.
+ *
+ * A day draft (`DraftDay`, from R3; SPEC §4.5, §4.12) is read through the same engine: its views come from `dayAsBrief()`, which has the
+ * legacy keys empty, and its string inventory from `dayDraftInventory()`, which has the day's own table. The `DraftSide`'s `brief` is that
+ * lift, so a rule that reads a draft's date, `generated_at` or corrections reads the same keys of either kind.
  */
-export function buildDraftInput(draft: DraftBrief, inputs: DraftInputs): DraftInput {
+export function buildDraftInput(draft: DraftBrief | DraftDay, inputs: DraftInputs): DraftInput {
   const { context } = inputs;
   const date = context.date;
   const stored = inputs.stored ?? null;
   const filing = [...(stored?.corrections ?? []), ...draftFilings(draft.corrections, stored?.corrections ?? [], date)];
+  const brief = isDraftDay(draft) ? dayAsBrief(draft) : draft;
   return {
     mode: "draft",
     date,
     fileDate: inputs.fileDate ?? null,
-    edition: editionKindOf({ format: context.format, weekFindings: context.week === null ? null : context.week.findings.length }),
+    edition: editionKindOf({ format: context.format, weekFindings: context.format === "day" || context.week === null ? null : context.week.findings.length }),
     format: context.format,
     config: inputs.config,
     filing,
-    views: buildViews({ mode: "draft", date, draft, context, filing, stored }),
-    inventory: draftInventory(draft),
-    draft: { brief: draft, context, evidence: inputs.evidence ?? null, metrics: inputs.metrics ?? null, pack: inputs.pack ?? null, stored },
+    views: buildViews({ mode: "draft", date, draft: brief, context, filing, stored }),
+    inventory: isDraftDay(draft) ? dayDraftInventory(draft) : draftInventory(draft),
+    draft: { brief, context, evidence: inputs.evidence ?? null, metrics: inputs.metrics ?? null, pack: inputs.pack ?? null, stored },
   };
 }
 
@@ -128,7 +133,7 @@ export interface PublishedOptions {
   fileDate?: string | null;
   /**
    * The date being published (`validateAll()`'s `publishing`): the brief of that date, the findings first briefed on it (whole) or
-   * given text by it (that text alone, `beingPublishedOf()`; a Ledger seed is one of these from its first brief), the terms first
+   * given text by it (that text alone, `beingPublishedOf()`; a Ledger seed or a catch-up finding is one of these from its first brief), the terms first
    * used on it, the corrections dated on it and the reports decided on it are being published and are judged against `config/`
    * (SPEC §4.12 "Stored records"). Or `{ issue }`, the special issue of the 2026 catch-up (`PublishingIssue`). Absent or null: none is.
    */
@@ -181,9 +186,10 @@ export function beingPublishedByIssue(content: PublishedContent, issueId: string
 
 /**
  * Which stored records the run judges against `config/` (SPEC §4.12 "Stored records"), given the date being published. A finding
- * first briefed on that date is judged whole, a Ledger seed (`history`, §8.13) excepted: its title, explainer and figure were written
- * and judged when it was seeded and only a `removed` correction can rewrite them, so from its first brief on a seed is a returning
- * finding. A returning finding is being published when its `updated` is that date and the edition gave it text (`newPartsOf()`), and
+ * first briefed on that date is judged whole, a Ledger seed (`history`, §8.13) and a catch-up finding (`catch_up`, §8.14) excepted: the
+ * title, explainer and figure of each were written and judged when it was stored (the seeder's own check, the catch-up's push, which
+ * judges the special issue's findings whole in `beingPublishedByIssue()`) and only a `removed` correction can rewrite them, so from its
+ * first brief on a seed or a catch-up finding is a returning finding. A returning finding is being published when its `updated` is that date and the edition gave it text (`newPartsOf()`), and
  * then only that text is: the entries the edition recorded, dated or added, which are judged like a new finding's, while the rest of
  * the finding stays an archived record (`parts`). `updated` also moves when a `removed` correction rewrites a finding (§4.10) or the
  * Chinese backlog fills it (§4.6); neither adds text, so a finding changed only that way is no record being published.
@@ -194,7 +200,9 @@ export function beingPublishedOf(brief: Brief | null, content: PublishedContent,
   if (publishing === null) return beingNone();
   if (isPublishingIssue(publishing)) return beingPublishedByIssue(content, publishing.issue);
   for (const f of content.findings) {
-    if (f.first_brief === publishing && !f.history) {
+    // A Ledger seed and a catch-up finding were judged when they were stored, so a day file that first files one (`first_brief` D) gave it new entries
+    // only: the same line as `rollbackEdition()`'s (lib/apply.ts), which never takes either out as a finding D first published.
+    if (f.first_brief === publishing && !f.history && !f.catch_up) {
       findings.add(f.id);
       continue;
     }

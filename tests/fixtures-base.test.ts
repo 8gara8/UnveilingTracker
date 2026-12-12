@@ -24,7 +24,7 @@ import { articleTypeFits, candidateRefusal, isPrimary } from "@/lib/primary";
 import { contextFindingIds } from "@/lib/rules/views";
 import { wrapUntrusted } from "@/lib/sanitize";
 import { DraftFindingSource } from "@/lib/schema/common";
-import { AgentContext } from "@/lib/schema/context";
+import { LegacyAgentContext } from "@/lib/schema/context";
 import { DraftBrief } from "@/lib/schema/draft";
 import { MetricsFile, PaceWeeklyFile } from "@/lib/schema/metrics";
 import { Evidence } from "@/lib/schema/misc";
@@ -1006,7 +1006,7 @@ describe.each(EDITION_NAMES)("the %s draft: limits and cleanliness", (name) => {
 // ── The drafts' inputs ───────────────────────────────────────────────────────────────────────────
 
 /** An input as committed: the consistency checks below read the files, and the first test ties each file to its builder. */
-const INPUT_SCHEMAS = { context: AgentContext, evidence: Evidence, metrics: MetricsFile, packs: Pack } as const;
+const INPUT_SCHEMAS = { context: LegacyAgentContext, evidence: Evidence, metrics: MetricsFile, packs: Pack } as const;
 function committed<F extends InputFolder>(folder: F, name: EditionName): z.infer<(typeof INPUT_SCHEMAS)[F]> {
   return INPUT_SCHEMAS[folder].parse(JSON.parse(fs.readFileSync(path.join(REPO_ROOT, inputPath(folder, name)), "utf8"))) as never;
 }
@@ -1015,7 +1015,7 @@ const committedDraft = (name: EditionName): DraftBrief =>
 
 interface EditionFiles {
   draft: DraftBrief;
-  context: AgentContext;
+  context: LegacyAgentContext;
   evidence: Evidence;
   metrics: MetricsFile;
   pack: Pack;
@@ -1111,7 +1111,7 @@ describe("the drafts' inputs", () => {
       const m = editionMetrics(name);
       m.counters.length = 0;
       expect(editionMetrics(name).counters.length).toBe(7);
-      expect(jsonText(editionContext(name), AgentContext)).toBe(jsonText(editionContext(name), AgentContext));
+      expect(jsonText(editionContext(name), LegacyAgentContext)).toBe(jsonText(editionContext(name), LegacyAgentContext));
       expect(jsonText(editionPack(name), Pack)).toBe(jsonText(editionPack(name), Pack));
     }
     const inputs = draftInputs("weekday");

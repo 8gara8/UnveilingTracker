@@ -1,38 +1,38 @@
 // scripts/lib/validate-loop.ts (SPEC §8.2 stage 7, §4.11, §4.12 "Stored records"): the English validate loop as a state machine with its I/O
-// injected. Each case runs the real `validateDraft()` over the weekday fixture inputs with a fake io (a draft file that a "repair" rewrites, a
-// snapshot step that adds a page's text, a clock-free repair budget). Cyber's tests/validate-loop.test.ts at the fork commit 3ced1fb, adapted:
+// injected. Each case runs the real `validateDay()` over the day draft and the filing context of the fixture world (fixtures/src/day.ts) with a
+// fake io (a draft file that a "repair" rewrites, a snapshot step that adds a page's text, a clock-free repair budget). Cyber's
+// tests/validate-loop.test.ts at the fork commit 3ced1fb, adapted:
 // its soft pass and gated draft are not here (this spec has no step that drops a finding), and the cases for stored records, the stored-record
-// fault, the repair on a soft warning alone and the earlier run of an edition are new.
+// fault, the repair on a soft warning alone, the earlier run of an edition and the filing context the loop refuses to judge without are new.
 
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { editionDraft } from "@/fixtures/src/drafts";
-import { INVALID_CASES, SOFT_CASES, invalidDraft, softDraft } from "@/fixtures/src/build";
-import { draftInputs } from "@/fixtures/src/inputs";
+import { dayDraft, dayDraftInputs } from "@/fixtures/src/day";
+import { editionContext } from "@/fixtures/src/inputs";
 import { worldState } from "@/fixtures/src/site";
 import { jsonText } from "@/lib/json";
 import { Finding } from "@/lib/schema/finding";
-import type { DraftBrief } from "@/lib/schema/draft";
+import type { DraftDay } from "@/lib/schema/draft";
 import type { Evidence } from "@/lib/schema/misc";
 import type { StoredRecords } from "@/lib/rules/types";
 import { normalizeUrl } from "@/lib/urls";
 import { snapshotTargets } from "@/scripts/lib/snapshot";
-import { validateDraft, type ValidationIssue, type ValidationResult } from "@/lib/validate";
+import { validateDay, type ValidationIssue, type ValidationResult } from "@/lib/validate";
 import { P3_LIMITS } from "@/scripts/lib/clock";
 import { readStoredRecords } from "@/scripts/validate";
 import { contextFindingIds } from "@/lib/rules/views";
 import { LINES } from "@/scripts/lib/run-lines";
 import {
-  beforeEarlierRun, readDraftFile, repairBudget, softGatesOf, validateLoop, type DraftRead, type ValidateLoopInputs, type ValidateLoopIo, type ValidateLoopState,
+  beforeEarlierRun, findingsOf, readDraftFile, repairBudget, softGatesOf, validateLoop, type DraftRead, type ValidateLoopInputs, type ValidateLoopIo, type ValidateLoopState,
 } from "@/scripts/lib/validate-loop";
 
 const D = "2026-10-14";
 const FILE = `drafts/${D}.json`;
 const clone = <T>(v: T): T => structuredClone(v);
 
-const all = draftInputs("weekday");
+const all = dayDraftInputs();
 const { evidence: fixtureEvidence, ...rest } = all;
 const baseEvidence: Evidence = fixtureEvidence!;
 
@@ -50,18 +50,23 @@ const tmp = (): string => {
 const NO_CONTENT = path.join(os.tmpdir(), "ut-vloop-no-such-folder");
 const inputsFor = (contentDir = NO_CONTENT): ValidateLoopInputs => ({ ...clone(rest), contentDir });
 
-const caseOf = <T extends { code: string }>(cases: readonly T[], code: string): T => cases.find((c) => c.code === code)!;
-const valid = (): DraftBrief => editionDraft("weekday");
-/** A draft with one hard error (SCHEMA: `items` is no list), a second kind (NO_EM_DASH) and one with a soft warning only (READING_LEVEL). */
+const valid = (): DraftDay => dayDraft();
+/** A draft with one hard error (SCHEMA: `items` is no list), a second kind (NO_EM_DASH) and one with a soft warning only (REPORT_UPHELD). */
 const schemaBad = (): unknown => ({ ...valid(), items: "none" });
-const dashBad = (): unknown => invalidDraft(caseOf(INVALID_CASES, "NO_EM_DASH"));
-const softOnly = (): unknown => softDraft(caseOf(SOFT_CASES, "READING_LEVEL"));
-/** A draft with a hard error (NO_EM_DASH) and a soft-gate warning (READING_LEVEL) at once. */
-const mixedBad = (): unknown => {
-  const d = valid();
-  const a = (caseOf(SOFT_CASES, "READING_LEVEL").mutate(d) ?? d) as DraftBrief;
-  return (caseOf(INVALID_CASES, "NO_EM_DASH").mutate(a) ?? a) as unknown;
+const EM = String.fromCharCode(0x2014);
+const withDash = (d: DraftDay): DraftDay => {
+  d.returning[0]!.update = `${d.returning[0]!.update.replace(/\.$/, "")} ${EM} and more.`;
+  return d;
 };
+/** The correction for the upheld report is gone: the one warning REPORT_UPHELD, which no hard rule answers. */
+const withoutUpheld = (d: DraftDay): DraftDay => {
+  d.corrections.pop();
+  return d;
+};
+const dashBad = (): unknown => withDash(valid());
+const softOnly = (): unknown => withoutUpheld(valid());
+/** A draft with a hard error (NO_EM_DASH) and a soft-gate warning (REPORT_UPHELD) at once. */
+const mixedBad = (): unknown => withDash(withoutUpheld(valid()));
 
 const UNPARSABLE = Symbol("unparsable");
 type Step = unknown;
@@ -122,9 +127,9 @@ const line = (attempt: number, r: Pick<ValidationResult, "errors" | "warnings">)
 /** The pages the first check asks the snapshot step for, as the real `snapshotTargets()` lists them for a draft with the fixture evidence. */
 const T0 = (draft: unknown = valid()): string[] => snapshotTargets(draft, baseEvidence, rest.config, []);
 
-/** What `validateDraft()` says of a draft with the fixture inputs and no stored records: the loop's own first check must agree. */
+/** What `validateDay()` says of a draft with the fixture inputs and no stored records: the loop's own first check must agree. */
 const direct = (draft: unknown): ValidationResult => {
-  const v = validateDraft(draft, { ...clone(rest), evidence: clone(baseEvidence), stored: null });
+  const v = validateDay(draft, { ...clone(rest), evidence: clone(baseEvidence), stored: null });
   return { ok: v.ok, errors: v.errors, warnings: v.warnings, issues: v.issues };
 };
 
@@ -147,7 +152,7 @@ describe("validateLoop: the checks and the rounds of repair (SPEC §8.2 stage 7)
     expect(f.calls).toEqual(["evidence", "snapshot", "evidence"]);
     expect(f.repairs).toEqual([]);
     const d = valid();
-    expect(out.softGates).toEqual({ checked: (d.story === null ? 0 : 1) + d.items.length, dropped: 0, by_code: {} });
+    expect(out.softGates).toEqual({ checked: d.items.length, dropped: 0, by_code: {} });
   });
 
   it("V2 a hard error starts round 1 with the errors; the repaired draft passes and the loop stops", async () => {
@@ -172,7 +177,7 @@ describe("validateLoop: the checks and the rounds of repair (SPEC §8.2 stage 7)
     const out = await validateLoop(1, inputsFor(), f.io, st());
     const soft = direct(softOnly());
     expect(soft.errors).toEqual([]);
-    expect(codes(softGatesOf(soft))).toContain("READING_LEVEL");
+    expect(codes(softGatesOf(soft))).toContain("REPORT_UPHELD");
     expect(f.repairs).toHaveLength(1);
     expect(f.repairs[0]!.round).toBe(1);
     expect(f.repairs[0]!.issues).toEqual(softGatesOf(soft));
@@ -277,16 +282,16 @@ describe("validateLoop: the checks and the rounds of repair (SPEC §8.2 stage 7)
     const f = fake(schemaBad(), [valid()]);
     const out = await validateLoop(1, inputsFor(), f.io, st());
     const d = valid();
-    expect(out.softGates.checked).toBe((d.story === null ? 0 : 1) + d.items.length);
+    expect(out.softGates.checked).toBe(d.items.length);
     expect(out.softGates.dropped).toBe(0);
     const g = fake(softOnly(), []);
     const out2 = await validateLoop(1, inputsFor(), g.io, st());
-    const first = softOnly() as DraftBrief;
-    expect(out2.softGates.checked).toBe((first.story === null ? 0 : 1) + first.items.length);
+    const first = softOnly() as DraftDay;
+    expect(out2.softGates.checked).toBe(first.items.length);
   });
 
   it("V9b `checked` is the first draft that parsed, not the last: a repair that drops items does not change it", async () => {
-    const first = softOnly() as DraftBrief; // parses, and its soft warning starts a round of repair
+    const first = softOnly() as DraftDay; // parses, and its soft warning starts a round of repair
     const shorter = valid();
     shorter.items = shorter.items.slice(0, 1);
     const f = fake(first, [shorter]);
@@ -294,7 +299,7 @@ describe("validateLoop: the checks and the rounds of repair (SPEC §8.2 stage 7)
     expect(first.items.length).toBeGreaterThan(shorter.items.length);
     expect(f.repairs.length).toBeGreaterThanOrEqual(1);
     expect(f.validations.length).toBeGreaterThanOrEqual(2); // the check after the repair parsed a shorter draft
-    expect(out.softGates.checked).toBe((first.story === null ? 0 : 1) + first.items.length);
+    expect(out.softGates.checked).toBe(first.items.length);
   });
 
   it("V2c the repair gets the errors first and then the soft-gate warnings, and each count in its line", async () => {
@@ -318,7 +323,22 @@ describe("validateLoop: the checks and the rounds of repair (SPEC §8.2 stage 7)
   });
 
   it("V10b a fault that is no unreadable store is thrown, not dressed as a RULE_ERROR", async () => {
-    await expect(validateLoop(1, { ...inputsFor(), context: {} as never }, fake(valid()).io, st())).rejects.toThrow(TypeError);
+    // A context that is the filing context by its format and holds nothing else is a fault of the run's inputs the validator cannot dress.
+    await expect(validateLoop(1, { ...inputsFor(), context: { format: "day" } as never }, fake(valid()).io, st())).rejects.toThrow(TypeError);
+  });
+
+  it("V10c the loop judges a day against the filing context alone: a weekday context is one RULE_ERROR at (context), nothing judged, no repair, ok false", async () => {
+    const f = fake(valid(), [valid()]);
+    const out = await validateLoop(1, { ...inputsFor(), context: editionContext("weekday") }, f.io, st());
+    expect(out.ok).toBe(false);
+    expect(out.draft).toBeNull();
+    expect(out.result.errors).toHaveLength(1);
+    expect(out.result.errors[0]).toMatchObject({ code: "RULE_ERROR", path: "(context)" });
+    expect(out.result.errors[0]!.message).toContain("filing context");
+    expect(out.repairs).toBe(0);
+    expect(f.repairs).toEqual([]);
+    expect(f.calls).toEqual([]);
+    expect(f.validations).toHaveLength(1);
   });
 
   it("V10 stored records that cannot be read are one RULE_ERROR at (stored records): nothing was judged, no repair, ok false", async () => {
@@ -416,20 +436,24 @@ describe("validateLoop: the checks and the rounds of repair (SPEC §8.2 stage 7)
     expect(out.issues).toEqual(out.result.warnings);
   });
 
-  it("V15 `checked` counts the story only when there is one", async () => {
-    const noStory = { ...valid(), story: null } as DraftBrief;
-    const out = await validateLoop(1, inputsFor(), fake(noStory).io, st(2, 2));
-    expect(out.softGates.checked).toBe(noStory.items.length);
+  it("V15 `checked` counts the findings of the day: its items, there being no story (findingsOf)", async () => {
+    const draft = valid();
+    const out = await validateLoop(1, inputsFor(), fake(draft).io, st(2, 2));
+    expect(findingsOf(draft)).toBe(draft.items.length);
+    expect(out.softGates.checked).toBe(draft.items.length);
     expect(out.softGates.checked).toBeGreaterThan(0);
-    const withStory = await validateLoop(1, inputsFor(), fake(valid()).io, st(2, 2));
-    expect(withStory.softGates.checked).toBe(noStory.items.length + 1);
+    // An item fewer is a finding fewer in the count, and a day with none counts none.
+    const fewer = valid();
+    fewer.items = fewer.items.slice(0, -1);
+    expect(findingsOf(fewer)).toBe(draft.items.length - 1);
+    expect(findingsOf({ ...valid(), items: [] })).toBe(0);
   });
 
   it("V16 by_code counts each code's warnings, and only the soft gates", async () => {
     const inputs = inputsFor();
     const upheld = inputs.context.reports.find((r) => r.status === "upheld")!;
     inputs.context.reports.push({ ...clone(upheld), id: "R-0099" });
-    const draft = softDraft(caseOf(SOFT_CASES, "REPORT_UPHELD")); // the upheld report's correction is gone: one warning for each upheld report
+    const draft = withoutUpheld(valid()); // the upheld report's correction is gone: one warning for each upheld report
     const out = await validateLoop(1, { ...inputs, pack: null }, fake(draft).io, st(2, 2));
     const upheldWarnings = out.result.warnings.filter((w) => w.code === "REPORT_UPHELD");
     expect(upheldWarnings).toHaveLength(2);
@@ -501,8 +525,8 @@ describe("validateLoop: a repair that began on a soft warning never costs the pu
     const counts = Object.fromEntries([...new Set(codes(softGatesOf(first)))].map((c) => [c, softGatesOf(first).filter((w) => w.code === c).length]));
     expect(out.softGates.by_code).toEqual(counts);
     expect(Object.keys(counts).length).toBeGreaterThan(0);
-    const d = softOnly() as DraftBrief;
-    expect(out.softGates.checked).toBe((d.story === null ? 0 : 1) + d.items.length);
+    const d = softOnly() as DraftDay;
+    expect(out.softGates.checked).toBe(d.items.length);
     // The log and the validation file end on the draft that stands: the dropped-repair line, then that check again.
     expect(f.lines.at(-2)).toBe(`Attempt 1: the repair did not leave a valid draft, so the draft before it stands.`);
     expect(f.lines.at(-1)).toBe(line(1, first));
@@ -577,7 +601,7 @@ describe("validateLoop: a repair that began on a soft warning never costs the pu
 });
 
 describe("validateLoop: the snapshot round of each check (SPEC §4.11, §4.12)", () => {
-  const firstUrl = (d: DraftBrief): string => d.sources[0]!.url;
+  const firstUrl = (d: DraftDay): string => d.sources[0]!.url;
   const without = (url: string): Evidence => {
     const e = clone(baseEvidence);
     delete e.texts[normalizeUrl(url)];
@@ -745,6 +769,51 @@ describe("beforeEarlierRun(): the stored world as it stood before an earlier run
     expect(out.findings).toHaveLength(base.findings.length);
   });
 
+  it("R2c refuses a rerun that would take out a term a finding which stays lists: an ApplyError (TERM_IN_USE) naming the term and both findings", () => {
+    const first = stored();
+    const f = first.findings.find((x) => x.id === "soc-2026-0146")!;
+    Object.assign(f, { first_brief: D, briefs: [D], history: false });
+    const base: StoredRecords = {
+      ...first, terms: [...first.terms, { id: "a-new-term", en: { term: "A new term", definition: "A word." }, zh: null, fields: ["social"], first_finding: f.id, first_learn: null, first_date: D }],
+    };
+    base.findings.find((x) => x.id === "soc-2026-0145")!.terms.push("a-new-term");
+    const before = clone(base);
+    let err: unknown = null;
+    try {
+      beforeEarlierRun(base, D);
+    } catch (e) {
+      err = e;
+    }
+    expect(err).toMatchObject({ name: "ApplyError", code: "TERM_IN_USE" });
+    expect((err as Error).message).toContain("a-new-term");
+    expect((err as Error).message).toContain("soc-2026-0145");
+    expect(base).toEqual(before);
+  });
+
+  it("R2d the loop turns that refusal into one RULE_ERROR at (stored records), a fault in the rerun and not in the draft: nothing is judged and no repair runs", async () => {
+    const dir = tmp();
+    const world = worldState("weekday");
+    const twin = clone(world.findings.find((x) => x.id === "soc-2026-0146")!);
+    Object.assign(twin, { id: "soc-2026-0199", first_brief: D, briefs: [D], history: false });
+    const lister = clone(world.findings.find((x) => x.id === "soc-2026-0145")!);
+    lister.terms = [...lister.terms, "a-new-term"];
+    fs.mkdirSync(path.join(dir, "findings"), { recursive: true });
+    for (const fi of [...world.findings.filter((x) => x.id !== lister.id), lister, twin]) fs.writeFileSync(path.join(dir, "findings", `${fi.id}.json`), jsonText(fi, Finding));
+    const term = { id: "a-new-term", en: { term: "A new term", definition: "A word." }, zh: null, fields: ["social"], first_finding: twin.id, first_learn: null, first_date: D };
+    fs.writeFileSync(path.join(dir, "glossary.json"), jsonText({ schema_version: 1, terms: [...world.glossary, term].sort((a, b) => (a.id < b.id ? -1 : 1)) }, (await import("@/lib/schema/glossary")).GlossaryFile));
+    const f = fake(valid(), [valid()]);
+    const out = await validateLoop(1, inputsFor(dir), f.io, st());
+    expect(out.ok).toBe(false);
+    expect(out.draft).toBeNull();
+    expect(out.repairs).toBe(0);
+    expect(f.repairs).toEqual([]);
+    expect(out.result.errors).toHaveLength(1);
+    expect(out.result.errors[0]).toMatchObject({ code: "RULE_ERROR", path: "(stored records)", severity: "error" });
+    expect(out.result.errors[0]!.message).toMatch(/^The validator could not read its inputs \(apply: TERM_IN_USE: .*a-new-term/);
+    expect(out.result.errors[0]!.hint).toMatch(/not in the draft.*earlier edition of this date cannot be taken out/);
+    expect(f.validations).toHaveLength(1);
+  });
+
   it("R3 a rerun's draft is not a duplicate of its own earlier edition: the loop judges it against the world before that run", async () => {
     const dir = tmp();
     const world = worldState("weekday");
@@ -760,7 +829,7 @@ describe("beforeEarlierRun(): the stored world as it stood before an earlier run
     fs.writeFileSync(path.join(dir, "glossary.json"), jsonText({ schema_version: 1, terms: world.glossary }, (await import("@/lib/schema/glossary")).GlossaryFile));
     // The control: judged against the tree as it stands (the earlier run's finding in it), the same draft is a duplicate.
     const asStored = readStoredRecords(dir, { date: D, ids: new Set() }, "content");
-    const control = validateDraft(draft, { ...clone(rest), evidence: clone(baseEvidence), stored: asStored });
+    const control = validateDay(draft, { ...clone(rest), evidence: clone(baseEvidence), stored: asStored });
     expect(codes(control.errors)).toContain("DUPLICATE");
     const f = fake(draft);
     const out = await validateLoop(1, inputsFor(dir), f.io, st());

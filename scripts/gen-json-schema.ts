@@ -1,5 +1,5 @@
-// Writes routine/schema/draft-brief.schema.json and routine/schema/draft-zh.schema.json from the Zod DraftBrief and
-// DraftZh schemas (SPEC §4.1, §8.1, §10 P1 item 4). `--check` exits 1 when a committed file is stale or missing and
+// Writes routine/schema/draft-brief.schema.json, routine/schema/draft-zh.schema.json and routine/schema/draft-issue.schema.json
+// from the Zod DraftDay, DraftZh and DraftIssue schemas (SPEC §4.1, §4.5, §8.1, §10 P1 item 4). `--check` exits 1 when a committed file is stale or missing and
 // never writes (CI runs it as `npm run schema:check`). Exit 0 written or current, 1 a stale or missing file or a line
 // too long for the agents' reader, 2 usage. The paths are relative to the working directory: run it from the
 // repository root, as npm does.

@@ -7,7 +7,8 @@
 // dependency stamp `node_modules/.ut-lock-sha`, `cache/rung-watch.json`, `logs/recompute/D`); Cyber's domain files go (its regions
 // input, its record folder, its second candidates file). P6 adds the Chinese pass's files beside the English ones: `drafts/D.zh.json`,
 // `drafts/D.zh-context.json`, `logs/D.zh-context.json`, `logs/D.zh-evidence.json` and its transcript `logs/D.zh.jsonl` (SPEC §8.2
-// stage 8, §9.4).
+// stage 8, §9.4). R3's Saturday issue has its own files beside the English ones (SPEC §8.2 stage 9a, §9.4): `drafts/D.issue.json`, the
+// context's two copies, the evidence, the validation report and the transcripts `logs/D.issue-1.jsonl` and `logs/D.issue-1-repair-K.jsonl`.
 
 import path from "node:path";
 import run from "../../config/run.json";
@@ -44,6 +45,16 @@ export interface RunPaths {
   validation: string;
   /** logs/D.dropped.json */
   dropped: string;
+  /** drafts/D.issue.json: the Saturday issue's draft, which the issue pass writes (SPEC §8.2 stage 9a) */
+  issueDraft: string;
+  /** drafts/issue-context.json: the issue pass's own copy of its context */
+  issueContextCopy: string;
+  /** logs/D.issue-context.json: what the issue validator and a hand publish use */
+  issueContextLog: string;
+  /** logs/D.issue-evidence.json */
+  issueEvidence: string;
+  /** logs/D.issue-validation.json: the issue validator's last report */
+  issueValidation: string;
   /** logs/D.recheck.json */
   recheck: string;
   /** logs/D.status.json (dry runs) */
@@ -104,6 +115,11 @@ export function runPaths(root: string, date: string): RunPaths {
     evidence: path.join(logs, `${date}.evidence.json`),
     validation: path.join(logs, `${date}.validation.json`),
     dropped: path.join(logs, `${date}.dropped.json`),
+    issueDraft: path.join(drafts, `${date}.issue.json`),
+    issueContextCopy: path.join(drafts, "issue-context.json"),
+    issueContextLog: path.join(logs, `${date}.issue-context.json`),
+    issueEvidence: path.join(logs, `${date}.issue-evidence.json`),
+    issueValidation: path.join(logs, `${date}.issue-validation.json`),
     recheck: path.join(logs, `${date}.recheck.json`),
     statusMirror: path.join(logs, `${date}.status.json`),
     dryRunCopy: path.join(logs, "dry-run", date),
@@ -129,5 +145,15 @@ export function agentTranscript(p: RunPaths, attempt: number, repair?: number): 
   if (!Number.isInteger(attempt) || attempt < 1) throw new Error(`agentTranscript: attempt must be 1 or more, got ${attempt}`);
   if (repair !== undefined && (!Number.isInteger(repair) || repair < 1)) throw new Error(`agentTranscript: repair must be 1 or more, got ${repair}`);
   const name = repair === undefined ? `${p.date}.agent-${attempt}.jsonl` : `${p.date}.agent-${attempt}-repair-${repair}.jsonl`;
+  return path.join(path.dirname(p.dailyLog), name);
+}
+
+/**
+ * logs/D.issue-1.jsonl, or logs/D.issue-1-repair-K.jsonl for repair round K: the Saturday issue pass's transcripts (SPEC §8.2 stage 9a, §9.4).
+ * The pass has one attempt on a Saturday, so the attempt number is fixed at 1; the `.stderr` twin of each is the caller's, as for `agentTranscript()`.
+ */
+export function issueTranscript(p: RunPaths, repair?: number): string {
+  if (repair !== undefined && (!Number.isInteger(repair) || repair < 1)) throw new Error(`issueTranscript: repair must be 1 or more, got ${repair}`);
+  const name = repair === undefined ? `${p.date}.issue-1.jsonl` : `${p.date}.issue-1-repair-${repair}.jsonl`;
   return path.join(path.dirname(p.dailyLog), name);
 }

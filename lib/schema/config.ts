@@ -139,42 +139,89 @@ const RelativeDir = z.string().regex(/^[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9.
   error: "Expected a folder inside the repo: lower case, no leading slash, no .. and no backslash",
 });
 
-const RunSchedule = z.strictObject({
-  timezone: z.literal("Asia/Taipei"),
-  start: ClockTime,
-  data_only_target: ClockTime,
-  full_target: ClockTime,
-  retry_cutoff: ClockTime,
-  zh_start_by: ClockTime,
-  hard_stop: ClockTime,
-  stale_after: ClockTime,
-  publish_until: ClockTime,
-});
+/**
+ * The keys of `schedule` in the order the file prints. `issue_start_by` (04:00, R3) is the Saturday's latest start of the issue pass
+ * (SPEC §8.2, "The Saturday clock"); a replay load of an older config reads it as `ISSUE_SEEDS.issue_start_by`.
+ */
+function scheduleShape<I extends z.ZodType<string>>(issueStartBy: I) {
+  return {
+    timezone: z.literal("Asia/Taipei"),
+    start: ClockTime,
+    data_only_target: ClockTime,
+    full_target: ClockTime,
+    retry_cutoff: ClockTime,
+    issue_start_by: issueStartBy,
+    zh_start_by: ClockTime,
+    hard_stop: ClockTime,
+    stale_after: ClockTime,
+    publish_until: ClockTime,
+  };
+}
 
-const RunBudgets = z.strictObject({
-  agent_minutes: Positive,
-  zh_minutes: Positive,
-  zh_reserve_minutes: Positive,
-  web_fetches: Count,
-  zh_fetches: Count,
-  repair_rounds: Count,
-  zh_repair_rounds: Count,
-  attempts_max: Positive,
-  candidates_max: Positive,
-  deep_read_max: Positive,
-  findings_max: Positive,
-  typical_findings: z.tuple([Positive, Positive]).describe("[fewest, most] findings on a normal morning"),
-  words_target: Positive,
-  words_max: Positive,
-  zh_factor: z.number().positive().describe("Chinese characters allowed for each English word (§4.6)"),
-  reading_grade_soft: z.number().positive(),
-  reading_grade_max: z.number().positive(),
-  reports_max: Count,
-  zh_backlog_max: Count,
-  rung_watch_max: Positive,
-  publish_reserve_minutes: Count,
-  deploy_wait_minutes: Count,
-});
+/**
+ * The keys of `budgets` in the order the file prints. The five issue keys (R3) come last: `issue_minutes`, `issue_repair_rounds` and
+ * `issue_fetches` are the Saturday issue pass's, `open_claims_max` caps the filing context's `open_claims` and `fast_route_max` the findings
+ * the rung watch's fast routes read each morning (SPEC §4.11, §4.15, §5.8).
+ */
+function budgetsShape<M extends z.ZodType<number>, R extends z.ZodType<number>, F extends z.ZodType<number>, C extends z.ZodType<number>, X extends z.ZodType<number>>(
+  issue: { minutes: M; repairRounds: R; fetches: F; openClaimsMax: C; fastRouteMax: X },
+) {
+  return {
+    agent_minutes: Positive,
+    zh_minutes: Positive,
+    zh_reserve_minutes: Positive,
+    web_fetches: Count,
+    zh_fetches: Count,
+    repair_rounds: Count,
+    zh_repair_rounds: Count,
+    attempts_max: Positive,
+    candidates_max: Positive,
+    deep_read_max: Positive,
+    findings_max: Positive,
+    typical_findings: z.tuple([Positive, Positive]).describe("[fewest, most] findings on a normal morning"),
+    words_target: Positive,
+    words_max: Positive,
+    zh_factor: z.number().positive().describe("Chinese characters allowed for each English word (§4.6)"),
+    reading_grade_soft: z.number().positive(),
+    reading_grade_max: z.number().positive(),
+    reports_max: Count,
+    zh_backlog_max: Count,
+    rung_watch_max: Positive,
+    publish_reserve_minutes: Count,
+    deploy_wait_minutes: Count,
+    issue_minutes: issue.minutes.describe("The Saturday issue pass's ceiling, its snapshot round and repair included (§8.2)"),
+    issue_repair_rounds: issue.repairRounds.describe("Repair rounds of the issue pass (§8.2)"),
+    issue_fetches: issue.fetches.describe("The issue pass's fetch budget, used only for a new Learn piece's sources (§9.4)"),
+    open_claims_max: issue.openClaimsMax.describe("The most `open_claims` in the filing context (§4.15)"),
+    fast_route_max: issue.fastRouteMax.describe("The most findings the rung watch's fast routes read in a morning (§5.8)"),
+  };
+}
+
+/**
+ * The seeds of R3's six new keys (SPEC §4.11, "Reading an older config"): what a replay load reads when a config older than R3 lacks
+ * them, so `metrics --recompute` of an older commit still loads. They equal the values of config/run.json today.
+ */
+export const ISSUE_SEEDS = {
+  issue_start_by: "04:00",
+  issue_minutes: 25,
+  issue_repair_rounds: 1,
+  issue_fetches: 15,
+  open_claims_max: 15,
+  fast_route_max: 20,
+} as const;
+
+const RunSchedule = z.strictObject(scheduleShape(ClockTime));
+const RunBudgets = z.strictObject(budgetsShape({
+  minutes: Positive, repairRounds: Count, fetches: Count, openClaimsMax: Positive, fastRouteMax: Positive,
+}));
+const RunScheduleReplay = z.strictObject(scheduleShape(ClockTime.default(ISSUE_SEEDS.issue_start_by)));
+const RunBudgetsReplay = z.strictObject(budgetsShape({
+  minutes: Positive.default(ISSUE_SEEDS.issue_minutes),
+  repairRounds: Count.default(ISSUE_SEEDS.issue_repair_rounds),
+  fetches: Count.default(ISSUE_SEEDS.issue_fetches),
+  openClaimsMax: Positive.default(ISSUE_SEEDS.open_claims_max),
+  fastRouteMax: Positive.default(ISSUE_SEEDS.fast_route_max),
+}));
 
 /** The seeds of the two check speed settings (SPEC §5.10 "Settings"): what a replay load reads when an older config lacks them. */
 export const CHECK_SPEED_WEEKS_SEED = 52;
@@ -191,7 +238,7 @@ const PaceSettings = {
 const RulesV05From = IsoDate.describe("The first date whose editions are filed under the v0.5 evidence rules (SPEC §4.11); absent only in a replay load of a config older than R1");
 
 /** The keys of config/run.json (SPEC §4.11), in the order the file prints; `RunFile` and `RunFileReplay` differ only in what they require. */
-function runShape<P extends z.ZodRawShape>(pace: P) {
+function runShape<P extends z.ZodRawShape, S extends z.ZodType, B extends z.ZodType>(pace: P, schedule: S, budgets: B) {
   return {
     schema_version: z.literal(1),
     rules_v05_from: RulesV05From.optional(),
@@ -201,8 +248,8 @@ function runShape<P extends z.ZodRawShape>(pace: P) {
       branch: Text,
     }),
     siblings: z.strictObject({ me: Origin, europe: Origin, cyber: Origin }),
-    schedule: RunSchedule,
-    budgets: RunBudgets,
+    schedule,
+    budgets,
     pack: z.strictObject({ window_end: ClockTime, window_hours: Positive, lookback_hours: Positive }),
     pace: z.strictObject(pace),
     paths: z.strictObject({
@@ -217,22 +264,26 @@ const RunBase = z.strictObject(runShape({
   ...PaceSettings,
   check_speed_weeks: Positive.describe("Check speed's window, in weeks (§5.10)"),
   check_speed_min_cases: Positive.describe("Fewer cases than this in a cell read \"too few to judge yet\" (§5.10)"),
-}));
+}, RunSchedule, RunBudgets));
 
-/** The same keys with the two check speed settings and `rules_v05_from` optional: what `loadConfig(dir, { replay: true })` reads of a config older than R1 (SPEC §4.11, "Reading an older config"). */
+/**
+ * The same keys with the two check speed settings, `rules_v05_from` and R3's six keys (`ISSUE_SEEDS`) optional: what
+ * `loadConfig(dir, { replay: true })` reads of a config older than R1 or R3 (SPEC §4.11, "Reading an older config").
+ */
 const RunBaseReplay = z.strictObject(runShape({
   ...PaceSettings,
   check_speed_weeks: Positive.default(CHECK_SPEED_WEEKS_SEED),
   check_speed_min_cases: Positive.default(CHECK_SPEED_MIN_CASES_SEED),
-}));
+}, RunScheduleReplay, RunBudgetsReplay));
 
 function runChecks(r: z.output<typeof RunBaseReplay>, ctx: z.RefinementCtx): void {
   const s = r.schedule;
-  // The clock rules of §8.2: the run starts, may retry until retry_cutoff, starts the Chinese pass by zh_start_by and is
-  // over by hard_stop; an edition after stale_after is late and nothing is published after publish_until. The two targets
-  // are not enforced there, so each is only ordered against the start and the hard stop.
+  // The clock rules of §8.2: the run starts, may retry until retry_cutoff, starts a Saturday's issue by issue_start_by and the
+  // Chinese pass by zh_start_by and is over by hard_stop; an edition after stale_after is late and nothing is published after
+  // publish_until. The two targets are not enforced there, so each is only ordered against the start and the hard stop.
+  // `issue_start_by + issue_minutes` is not checked: the clock trims the pass to the time left before the hard stop (§8.2).
   const chain: [keyof typeof s, keyof typeof s][] = [
-    ["start", "retry_cutoff"], ["retry_cutoff", "zh_start_by"], ["zh_start_by", "hard_stop"], ["hard_stop", "stale_after"],
+    ["start", "retry_cutoff"], ["retry_cutoff", "issue_start_by"], ["issue_start_by", "zh_start_by"], ["zh_start_by", "hard_stop"], ["hard_stop", "stale_after"],
     ["stale_after", "publish_until"], ["start", "data_only_target"], ["data_only_target", "full_target"], ["full_target", "hard_stop"],
   ];
   for (const [before, after] of chain) {

@@ -1,35 +1,42 @@
-// The English agent's context, `drafts/context.json` (SPEC §4.15), which `buildContext()` (lib/context.ts, P3) builds in
-// memory for each attempt and writes for the agent to read. The validator uses only the copy in memory (or the one the
-// stage keeps in `logs/`), never the file the agent can write. Untrusted strings carry the pack's `<untrusted>` wrapper.
+// The English agent's contexts (SPEC §4.15), which the builders in lib/context.ts build in memory for each attempt and write for the agent to
+// read. The validator uses only the copy in memory (or the one the stage keeps in `logs/`), never the file the agent can write. Untrusted
+// strings carry the pack's `<untrusted>` wrapper.
 //
-// The agent cannot read `content/` (§9.5), so everything it needs from the stored record is here, in English: the last 30
-// days' findings, up to 10 Sunday candidates and the open reports, each with its stored text, and on a Monday the week.
-// Every field, subfield, kind and significance is the value `filedAs()` gives on D (§4.10), which the schemas cannot
-// check and the builder's tests do. The Chinese pass has its own context, `ZhContext` (draft-zh.ts).
+// From R3 there are two contexts and one legacy shape. `FilingContext` (`drafts/context.json`, `format: "day"`) is the morning's: the
+// candidates, the Pace, the last 30 days' findings, the open claims, the rung proposals, the open reports and the budgets, for the day file's
+// draft. `IssueContext` (`drafts/issue-context.json`) is the Saturday pass's: the week's findings, the ladder, the big claims waiting, the
+// trend figures and the Learn pieces and candidates. `LegacyAgentContext` is the weekday brief's context as built before R3, in the three
+// formats; no run builds it any more, but the stored fixtures, `validateDraft()` and the readers of the old shape still parse it, so
+// `AgentContext` is the union of it and `FilingContext`, told apart by `format` (`isFilingContext()` narrows).
 //
-// Shape only, as common.ts explains: which candidates a Sunday keeps and in what order, which reports the agent sees
-// (§8.9) and which proposals the rung watch makes (§5.8) are the builder's logic, tested in `tests/context.test.ts`; the
-// rules that read the context (`REF_UNKNOWN`, `FORMAT_SECTIONS`, `WEEK_AGAINST`, `REPORT_DECISION`, `RETURN_NEW_FACT`)
-// are in lib/rules. What a context says about itself is checked here: its format is its date's, only a Monday has a
-// week, only a Sunday has candidates, and a report's text is its finding's. The config values (§4.11) a context copies
-// are shown only as they are used (`budgets` and `config`); §4.15 names them without fixing the shape, so each key is the
-// simplest object that carries what the agent and the rules read.
+// The agent cannot read `content/` (§9.5), so everything it needs from the stored record is here, in English. Every field, subfield, kind
+// and significance is the value `filedAs()` gives on D (§4.10), which the schemas cannot check and the builders' tests do. The Chinese pass
+// has its own context, `ZhContext` (draft-zh.ts).
+//
+// Shape only, as common.ts explains: which candidates a Sunday keeps and in what order, which reports the agent sees (§8.9), which proposals
+// the rung watch makes (§5.8), which claims are open and which Learn pieces are candidates are the builders' logic, tested in
+// `tests/context.test.ts`; the rules that read a context are in lib/rules. What a context says about itself is checked here: a legacy
+// context's format is its date's, only a Monday has a week, only a Sunday has candidates, and a report's text is its finding's; an issue
+// context's window is the seven days up to its Saturday. The config values (§4.11) a context copies are shown only as they are used
+// (`budgets` and `config`); §4.15 names them without fixing the shape, so each key is the simplest object that carries what the agent and
+// the rules read.
 //
 // Cyber's lib/schema/context.ts at the fork commit 3ced1fb, adapted: its metrics, regions preview, watch windows,
 // recent items, yesterday, claims and tier config give way to this project's Pace values, recent findings, Sunday
 // candidates, week, rung proposals, reports and config; `corrections.flagged` and the `pack` block are Cyber's in
 // shape, `standing_stories` is Cyber's with this project's `{ id, finding_ids, rule }`; the candidate is the pack's
-// (pack.ts) with its text wrapped.
+// (pack.ts) with its text wrapped. The filing and issue contexts are new in R3.
 
 import { z } from "zod";
-import { weekday } from "../dates";
+import { addDays, weekday } from "../dates";
 import { formatForWeekday } from "../vocab";
 import {
-  AiInfo, Artefacts, BriefFormat, ConfigId, Count, FieldId, FindingId, FindingKind, FindingSource, IsoDate, IsoTimestamp, MetricPath,
-  ReportId, ReportKind, Rung, RungEntry, RungRoute, Significance, SourceKind, SubfieldId, realDates,
+  AiInfo, Artefacts, BriefFormat, ConfigId, Count, FieldId, FindingId, FindingKind, FindingSource, IsoDate, IsoTimestamp, LearnId, LearnKind,
+  MetricPath, ReportId, ReportKind, Rung, RungEntry, RungRoute, Significance, SourceKind, SubfieldId, TrendChart, realDates,
 } from "./common";
 import { FieldCounts, RungChange, WhyToday } from "./brief";
 import { SinceThen } from "./finding";
+import { IssueRungMove } from "./issue";
 import { FlaggedRecord } from "./misc";
 import { Candidate, TimeWindow } from "./pack";
 
@@ -175,18 +182,24 @@ export const WeekContext = z.strictObject({
 
 // ── Proposals, standing stories and the config ───────────────────────────────────────────────────
 
-/** What a rung-watch check found that no script change settles (§5.8): the agent decides, and cites a source. */
+/**
+ * What a rung-watch check found that no script change settles (§5.8): the agent decides, and cites a source. The array's order is the
+ * order proposals are sorted in (`PROPOSAL_ORDER`), so a kind is added where it belongs, not at the end.
+ */
 export const PROPOSAL_KINDS = [
-  "retraction", "expression_of_concern", "journal_version", "correction", "trial_change", "source_missing", "source_changed",
+  "retraction", "expression_of_concern", "journal_version", "proof_accepted", "curator_record", "rerun_candidate",
+  "correction", "trial_change", "source_missing", "source_changed",
 ] as const;
 export const ProposalKind = z.enum(PROPOSAL_KINDS);
+/** The kinds in the order the rung watch sorts its proposals by (§5.8): the array's own order, one home for scripts/recheck.ts and the context. */
+export const PROPOSAL_ORDER: readonly ProposalKind[] = PROPOSAL_KINDS;
 
 export const RungProposal = z.strictObject({
   finding_id: FindingId,
   kind: ProposalKind,
   to: Rung.nullable().describe("The rung the record would move the finding to, or null when it shows none"),
   date: IsoDate.nullable().describe("The notice's, paper's or record's own date, or null when it has no full date"),
-  url: Text.nullable().describe("The notice, paper, record or page that shows it, to fetch and cite, or null when there is none"),
+  url: Text.max(2000).nullable().describe("The notice, paper, record or page that shows it, to fetch and cite, or null when there is none"),
   note: Text.max(300).describe("A fixed template saying what was found and why the script left it to you, never raw text from the record"),
 });
 
@@ -249,23 +262,71 @@ export const ContextPack = z.strictObject({
 
 // ── The context ──────────────────────────────────────────────────────────────────────────────────
 
-/** `drafts/context.json`. */
-export const AgentContext = z.strictObject({
+// ── The filing context's one more block: stored findings the agent may look at for a second route ──
+
+/**
+ * One stored finding whose big claim waits, or whose rung a second route could lift, as the filing context lists it (SPEC §4.15 "FilingContext"):
+ * enough for the agent to fetch the open claim's own record and file it as an update. Every field is the value `filedAs()` gives on D.
+ */
+export const OpenClaim = z.strictObject({
+  id: FindingId,
+  title: Text,
+  field: FieldId,
+  kind: FindingKind,
+  significance: Significance,
+  rung: Rung,
+  big_if_holds: Text.nullable().describe("What would settle a big claim, in English, or null"),
+  first_published: IsoDate,
+  ai: AiInfo,
+  artefacts: Artefacts.pick({ doi: true, arxiv: true, lean: true, released: true }),
+  open: z.boolean().describe("The derived Open mark, as isOpen() reads it"),
+  sources: z.array(z.strictObject({ kind: SourceKind, publisher: Text, url: Text })),
+});
+
+/** The config a filing context copies: every key of `ContextConfig` except `field_cap`, since a day has no per-field cap (SPEC §4.15). */
+export const FilingConfig = ContextConfig.omit({ field_cap: true });
+
+// ── The context ──────────────────────────────────────────────────────────────────────────────────
+
+/** The schemas both contexts hold under the same key, in one place so the two shapes cannot drift apart; each context lists its keys in its own order. */
+const shared = {
   date: IsoDate.describe("Taipei edition date"),
-  format: BriefFormat,
   window: TimeWindow.describe("As the pack's"),
   deadline: IsoTimestamp.describe("By which the draft must be written"),
-  budgets: ContextBudgets,
   candidates: z.array(ContextCandidate).describe("Ranked; the best have deep_read true"),
-  pace: ContextPace,
   recent_findings: z.array(RecentFinding).describe("The last 30 days, as filed on D"),
+  corrections: z.strictObject({
+    flagged: z.array(FlaggedRecord).describe("From the safety check of stored records (§8.9): write a removed correction on each"),
+  }),
+};
+
+const uniqueCandidates = (c: { candidates: readonly { id: string }[] }, ctx: z.RefinementCtx): void => {
+  c.candidates.forEach((cand, i) => {
+    if (c.candidates.findIndex((o) => o.id === cand.id) !== i) {
+      ctx.addIssue({ code: "custom", message: `Candidate ${cand.id} appears twice`, path: ["candidates", i, "id"] });
+    }
+  });
+};
+
+/**
+ * The context a weekday brief's run built, `drafts/context.json` before R3 (§4.15): its `format` is its date's weekday format, only a Monday has a
+ * week and only a Sunday has candidates. R3's runs build a `FilingContext` instead; this shape stays so a stored or fixture context of the old formats
+ * still reads, and `validateDraft()` still judges a weekday draft against it (SPEC §8.6).
+ */
+export const LegacyAgentContext = z.strictObject({
+  date: shared.date,
+  format: BriefFormat,
+  window: shared.window,
+  deadline: shared.deadline,
+  budgets: ContextBudgets,
+  candidates: shared.candidates,
+  pace: ContextPace,
+  recent_findings: shared.recent_findings,
   ledger_for_sunday: z.array(LedgerCandidate).max(LEDGER_CANDIDATES_MAX, { error: `At most ${LEDGER_CANDIDATES_MAX} candidates` })
     .describe("Sundays only: the candidates for the deep dive, ranked; [] on any other day"),
   week: WeekContext.nullable().describe("Mondays only: the seven editions' findings, rung changes, setbacks and field counts; null on any other day"),
   rung_proposals: z.array(RungProposal),
-  corrections: z.strictObject({
-    flagged: z.array(FlaggedRecord).describe("From the safety check of stored records (§8.9): write a removed correction on each"),
-  }),
+  corrections: shared.corrections,
   reports: z.array(ContextReport),
   standing_stories: z.array(ContextStory),
   pack: ContextPack,
@@ -285,11 +346,123 @@ export const AgentContext = z.strictObject({
   if (c.ledger_for_sunday.length > 0 && c.format !== "sunday_deep_dive") {
     ctx.addIssue({ code: "custom", message: "Only a Sunday's context has deep dive candidates", path: ["ledger_for_sunday"] });
   }
-  c.candidates.forEach((cand, i) => {
-    if (c.candidates.findIndex((o) => o.id === cand.id) !== i) {
-      ctx.addIssue({ code: "custom", message: `Candidate ${cand.id} appears twice`, path: ["candidates", i, "id"] });
+  uniqueCandidates(c, ctx);
+});
+
+/**
+ * The context of a run from R3 on (SPEC §4.15 "FilingContext"): the same file `drafts/context.json`, `format` always `day` whatever the weekday, so
+ * it has no `week`, no Sunday candidates and no per-field cap, and it adds `open_claims`: the stored findings whose big claim waits, for the agent to
+ * look at for a second route. The builder trims `open_claims` to `budgets.open_claims_max`; the schema holds the shape only.
+ */
+export const FilingContext = z.strictObject({
+  date: shared.date,
+  format: z.literal("day"),
+  window: shared.window,
+  deadline: shared.deadline,
+  budgets: ContextBudgets,
+  candidates: shared.candidates,
+  pace: ContextPace,
+  recent_findings: shared.recent_findings,
+  open_claims: z.array(OpenClaim).describe("The stored findings whose big claim waits or whose rung a second route could lift, waiting claims first; at most budgets.open_claims_max"),
+  rung_proposals: z.array(RungProposal),
+  corrections: shared.corrections,
+  reports: z.array(ContextReport),
+  standing_stories: z.array(ContextStory),
+  pack: ContextPack,
+  config: FilingConfig,
+}).superRefine((c, ctx) => {
+  uniqueCandidates(c, ctx);
+  c.open_claims.forEach((claim, i) => {
+    if (c.open_claims.findIndex((o) => o.id === claim.id) !== i) {
+      ctx.addIssue({ code: "custom", message: `Open claim ${claim.id} appears twice`, path: ["open_claims", i, "id"] });
     }
   });
+});
+
+/** `drafts/context.json`: a `FilingContext` for a run from R3 on, a `LegacyAgentContext` for the weekday formats before it, told apart by `format` (SPEC §4.15). */
+export const AgentContext = z.discriminatedUnion("format", [LegacyAgentContext, FilingContext]);
+
+/** Narrows an `AgentContext` to the filing context of R3's runs: true exactly when its `format` is `day`. */
+export function isFilingContext(c: AgentContext): c is FilingContext {
+  return c.format === "day";
+}
+
+// ── The issue's context ──────────────────────────────────────────────────────────────────────────
+
+/**
+ * A finding of the issue's window as the issue context shows it (SPEC §4.15 "IssueContext"): the stored finding's English record with its rung and the
+ * route that put it there, whether it came from the 2026 catch-up, and the dates of the briefs or day files of the window that show or name it. The
+ * record carries its `released` URLs but no subfield.
+ */
+export const IssueFinding = StoredFinding.extend({
+  rung: Rung,
+  route: RungRoute.nullable().describe("The route of the entry that put the finding on its rung, as routeOf() reads it; null on a rung with no route"),
+  catch_up: z.boolean().describe("Whether the finding is one of the 2026 catch-up's, written in a batch and not in a day's run"),
+  briefs: z.array(IsoDate).min(1, { error: "A finding of the window is shown by at least one day" })
+    .describe("The dates of the briefs or day files of the window that show or name it"),
+});
+
+/** A stored Learn piece as the issue context lists it: enough for the agent to pick one to link and to see when it was last used (SPEC §4.15). */
+export const StoredLearn = z.strictObject({
+  id: LearnId,
+  kind: LearnKind,
+  title: Text,
+  based_on: z.array(FindingId),
+  first_used: IsoDate.nullable().describe("The date of the issue that first named it, or null while no issue has"),
+});
+
+/** A stored finding a new Learn piece may be written about, with the reasons it is a candidate: the Sunday candidate's shape (SPEC §4.15). */
+export const LearnCandidate = LedgerCandidate;
+
+/**
+ * The issue's context, `drafts/issue-context.json` (SPEC §4.15 "IssueContext"), built on a Saturday for the second agent pass: the week's findings, its
+ * Breaking items, its rung moves, the big claims still waiting, the trend's figures and the Learn pieces and candidates. The budgets are counts the
+ * builder copies from the rules' constants, so this schema imports no rule: a test of the builder pins the equality.
+ */
+export const IssueContext = z.strictObject({
+  date: IsoDate.describe("The Saturday the issue is written on"),
+  built_at: IsoTimestamp,
+  deadline: IsoTimestamp.describe("By which the issue draft must be written"),
+  covers: z.strictObject({ from: IsoDate, to: IsoDate }).describe("The run dates the issue covers, the date minus 6 to the date: the news of Saturday to Friday"),
+  budgets: z.strictObject({
+    developments_max: Count,
+    issue_field_cap: Count,
+    waiting_max: Count,
+    web_fetches: Count,
+    words: z.strictObject({
+      week: Count, development: Count, trend: Count, didnt_hold: Count, page_target: Count, page_max: Count, learn_title: Count,
+      discovery: z.tuple([Count, Count]), concept: z.tuple([Count, Count]),
+    }),
+  }),
+  findings: z.array(IssueFinding).describe("The findings first filed or moved on a rung in the window, each with the days that show it"),
+  breaking: z.array(FindingId).describe("The window's Breaking findings: a subset of `findings`"),
+  ladder: z.array(IssueRungMove).describe("The window's rung changes, newest recorded first"),
+  waiting: z.array(z.strictObject({ finding_id: FindingId, title: Text, field: FieldId, rung: Rung, big_if_holds: Text }))
+    .describe("The big claims still waiting, at most budgets.waiting_max"),
+  waiting_total: Count.describe("How many big claims wait in all; at least the length of `waiting`"),
+  trend: z.strictObject({
+    metrics_file: Text.describe("The metrics file the issue's trend is held to"),
+    status: z.enum(["ok", "stale", "missing"]),
+    sentence: Text.nullable().describe("The Pace sentence in English, verbatim, or null when the Pace is missing"),
+    quotable: z.record(Text, Text).describe("The only metric numbers prose may use, by path"),
+    charts: z.array(TrendChart).describe("The charts the trend page may draw beside its text"),
+  }),
+  learn: z.strictObject({
+    stored: z.array(StoredLearn),
+    candidates: z.array(LearnCandidate).max(LEDGER_CANDIDATES_MAX, { error: `At most ${LEDGER_CANDIDATES_MAX} candidates` }),
+  }),
+  config: FilingConfig.pick({ hype_words: true, jargon: true, fields: true, source_kinds: true, allowlist: true, routes: true }),
+}).superRefine((c, ctx) => {
+  if (realDates(c.date, c.covers.from, c.covers.to)) {
+    if (c.covers.to !== c.date) ctx.addIssue({ code: "custom", message: "The window ends on the issue's date", path: ["covers", "to"] });
+    if (c.covers.from !== addDays(c.date, -6)) ctx.addIssue({ code: "custom", message: "The window is the seven days up to the issue's date", path: ["covers", "from"] });
+  }
+  const ids = new Set(c.findings.map((f) => f.id));
+  if (ids.size !== c.findings.length) ctx.addIssue({ code: "custom", message: "A finding appears twice", path: ["findings"] });
+  c.breaking.forEach((id, i) => {
+    if (!ids.has(id)) ctx.addIssue({ code: "custom", message: `Breaking finding ${id} is not one of the window's findings`, path: ["breaking", i] });
+  });
+  if (c.waiting.length > c.waiting_total) ctx.addIssue({ code: "custom", message: "waiting_total is at least the number of waiting claims", path: ["waiting_total"] });
 });
 
 export type ContextBudgets = z.infer<typeof ContextBudgets>;
@@ -311,4 +484,12 @@ export type ContextRoute = z.infer<typeof ContextRoute>;
 export type ContextRungEntry = z.infer<typeof ContextRungEntry>;
 export type ContextConfig = z.infer<typeof ContextConfig>;
 export type ContextPack = z.infer<typeof ContextPack>;
+export type OpenClaim = z.infer<typeof OpenClaim>;
+export type FilingConfig = z.infer<typeof FilingConfig>;
+export type LegacyAgentContext = z.infer<typeof LegacyAgentContext>;
+export type FilingContext = z.infer<typeof FilingContext>;
 export type AgentContext = z.infer<typeof AgentContext>;
+export type IssueFinding = z.infer<typeof IssueFinding>;
+export type StoredLearn = z.infer<typeof StoredLearn>;
+export type LearnCandidate = z.infer<typeof LearnCandidate>;
+export type IssueContext = z.infer<typeof IssueContext>;

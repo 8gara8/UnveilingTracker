@@ -24,6 +24,7 @@
     "data_only_target": "03:35",
     "full_target": "04:15",
     "retry_cutoff": "03:50",
+    "issue_start_by": "04:00",
     "zh_start_by": "04:05",
     "hard_stop": "04:25",
     "stale_after": "08:00",
@@ -54,7 +55,12 @@
     "zh_backlog_max": 5,
     "rung_watch_max": 300,
     "publish_reserve_minutes": 4,
-    "deploy_wait_minutes": 8
+    "deploy_wait_minutes": 8,
+    "issue_minutes": 25,
+    "issue_repair_rounds": 1,
+    "issue_fetches": 15,
+    "open_claims_max": 15,
+    "fast_route_max": 20
   },
   "pack": {
     "window_end": "03:15",

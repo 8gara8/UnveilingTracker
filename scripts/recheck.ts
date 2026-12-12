@@ -18,31 +18,31 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { z } from "zod";
 import { loadConfig, type LoadedConfig } from "../lib/config";
-import { addDays, isMonday, isValidDate, taipeiDateOf, taipeiTimestamp, taipeiToday } from "../lib/dates";
+import { addDays, isSaturday, isValidDate, taipeiDateOf, taipeiTimestamp, taipeiToday } from "../lib/dates";
 import type { ScriptInput } from "../lib/apply";
 import { parseArxivEntries } from "../lib/feeds/arxiv";
 import { checkCachePaths } from "../lib/feeds/cache";
 import { fetchBudget, fetchFeed as realFetchFeed, pool, type fetchFeed, type FetchResult } from "../lib/feeds/http";
-import { htmlText, textSha256 } from "../lib/html-text";
 import { byCodeUnit, compareFindingIds } from "../lib/ids";
+import { isBigClaimWaiting } from "../lib/items";
 import { jsonText } from "../lib/json";
 import { isPrimary, primaryKindsFor, type PrimaryConfig } from "../lib/primary";
 import {
-  decideRungChange, isClaimedRung, isFollowed, lastRungDate, rungWatchOrder,
+  FAST_PROPOSAL_NOTES, decideRungChange, isClaimedRung, isFollowed, lastRungDate, rungWatchOrder,
   type JournalRecord, type NoticeRecord, type WatchRecord, type WatchedFinding,
 } from "../lib/rungs";
 import { hiddenTermIds } from "../lib/rules/published";
 import { injectionLike, sanitize } from "../lib/sanitize";
 import type { Brief as BriefType } from "../lib/schema/brief";
 import { FindingId, ID_PATTERNS, IsoDate, L10n, PublishedAt, Rung, SeenAs } from "../lib/schema/common";
-import { RungProposal } from "../lib/schema/context";
+import { PROPOSAL_ORDER, RungProposal } from "../lib/schema/context";
 import type { Finding } from "../lib/schema/finding";
 import type { GlossaryFile } from "../lib/schema/glossary";
 import type { LearnPiece } from "../lib/schema/learn";
 import {
   FlaggedRecord, Report, type ArchiveIndex, type ArchiveRef, type Correction, type CorrectionsFile, type ReportsFile,
 } from "../lib/schema/misc";
-import { RungWatchFile } from "../lib/schema/pack";
+import { PROPOSED_MAX, RungWatchFile } from "../lib/schema/pack";
 import { isRemovablePath, correctionRecord } from "../lib/schema/draft";
 import { LinkCheck, type Recheck } from "../lib/schema/status";
 import { contentDir as contentDirSetting } from "../lib/site";
@@ -62,8 +62,10 @@ import {
 import { cachedRetractions } from "./lib/feed-cache";
 import { runPaths } from "./lib/paths";
 import { lockHeld } from "./agent-check";
-import { identifiersOf } from "./lib/abstracts";
-import { SNAPSHOT_HEADERS, SNAPSHOT_LIMITS, readSnapshot } from "./lib/snapshot";
+import { fastRouteWatch, arxivIdOf, type FastWatchResult, type OpenAlexReader } from "./lib/fast-routes";
+import { createOpenAlexClient, paceQuery } from "./lib/openalex";
+import { holdsAbstractHash, pageHash } from "./lib/page-hash";
+import { SNAPSHOT_HEADERS, SNAPSHOT_LIMITS } from "./lib/snapshot";
 
 const noop = (): void => {};
 
@@ -447,8 +449,14 @@ export async function intakeReports(o: {
 
 // ── The rung watch (§5.8) ────────────────────────────────────────────────────────────────────────
 
-/** The watch's time in all (§8.9), and the climb lookups' width (arXiv and Crossref take one request at a time in `fetchFeed()`). */
-export const RUNGS_LIMITS = { roundMs: 3 * MIN, lookups: 4, arxivBatch: 100 } as const;
+/**
+ * The watch's time (§8.9): 3 minutes for the usual checks and, after them, 2 more of their own for the fast routes (§5.8), and the climb lookups' width (arXiv and
+ * Crossref take one request at a time in `fetchFeed()`). `endLimit` still cuts both.
+ */
+export const RUNGS_LIMITS = { roundMs: 3 * MIN, fastMs: 2 * MIN, lookups: 4, arxivBatch: 100 } as const;
+
+/** The least time the fast routes need to be worth starting: under 5 seconds left, they are skipped with a line. */
+const FAST_MIN_MS = 5_000;
 
 /** The proposals' fixed notes for the kinds a rung change does not settle (§5.8: "fixed templates of the same form"). */
 export const PROPOSAL_NOTES = {
@@ -456,6 +464,8 @@ export const PROPOSAL_NOTES = {
   trial_change: "The registry's status or phase for a trial of this finding changed since the last check. A rung change needs a paper or statement, so the script left it to you.",
   source_missing: "A page this finding cites did not answer at the link check. The script left it to you; correct or replace the source if it is gone.",
   source_changed: "A page this finding cites changed since it was first cited. The script left it to you; check that the finding still matches its source.",
+  // The three kinds the fast routes add (§5.8, "Fast routes"): `lib/rungs.ts` holds their words, since a note is a fixed template of the kind alone.
+  ...FAST_PROPOSAL_NOTES,
 } as const;
 
 export interface RungWatchOptions {
@@ -471,6 +481,13 @@ export interface RungWatchOptions {
   log?: (line: string) => void;
   /** Only a morning run's recheck stage writes the state files (§5.8); a dry run and a manual re-check leave them. */
   writeState?: boolean;
+  /**
+   * The OpenAlex key for the fast routes' rerun read (`readOpenAlexKey()`, §9.6); the morning run passes the one the metrics stage reads. Null or absent: the read is keyless (the
+   * client adds no key), which a fixture run and the CLI use.
+   */
+  openalexKey?: string | null;
+  /** The rerun read's OpenAlex client, for tests: an injected one wins over the key, and null means no OpenAlex read, so no finding has a rerun read. */
+  openalex?: OpenAlexReader | null;
 }
 
 export interface RungWatchResult {
@@ -486,28 +503,62 @@ export interface RungWatchResult {
   not_reached: string[];
   /** The last-check file as this morning leaves it (written only with `writeState`). */
   checked: Record<string, string>;
+  /** What the fast routes did (§5.8, "Fast routes"); null when they did not run this morning. */
+  fast: FastWatchSummary | null;
+}
+
+/** The fast routes' part of a morning, as the run's log shows it: the findings whose reads were all sent, the ones a budget or the time did not reach, and the requests made. */
+export interface FastWatchSummary {
+  /** Ids whose reads were all sent this morning, in id order. */
+  read: string[];
+  /** Ids chosen for this morning that a budget or the time did not reach, in id order. */
+  not_reached: string[];
+  /** How many proposals the fast routes made. */
+  proposals: number;
+  /** Requests made, by what they asked of. */
+  requests: { mathlib_prs: number; openalex: number; curator: number };
 }
 
 const emptyWatch = (checked: Record<string, string>, listed = 0, notReached: string[] = []): RungWatchResult =>
-  ({ script: [], proposals: [], listed, findings_checked: 0, not_reached: notReached, checked });
+  ({ script: [], proposals: [], listed, findings_checked: 0, not_reached: notReached, checked, fast: null });
 
-/** `cache/rung-watch.json`'s `checked`; empty (every finding never checked) when the file is missing or fails its schema. */
-export function readRungWatch(root: string, log: (line: string) => void = noop): Record<string, string> {
+/** What `cache/rung-watch.json` holds (§5.8): the last complete check of each followed finding, the addresses the fast routes proposed, and the last morning a finding's fast reads were all sent. */
+export interface RungWatchState {
+  checked: Record<string, string>;
+  proposed: Record<string, string[]>;
+  fast: Record<string, string>;
+}
+
+const EMPTY_STATE = (): RungWatchState => ({ checked: {}, proposed: {}, fast: {} });
+
+/** `cache/rung-watch.json` read whole; empty (every finding never checked, no proposal remembered) when the file is missing or fails its schema. */
+export function readRungWatchState(root: string, log: (line: string) => void = noop): RungWatchState {
   const file = path.join(root, "cache", "rung-watch.json");
   let text: string;
   try {
     text = fs.readFileSync(file, "utf8");
   } catch {
-    return {};
+    return EMPTY_STATE();
   }
   try {
     const parsed = RungWatchFile.safeParse(JSON.parse(text));
-    if (parsed.success) return { ...parsed.data.checked };
+    if (parsed.success) {
+      return {
+        checked: { ...parsed.data.checked },
+        proposed: Object.fromEntries(Object.entries(parsed.data.proposed).map(([id, urls]) => [id, [...urls]])),
+        fast: { ...parsed.data.fast },
+      };
+    }
   } catch {
     // not JSON
   }
   log("rung watch: cache/rung-watch.json is not valid; every finding counts as never checked.");
-  return {};
+  return EMPTY_STATE();
+}
+
+/** `cache/rung-watch.json`'s `checked`; empty (every finding never checked) when the file is missing or fails its schema. */
+export function readRungWatch(root: string, log: (line: string) => void = noop): Record<string, string> {
+  return readRungWatchState(root, log).checked;
 }
 
 function writeFileAtomic(file: string, text: string): void {
@@ -517,11 +568,54 @@ function writeFileAtomic(file: string, text: string): void {
   fs.renameSync(tmp, file);
 }
 
-/** Writes `cache/rung-watch.json` in code-unit id order, through its schema. */
-export function writeRungWatch(root: string, checked: Readonly<Record<string, string>>): void {
-  const ids = Object.keys(checked).sort(byCodeUnit);
-  const file = { schema_version: 1 as const, checked: Object.fromEntries(ids.map((id) => [id, checked[id]!])) };
+/** True for a whole state, false for the plain `checked` map older callers pass: a state's `checked` is an object, a map's value for such an id is a date. */
+const isWatchState = (x: RungWatchState | Readonly<Record<string, string>>): x is RungWatchState => typeof (x as { checked?: unknown }).checked === "object" && (x as { checked?: unknown }).checked !== null;
+
+/**
+ * Writes `cache/rung-watch.json` in code-unit id order, through its schema. A plain map is the `checked` of a state with nothing proposed and
+ * no fast read remembered (what every caller before R3 meant); a whole state is written as it is. The caller prunes ids that are no longer
+ * stored findings (`recheckFindings()` does, so the file never keeps a retired id's list). A finding's list of proposed addresses is kept to
+ * the newest `PROPOSED_MAX`, the oldest forgotten, so a long list never makes the write throw and lose the morning's state (§5.8).
+ */
+export function writeRungWatch(root: string, state: RungWatchState | Readonly<Record<string, string>>): void {
+  const whole: RungWatchState = isWatchState(state) ? state : { checked: { ...state }, proposed: {}, fast: {} };
+  const ordered = <T>(m: Readonly<Record<string, T>>): Record<string, T> => Object.fromEntries(Object.keys(m).sort(byCodeUnit).map((id) => [id, m[id]!]));
+  const file = {
+    schema_version: 1 as const,
+    checked: ordered(whole.checked),
+    proposed: ordered(Object.fromEntries(Object.entries(whole.proposed).filter(([, urls]) => urls.length > 0).map(([id, urls]) => [id, urls.slice(-PROPOSED_MAX)]))),
+    fast: ordered(whole.fast),
+  };
   writeFileAtomic(path.join(root, "cache", "rung-watch.json"), jsonText(file, RungWatchFile));
+}
+
+/**
+ * Takes a morning's fast-route proposals back (§5.8): removes each proposal's address from `proposed` for its finding, and the finding's `fast` stamp, so the finding is read first the next
+ * morning and the address can be proposed again. For a morning whose filing pass did not hand them to a published full edition (it failed, the run is `--data-only`, or the run was stopped before its
+ * finish): `proposed` is written at the recheck stage, before the filing pass, so without this a proposal the agent never saw would never return.
+ * `scripts/daily.ts` calls it at a run's finish and at the start of the next run's stage 4 (SPEC §8.2 "The re-check's memory"). Only the keys it names are changed;
+ * a missing or invalid file is left as it is. Returns the number of addresses removed.
+ */
+export function forgetProposed(root: string, proposals: readonly Pick<RungProposal, "finding_id" | "url">[], log: (line: string) => void = noop): number {
+  if (proposals.length === 0) return 0;
+  const file = path.join(root, "cache", "rung-watch.json");
+  if (!fs.existsSync(file)) return 0;
+  const state = readRungWatchState(root, log);
+  let removed = 0;
+  for (const p of proposals) {
+    const list = state.proposed[p.finding_id];
+    if (list === undefined) continue;
+    const kept = list.filter((u) => u !== p.url);
+    // A proposal of another kind (a correction, a trial's change) is in the run's list too and names an address the fast routes never remembered: it takes nothing back.
+    if (kept.length === list.length) continue;
+    removed += list.length - kept.length;
+    if (kept.length > 0) state.proposed[p.finding_id] = kept;
+    else delete state.proposed[p.finding_id];
+    delete state.fast[p.finding_id];
+  }
+  if (removed === 0) return 0;
+  writeRungWatch(root, state);
+  return removed;
 }
 
 /** The registry's status and phases of a trial the last time the watch saw it: the baseline a later difference is measured against. */
@@ -639,9 +733,6 @@ function answersNotice(corrections: readonly Correction[], id: string, n: { doi:
   return corrections.some((c) => c.finding_id === id && ((c.source_url !== null && normalizeUrl(c.source_url) === url) || (n.published !== null && c.date >= n.published)));
 }
 
-/** Proposal kinds in the order they are listed: a rung change first, then the rest. */
-const PROPOSAL_ORDER = ["retraction", "expression_of_concern", "journal_version", "correction", "trial_change", "source_missing", "source_changed"] as const;
-
 /** The stopped result a request gets once the watch's time is spent: no request is made. */
 const stoppedResult = (url: string): FetchResult =>
   ({ ok: false, status: null, finalUrl: url, body: null, contentType: null, error: "timeout", detail: "the re-check's time is spent", durationMs: 0, attempts: 0 });
@@ -665,12 +756,6 @@ function preprintServer(url: string): "biorxiv" | "medrxiv" | null {
   })();
   return host.endsWith("medrxiv.org") ? "medrxiv" : host.endsWith("biorxiv.org") ? "biorxiv" : null;
 }
-
-const ARXIV_ID = /^(?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Za-z]{2})?\/\d{7})$/;
-const arxivIdOf = (raw: string): string | null => {
-  const id = raw.trim().replace(/^arxiv:/i, "").replace(/v\d+$/i, "");
-  return ARXIV_ID.test(id) ? id : null;
-};
 
 /** What one finding asks of the lookups for a climb: arXiv ids, bioRxiv and medRxiv DOIs (with the server when the source's host names it), other preprint DOIs. */
 interface PreprintRefs {
@@ -712,11 +797,12 @@ function preprintRefs(f: Finding): PreprintRefs {
 
 /**
  * The rung watch (§5.8, §8.9): script changes and proposals for at most `rung_watch_max` followed findings, chosen by
- * `rungWatchOrder()` from `cache/rung-watch.json`, and on Mondays the Retraction Watch match for every finding not retracted. Crossref's
- * notice checks run first (on Mondays the record of each matched Retraction Watch notice not yet among its finding's sources, then the
+ * `rungWatchOrder()` from `cache/rung-watch.json`, and on Saturdays the Retraction Watch match for every finding not retracted. Crossref's
+ * notice checks run first (on Saturdays the record of each matched Retraction Watch notice not yet among its finding's sources, then the
  * `updates:` batches, both inside `crossref-updates`' budget), then ClinicalTrials.gov (inside `ctgov`'s budget, less what the
  * `ai_drugs` counter spent today), then the climb lookups for claimed and preprint findings (arXiv, bioRxiv and medRxiv, Crossref); all
- * inside 3 minutes. A finding all of whose checks answered is complete; with `writeState`, it takes D in `cache/rung-watch.json` unless
+ * inside 3 minutes, and after them the fast routes (`fastRouteWatch()`, §5.8) inside 2 more, whose proposals join the others and whose state
+ * (`proposed` and `fast`) is written with the rest. A finding all of whose checks answered is complete; with `writeState`, it takes D in `cache/rung-watch.json` unless
  * it has a script change. The proposals of a finding's other kinds (a correction, a trial's change, a page that broke or changed) are
  * made here too, from fixed templates; none is made for a `disputed` finding, which is watched for a retraction only, and a correction
  * notice is not proposed again for a finding whose stored correction cites it or is dated on or after its day.
@@ -727,8 +813,12 @@ export async function recheckFindings(o: RungWatchOptions): Promise<RungWatchRes
   const findings = readFindings(o.contentDir, log);
   const byId = new Map(findings.map((f) => [f.id, f]));
   const followed = findings.filter((f) => isFollowed(f.rung));
-  const checked = readRungWatch(o.root, log);
-  const order = rungWatchOrder(findings.map((f) => ({ id: f.id, rung: f.rung, first_brief: f.briefs[0] ?? null })), checked, date, config.run.budgets.rung_watch_max);
+  const watchState = readRungWatchState(o.root, log);
+  const checked = watchState.checked;
+  const order = rungWatchOrder(
+    findings.map((f) => ({ id: f.id, rung: f.rung, first_brief: f.briefs[0] ?? null, big_if_holds: isBigClaimWaiting(f) })),
+    checked, date, config.run.budgets.rung_watch_max,
+  );
   const listed = new Set(order);
   const stop = Math.min(o.now() + RUNGS_LIMITS.roundMs, o.endLimit ?? Number.POSITIVE_INFINITY);
   if (stop <= o.now()) {
@@ -756,11 +846,12 @@ export async function recheckFindings(o: RungWatchOptions): Promise<RungWatchRes
     extra.set(id, list);
   };
 
-  // Crossref: one budget for the Monday notice records and the `updates:` batches.
+  // Crossref: one budget for the Saturday notice records and the `updates:` batches.
   const crossref = feedOf("crossref-updates");
   const crossrefSpend: Spend | null = crossref === undefined ? null : spendOf(crossref);
-  const monday = isMonday(date);
-  const mondayMatches = monday ? await retractionWatchMatches({ ...o, followed, ctx, crossref, spend: crossrefSpend, incomplete, addRecord }) : null;
+  // The match runs on the day the counters are read (`countersDue()`, §5.7): stage 3 has just fetched the Retraction Watch file, which the match reads back.
+  const saturday = isSaturday(date);
+  const saturdayMatches = saturday ? await retractionWatchMatches({ ...o, followed, ctx, crossref, spend: crossrefSpend, incomplete, addRecord }) : null;
 
   // The notice checks of the morning's list.
   const dois: string[] = [];
@@ -838,11 +929,35 @@ export async function recheckFindings(o: RungWatchOptions): Promise<RungWatchRes
     }
   }
 
+  // The fast routes (§5.8): after the usual checks, inside their own 2 minutes, never shortening what came before and never touching `incomplete`, `checked`,
+  // `findings_checked` or `not_reached`. A throw inside is logged and the watch goes on without them.
+  let fastResult: FastWatchResult | null = null;
+  if (config.run.budgets.fast_route_max > 0) {
+    const fastStart = o.now();
+    const fastStop = Math.min(fastStart + RUNGS_LIMITS.fastMs, o.endLimit ?? Number.POSITIVE_INFINITY);
+    if (fastStop - fastStart < FAST_MIN_MS) {
+      log("rung watch fast routes: no time left; they were not run.");
+    } else {
+      try {
+        const fastFetch = guardedFetch(o.fetch ?? realFetchFeed, o.now, fastStop);
+        const fastCtx: FeedCtx = feedCtx(o.root, { fetch: fastFetch, budget: fetchBudget(RUNGS_LIMITS.fastMs), deadline: fastStop, now: o.now, log, paths: checkCachePaths(o.root) });
+        fastResult = await fastRouteWatch({
+          root: o.root, date, config, findings, archive, corrections, ctx: fastCtx, stop: fastStop, proposed: watchState.proposed, last: watchState.fast,
+          openalex: o.openalex !== undefined ? o.openalex : lazyOpenAlex(o, fastFetch), log,
+        });
+        for (const p of fastResult.proposals) addExtra(p.finding_id, p);
+      } catch (e) {
+        fastResult = null;
+        log(`rung watch fast routes: stopped by an error (${e instanceof Error ? e.message.slice(0, 200) : "unknown"}); the watch goes on without them.`);
+      }
+    }
+  }
+
   // Decide.
   const script: ScriptInput[] = [];
   const proposals: RungProposal[] = [];
   const withChange = new Set<string>();
-  for (const id of [...new Set([...order, ...(mondayMatches ?? [])])].sort(compareFindingIds)) {
+  for (const id of [...new Set([...order, ...(saturdayMatches ?? [])])].sort(compareFindingIds)) {
     const f = byId.get(id);
     if (f === undefined || !isFollowed(f.rung)) continue;
     const watched: WatchedFinding = { id, rung: f.rung, lastRungDate: lastRungDate(f.rung_history), sourceDois: sourceDoisOf(f), ownDois: doisOf(f) };
@@ -876,16 +991,38 @@ export async function recheckFindings(o: RungWatchOptions): Promise<RungWatchRes
   for (const id of complete) if (!withChange.has(id)) next[id] = date;
   const notReached = order.filter((id) => incomplete.has(id)).sort(compareFindingIds);
   if (o.writeState === true) {
-    writeRungWatch(o.root, next);
+    // `proposed` and `fast` are kept as they were, less the ids that are no longer stored findings (§5.8).
+    const stored = new Set(findings.map((f) => f.id));
+    const kept = <T>(m: Readonly<Record<string, T>>): Record<string, T> => Object.fromEntries(Object.entries(m).filter(([id]) => stored.has(id)));
+    writeRungWatch(o.root, { checked: next, proposed: kept(fastResult?.proposed ?? watchState.proposed), fast: kept(fastResult?.fast ?? watchState.fast) });
     const seen = Object.keys(newBaseline).length > 0 || Object.keys(trialBaseline).length > 0;
     if (seen) writeFileAtomic(trialBaselinePath(o.root), jsonText({ schema_version: 1, trials: Object.fromEntries(Object.keys(newBaseline).sort(byCodeUnit).map((k) => [k, newBaseline[k]!])) }, TrialBaselineFile));
   }
   log(`rung watch: ${complete.length} of ${order.length} findings checked, ${script.length} script change${script.length === 1 ? "" : "s"}, ${valid.length} proposal${valid.length === 1 ? "" : "s"}${notReached.length > 0 ? `, ${notReached.length} not reached` : ""}.`);
-  return { script, proposals: valid, listed: order.length, findings_checked: complete.length, not_reached: notReached, checked: next };
+  const fast: FastWatchSummary | null = fastResult === null ? null : { read: fastResult.read, not_reached: fastResult.not_reached, proposals: fastResult.proposals.length, requests: fastResult.requests };
+  return { script, proposals: valid, listed: order.length, findings_checked: complete.length, not_reached: notReached, checked: next, fast };
 }
 
 /**
- * The Monday match of the Retraction Watch file (§5.8): for every followed finding with DOIs, the rows of nature `Retraction` or
+ * The rerun read's OpenAlex client, made when the first request is asked (so a morning with no rerun read builds none): the run's key (null: keyless), the watch's guarded fetcher, which stops at the
+ * fast routes' time and measures it on the run's clock, and no deadline of its own for the same reason. A client that cannot be made is a request that throws, which the read logs and leaves the
+ * finding's turn.
+ */
+function lazyOpenAlex(o: RungWatchOptions, fetch: typeof realFetchFeed): OpenAlexReader {
+  let client: OpenAlexReader | null = null;
+  return {
+    request(url, what) {
+      client ??= createOpenAlexClient({
+        cacheDir: checkCachePaths(o.root).openalexDir, query: paceQuery(o.config.index), provisionalWeeks: o.config.run.pace.provisional_weeks, today: o.date,
+        apiKey: o.openalexKey ?? null, now: () => new Date(o.now()), fetch,
+      });
+      return client.request(url, what);
+    },
+  };
+}
+
+/**
+ * The Saturday match of the Retraction Watch file (§5.8): for every followed finding with DOIs, the rows of nature `Retraction` or
  * `Expression of concern` whose `OriginalPaperDOI` is one of its DOIs. The notice's Crossref record is read first (inside the
  * `crossref-updates` budget) unless its DOI is already among the finding's sources; no record (404, or a row whose notice is no DOI) is a
  * `no_record` notice for the decision, and a read that failed leaves the finding's check incomplete. Skipped, with a line, when the
@@ -1290,22 +1427,6 @@ export function linkTargets(o: { contentDir: string; date: string; archive?: Arc
   return { targets: all.slice(0, LINKS_LIMITS.maxUrls), total: all.length };
 }
 
-const HTML_TYPE = /^\s*(?:text\/html|application\/xhtml\+xml)\b/i;
-const HTML_SNIFF = /^\s*(?:<!doctype\s+html|<html[\s>])/i;
-
-/** The body as text in the charset its Content-Type names (UTF-8 when none or unknown), as the snapshot fetcher reads it. */
-function decode(body: Buffer, contentType: string | null): string {
-  const charset = /charset\s*=\s*"?([\w.:-]+)/i.exec(contentType ?? "")?.[1];
-  if (charset) {
-    try {
-      return new TextDecoder(charset).decode(body);
-    } catch {
-      // an unknown label: read as UTF-8
-    }
-  }
-  return new TextDecoder("utf-8").decode(body);
-}
-
 /**
  * §8.11, by the status after redirects: 200 to 399 `ok`; 404, 410 and a host that does not resolve `broken`; anything else `unknown`. A
  * redirect `fetchFeed()` would not follow (more than 5, an invalid Location, a hop off https, a hop into a blocked host) is `unknown`.
@@ -1315,20 +1436,6 @@ export function linkResultOf(r: Pick<FetchResult, "ok" | "status" | "error">): "
   if (r.status === 404 || r.status === 410 || r.error === "dns") return "broken";
   if (r.error !== "redirects" && r.status !== null && r.status >= 200 && r.status < 400) return "ok";
   return "unknown";
-}
-
-/** The page text's hash as a snapshot would store it; null when the answer is not HTML or holds no text. */
-function pageHash(r: FetchResult): string | null {
-  if (!r.ok || !r.body || r.body.length === 0) return null;
-  const html = HTML_TYPE.test(r.contentType ?? "") || (!r.contentType && HTML_SNIFF.test(r.body.subarray(0, 512).toString("latin1")));
-  if (!html) return null;
-  const text = htmlText(decode(r.body, r.contentType));
-  return text === "" ? null : textSha256(text);
-}
-
-/** True when the hash stored for `url` is of the paper's own abstract and not of its page: a PubMed record page (never requested by a snapshot), or a snapshot kept with a `via` (an abstract, or a Bluesky or Mathstodon post read from its platform's public data). */
-function holdsAbstractHash(root: string | undefined, url: string): boolean {
-  return identifiersOf(url).pmid !== null || (root !== undefined && readSnapshot(root, url)?.via !== undefined);
 }
 
 /**
@@ -1441,7 +1548,14 @@ export const RecheckLog = z.strictObject({
   proposals: z.array(RungProposal),
   flagged: z.array(FlaggedRecord),
   reports: z.array(Report).nullable(),
-  rungs: z.strictObject({ listed: z.int().min(0), findings_checked: z.int().min(0), not_reached: z.array(FindingId) }).nullable(),
+  rungs: z.strictObject({
+    listed: z.int().min(0), findings_checked: z.int().min(0), not_reached: z.array(FindingId),
+    // The fast routes' part (§5.8); absent or null when they did not run, and absent in a log written before R3.
+    fast: z.strictObject({
+      read: z.array(FindingId), not_reached: z.array(FindingId), proposals: z.int().min(0),
+      requests: z.strictObject({ mathlib_prs: z.int().min(0), openalex: z.int().min(0), curator: z.int().min(0) }),
+    }).nullable().optional(),
+  }).nullable(),
   intake: z.strictObject({
     ok: z.boolean(), added: z.int().min(0), decided: z.int().min(0), ignored: z.array(z.int()), duplicates: z.array(z.int()), requests: z.int().min(0),
   }).nullable(),
@@ -1545,7 +1659,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: { now?:
       part.script = watch.script;
       part.proposals = watch.proposals;
       part.flagged = flagged ?? [];
-      part.rungs = { listed: watch.listed, findings_checked: watch.findings_checked, not_reached: watch.not_reached };
+      part.rungs = { listed: watch.listed, findings_checked: watch.findings_checked, not_reached: watch.not_reached, fast: watch.fast };
       lines.push(`Rungs: ${watch.findings_checked} of ${watch.listed} findings checked, ${watch.script.length} script changes, ${watch.proposals.length} proposals${watch.not_reached.length ? `, ${watch.not_reached.length} not reached` : ""}.`);
       lines.push(flagged === null ? "Flags: the validator could not run." : `Flags: ${flagged.length} flagged.`);
     }

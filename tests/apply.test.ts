@@ -1,9 +1,12 @@
-// applyDraft() and its helpers (lib/apply.ts; SPEC §8.7, §4.3 to §4.6, §4.9, §4.10): what a validated English draft becomes when an edition
-// is published, tested against the sample builder's own version of the same function (`fixtures/src/site.ts`), against the stored-record
-// rules (`validatePublished()`), against the validator's own page total (`pageProseOf()`) and against the Ledger seeder's disclosure
-// reading (`scripts/ledger-seed.ts`). Each sentence of SPEC §8.7's description of `applyDraft()` has a test whose name quotes it; the
-// readings of those sentences that the spec leaves open are named in the tests of them and listed in the report of the build.
-// Everything is offline and pure: no file is read except the fixtures, no clock and no network.
+// applyDraft() and its helpers (lib/apply.ts; SPEC §8.7, §4.3 to §4.6, §4.9, §4.10): what a validated day draft becomes when a morning's
+// findings are filed (the day file, SPEC §4.5), tested against the sample builder's own version of the same function
+// (`fixtures/src/site.ts`, which still writes the weekday brief: `tests/helpers/day-world.ts` turns its drafts into day drafts and puts the
+// two kinds of file into one shape to compare), against the stored-record rules (`validatePublished()`), against the validator's own page
+// total (`pageProseOf()`) and against the Ledger seeder's disclosure reading (`scripts/ledger-seed.ts`). Each sentence of SPEC §8.7's
+// description of `applyDraft()` has a test whose name quotes it; the readings of those sentences that the spec leaves open are named in
+// the tests of them and listed in the report of the build.
+// Everything is offline and pure: no file is read except the fixtures, no clock and no network. `rollbackIssue()` (lib/apply-issue.ts) is replaced by a function that changes nothing, which is what it does on every day with no stored issue; the cases that need
+// it to remove an issue set what it returns.
 // Cyber's tests/apply.test.ts at the fork commit 3ced1fb, adapted: its habit of rebuilding the sample's editions from the fixture drafts
 // and holding the result to the builder and to the validator is kept; its domain-specific blocks are Cyber's domain parts
 // and are not here.
@@ -11,20 +14,21 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  ApplyError, applyDraft, applyScriptChanges, briefComputed, briefDisclosure, correctionId, findingDisclosure, findingIdsFor, lateOf, localize, markCorrected,
-  missingPaceInput, nextCorrectionNumber, paceInputOf, rollbackEdition, seenAsOf, sortCorrections, updateArchiveIndex, weekReview, withEdition,
+  ApplyError, applyDraft, applyScriptChanges, briefComputed, correctionId, findingDisclosure, findingIdsFor, lateOf, localize, markCorrected,
+  missingPaceInput, nextCorrectionNumber, paceInputOf, rollbackEdition, scriptDayRungChange, seenAsOf, sortCorrections, updateArchiveIndex, weekReview, withEdition,
   type ApplyInput, type ContentChanges, type ScriptInput, type StoredWorld,
 } from "@/lib/apply";
+import { rollbackIssue } from "@/lib/apply-issue";
 import { composeDataOnly } from "@/lib/data-only";
 import { addDays, dataCutoffFor, lastSunday } from "@/lib/dates";
 import { byCodeUnit, compareFindingIds, termIdOf } from "@/lib/ids";
 import { buildPublishedInput } from "@/lib/rules/run";
 import { pageProseOf } from "@/lib/rules/shared";
-import type { WeekdayBrief as Brief } from "@/lib/schema/brief";
+import type { DayFile, WeekdayBrief as Brief } from "@/lib/schema/brief";
 import type { SeenAs } from "@/lib/schema/common";
-import type { DraftBrief } from "@/lib/schema/draft";
+import type { DraftDay } from "@/lib/schema/draft";
 import { Finding } from "@/lib/schema/finding";
 import type { Term } from "@/lib/schema/glossary";
 import { climbNote } from "@/lib/rungs";
@@ -32,15 +36,32 @@ import type { ArchiveIndex, Correction, Report } from "@/lib/schema/misc";
 import { countWords } from "@/lib/text";
 import { normalizeUrl } from "@/lib/urls";
 import { validateAll, validatePublished } from "@/lib/validate-stored";
-import { ENGLISH_ONLY_NOTICE, FIELDS, NONE_FOUND, REMOVED_BEFORE, REMOVED_TEXT, idLabel, partialNotice } from "@/lib/vocab";
+import { DayFile as DayFileSchema } from "@/lib/schema/brief";
+import { CHANGE_ROUTE } from "@/lib/rungs";
+import { ENGLISH_ONLY_NOTICE, FIELDS, NONE_FOUND, REMOVED_BEFORE, REMOVED_TEXT, dayNote, idLabel, partialNotice } from "@/lib/vocab";
 import { countZhChars } from "@/lib/zh";
 import { disclosureOf } from "@/scripts/ledger-seed";
 import { editionDraft } from "@/fixtures/src/drafts";
 import { editionMetrics, fixtureConfig, metricsFor } from "@/fixtures/src/inputs";
 import { SAMPLE_COMMIT, buildSample, publishDataOnly, publishDraft, weekFacts, worldPublished, worldState, type SampleState } from "@/fixtures/src/site";
-import { EDITION_NAMES, REPO_ROOT, reportsBeforeWeekday, type EditionName } from "@/fixtures/src/world";
+import { EDITION_NAMES, REPO_ROOT, findingId, reportsBeforeWeekday, type EditionName } from "@/fixtures/src/world";
 import { R2_IDS } from "@/fixtures/src/site-r2";
 import { deepFreeze } from "./helpers/stored-world";
+import { asItem, dayDraftOf, dayView, weekdayView } from "./helpers/day-world";
+import { learnPiece, weeklyIssue } from "./helpers/front-content";
+
+// `rollbackIssue()` of lib/apply-issue.ts is not under test here: it changes nothing when no issue D is stored, which is every case below but the
+// ones that set what it returns (SPEC §8.7).
+vi.mock("@/lib/apply-issue", () => ({
+  applyIssue: vi.fn(() => { throw new Error("applyIssue is not under test here"); }),
+  rollbackIssue: vi.fn((world: StoredWorld) => ({ world, issuesDropped: [], learnDropped: [], learnRewritten: [], termsDropped: [] })),
+}));
+
+const unchanged = (world: StoredWorld) => ({ world, issuesDropped: [] as string[], learnDropped: [] as string[], learnRewritten: [], termsDropped: [] as string[] });
+beforeEach(() => {
+  vi.mocked(rollbackIssue).mockReset();
+  vi.mocked(rollbackIssue).mockImplementation(unchanged);
+});
 
 const config = fixtureConfig();
 const clone = <T>(v: T): T => structuredClone(v);
@@ -75,6 +96,25 @@ function evidenceOf(o: { brief: { sources: readonly { url: string; seen_as: Seen
   return { seen_as: seen };
 }
 
+/** The finding of the oracle's Sunday deep dive: the oracle adds the day to its briefs, and a day file shows no deep dive (SPEC §4.5). */
+const isDeepDive = (name: EditionName | string, id: string): boolean => (name === "sunday" || name === "2026-10-18") && id === findingId("antibiotic");
+
+/**
+ * A correction of a story's explainer part copies, as its `before`, the text the stored finding had, which the filing of a story as a day
+ * file's item cut to an item's size (SPEC §4.5): the oracle's `before` is the whole part. The two lists are compared with those rows' `before`
+ * set aside, and the cut text must be sentences of the whole one.
+ */
+function expectSameCorrections(mine: readonly Correction[], oracle: readonly Correction[], fresh: ReadonlySet<string>, label: string): void {
+  const sentences = (t: string): string[] => t.split(/(?<=[.!?])\s+/);
+  const cut = (c: Correction): boolean => c.finding_id !== null && fresh.has(c.finding_id) && /^explainer\.(found|matters|ai_helped|how_sure)$/.test(c.path);
+  expect(mine.map((c) => c.id), label).toEqual(oracle.map((c) => c.id));
+  mine.forEach((c, i) => {
+    if (cut(c)) expect(sentences(c.before.en).every((x) => sentences(oracle[i]!.before.en).includes(x)), `${label}: ${c.id}'s cut before`).toBe(true);
+  });
+  const strip = (rows: readonly Correction[]): Correction[] => rows.map((c) => (cut(c) ? { ...c, before: { en: "", zh: null } } : c));
+  expect(strip(mine), label).toEqual(strip(oracle));
+}
+
 /** `StoredWorld` with its lists open to the test's changes. */
 type MutableWorld = { -readonly [K in keyof StoredWorld]: StoredWorld[K] extends readonly (infer U)[] ? U[] : StoredWorld[K] };
 
@@ -84,7 +124,7 @@ const openWorld = (w: StoredWorld): MutableWorld => clone(w) as MutableWorld;
 interface Setup {
   readonly name: EditionName;
   readonly date: string;
-  draft: DraftBrief;
+  draft: DraftDay;
   world: MutableWorld;
   input: Omit<ApplyInput, "draft" | "world">;
 }
@@ -96,7 +136,7 @@ function setup(name: EditionName): Setup {
   return {
     name,
     date,
-    draft: clone(editionDraft(name)),
+    draft: dayDraftOf(editionDraft(name)),
     world: { ...clone(worldState(name)), archive: null },
     input: {
       date, edition: "full", config, pace: paceInputOf(editionMetrics(name)), publishedAt: oracle.brief.published_at, runId: oracle.brief.provenance.run_id,
@@ -149,7 +189,7 @@ function chainWeek(): StoredWorld {
     const o = publishDraft({ draft, state: oracle, zh: null, ids: day.ids, pace, script: day.script, ...common });
     const ev = evidenceOf(o, date);
     const script = day.script.map((x) => ({ ...x, source: { ...x.source, seen_as: ev.seen_as[normalizeUrl(x.source.url)]! } }));
-    const raw = applyDraft({ date, edition: "full", draft, world: mine, config, pace: paceInputOf(metrics), script, evidence: ev, codeCommit: SAMPLE_COMMIT, ...common });
+    const raw = applyDraft({ date, edition: "full", draft: dayDraftOf(draft), world: mine, config, pace: paceInputOf(metrics), script, evidence: ev, codeCommit: SAMPLE_COMMIT, ...common });
     const m = realign(raw, raw.ids, day.ids);
     oracle = o.state;
     mine = { ...m.world, findings: byId(m.world.findings) };
@@ -160,14 +200,14 @@ function chainWeek(): StoredWorld {
 // ── Agreement with the sample builder ────────────────────────────────────────────────────────────
 
 describe("agreement with the sample builder (fixtures/src/site.ts)", () => {
-  it("publishes each of the four world editions as publishDraft() does, with the ids the counter gives and 0 stored-record errors", () => {
+  it("files each of the four world editions as publishDraft() does, with the ids the counter gives and 0 stored-record errors: the same findings, terms, corrections and reports, and a day file that shows the same findings", () => {
     for (const name of EDITION_NAMES) {
       const s = setup(name);
       const o = worldPublished(name);
       const m = run(s);
-      expect(norm(m.brief), name).toEqual(o.brief);
-      expect(norm(m.findings), name).toEqual(o.written);
-      expect(norm(byId(m.world.findings)), name).toEqual(o.state.findings);
+      expect(dayView(m.brief), name).toEqual(weekdayView(norm(o.brief)));
+      const fresh = new Set(Object.values(m.ids));
+      expect(norm(m.findings).filter((f) => !isDeepDive(name, f.id)), name).toEqual(o.written.map((f) => (fresh.has(f.id) ? asItem(f) : f)).filter((f) => !isDeepDive(name, f.id)));
       expect(norm(m.world.glossary), name).toEqual(o.state.glossary);
       expect(norm(m.world.corrections), name).toEqual(o.state.corrections);
       expect(norm(m.world.reports), name).toEqual(o.state.reports);
@@ -176,10 +216,13 @@ describe("agreement with the sample builder (fixtures/src/site.ts)", () => {
     }
   });
 
-  it("publishes the whole sample week day by day (a Monday review, a Sunday deep dive, corrections, reports, a returning seed, a data-only day) as the builder does", () => {
+  it("files the whole sample week day by day (a Monday, a Sunday, corrections, reports, a returning seed, a data-only day) as the builder does: the same findings, terms, corrections and reports, and day files that show the same findings", () => {
     const sample = buildSample();
     let oracle: SampleState = clone(sample.days[0]!.before);
     let mine: StoredWorld = { ...clone(oracle), archive: null };
+    /** The findings this chain first filed: the oracle's story of a weekday brief is at depth "story", a day file's finding never (SPEC §4.5). */
+    const fresh = new Set<string>();
+    const asFiled = (fs: readonly Finding[]): Finding[] => fs.map((f) => (fresh.has(f.id) ? asItem(f) : f));
     for (const day of sample.days) {
       const date = day.date;
       const intake = date === "2026-10-13" ? [reportsBeforeWeekday()[0]!] : date === "2026-10-14" ? [reportsBeforeWeekday()[1]!] : [];
@@ -195,7 +238,7 @@ describe("agreement with the sample builder (fixtures/src/site.ts)", () => {
         const ev = evidenceOf(o, date);
         const script = day.script.map((x) => ({ ...x, source: { ...x.source, seen_as: ev.seen_as[normalizeUrl(x.source.url)]! } }));
         const m = composeDataOnly({ date, config, world: mine, pace: paceInputOf(metrics), script, intake: null, codeCommit: SAMPLE_COMMIT, ...common });
-        expect(norm(m.brief), date).toEqual(o.brief);
+        expect(dayView(m.brief), date).toEqual(weekdayView(norm(o.brief)));
         expect(m.findings, date).toEqual(o.written);
         oracle = o.state;
         mine = m.world;
@@ -204,20 +247,21 @@ describe("agreement with the sample builder (fixtures/src/site.ts)", () => {
       const o = publishDraft({ draft, state: oracle, zh: null, ids: day.ids, pace, script: day.script, ...common });
       const ev = evidenceOf(o, date);
       const script = day.script.map((x) => ({ ...x, source: { ...x.source, seen_as: ev.seen_as[normalizeUrl(x.source.url)]! } }));
-      const raw = applyDraft({ date, edition: "full", draft, world: mine, config, pace: paceInputOf(metrics), script, evidence: ev, codeCommit: SAMPLE_COMMIT, ...common });
+      const raw = applyDraft({ date, edition: "full", draft: dayDraftOf(draft), world: mine, config, pace: paceInputOf(metrics), script, evidence: ev, codeCommit: SAMPLE_COMMIT, ...common });
       const m = realign(raw, raw.ids, day.ids);
-      expect(norm(m.brief), date).toEqual(o.brief);
-      expect(norm(byId(m.findings)), date).toEqual(o.written);
-      expect(norm(byId(m.world.findings)), date).toEqual(o.state.findings);
+      for (const id of Object.values(day.ids)) fresh.add(id);
+      expect(dayView(m.brief), date).toEqual(weekdayView(norm(o.brief)));
+      expect(norm(byId(m.findings)).filter((f) => !isDeepDive(date, f.id)), date).toEqual(asFiled(o.written).filter((f) => !isDeepDive(date, f.id)));
+      expect(norm(byId(m.world.findings)).filter((f) => !isDeepDive(date, f.id)), date).toEqual(asFiled(o.state.findings).filter((f) => !isDeepDive(date, f.id)));
       expect(norm(m.world.glossary), date).toEqual(o.state.glossary);
-      expect(norm(m.world.corrections), date).toEqual(o.state.corrections);
+      expectSameCorrections(norm(m.world.corrections), o.state.corrections, fresh, date);
       expect(norm(m.world.reports), date).toEqual(o.state.reports);
       oracle = o.state;
       mine = { ...m.world, findings: byId(m.world.findings) };
     }
   });
 
-  it("reproduces the sample's English-only Tuesday exactly as stored in fixtures/site-content", () => {
+  it("files the sample's English-only Tuesday as the stored brief shows it: the same findings, rung lines, corrections, reports, languages and provenance in a day file", () => {
     const sample = buildSample();
     const day = sample.days.find((d) => d.date === "2026-10-13")!;
     const metrics = metricsFor(day.date, { findings: day.before.findings, corrections: day.before.corrections });
@@ -226,10 +270,10 @@ describe("agreement with the sample builder (fixtures/src/site.ts)", () => {
       publishedAt: day.brief.published_at, runId: day.brief.provenance.run_id,
     });
     const raw = applyDraft({
-      date: day.date, edition: "full", draft: sample.drafts[day.date]!, world: { ...clone(day.before), archive: null }, config, pace: paceInputOf(metrics),
+      date: day.date, edition: "full", draft: dayDraftOf(sample.drafts[day.date]!), world: { ...clone(day.before), archive: null }, config, pace: paceInputOf(metrics),
       evidence: evidenceOf(o, day.date), codeCommit: SAMPLE_COMMIT, publishedAt: day.brief.published_at, runId: day.brief.provenance.run_id,
     });
-    expect(realign(raw.brief, raw.ids, day.ids)).toEqual(day.brief);
+    expect(dayView(realign(raw.brief, raw.ids, day.ids))).toEqual(weekdayView(day.brief));
   });
 
   it("leaves a whole tree that validateAll() accepts: the sample's metrics and status files with every brief, finding, term, correction, report and archive entry the chain wrote", () => {
@@ -272,18 +316,18 @@ describe("agreement with the sample builder (fixtures/src/site.ts)", () => {
 // ── New findings: ids, depth, first_brief, briefs, terms, seen_as, added (SPEC §4.3, §8.7) ───────
 
 describe("new findings", () => {
-  it("gives each new finding its id: the field's code, the year of D, and a counter across all fields that continues after the highest stored one, in display order (story, then items)", () => {
+  it("gives each new finding its id: the field's code, the year of D, and a counter across all fields that continues after the highest stored one, in the order of the day's items", () => {
     const s = setup("weekday");
     const m = run(s);
-    // The stored findings hold counters up to 0147 (across fields and dates); display order is new-1 (the story), then the items.
+    // The stored findings hold counters up to 0147 (across fields and dates); the order is that of `items`, new-1 first (a day file has no story).
     expect(m.ids).toEqual({ "new-1": "hum-2026-0148", "new-2": "bio-2026-0149", "new-3": "chem-2026-0150", "new-4": "math-2026-0151" });
-    expect(m.brief.story!.finding_id).toBe("hum-2026-0148");
-    expect(m.brief.items.map((i) => i.finding_id)).toEqual(["bio-2026-0149", "chem-2026-0150", "math-2026-0151", "soc-2026-0145"]);
+    expect(m.brief.items.map((i) => i.finding_id)).toEqual(["hum-2026-0148", "bio-2026-0149", "chem-2026-0150", "math-2026-0151", "soc-2026-0145"]);
+    expect(m.brief).not.toHaveProperty("story");
   });
 
-  it("assigns ids in display order, whatever order the draft's new_findings are in", () => {
+  it("assigns ids in the order of the items, whatever order the draft's new_findings are in", () => {
     const s = setup("weekday");
-    s.draft.items = ["new-4", "new-3", "new-2", "soc-2026-0145"];
+    s.draft.items = ["new-1", "new-4", "new-3", "new-2", "soc-2026-0145"];
     s.draft.new_findings.reverse();
     const m = run(s);
     expect(m.ids).toEqual({ "new-1": "hum-2026-0148", "new-4": "math-2026-0149", "new-3": "chem-2026-0150", "new-2": "bio-2026-0151" });
@@ -297,7 +341,7 @@ describe("new findings", () => {
   });
 
   it("starts the counter again in a new year and refuses one past 9999 (findingIdsFor)", () => {
-    const draft = { story: "new-1", items: ["new-2", "bio-2026-0005"], new_findings: [{ ref: "new-1", field: "mathematics" }, { ref: "new-2", field: "earth" }] } as unknown as Pick<DraftBrief, "story" | "items" | "new_findings">;
+    const draft = { items: ["new-1", "new-2", "bio-2026-0005"], new_findings: [{ ref: "new-1", field: "mathematics" }, { ref: "new-2", field: "earth" }] } as unknown as Pick<DraftDay, "items" | "new_findings">;
     expect(findingIdsFor(draft, [{ id: "bio-2026-0200" }, { id: "math-2026-0007" }], "2027-01-05")).toEqual({ "new-1": "math-2027-0001", "new-2": "earth-2027-0002" });
     expect(findingIdsFor(draft, [{ id: "bio-2027-0041" }], "2027-01-05")).toEqual({ "new-1": "math-2027-0042", "new-2": "earth-2027-0043" });
     expect(findingIdsFor(draft, [{ id: "bio-2026-9997" }], "2026-12-30")).toEqual({ "new-1": "math-2026-9998", "new-2": "earth-2026-9999" });
@@ -310,13 +354,13 @@ describe("new findings", () => {
     expect(fail(() => run(s)).code).toBe("NO_REF");
   });
 
-  it("sets depth (story only for the story of the day), first_brief, briefs, history, updated, an empty since_then and the last rung entry's rung", () => {
+  it("sets depth item (a day file has no story, so every finding it files is an item), first_brief, briefs, history, updated, an empty since_then and the last rung entry's rung", () => {
     const m = run(setup("weekday"));
-    const story = finding(m.world, "hum-2026-0148");
+    const first = finding(m.world, "hum-2026-0148");
     const item = finding(m.world, "bio-2026-0149");
-    expect(story.depth).toBe("story");
+    expect(first.depth).toBe("item");
     expect(item.depth).toBe("item");
-    for (const f of [story, item]) {
+    for (const f of [first, item]) {
       expect([f.first_brief, f.briefs, f.history, f.updated, f.since_then, f.applications]).toEqual(["2026-10-14", ["2026-10-14"], false, "2026-10-14", [], []]);
       expect(f.rung).toBe(f.rung_history.at(-1)!.rung);
     }
@@ -435,7 +479,8 @@ describe("returning findings: a dated note, new sources and rung entries", () =>
     expect(f.rung).toBe("checked");
     // The note cites b1 (new, s3) and b2 (already added for the rung entry, s2): each address is held once.
     expect(f.since_then[0]!.source_ids).toEqual(["s3", "s2"]);
-    expect(m.brief.rung_changes.find((c) => c.finding_id === "soc-2026-0145")).toEqual({ finding_id: "soc-2026-0145", from: "claimed", to: "checked", date: "2026-10-13", by: "agent" });
+    // The day file's line carries the route of the entry it reports (SPEC §4.5).
+    expect(m.brief.rung_changes.find((c) => c.finding_id === "soc-2026-0145")).toEqual({ finding_id: "soc-2026-0145", from: "claimed", to: "checked", date: "2026-10-13", by: "agent", route: "peer_review" });
   });
 
   it("keeps an s id of the finding as it is, and refuses an s or b id that does not exist", () => {
@@ -469,7 +514,8 @@ describe("returning findings: a dated note, new sources and rung entries", () =>
     expect(f.rung_history.at(-1)).toMatchObject({ rung: "confirmed", recorded: "2026-10-14", source_id: "s2", by: "agent" });
     expect(f.rung).toBe("confirmed");
     expect([f.updated, f.briefs, f.first_brief, f.depth]).toEqual(["2026-10-14", before.briefs, before.first_brief, before.depth]);
-    expect(m.brief.rung_changes).toEqual([{ finding_id: "chem-2026-0142", from: "checked", to: "confirmed", date: "2026-10-13", by: "agent" }]);
+    expect(m.brief.rung_changes).toEqual([{ finding_id: "chem-2026-0142", from: "checked", to: "confirmed", date: "2026-10-13", by: "agent", route: s.draft.rung_changes[0]!.rung.route }]);
+    expect(s.draft.rung_changes[0]!.rung.route).not.toBeNull();
   });
 
   it("applies a script rung change first: the notice is the finding's next source (seen_as fetched unless the run says otherwise), the entry is the script's, and the brief lists it before an agent's at the same date", () => {
@@ -481,6 +527,8 @@ describe("returning findings: a dated note, new sources and rung entries", () =>
     expect(f.rung_history.at(-1)).toEqual({ rung: "retracted", date: "2026-10-13", recorded: "2026-10-14", source_id: "s3", by: "script", route: null, checks: [], note: script.change.note });
     expect([f.rung, f.updated]).toEqual(["retracted", "2026-10-14"]);
     expect(m.brief.rung_changes.map((c) => [c.finding_id, c.by, c.date])).toEqual([["soc-2026-0144", "script", "2026-10-13"], ["chem-2026-0142", "agent", "2026-10-13"]]);
+    // A script line carries the route of its change kind (CHANGE_ROUTE: a retraction has none), an agent line the route of its entry.
+    expect(m.brief.rung_changes.map((c) => c.route)).toEqual([null, s.draft.rung_changes[0]!.rung.route]);
     // The notice's own seen_as is kept when the run gives one.
     const seen = run(setup("weekday"), { script: [{ ...script, source: { ...script.source, seen_as: "search" } }] });
     expect(finding(seen.world, "soc-2026-0144").sources.at(-1)!.seen_as).toBe("search");
@@ -528,6 +576,9 @@ describe("returning findings: a dated note, new sources and rung entries", () =>
     // No script this time (a resumed run): the stored edition's line is still listed.
     const resumed = run(withDay());
     expect(resumed.brief.rung_changes.map((c) => [c.finding_id, c.by])).toEqual([["soc-2026-0144", "script"], ["chem-2026-0142", "agent"]]);
+    // The stored data-only day file's line keeps its route (SPEC §4.5).
+    expect(resumed.brief.rung_changes[0]!.route).toBe(dataOnly.brief.rung_changes[0]!.route);
+    expect(dataOnly.brief.rung_changes[0]!.route).toBeNull();
     expect(resumed.brief.edition).toBe("full");
     expect(resumed.world.briefs.filter((b) => b.date === s.date)).toHaveLength(1);
     expect(resumed.findings.map((f) => f.id)).not.toContain("soc-2026-0144");
@@ -537,29 +588,29 @@ describe("returning findings: a dated note, new sources and rung entries", () =>
 // ── Which findings the edition shows (SPEC §8.7, row 117) ────────────────────────────────────────
 
 describe("briefs and first_brief", () => {
-  it("adds D to briefs for each finding the edition shows (story, items, deep dive), keeping briefs in date order, and to first_brief where that is null", () => {
+  it("adds D to briefs for each finding the day file shows (its items), keeping briefs in date order, and to first_brief where that is null", () => {
     const m = run(setup("weekday"));
     expect(finding(m.world, "soc-2026-0145").briefs).toEqual(["2026-10-10", "2026-10-14"]);
     expect(finding(m.world, "soc-2026-0145").first_brief).toBe("2026-10-10");
+    // A day file has no deep dive: the Sunday's old deep-dive finding is no longer written by the filing (SPEC §4.5).
     const sunday = run(setup("sunday"));
     const dive = finding(sunday.world, "bio-2026-0143");
-    expect(dive.briefs.at(-1)).toBe("2026-10-18");
-    expect(dive.briefs).toEqual([...dive.briefs].sort(byCodeUnit));
-    expect(sunday.findings.map((f) => f.id)).toContain("bio-2026-0143");
-    expect(dive.updated).toBe("2026-10-18");
+    expect(dive.briefs.at(-1)).not.toBe("2026-10-18");
+    expect(sunday.findings.map((f) => f.id)).not.toContain("bio-2026-0143");
+    expect(finding(sunday.world, "bio-2026-0143")).toEqual(finding(setup("sunday").world, "bio-2026-0143"));
+    // Every item is shown, in the order of the day file, and each one joins the briefs.
+    const shown = run(setup("weekday"));
+    for (const item of shown.brief.items) expect(finding(shown.world, item.finding_id).briefs.at(-1), item.finding_id).toBe("2026-10-14");
   });
 
-  it("keeps the briefs of a finding the brief only names (the review, the Lead, a correction, a rung change) and does not write it", () => {
-    const s = setup("monday");
-    const named = ["bio-2026-0143", "phys-2026-0134", "soc-2026-0144"];
-    const before = named.map((id) => clone(finding(s.world, id)));
-    const m = run(s);
-    expect(m.findings.map((f) => f.id)).not.toEqual(expect.arrayContaining(named));
-    named.forEach((id, k) => expect(finding(m.world, id)).toEqual(before[k]));
+  it("keeps the briefs of a finding the day file only names (a correction, a rung change) and does not write it", () => {
     const w = setup("weekday");
     const c = clone(finding(w.world, "earth-2026-0141"));
     const wm = run(w);
     expect(finding(wm.world, "earth-2026-0141").briefs).toEqual(c.briefs);
+    // A finding that only a rung change names is written, but its briefs stay as they were.
+    const rung = finding(wm.world, "chem-2026-0142");
+    expect(rung.briefs).toEqual(finding(setup("weekday").world, "chem-2026-0142").briefs);
   });
 
   it("sets first_brief from the first of briefs for a Ledger seed that the edition shows first, which keeps history true", () => {
@@ -572,7 +623,7 @@ describe("briefs and first_brief", () => {
 
 // ── Corrections (SPEC §4.10, §8.7) ───────────────────────────────────────────────────────────────
 
-type DraftCorrection = DraftBrief["corrections"][number];
+type DraftCorrection = DraftDay["corrections"][number];
 const corr = (over: Partial<DraftCorrection>): DraftCorrection => ({
   finding_id: null, edition_date: null, term_id: null, issue_id: null, learn_id: null, type: "correction", path: "", after: "", reason: "A reader reported it, and the source page says so.",
   source_url: null, report_id: null, ...over,
@@ -583,7 +634,6 @@ function plainSunday(): Setup {
   const s = setup("sunday");
   s.draft.items = [];
   s.draft.new_findings = [];
-  s.draft.lead = s.draft.lead.map((l) => ({ ...l, refs: l.refs.filter((r) => !r.startsWith("new-")) }));
   return s;
 }
 
@@ -716,11 +766,13 @@ describe("corrections: ids, before, after and what each answers", () => {
     expect(fail(() => run(missing)).code).toBe("NO_EDITION");
   });
 
-  it("corrects the edition being published: before is the text the brief now has", () => {
-    const s = plainSunday();
-    s.draft.corrections = [corr({ edition_date: SUNDAY, type: "update", path: "lead.0.text", after: "A shorter first line." })];
+  it("corrects the day file being published: before is the text the file now has (a returning item's update)", () => {
+    const s = setup("weekday");
+    s.draft.corrections.push(corr({ edition_date: s.date, type: "update", path: "items.4.update", after: "A shorter update." }));
     const m = run(s);
-    expect(m.world.corrections.at(-1)!.before).toEqual(m.brief.lead[0]!.text);
+    expect(m.brief.items[4]!.finding_id).toBe("soc-2026-0145");
+    expect(m.world.corrections.at(-1)!.before).toEqual(m.brief.items[4]!.update);
+    expect(m.brief.corrections.at(-1)).toMatchObject({ edition_date: s.date, finding_id: null, term_id: null, issue_id: null, learn_id: null });
   });
 
   it("corrects a glossary term: before is its English term or definition, with the Chinese when the term has one", () => {
@@ -926,16 +978,15 @@ describe("a removed correction rewrites its path (SPEC §4.10)", () => {
     expect(finding(run(host).world, "earth-2026-0141").disclosure).toBe(true);
   });
 
-  it("rewrites the brief being published in place and counts its computed again (a removed text counts none)", () => {
-    const base = plainSunday();
-    const without = run(base);
-    const s = plainSunday();
-    s.draft.corrections = [removal({ edition_date: SUNDAY, path: "lead.0.text" })];
+  it("rewrites the day file being published in place and counts its computed again (a removed text counts none)", () => {
+    const without = run(setup("weekday"));
+    const s = setup("weekday");
+    s.draft.corrections.push(removal({ edition_date: s.date, path: "items.4.update" }));
     const m = run(s);
-    expect(m.brief.lead[0]!.text).toEqual(REMOVED_TEXT);
+    expect(m.brief.items[4]!.update).toEqual(REMOVED_TEXT);
     expect(m.rewritten).toEqual([]);
-    expect(m.brief.computed.word_count).toBe(without.brief.computed.word_count - countWords(without.brief.lead[0]!.text.en));
-    expect(m.brief.corrections.at(-1)).toMatchObject({ type: "removed", edition_date: SUNDAY });
+    expect(m.brief.computed.word_count).toBe(without.brief.computed.word_count - countWords(without.brief.items[4]!.update!.en));
+    expect(m.brief.corrections.at(-1)).toMatchObject({ type: "removed", edition_date: s.date });
   });
 
   it("rewrites an earlier brief: it joins the result, its computed is counted again, and its own edition is marked corrected", () => {
@@ -1065,62 +1116,13 @@ describe("disclosure", () => {
     expect(findingDisclosure(base(), config)).toBe(false);
   });
 
-  const BSRC = (id: string, url = "https://example.org/a", title = "A title", publisher = "A publisher"): Brief["sources"][number] => ({
-    id, kind: "paper", title, publisher, affiliation: null, url, doi: null, published_at: "2026-10-01", seen_as: "search", added: "2026-10-14",
-  });
-  const L = (en: string): { en: string; zh: null } => ({ en, zh: null });
-  const mini = (over: Partial<Pick<Brief, "ideas" | "also" | "deep_dive" | "review" | "sources">>): Pick<Brief, "ideas" | "also" | "deep_dive" | "review" | "sources"> => ({
-    ideas: [], also: [], deep_dive: null, review: null, sources: [], ...over,
-  });
-  const noFindings = new Map<string, { disclosure: boolean }>();
-
-  it("names the brief-level paths that match: ideas.<i>, also.<i>, deep_dive and review, in that order, by text, by who, by a cited source's title or publisher, and by an Anthropic host", () => {
-    const brief = mini({
-      sources: [BSRC("b1"), BSRC("b2", "https://example.org/b", "Anthropic's note"), BSRC("b3", "https://example.org/c", "T", "Claude Press"), BSRC("b4", "https://www.anthropic.com/news/x")],
-      ideas: [
-        { text: L("Claude could change how proofs are written."), who: "A. Person", source_id: "b1" },
-        { text: L("A plain idea."), who: "A. Person", source_id: "b1" },
-        { text: L("A plain idea."), who: "Anthropic's chief scientist", source_id: "b1" },
-        { text: L("A plain idea."), who: "A. Person", source_id: "b2" },
-        { text: L("A plain idea."), who: "A. Person", source_id: "b3" },
-        { text: L("A plain idea."), who: "A. Person", source_id: "b4" },
-      ],
-      also: [{ title: L("A plain title."), field: "physics", source_id: "b1" }, { title: L("Anthropic releases a model."), field: "physics", source_id: "b1" }, { title: L("A plain title."), field: "physics", source_id: "b4" }],
-      deep_dive: { finding_id: "x-1", text: L("A plain dive."), source_ids: ["b1", "b2"], why_today: "news" },
-      review: { big_picture: L("A plain week."), remarkable: null, strongest_against: { text: NONE_FOUND, finding_ids: [], source_ids: [] }, field_counts: [], fell: [], setbacks: [] },
-    });
-    expect(briefDisclosure(brief, new Map([["x-1", { disclosure: false }]]), config)).toEqual(["ideas.0", "ideas.2", "ideas.3", "ideas.4", "ideas.5", "also.1", "also.2", "deep_dive"]);
-    expect(briefDisclosure(mini({}), noFindings, config)).toEqual([]);
-  });
-
-  it("names the deep dive by its finding's disclosure, and the review by its big picture, remarkable note, strongest evidence, a source of it or its remarkable finding's disclosure", () => {
-    const dive = (id: string): Pick<Brief, "deep_dive"> => ({ deep_dive: { finding_id: id, text: L("A plain dive."), source_ids: [], why_today: "news" } });
-    expect(briefDisclosure(mini(dive("x-1")), new Map([["x-1", { disclosure: true }]]), config)).toEqual(["deep_dive"]);
-    expect(briefDisclosure(mini(dive("x-1")), new Map([["x-1", { disclosure: false }]]), config)).toEqual([]);
-    expect(fail(() => briefDisclosure(mini(dive("x-2")), noFindings, config)).code).toBe("NO_FINDING");
-    const review = (over: Partial<NonNullable<Brief["review"]>>): Pick<Brief, "review"> => ({
-      review: { big_picture: L("A plain week."), remarkable: null, strongest_against: { text: L("A plain setback."), finding_ids: [], source_ids: [] }, field_counts: [], fell: [], setbacks: [], ...over },
-    });
-    const sources = [BSRC("b1", "https://www.anthropic.com/news/x")];
-    expect(briefDisclosure(mini(review({ big_picture: L("Claude was mentioned.") })), noFindings, config)).toEqual(["review"]);
-    expect(briefDisclosure(mini(review({ remarkable: { finding_id: "x-1", note: L("Anthropic built it.") } })), new Map([["x-1", { disclosure: false }]]), config)).toEqual(["review"]);
-    expect(briefDisclosure(mini(review({ remarkable: { finding_id: "x-1", note: L("A note.") } })), new Map([["x-1", { disclosure: true }]]), config)).toEqual(["review"]);
-    expect(briefDisclosure(mini(review({ strongest_against: { text: L("Claude erred."), finding_ids: [], source_ids: [] } })), noFindings, config)).toEqual(["review"]);
-    expect(briefDisclosure({ ...mini(review({ strongest_against: { text: L("A plain setback."), finding_ids: [], source_ids: ["b1"] } })), sources }, noFindings, config)).toEqual(["review"]);
-    expect(briefDisclosure(mini(review({})), noFindings, config)).toEqual([]);
-  });
-
-  it("writes the brief's disclosure paths and each written finding's disclosure into the result", () => {
-    const s = setup("sunday");
-    s.draft.deep_dive!.text = `${s.draft.deep_dive!.text} Anthropic is one of the labs named.`;
+  it("writes each written finding's disclosure into the result, and a day file carries no disclosure list of its own (it has no idea, also-noted line, deep dive or review to name)", () => {
+    const s = setup("weekday");
+    s.draft.new_findings[1]!.explainer.matters = `${s.draft.new_findings[1]!.explainer.matters} Anthropic is one of the labs named.`;
     const m = run(s);
-    expect(m.brief.disclosure).toEqual(["deep_dive"]);
+    expect(m.brief).not.toHaveProperty("disclosure");
     for (const f of m.findings) expect(f.disclosure, f.id).toBe(findingDisclosure(f, config));
-    // A finding the deep dive is about that mentions Anthropic makes the deep dive carry the notice.
-    const t = setup("sunday");
-    const stored = finding(t.world, "bio-2026-0143");
-    stored.explainer.matters = { en: `${stored.explainer.matters.en} Claude proposed the molecules.`, zh: stored.explainer.matters.zh };
-    expect(run(t).brief.disclosure).toEqual(["deep_dive"]);
+    expect(m.findings.filter((f) => f.disclosure).map((f) => f.id)).toEqual(["bio-2026-0149"]);
   });
 });
 
@@ -1185,13 +1187,15 @@ describe("computed", () => {
     expect(fail(() => briefComputed(b, new Map())).code).toBe("NO_FINDING");
   });
 
-  it("counts the words of a Monday's review, NONE_FOUND included, as the validator does", () => {
-    const m = run(setup("monday-short"));
-    expect(m.brief.review!.strongest_against.text).toEqual(NONE_FOUND);
-    const world = new Map(m.world.findings.map((f) => [f.id, f]));
-    const input = buildPublishedInput(m.brief, { findings: m.world.findings, terms: m.world.glossary, corrections: m.world.corrections, reports: m.world.reports }, { config, publishing: m.brief.date });
-    expect(briefComputed(m.brief, world).word_count).toBe(pageProseOf(input).reduce((n, e) => n + countWords(e.text), 0));
-    expect(m.brief.computed.word_count).toBe(briefComputed(m.brief, world).word_count);
+  it("counts a day file as the validator does: the words of its updates and of the parts of each finding it shows as new, its findings as its items, and no story's extra parts", () => {
+    for (const name of EDITION_NAMES) {
+      const m = run(setup(name));
+      const world = new Map(m.world.findings.map((f) => [f.id, f]));
+      const input = buildPublishedInput(m.brief, { findings: m.world.findings, terms: m.world.glossary, corrections: m.world.corrections, reports: m.world.reports }, { config, publishing: m.brief.date });
+      expect(briefComputed(m.brief, world).word_count, name).toBe(pageProseOf(input).reduce((n, e) => n + countWords(e.text), 0));
+      expect(m.brief.computed, name).toEqual(briefComputed(m.brief, world));
+      expect(m.brief.computed.finding_count, name).toBe(m.brief.items.length);
+    }
   });
 });
 
@@ -1370,12 +1374,11 @@ describe("weekReview", () => {
     }
   });
 
-  it("writes a Monday's field counts, fell and setbacks into the brief from the stored findings, and nothing on another day", () => {
-    const m = run(setup("monday"));
-    expect(m.brief.review!.field_counts.map((c) => c.field)).toEqual([...FIELDS]);
-    expect(m.brief.review!.fell).toEqual(["phys-2026-0134"]);
-    expect(m.brief.review!.setbacks).toEqual(["soc-2026-0144"]);
-    expect(run(setup("weekday")).brief.review).toBeNull();
+  it("writes no week in review into a day file, on a Monday or on any other day (SPEC §4.5: the weekly issue carries the week)", () => {
+    for (const name of EDITION_NAMES) {
+      const m = run(setup(name));
+      for (const key of ["review", "lead", "story", "ideas", "also", "deep_dive", "disclosure"]) expect(m.brief, `${name} ${key}`).not.toHaveProperty(key);
+    }
   });
 });
 
@@ -1436,7 +1439,8 @@ describe("late, the Pace and the English-only edition", () => {
     const s = setup("weekday");
     s.input = { ...s.input, pace: missing };
     const out = run(s);
-    expect(out.brief.pace).toEqual({ sentence: missing.sentence, status: "missing", metrics_file: "metrics/2026-10-14.json" });
+    // A day file points at the Pace and prints no sentence of its own (SPEC §4.5): the masthead reads the newest metrics file.
+    expect(out.brief.pace).toEqual({ status: "missing", metrics_file: "metrics/2026-10-14.json" });
     expect(out.brief.provenance.data_cutoff).toBe(missing.data_cutoff);
     const stale = setup("weekday");
     stale.input = { ...stale.input, pace: { ...paceInputOf(editionMetrics("weekday")), status: "stale", data_cutoff: addDays(missing.data_cutoff, -7) } };
@@ -1449,7 +1453,7 @@ describe("late, the Pace and the English-only edition", () => {
       expect(m.brief.languages, name).toEqual({ en: true, zh: false });
       expect(m.brief.status_note, name).toEqual(ENGLISH_ONLY_NOTICE);
       expect(m.brief.computed.zh_chars, name).toBeNull();
-      const fixed = new Set<string>([NONE_FOUND.en, REMOVED_TEXT.en, ENGLISH_ONLY_NOTICE.en, m.brief.pace.sentence.en]);
+      const fixed = new Set<string>([NONE_FOUND.en, REMOVED_TEXT.en, ENGLISH_ONLY_NOTICE.en, m.brief.note!.en]);
       const walk = (v: unknown, where: string): void => {
         if (Array.isArray(v)) v.forEach((x, k) => walk(x, `${where}[${k}]`));
         else if (typeof v === "object" && v !== null) {
@@ -1471,7 +1475,6 @@ describe("late, the Pace and the English-only edition", () => {
     expect(localize("corrections.0.after", REMOVED_TEXT.en)).toEqual(REMOVED_TEXT);
     expect(localize("lead.0", `${NONE_FOUND.en} `)).toEqual({ en: `${NONE_FOUND.en} `, zh: null });
     expect(localize("lead.0", NONE_FOUND.en.toLowerCase())).toEqual({ en: NONE_FOUND.en.toLowerCase(), zh: null });
-    expect(run(setup("monday-short")).brief.review!.strongest_against.text).toEqual(NONE_FOUND);
   });
 
   it("names the feeds of a partial edition ahead of the English-only notice, and lists the edition as partial", () => {
@@ -1663,7 +1666,7 @@ describe("the archive index", () => {
       const o = publishDraft({ draft, state: oracle, zh: null, ids: day.ids, pace, script: day.script, ...common });
       const ev = evidenceOf(o, date);
       const script = day.script.map((x) => ({ ...x, source: { ...x.source, seen_as: ev.seen_as[normalizeUrl(x.source.url)]! } }));
-      const raw = applyDraft({ date, edition: "full", draft, world: mine, config, pace: paceInputOf(metrics), script, evidence: ev, codeCommit: SAMPLE_COMMIT, ...common });
+      const raw = applyDraft({ date, edition: "full", draft: dayDraftOf(draft), world: mine, config, pace: paceInputOf(metrics), script, evidence: ev, codeCommit: SAMPLE_COMMIT, ...common });
       const m = realign(raw, raw.ids, day.ids);
       oracle = o.state;
       mine = { ...m.world, findings: byId(m.world.findings) };
@@ -1671,8 +1674,22 @@ describe("the archive index", () => {
     const sortRefs = (a: ArchiveIndex): ArchiveIndex => ({
       ...a, urls: Object.fromEntries(Object.entries(a.urls).map(([k, e]) => [k, { ...e, refs: [...e.refs].sort(compareFindingIds), last_check: null }])),
     });
+    // The builder's week has the Lead, ideas, also-noted lines, deep dive and review, whose sources a day file does not have (SPEC §4.5): an
+    // address only they cite is not in a day file's index, and an address both cite loses their `<date>/brief` references.
+    const brief = (r: string): boolean => r.endsWith("/brief");
     expect(mine.archive!.editions).toEqual(sample.archive.editions);
-    expect(sortRefs(mine.archive!)).toEqual(sortRefs(sample.archive));
+    const theirs = sortRefs(sample.archive).urls;
+    const ours = sortRefs(mine.archive!).urls;
+    for (const [url, e] of Object.entries(theirs)) {
+      if (ours[url] === undefined) {
+        expect(e.refs.every(brief), `${url} is cited only by brief-level text`).toBe(true);
+        continue;
+      }
+      expect(ours[url]!.refs, url).toEqual(e.refs.filter((r) => ours[url]!.refs.includes(r)));
+      expect(e.refs.filter((r) => !ours[url]!.refs.includes(r)).every(brief), `${url} loses only brief references`).toBe(true);
+      expect({ ...ours[url]!, refs: [] }, url).toEqual({ ...e, refs: [] });
+    }
+    expect(Object.keys(ours).every((url) => theirs[url] !== undefined)).toBe(true);
     expect(Object.values(mine.archive!.urls).every((e) => e.last_check === null && e.sha256 === null && e.hashed_at === null)).toBe(true);
     expect(Object.keys(mine.archive!.urls)).toEqual(Object.keys(mine.archive!.urls).sort(byCodeUnit));
   });
@@ -1716,11 +1733,12 @@ describe("refusals", () => {
     expect(err.name).toBe("ApplyError");
   });
 
-  it("refuses a draft or a pace that does not parse as a brief (SCHEMA) and names the path, never the value", () => {
+  it("refuses a draft or a pace that does not parse as a day file (SCHEMA) and names the path, never the value", () => {
     const s = setup("weekday");
-    const err = fail(() => run(s, { pace: { ...s.input.pace, sentence: { en: "", zh: null } } }));
+    // A day file has no Pace sentence (SPEC §4.5): what makes the file fail its schema is a field it does have, here a Pace status the file may not hold.
+    const err = fail(() => run(s, { pace: { ...s.input.pace, status: "nonsense" as never } }));
     expect(err.code).toBe("SCHEMA");
-    expect(err.message).toMatch(/pace\.sentence\.en/);
+    expect(err.message).toMatch(/pace\.status/);
     expect(err.issues).toEqual([]);
   });
 
@@ -1788,24 +1806,6 @@ describe("readings that stand on their own", () => {
     const other = some();
     other.sources[0]!.url = "https://other.example.test/ut-sample/notes";
     expect(findingDisclosure(other, labConfig)).toBe(false);
-    const brief = {
-      ideas: [{ text: { en: "A plain idea.", zh: null }, who: "A. Person", source_id: "b1" }], also: [], deep_dive: null, review: null,
-      sources: [{ id: "b1", kind: "paper", title: "A title", publisher: "A publisher", url: `https://${LAB_HOST}/ut-sample/x`, doi: null, published_at: "2026-10-01", seen_as: "search", added: "2026-10-14" }],
-    } as unknown as Pick<Brief, "ideas" | "also" | "deep_dive" | "review" | "sources">;
-    expect(briefDisclosure(brief, new Map(), labConfig)).toEqual(["ideas.0"]);
-    expect(briefDisclosure(brief, new Map(), config)).toEqual([]);
-  });
-
-  it("lists the brief-level disclosure paths in the order ideas, also, deep_dive, review, however many of them match", () => {
-    const L = (en: string): { en: string; zh: null } => ({ en, zh: null });
-    const brief = {
-      ideas: [{ text: L("Claude is named."), who: "A. Person", source_id: "b1" }],
-      also: [{ title: L("Anthropic is named."), field: "physics", source_id: "b1" }],
-      deep_dive: { finding_id: "x-1", text: L("Claude is named."), source_ids: [], why_today: "news" },
-      review: { big_picture: L("Claude is named."), remarkable: null, strongest_against: { text: NONE_FOUND, finding_ids: [], source_ids: [] }, field_counts: [], fell: [], setbacks: [] },
-      sources: [{ id: "b1", kind: "paper", title: "A title", publisher: "A publisher", url: "https://example.org/a", doi: null, published_at: "2026-10-01", seen_as: "search", added: "2026-10-14" }],
-    } as unknown as Pick<Brief, "ideas" | "also" | "deep_dive" | "review" | "sources">;
-    expect(briefDisclosure(brief, new Map([["x-1", { disclosure: false }]]), config)).toEqual(["ideas.0", "also.0", "deep_dive", "review"]);
   });
 
   it("sorts corrections by date and then by number, whatever order they are given in", () => {
@@ -2138,6 +2138,49 @@ describe("rollbackEdition: what an earlier run of edition D wrote", () => {
     expect(mine(findings.get("math-2026-0131")!)).toMatchObject({ history: true, first_brief: null, briefs: [] });
   });
 
+  it("never drops a catch-up finding the day file listed as an item: D leaves its briefs and its first brief goes back to null, as for a Ledger seed, and its entries of the catch-up stay", () => {
+    const { findings, glossary } = base();
+    const f = findings.get("soc-2026-0146")!;
+    // A catch-up finding has no first brief of its own (it was first published by the catch-up, long before D); a day file that listed it gave it D.
+    Object.assign(f, { catch_up: true, history: false, first_brief: D, briefs: [D] });
+    const was = clone(f);
+    const r = rollbackEdition(findings, glossary, D);
+    expect(r.dropped).toEqual([]);
+    expect(findings.has("soc-2026-0146")).toBe(true);
+    expect([...r.touched]).toEqual(["soc-2026-0146"]);
+    expect(findings.get("soc-2026-0146")).toMatchObject({ catch_up: true, history: false, first_brief: null, briefs: [] });
+    expect(findings.get("soc-2026-0146")!.rung_history).toEqual(was.rung_history);
+    // A finding that D really first published is still dropped (the same finding with `catch_up` false).
+    const { findings: fs2, glossary: gl2 } = base();
+    Object.assign(fs2.get("soc-2026-0146")!, { catch_up: false, history: false, first_brief: D, briefs: [D] });
+    expect(rollbackEdition(fs2, gl2, D).dropped).toEqual(["soc-2026-0146"]);
+  });
+
+  it("refuses to drop a term that a finding which stays still lists, naming the term and the finding (TERM_IN_USE), and drops it when no such finding exists", () => {
+    const { findings, glossary } = base();
+    const f = findings.get("soc-2026-0146")!;
+    Object.assign(f, { first_brief: D, briefs: [D], history: false });
+    glossary.set("a-new-term", { id: "a-new-term", en: { term: "A new term", definition: "A word." }, zh: null, fields: ["social"], first_finding: f.id, first_learn: null, first_date: D });
+    // A finding stored after D (a catch-up finding, say) lists the term D defined: dropping it would leave that finding naming a term the glossary lacks.
+    const user = findings.get("soc-2026-0145")!;
+    user.terms = [...user.terms, "a-new-term"];
+    const err = fail(() => rollbackEdition(findings, glossary, D));
+    expect(err.code).toBe("TERM_IN_USE");
+    expect(err.message).toContain("a-new-term");
+    expect(err.message).toContain("soc-2026-0146");
+    expect(err.message).toContain("soc-2026-0145");
+    // The term is still in the glossary: the refusal is made before any term goes.
+    expect(glossary.has("a-new-term")).toBe(true);
+    // A lister that is dropped too does not stop it.
+    const { findings: fs2, glossary: gl2 } = base();
+    for (const id of ["soc-2026-0146", "soc-2026-0145"]) Object.assign(fs2.get(id)!, { first_brief: D, briefs: [D], history: false });
+    fs2.get("soc-2026-0145")!.terms = [...fs2.get("soc-2026-0145")!.terms, "a-new-term"];
+    gl2.set("a-new-term", { id: "a-new-term", en: { term: "A new term", definition: "A word." }, zh: null, fields: ["social"], first_finding: "soc-2026-0146", first_learn: null, first_date: D });
+    const r = rollbackEdition(fs2, gl2, D);
+    expect(r.dropped.sort()).toEqual(["soc-2026-0145", "soc-2026-0146"]);
+    expect(gl2.has("a-new-term")).toBe(false);
+  });
+
   it("takes the agent's rung entries recorded D, the note dated D and the trailing sources only they cited out of a finding, keeping the script's entry and its notice", () => {
     const { findings, glossary } = base();
     const f = findings.get("soc-2026-0144")!;
@@ -2219,6 +2262,312 @@ describe("rollbackEdition: what an earlier run of edition D wrote", () => {
       g.sources.push(added("s3", over));
       rollbackEdition(fs2, gl2, D);
       expect(fs2.get("soc-2026-0144")!.sources.map((x) => x.id)).toEqual([...was.sources.map((x) => x.id), "s3"]);
+    }
+  });
+});
+
+// ── The day file's own parts (SPEC §4.5, §8.7) ───────────────────────────────────────────────────
+
+describe("the day file: what only a day file has", () => {
+  const FALL: ScriptInput = retraction("soc-2026-0144", "checked");
+
+  it("is a version 2 file of the format day, with the keys of the day file's schema and none of the weekday brief's prose (no lead, story, ideas, also-noted lines, deep dive, review or disclosure)", () => {
+    for (const name of EDITION_NAMES) {
+      const m = run(setup(name));
+      expect(DayFileSchema.safeParse(m.brief).success, name).toBe(true);
+      expect(Object.keys(m.brief), name).toEqual([
+        "schema_version", "date", "edition", "format", "languages", "published_at", "late", "pace", "items", "rung_changes", "breaking", "note",
+        "corrections", "reports", "sources", "status_note", "computed", "provenance",
+      ]);
+      expect([m.brief.schema_version, m.brief.format], name).toEqual([2, "day"]);
+      expect(Object.keys(m.brief.pace), name).toEqual(["status", "metrics_file"]);
+    }
+  });
+
+  it("takes its day file's sources from the draft's brief-level sources, which only returning notes and rung entries cite, and copies each as the brief did (b1 to bN)", () => {
+    const s = setup("weekday");
+    const m = run(s);
+    expect(s.draft.sources.map((x) => x.id)).toEqual(["b1", "b2"]);
+    expect(m.brief.sources.map((x) => x.id)).toEqual(["b1", "b2"]);
+    expect(m.brief.sources[0]).toMatchObject({ url: s.draft.sources[0]!.url, added: "2026-10-14" });
+    expect(m.brief.computed.source_count).toBe(2 + m.findings.filter((f) => Object.values(m.ids).includes(f.id)).reduce((n, f) => n + f.sources.filter((x) => x.added === "2026-10-14").length, 0));
+    // A day with no returning note and no rung entry has none.
+    expect(run(setup("sunday")).brief.sources).toEqual([]);
+  });
+
+  it("sets breaking to the finding breakingOf() picks: a Landmark new on the day before a Major, then (at one level) a fall before a success, and null when no finding qualifies", () => {
+    const s = setup("weekday");
+    const m = run(s);
+    // new-1 is a new Landmark at Checked with an AI role; the Majors new-2 and new-3 and the script's fall of a Major rank behind it.
+    expect(m.brief.breaking).toBe("hum-2026-0148");
+    expect(finding(m.world, "hum-2026-0148").significance).toBe("landmark");
+    // Without the Landmark, a Major that fell the same day comes first: a fall before a success at the same level (SPEC §4.5).
+    const fell = setup("weekday");
+    fell.draft.items = fell.draft.items.filter((x) => x !== "new-1");
+    fell.draft.new_findings = fell.draft.new_findings.filter((f) => f.ref !== "new-1");
+    fell.draft.new_findings.forEach((f, i) => (f.ref = `new-${i + 1}`));
+    fell.draft.items = fell.draft.items.map((x) => (x.startsWith("new-") ? `new-${Number(x.slice(4)) - 1}` : x));
+    fell.draft.corrections = [];
+    fell.draft.report_decisions = [];
+    const out = run(fell, { script: [FALL] });
+    expect(out.brief.rung_changes.some((c) => c.finding_id === "soc-2026-0144" && c.to === "retracted")).toBe(true);
+    expect(out.brief.breaking).toBe("soc-2026-0144");
+    // A day that files nothing and drops no finding has none.
+    expect(run(plainSunday()).brief.breaking).toBeNull();
+  });
+
+  it("recomputes breaking from the findings and corrections as the commit stores them: a significance correction of the day takes a fall that a data-only day file named out of it", () => {
+    const s = plainSunday();
+    const withFall = run(s, { script: [FALL] });
+    expect(withFall.brief.breaking).toBe("soc-2026-0144");
+    // The same fall, with a correction of the day that refiles the finding as Notable: the file no longer names it (SPEC §4.5).
+    const t = plainSunday();
+    t.draft.corrections = [corr({ finding_id: "soc-2026-0144", type: "update", path: "significance", after: "notable" })];
+    const corrected = run(t, { script: [FALL] });
+    expect(corrected.brief.rung_changes.map((c) => c.finding_id)).toContain("soc-2026-0144");
+    expect(corrected.brief.breaking).toBeNull();
+    // A data-only day file that named the fall: the full edition's own recomputation keeps it while the fall stays a candidate.
+    const dataOnly = composeDataOnly({
+      date: s.date, config, world: s.world, pace: s.input.pace, script: [FALL], intake: null, publishedAt: "2026-10-18T03:20:00+08:00", runId: s.input.runId, codeCommit: SAMPLE_COMMIT,
+    });
+    expect(dataOnly.brief.breaking).toBe("soc-2026-0144");
+    const kept = run(s, { world: openWorld(dataOnly.world), script: [] });
+    expect(kept.brief.breaking).toBe("soc-2026-0144");
+    // ... and the full edition's correction of that day takes it out again, whatever the data-only file named.
+    const gone = run(t, { world: openWorld(dataOnly.world), script: [] });
+    expect(gone.brief.breaking).toBeNull();
+  });
+
+  it("writes the note as dayNote() words it: the items it files, and the candidates the run screened when its record has the count (ApplyInput.screened), else no clause", () => {
+    const s = setup("weekday");
+    expect(run(s).brief.note).toEqual(dayNote(5, null));
+    expect(run(setup("weekday"), { screened: 194 }).brief.note).toEqual(dayNote(5, 194));
+    expect(run(setup("weekday"), { screened: 194 }).brief.note!.en).toBe("Filed 5 findings; 194 candidates screened.");
+    expect(run(plainSunday()).brief.note!.en).toBe("Nothing filed today.");
+    expect(run(plainSunday(), { screened: 1 }).brief.note!.en).toBe("Nothing filed today; 1 candidate screened.");
+    const one = setup("sunday");
+    expect(run(one, { screened: 0 }).brief.note!.en).toBe("Filed 1 finding; 0 candidates screened.");
+  });
+
+  it("carries the route of the entry on every rung line: a script line the route of its change (a retraction none, a journal version peer_review), an agent line its entry's", () => {
+    const s = setup("weekday");
+    const climbed = climb();
+    const m = run(s, { script: [FALL, climbed] });
+    const byFinding = new Map(m.brief.rung_changes.map((c) => [c.finding_id, c]));
+    expect(byFinding.get("soc-2026-0144")!.route).toBe(CHANGE_ROUTE.retraction);
+    expect(byFinding.get("soc-2026-0146")!.route).toBe(CHANGE_ROUTE[climbed.change.kind]);
+    expect(byFinding.get("chem-2026-0142")!.route).toBe(s.draft.rung_changes[0]!.rung.route);
+    // Each line's route is the route of the entry the finding stored.
+    for (const c of m.brief.rung_changes) {
+      const entry = finding(m.world, c.finding_id).rung_history.filter((r) => r.recorded === s.date && r.rung === c.to && r.date === c.date).at(-1);
+      expect(c.route, `${c.finding_id}`).toBe(entry?.route ?? null);
+    }
+  });
+
+  it("keeps the route of a script line a stored data-only day file already lists (the full edition's script may be empty), and gives a line carried from an older brief that has none the route null", () => {
+    const s = plainSunday();
+    const climbed = { ...climb(), source: { ...climb().source, seen_as: "fetched" as const } };
+    const dataOnly = composeDataOnly({
+      date: s.date, config, world: s.world, pace: s.input.pace, script: [climbed], intake: null, publishedAt: "2026-10-18T03:20:00+08:00", runId: s.input.runId, codeCommit: SAMPLE_COMMIT,
+    });
+    expect(dataOnly.brief.rung_changes.map((c) => c.route)).toEqual(["peer_review"]);
+    const full = run(s, { world: openWorld(dataOnly.world), script: [] });
+    expect(full.brief.rung_changes.map((c) => [c.finding_id, c.by, c.route])).toEqual([["soc-2026-0146", "script", "peer_review"]]);
+    // The data-only edition of the morning R3 first ran is a weekday brief: its lines record no route, and none is guessed.
+    const old = clone(dataOnly.brief) as unknown as Record<string, unknown>;
+    old.rung_changes = (old.rung_changes as Record<string, unknown>[]).map(({ route: _route, ...line }) => line);
+    const carried = run(s, { world: { ...openWorld(dataOnly.world), briefs: [...dataOnly.world.briefs.filter((b) => b.date !== s.date), old as never] }, script: [] });
+    expect(carried.brief.rung_changes.map((c) => [c.finding_id, c.route])).toEqual([["soc-2026-0146", null]]);
+  });
+
+  it("writes new findings at depth item and a day's explainer of the item size, whatever place in the day they take", () => {
+    for (const name of EDITION_NAMES) {
+      const m = run(setup(name));
+      for (const id of Object.values(m.ids)) expect(finding(m.world, id).depth, `${name} ${id}`).toBe("item");
+    }
+  });
+
+  it("scriptDayRungChange gives a script change's line its change kind's route (SPEC §4.5)", () => {
+    const base = retraction("soc-2026-0144", "checked");
+    const kinds = ["retraction", "expression_of_concern", "journal_version"] as const;
+    for (const kind of kinds) {
+      const line = scriptDayRungChange({ ...base.change, kind } as never);
+      expect(line, kind).toEqual({ finding_id: "soc-2026-0144", from: "checked", to: base.change.to, date: "2026-10-13", by: "script", route: CHANGE_ROUTE[kind] });
+    }
+    expect(CHANGE_ROUTE).toEqual({ retraction: null, expression_of_concern: null, journal_version: "peer_review" });
+  });
+
+  it("lists the rung lines newest date first and, at one date, the script's before the agent's, as the day file's schema orders them", () => {
+    const s = setup("weekday");
+    const m = run(s, { script: [FALL, climb()] });
+    const lines = m.brief.rung_changes;
+    expect(lines.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(lines.map((c) => c.by))).toEqual(new Set(["script", "agent"]));
+    const dates = lines.map((c) => c.date);
+    expect(dates).toEqual([...dates].sort().reverse());
+    for (const date of new Set(dates)) {
+      const bys = lines.filter((c) => c.date === date).map((c) => c.by);
+      expect(bys, date).toEqual([...bys].sort((a, b) => (a === b ? 0 : a === "script" ? -1 : 1)));
+    }
+    expect(DayFileSchema.safeParse(m.brief).success).toBe(true);
+  });
+
+  it("does not judge the draft's shape: the version and the keys of the old weekday draft are the validator's to refuse (SPEC §4.12 SCHEMA), and a day file never carries a story either way", () => {
+    const s = setup("weekday");
+    const m = run(s, { draft: { ...s.draft, schema_version: 1, lead: [], story: null } as never });
+    expect(Object.keys(m.brief)).not.toContain("story");
+    expect(Object.keys(m.brief)).not.toContain("lead");
+    expect(m.brief.schema_version).toBe(2);
+  });
+});
+
+// ── A rerun first takes the earlier issue out (SPEC §8.7 `rollbackIssue()`) ─────────────────────
+
+describe("rollbackIssue: the first thing a forced rerun's filing does, so that a --force rerun of a Saturday starts from the records before its issue", () => {
+  it("is not called by a plain rerun (no `force`): the world the filing starts from is the stored one, whose issue D, if any, stays beside the new day file", () => {
+    const s = setup("weekday");
+    const m = run(s);
+    expect(rollbackIssue).not.toHaveBeenCalled();
+    expect([m.issuesDropped, m.learnDropped, m.issues, m.learn]).toEqual([[], [], [], []]);
+    // `force: false` is a plain rerun too.
+    run(setup("weekday"), { force: false });
+    expect(rollbackIssue).not.toHaveBeenCalled();
+  });
+
+  it("is called once, first, with the stored world and the date, and its world is the one the filing starts from", () => {
+    const s = setup("weekday");
+    run(s, { force: true });
+    expect(rollbackIssue).toHaveBeenCalledTimes(1);
+    expect(rollbackIssue).toHaveBeenCalledWith(s.world, s.date);
+    // It runs before the edition is rolled back and before anything is filed: its call precedes every other read of the world, so a mock that throws stops the filing.
+    const t = setup("weekday");
+    vi.mocked(rollbackIssue).mockImplementationOnce(() => {
+      throw new ApplyError("STORED_INVALID", "rollbackIssue ran first");
+    });
+    expect(fail(() => run(t, { force: true })).code).toBe("STORED_INVALID");
+  });
+
+  it("does not call it before the checks that need no world: a draft of another date is refused first", () => {
+    const s = setup("weekday");
+    expect(fail(() => run(s, { date: "2026-10-15" })).code).toBe("DATE");
+    expect(rollbackIssue).not.toHaveBeenCalled();
+  });
+
+  it("reports what it took out: issuesDropped and learnDropped, ready for publish to delete their files, and writes the glossary when it dropped a term", () => {
+    const s = setup("weekday");
+    const issue = weeklyIssue("2026-10-17");
+    const piece = learnPiece("a-card");
+    s.world.issues = [issue];
+    s.world.learn = [piece];
+    s.world.glossary.push({
+      id: "ink-reader", en: { term: "ink reader", definition: "A made-up term only the issue's Learn piece defined." }, zh: null, fields: ["humanities"], first_finding: null, first_learn: "a-card", first_date: "2026-10-17",
+    });
+    s.world.glossary.sort((a, b) => byCodeUnit(a.id, b.id));
+    vi.mocked(rollbackIssue).mockImplementationOnce((world) => ({
+      world: { ...world, issues: [], learn: [], glossary: world.glossary.filter((t) => t.id !== "ink-reader") },
+      issuesDropped: [issue.id], learnDropped: [piece.id], learnRewritten: [], termsDropped: ["ink-reader"],
+    }));
+    const m = run(s, { force: true });
+    expect(m.issuesDropped).toEqual(["2026-10-17"]);
+    expect(m.learnDropped).toEqual(["a-card"]);
+    expect(m.world.issues).toEqual([]);
+    expect(m.world.learn).toEqual([]);
+    expect(m.glossary).not.toBeNull();
+    expect(m.glossary!.terms.map((t) => t.id)).not.toContain("ink-reader");
+    expect(m.learn).toEqual([]);
+  });
+
+  it("keeps a term the rollback took out with its piece when a new finding of the rerun lists it as an existing one: the finding becomes the term's first use, and no other term changes (SPEC §8.7)", () => {
+    const s = setup("weekday");
+    const piece = learnPiece("a-card");
+    const term: Term = {
+      id: "ink-reader", en: { term: "ink reader", definition: "A made-up term only the issue's Learn piece defined." }, zh: null, fields: ["humanities", "social"],
+      first_finding: null, first_learn: "a-card", first_date: "2026-10-17",
+    };
+    s.world.issues = [weeklyIssue("2026-10-17")];
+    s.world.learn = [piece];
+    s.world.glossary.push(term);
+    s.world.glossary.sort((a, b) => byCodeUnit(a.id, b.id));
+    const nf = s.draft.new_findings[0]!;
+    (nf.terms as unknown[]).push({ new: false, id: "ink-reader" });
+    const dropped = (world: StoredWorld) => ({
+      world: { ...world, issues: [], learn: [], glossary: world.glossary.filter((t) => t.id !== "ink-reader") },
+      issuesDropped: ["2026-10-17"], learnDropped: [piece.id], learnRewritten: [], termsDropped: ["ink-reader"],
+    });
+    vi.mocked(rollbackIssue).mockImplementationOnce(dropped);
+    const m = run(s, { force: true });
+    const kept = m.world.glossary.find((t) => t.id === "ink-reader")!;
+    expect(kept).toBeDefined();
+    expect(kept).toMatchObject({ first_finding: m.ids[nf.ref], first_learn: null, first_date: s.date, en: term.en });
+    expect(kept.fields).toEqual(FIELDS.filter((x) => x === nf.field || term.fields.includes(x)));
+    expect(m.glossary!.terms.map((t) => t.id)).toContain("ink-reader");
+    expect(m.learnDropped).toEqual([piece.id]);
+    expect(m.validation.ok).toBe(true);
+    // A rerun of the same day drops the term again with the finding that now holds it (SPEC §4.3: the term follows its first finding).
+    const again = rollbackEdition(new Map(m.world.findings.map((f) => [f.id, clone(f)])), new Map(m.world.glossary.map((t) => [t.id, clone(t)])), s.date);
+    expect(again.termsDropped).toBe(true);
+    // A term the rollback did not take out is left as it was, even when a finding lists it.
+    const t = setup("weekday");
+    t.world.glossary.push({ ...term, first_learn: null, first_finding: "soc-2026-0145", first_date: "2026-10-10" });
+    t.world.glossary.sort((a, b) => byCodeUnit(a.id, b.id));
+    (t.draft.new_findings[0]!.terms as unknown[]).push({ new: false, id: "ink-reader" });
+    const plain = run(t);
+    expect(plain.world.glossary.find((x) => x.id === "ink-reader")).toMatchObject({ first_finding: "soc-2026-0145", first_date: "2026-10-10" });
+  });
+
+  it("reports a Learn piece whose first_used the rollback took off as written, with a removal's rewrite of the same piece winning, and keeps a piece it did not touch out of the result", () => {
+    const s = setup("weekday");
+    const text = { en: Array.from({ length: 16 }, () => "A preprint is a paper that is shared before a journal has checked it.").join(" "), zh: null };
+    const kept = learnPiece("a-card", "concept", { text, published: "2026-10-10", first_used: "2026-10-17", updated: "2026-10-17" });
+    const other = learnPiece("b-card", "concept", { text, published: "2026-10-10", updated: "2026-10-10" });
+    const issue = weeklyIssue("2026-10-17");
+    s.world.issues = [issue];
+    s.world.learn = [kept, other];
+    const reopened = { ...kept, first_used: null };
+    vi.mocked(rollbackIssue).mockImplementationOnce((world) => ({
+      world: { ...world, issues: [], learn: [reopened, other] }, issuesDropped: [issue.id], learnDropped: [], learnRewritten: [reopened], termsDropped: [],
+    }));
+    const m = run(s, { force: true });
+    expect(m.issuesDropped).toEqual([issue.id]);
+    expect(m.learn.map((x) => x.id)).toEqual(["a-card"]);
+    expect(m.learn[0]!.first_used).toBeNull();
+    expect(m.world.learn!.map((x) => [x.id, x.first_used])).toEqual([["a-card", null], ["b-card", null]]);
+    // A removal of the same piece's text in the same filing starts from the piece the rollback left, and its rewrite is what is written.
+    const t = setup("weekday");
+    t.world.issues = [issue];
+    t.world.learn = [kept, other];
+    t.draft.corrections.push(removal({ learn_id: "a-card", path: "text" }));
+    vi.mocked(rollbackIssue).mockImplementationOnce((world) => ({
+      world: { ...world, issues: [], learn: [reopened, other] }, issuesDropped: [issue.id], learnDropped: [], learnRewritten: [reopened], termsDropped: [],
+    }));
+    const r = run(t, { force: true });
+    expect(r.learn.map((x) => x.id)).toEqual(["a-card"]);
+    expect(r.learn[0]!.text).toEqual(REMOVED_TEXT);
+    expect(r.learn[0]!.first_used).toBeNull();
+  });
+
+  it("takes a dropped Learn piece's references off the archive index, as it does a dropped finding's", () => {
+    const s = setup("weekday");
+    const piece = learnPiece("a-card");
+    s.world.learn = [piece];
+    const url = "https://example.org/ut-sample/learn-source";
+    const prev: ArchiveIndex = {
+      schema_version: 1, editions: [], issues: [], learn: [],
+      urls: { [normalizeUrl(url)]: { first_cited: "2026-10-17", refs: ["learn/a-card"], sha256: null, hashed_at: null, last_check: null } },
+    };
+    s.world.archive = prev;
+    vi.mocked(rollbackIssue).mockImplementationOnce((world) => ({
+      world: { ...world, learn: [] }, issuesDropped: [], learnDropped: ["a-card"], learnRewritten: [], termsDropped: [],
+    }));
+    const m = run(s, { force: true });
+    expect(Object.keys(m.archiveIndex.urls)).not.toContain(normalizeUrl(url));
+    expect(Object.values(m.archiveIndex.urls).flatMap((e) => e.refs)).not.toContain("learn/a-card");
+  });
+
+  it("leaves a first run of a day with no issue as it was: nothing dropped, nothing rewritten", () => {
+    for (const name of EDITION_NAMES) {
+      const m = run(setup(name));
+      expect([m.issuesDropped, m.learnDropped, m.issues, m.learn], name).toEqual([[], [], [], []]);
     }
   });
 });

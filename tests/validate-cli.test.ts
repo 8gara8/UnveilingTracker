@@ -1,4 +1,4 @@
-// The validator's command line, scripts/validate.ts (SPEC §8.6, §10 P1 milestone): its three forms and every flag, the exit codes
+// The validator's command line, scripts/validate.ts (SPEC §8.6, §10 P1 milestone): its four forms and every flag, the exit codes
 // (0 valid, 1 invalid, 2 usage or an input the run cannot use), every refusal, the defaults of each input, the stored records the
 // English and Chinese forms hand the engine, the text and `--json` output and their order, `--all` on empty, missing, valid and
 // invalid folders, and the milestone lines run over whatever fixtures exist (each invalid fixture exits 1 with exactly the code in its
@@ -32,8 +32,9 @@ import { Finding } from "@/lib/schema/finding";
 import { MetricsFile } from "@/lib/schema/metrics";
 import { Evidence } from "@/lib/schema/misc";
 import { Pack } from "@/lib/schema/pack";
-import { toResult, validateAll, validateDraft, validateZh, type DraftInputs, type ValidationIssue, type ValidationResult, type ZhInputs } from "@/lib/validate";
+import { toResult, validateAll, validateDay, validateDraft, validateZh, type DraftInputs, type ValidationIssue, type ValidationResult, type ZhInputs } from "@/lib/validate";
 import { jsonFromBytes } from "@/lib/validate-stored";
+import { dayContext, dayDraft, dayDraftInputs } from "@/fixtures/src/day";
 import { EDITIONS, findingKeyOfId, storedFinding, storedFindingsBefore, storedGlossary, storedWeekdayCorrections, type EditionName } from "@/fixtures/src/world";
 import {
   InputError, STORED_WINDOW_DAYS, USAGE, UsageError, findingIdsIn, issueLine, main, oneLine, problemsOf, readJsonFile, readStoredRecords, writeFailure, type Io,
@@ -43,7 +44,9 @@ import { removeTempDirs, storedWorld, tempDir, worldDir, writeJson, writeRaw } f
 // The real engines, wrapped so a case can see what the command gave them or replace one answer.
 vi.mock("@/lib/validate", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/validate")>();
-  return { ...actual, validateDraft: vi.fn(actual.validateDraft), validateZh: vi.fn(actual.validateZh), validateAll: vi.fn(actual.validateAll) };
+  return {
+    ...actual, validateDay: vi.fn(actual.validateDay), validateDraft: vi.fn(actual.validateDraft), validateZh: vi.fn(actual.validateZh), validateAll: vi.fn(actual.validateAll),
+  };
 });
 
 // A case that validates a draft loads the config and runs every rule, which takes seconds on a busy machine.
@@ -51,9 +54,11 @@ vi.setConfig({ testTimeout: 60_000 });
 
 const ROOT = path.join(__dirname, "..");
 const EM_DASH = String.fromCharCode(0x2014);
+const dayDraftSpy = vi.mocked(validateDay);
 const draftSpy = vi.mocked(validateDraft);
 const zhSpy = vi.mocked(validateZh);
 const allSpy = vi.mocked(validateAll);
+const REAL_DAY = dayDraftSpy.getMockImplementation()!;
 const REAL_DRAFT = draftSpy.getMockImplementation()!;
 const REAL_ZH = zhSpy.getMockImplementation()!;
 const REAL_ALL = allSpy.getMockImplementation()!;
@@ -67,6 +72,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
+  dayDraftSpy.mockReset().mockImplementation(REAL_DAY);
   draftSpy.mockReset().mockImplementation(REAL_DRAFT);
   zhSpy.mockReset().mockImplementation(REAL_ZH);
   allSpy.mockReset().mockImplementation(REAL_ALL);
@@ -187,18 +193,18 @@ const WEEKDAY_ABS = absFlags(WEEKDAY_FLAGS);
 // ── The usage text and the package scripts ───────────────────────────────────────────────────────
 
 describe("the usage text and the package scripts", () => {
-  it("U1: USAGE shows SPEC §8.6's three forms, each with --json, and names every flag the command takes", () => {
+  it("U1: USAGE shows SPEC §8.6's four forms, each with --json, and names every flag the command takes", () => {
     const spec = read("SPEC.md");
     const block = spec.slice(spec.indexOf("### 8.6 validate.ts"), spec.indexOf("### 8.7 publish.ts"));
     const forms = block.split("\n").filter((l) => l.startsWith("tsx scripts/validate.ts ")).map((l) => l.slice("tsx scripts/validate.ts ".length));
-    expect(forms).toHaveLength(3);
+    expect(forms).toHaveLength(4);
     const usage = USAGE.split("\n").slice(1).map((l) => l.trim());
-    expect(usage).toHaveLength(3);
+    expect(usage).toHaveLength(4);
     forms.forEach((form, i) => {
       const own = form.replace(/ \[--json\]$/, "");
       expect(usage[i]).toBe(`npm run validate -- ${own} [--json]`);
     });
-    for (const flag of ["--all", "--dir", "--context", "--evidence", "--metrics", "--pack", "--zh", "--zh-context", "--zh-evidence", "--json"]) {
+    for (const flag of ["--all", "--dir", "--context", "--evidence", "--metrics", "--pack", "--zh", "--zh-context", "--zh-evidence", "--issue", "--json"]) {
       expect(USAGE).toContain(flag);
     }
   });
@@ -227,6 +233,9 @@ describe("the usage text and the package scripts", () => {
 describe("usage errors: exit 2, the message and the usage text on standard error, nothing on standard output", () => {
   const ENGLISH = "the English form (FILE alone)";
   const CHINESE = "the Chinese form (FILE --zh EN_FILE)";
+  const ISSUE = "the issue form (FILE --issue)";
+  // `--context` and `--evidence` serve the English form and the issue form.
+  const BOTH = `${ENGLISH} or ${ISSUE}`;
   const cases: [string, string[], RegExp][] = [
     ["no arguments", [], /^Give exactly one FILE to validate, or --all\./],
     ["two files", ["a.json", "b.json"], /^Give exactly one FILE to validate, or --all\./],
@@ -247,8 +256,8 @@ describe("usage errors: exit 2, the message and the usage text on standard error
     ["--zh with an empty value", ["a.json", "--zh", ""], /^--zh needs a value\./],
     ["an empty file name", [""], /^A file name is empty\./],
     ["--all with a file", ["--all", "a.json"], /^--all takes no FILE: give the folder with --dir\./],
-    ["--all with --context", ["--all", "--context", "c.json"], new RegExp(`^--context belongs to ${escapeRe(ENGLISH)}, not to --all\\.`)],
-    ["--all with --evidence", ["--all", "--evidence", "c.json"], new RegExp(`^--evidence belongs to ${escapeRe(ENGLISH)}, not to --all\\.`)],
+    ["--all with --context", ["--all", "--context", "c.json"], new RegExp(`^--context belongs to ${escapeRe(BOTH)}, not to --all\\.`)],
+    ["--all with --evidence", ["--all", "--evidence", "c.json"], new RegExp(`^--evidence belongs to ${escapeRe(BOTH)}, not to --all\\.`)],
     ["--all with --metrics", ["--all", "--metrics", "c.json"], new RegExp(`^--metrics belongs to ${escapeRe(ENGLISH)}, not to --all\\.`)],
     ["--all with --pack", ["--all", "--pack", "c.json"], new RegExp(`^--pack belongs to ${escapeRe(ENGLISH)}, not to --all\\.`)],
     ["--all with --zh", ["--all", "--zh", "e.json"], new RegExp(`^--zh belongs to ${escapeRe(CHINESE)}, not to --all\\.`)],
@@ -257,11 +266,22 @@ describe("usage errors: exit 2, the message and the usage text on standard error
     ["--dir without --all", ["a.json", "--dir", "d"], new RegExp(`^--dir belongs to --all, not to ${escapeRe(ENGLISH)}\\.`)],
     ["--zh-context without --zh", ["a.json", "--zh-context", "c.json"], new RegExp(`^--zh-context belongs to ${escapeRe(CHINESE)}, not to ${escapeRe(ENGLISH)}\\.`)],
     ["--zh-evidence without --zh", ["a.json", "--zh-evidence", "c.json"], new RegExp(`^--zh-evidence belongs to ${escapeRe(CHINESE)}, not to ${escapeRe(ENGLISH)}\\.`)],
-    ["--zh with --context", ["a.zh.json", "--zh", "e.json", "--context", "c.json"], new RegExp(`^--context belongs to ${escapeRe(ENGLISH)}, not to ${escapeRe(CHINESE)}\\.`)],
-    ["--zh with --evidence", ["a.zh.json", "--zh", "e.json", "--evidence", "c.json"], new RegExp(`^--evidence belongs to ${escapeRe(ENGLISH)}, not to ${escapeRe(CHINESE)}\\.`)],
+    ["--zh with --context", ["a.zh.json", "--zh", "e.json", "--context", "c.json"], new RegExp(`^--context belongs to ${escapeRe(BOTH)}, not to ${escapeRe(CHINESE)}\\.`)],
+    ["--zh with --evidence", ["a.zh.json", "--zh", "e.json", "--evidence", "c.json"], new RegExp(`^--evidence belongs to ${escapeRe(BOTH)}, not to ${escapeRe(CHINESE)}\\.`)],
     ["--zh with --metrics", ["a.zh.json", "--zh", "e.json", "--metrics", "c.json"], new RegExp(`^--metrics belongs to ${escapeRe(ENGLISH)}, not to ${escapeRe(CHINESE)}\\.`)],
     ["--zh with --pack", ["a.zh.json", "--zh", "e.json", "--pack", "c.json"], new RegExp(`^--pack belongs to ${escapeRe(ENGLISH)}, not to ${escapeRe(CHINESE)}\\.`)],
     ["--zh with --dir", ["a.zh.json", "--zh", "e.json", "--dir", "d"], new RegExp(`^--dir belongs to --all, not to ${escapeRe(CHINESE)}\\.`)],
+    ["--all with --issue", ["--all", "--issue"], new RegExp(`^--issue belongs to ${escapeRe(ISSUE)}, not to --all\\.`)],
+    ["--zh with --issue", ["a.zh.json", "--zh", "e.json", "--issue"], new RegExp(`^--issue belongs to ${escapeRe(ISSUE)}, not to ${escapeRe(CHINESE)}\\.`)],
+    ["--issue with --metrics", ["a.issue.json", "--issue", "--metrics", "c.json"], new RegExp(`^--metrics belongs to ${escapeRe(ENGLISH)}, not to ${escapeRe(ISSUE)}\\.`)],
+    ["--issue with --pack", ["a.issue.json", "--issue", "--pack", "c.json"], new RegExp(`^--pack belongs to ${escapeRe(ENGLISH)}, not to ${escapeRe(ISSUE)}\\.`)],
+    ["--issue with --zh-context", ["a.issue.json", "--issue", "--zh-context", "c.json"], new RegExp(`^--zh-context belongs to ${escapeRe(CHINESE)}, not to ${escapeRe(ISSUE)}\\.`)],
+    ["--issue with --zh-evidence", ["a.issue.json", "--issue", "--zh-evidence", "c.json"], new RegExp(`^--zh-evidence belongs to ${escapeRe(CHINESE)}, not to ${escapeRe(ISSUE)}\\.`)],
+    ["--issue with --dir", ["a.issue.json", "--issue", "--dir", "d"], new RegExp(`^--dir belongs to --all, not to ${escapeRe(ISSUE)}\\.`)],
+    ["--issue given twice", ["a.issue.json", "--issue", "--issue"], /^--issue is given twice\./],
+    ["--issue given a value", ["a.issue.json", "--issue=yes"], /--issue/],
+    ["--issue with no FILE", ["--issue"], /^Give exactly one FILE to validate, or --all\./],
+    ["--issue with two files", ["a.issue.json", "b.issue.json", "--issue"], /^Give exactly one FILE to validate, or --all\./],
     ["--zh with no FILE", ["--zh", "e.json"], /^Give exactly one FILE to validate, or --all\./],
     ["--zh with two files", ["a.zh.json", "b.zh.json", "--zh", "e.json"], /^Give exactly one FILE to validate, or --all\./],
   ];
@@ -734,6 +754,69 @@ describe("the English form's inputs", () => {
   });
 });
 
+// ── The English form: the judge follows the context's format ────────────────────────────────────
+
+describe("the English form judges a day draft with validateDay() when the run's context is a filing context (SPEC §8.6)", () => {
+  const DATE = EDITIONS.weekday.date;
+
+  /** A root laid out as a filing morning is: the day draft, the filing context, and the weekday's evidence, metrics and pack, the config linked. */
+  function dayRun(draft: unknown = dayDraft(), context: unknown = dayContext()): string {
+    vi.stubEnv("UT_CONTENT_DIR", "");
+    const root = tempDir("vcli-day");
+    const inputs = dayDraftInputs();
+    writeJson(root, `drafts/${DATE}.json`, draft);
+    writeJson(root, `logs/${DATE}.context.json`, context);
+    writeJson(root, `logs/${DATE}.evidence.json`, inputs.evidence);
+    writeJson(root, `content/metrics/${DATE}.json`, inputs.metrics);
+    writeJson(root, `packs/${DATE}.json`, inputs.pack);
+    fs.symlinkSync(path.join(ROOT, "config"), path.join(root, "config"), "dir");
+    return root;
+  }
+
+  it("D1: a valid day draft against its filing context is exit 0 with nothing found, judged by validateDay() and not validateDraft()", () => {
+    const root = dayRun();
+    const r = cli([`drafts/${DATE}.json`, "--json"], root);
+    expect(found(r)).toEqual([]);
+    expect(r.code).toBe(0);
+    expect(dayDraftSpy).toHaveBeenCalledTimes(1);
+    expect(draftSpy).not.toHaveBeenCalled();
+    const call = dayDraftSpy.mock.calls.at(-1)!;
+    expect(call[0]).toEqual(JSON.parse(JSON.stringify(dayDraft())));
+    expect(call[1].context.format).toBe("day");
+    expect(call[1].fileDate).toBe(DATE);
+  });
+
+  it("D2: the text output of that run is the summary line alone", () => {
+    const root = dayRun();
+    expect(cli([`drafts/${DATE}.json`], root)).toEqual({ code: 0, out: [`drafts/${DATE}.json: 0 errors, 0 warnings.`], err: [] });
+  });
+
+  it("D3: a day draft that breaks a rule is exit 1 with that rule's code, not a SCHEMA error from the old draft schema", () => {
+    const bad = JSON.parse(JSON.stringify(dayDraft()));
+    bad.items = [...bad.items, "new-1"];
+    const r = cli([`drafts/${DATE}.json`, "--json"], dayRun(bad));
+    expect(r.code).toBe(1);
+    const items = found(r);
+    expect(codesOf(items, "error")).toEqual(["REF_UNKNOWN"]);
+  });
+
+  it("D4: a legacy context still goes to validateDraft(): the weekday fixtures are exit 0 and validateDay() is not called", () => {
+    const { root } = makeRun();
+    expect(cli([`drafts/${WEEKDAY}.json`, "--json"], root).code).toBe(0);
+    expect(draftSpy).toHaveBeenCalledTimes(1);
+    expect(dayDraftSpy).not.toHaveBeenCalled();
+  });
+
+  it("D5: the context, not the draft's schema_version, picks the judge: a weekday draft against a filing context is exit 1 with SCHEMA", () => {
+    const root = dayRun(readJ("fixtures/drafts/valid-weekday.json"));
+    const r = cli([`drafts/${DATE}.json`, "--json"], root);
+    expect(r.code).toBe(1);
+    expect(dayDraftSpy).toHaveBeenCalledTimes(1);
+    expect(draftSpy).not.toHaveBeenCalled();
+    expect(codesOf(found(r), "error")).toContain("SCHEMA");
+  });
+});
+
 // ── The English form: defaults ───────────────────────────────────────────────────────────────────
 
 describe("the English form's defaults: the run's files for the draft's date D", () => {
@@ -887,9 +970,9 @@ function EDITIONS_LIST(): EditionName[] {
 
 // ── The agent-writable copies of a context ───────────────────────────────────────────────────────
 
-describe("the refusal of drafts/context.json and drafts/D.zh-context.json", () => {
+describe("the refusal of drafts/context.json, drafts/issue-context.json and drafts/D.zh-context.json", () => {
   const MESSAGE = (flag: string, given: string): string =>
-    `--${flag}: ${given} is the drafting agent's writable copy of a context and is never read; give the run's own copy in logs/ (logs/D.context.json or logs/D.zh-context.json).`;
+    `--${flag}: ${given} is the drafting agent's writable copy of a context and is never read; give the run's own copy in logs/ (logs/D.context.json, logs/D.zh-context.json or logs/D.issue-context.json).`;
 
   /** A run whose `drafts/` also holds the agent's two copies, which are valid. */
   function withCopies(): Run {

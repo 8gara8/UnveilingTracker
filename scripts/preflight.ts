@@ -7,8 +7,9 @@
 //
 // Cyber's scripts/preflight.ts at the fork commit 3ced1fb, adapted: the keychain service is `unveiling-claude-oauth` (read by the caller,
 // scripts/lib/keychain.ts) and the dependency stamp is `node_modules/.ut-lock-sha`; the config is read with this project's
-// `loadConfig(dir)`; `Schedule` gains `zhStartBy` (the English attempt's budget reads it, and P6's Chinese pass starts by it) and the
-// `--no-deadline` gaps are this project's (35 and 20 minutes before the hard stop, SPEC §8.2); a `--no-deadline` start that would meet
+// `loadConfig(dir)`; `Schedule` gains `zhStartBy` (the English attempt's budget reads it, and P6's Chinese pass starts by it) and, from R3,
+// `issueStartBy` (a Saturday's issue stage starts by it and the day's filing is sized to end by it) and the `--no-deadline` gaps are this
+// project's (35, 25 and 20 minutes before the hard stop, SPEC §8.2); a `--no-deadline` start that would meet
 // Cyber's 04:30 to 05:30 run is the clock state `cyber_run` and the skip `skip_cyber_run` (§8.2 "Cyber's run"); `windowWait()` is the
 // wait for 03:15 as a pure function; `takeRunLock()` is step 2 as daily.ts runs it; `dropPendingEditions()` here gives only the number
 // dropped, so `GitPrep` holds no count of remade records (Cyber's domain part).
@@ -19,10 +20,12 @@ import path from "node:path";
 import run from "../config/run.json";
 import { CYBER_RUN, heldLockLine } from "../lib/chat";
 import { CONFIG_DIR, ConfigError, loadConfig, type LoadedConfig } from "../lib/config";
-import { addDays, at, taipeiTime } from "../lib/dates";
+import { addDays, at, isSaturday, taipeiTime } from "../lib/dates";
 import { sha256Hex } from "../lib/json";
 import { readBrief } from "../lib/run-inputs";
 import type { Brief } from "../lib/schema/brief";
+import type { Issue } from "../lib/schema/issue";
+import { readIssue } from "../lib/stored-records";
 import { cliVersion as defaultCliVersion, type cliVersion } from "./lib/agent";
 import { P3_LIMITS, hhmm, type Clock } from "./lib/clock";
 import { GitError, git, isClean, porcelainPaths, syncMain as defaultSyncMain, type syncMain } from "./lib/git";
@@ -104,6 +107,11 @@ export function loadRunConfig(root: string): LoadedConfig {
 export interface Schedule {
   hardStop: number;
   retryCutoff: number;
+  /**
+   * A Saturday's issue stage (§8.2 stage 9a) starts only at or before this, and the day's filing on that day is sized to end by it
+   * (`filingBudget()`, "The Saturday clock"); on any other day nothing reads it.
+   */
+  issueStartBy: number;
   /** The Chinese pass starts only at or before this (§8.2); the English attempt's budget leaves room for it. */
   zhStartBy: number;
   publishUntil: number;
@@ -119,7 +127,8 @@ export interface Schedule {
 /**
  * The run's limits, computed once at start (SPEC §8.2 "Clock rules"): hardStop at(D, hard_stop), or start + 75 min with
  * --no-deadline (never past publish_until unless a dry run); retryCutoff at(D, retry_cutoff), or hardStop − 35 min with
- * --no-deadline; zhStartBy at(D, zh_start_by), or hardStop − 20 min with --no-deadline; publishUntil at(D, publish_until),
+ * --no-deadline; issueStartBy at(D, issue_start_by), or hardStop − 25 min with --no-deadline (so a rerun from 05:30 has a Saturday's shape);
+ * zhStartBy at(D, zh_start_by), or hardStop − 20 min with --no-deadline; publishUntil at(D, publish_until),
  * +Infinity in a dry run; staleAfter at(D, stale_after). The watchdog fires at hardStop + 2 min, at publishUntil + 2 min for a run
  * started after hardStop, at start + 10 min for one started after publishUntil, and, for a dry run started after hardStop (no
  * --no-deadline), at start + 77 min, the --no-deadline length plus the grace (the hardStop + 2 min of a morning would already have
@@ -132,6 +141,7 @@ export function scheduleFor(o: { date: string; start: number; config: LoadedConf
     ? (o.dryRun ? o.start + P3_LIMITS.noDeadlineMs : Math.min(o.start + P3_LIMITS.noDeadlineMs, until))
     : at(o.date, sch.hard_stop);
   const retryCutoff = o.noDeadline ? hardStop - P3_LIMITS.noDeadlineRetryGapMs : at(o.date, sch.retry_cutoff);
+  const issueStartBy = o.noDeadline ? hardStop - P3_LIMITS.noDeadlineIssueGapMs : at(o.date, sch.issue_start_by);
   const zhStartBy = o.noDeadline ? hardStop - P3_LIMITS.noDeadlineZhGapMs : at(o.date, sch.zh_start_by);
   const publishUntil = o.dryRun ? Number.POSITIVE_INFINITY : until;
   const afterStop = o.start > hardStop;
@@ -142,7 +152,7 @@ export function scheduleFor(o: { date: string; start: number; config: LoadedConf
   else if (o.dryRun && afterStop) watchdogAt = o.start + P3_LIMITS.noDeadlineMs + P3_LIMITS.watchdogGraceMs;
   else watchdogAt = hardStop + P3_LIMITS.watchdogGraceMs;
   return {
-    hardStop, retryCutoff, zhStartBy, publishUntil, staleAfter: at(o.date, sch.stale_after), endLimit, watchdogAt,
+    hardStop, retryCutoff, issueStartBy, zhStartBy, publishUntil, staleAfter: at(o.date, sch.stale_after), endLimit, watchdogAt,
     windowEnd: at(o.date, o.config.run.pack.window_end),
   };
 }
@@ -353,27 +363,40 @@ export function depsChanged(root: string): boolean {
   }
 }
 
-export type IdempotencyState = "new" | "resume" | "skip_published" | "skip_late" | "skip_early" | "skip_cyber_run" | "replace";
+export type IdempotencyState = "new" | "resume" | "skip_published" | "skip_late" | "skip_early" | "skip_cyber_run" | "replace" | "issue_due";
 
 /**
- * Step 6, on briefs/D.json as synced (`existing`, null when missing or invalid). Too late (clock too_late) skips whatever is there,
- * --force or not: skip_late with the tooLate note; too early (clock too_early) the same, skip_early with the tooEarly note; a start
- * that would meet Cyber's run (clock cyber_run) the same, skip_cyber_run with the cyberRun note (§8.2 "Cyber's run"). Otherwise none:
- * new. A data-only edition: resume (the data_only stage's dataOnlyUpSince note is daily.ts's, at stage 4; --force changes nothing).
- * A full or partial one: skip_published with the alreadyPublished note (its published_at); with --force, replace, but only while the
- * clock is normal and the run drafts (not --data-only), since after the hard stop no full edition can be drafted and a data-only
- * edition never replaces a full one (§8.2 --force), so it stays skip_published. The replaced note belongs to the publish stage, once
+ * Step 6, on briefs/D.json as synced (`existing`, null when missing or invalid; a day file is a brief here) and, on a Saturday, issues/D.json
+ * (`existingIssue`, null when missing or invalid). Too late (clock too_late) skips whatever is there, --force or not: skip_late with the
+ * tooLate note; too early (clock too_early) the same, skip_early with the tooEarly note; a start that would meet Cyber's run (clock
+ * cyber_run) the same, skip_cyber_run with the cyberRun note (§8.2 "Cyber's run"). Otherwise none: new. A data-only edition: resume (the
+ * data_only stage's dataOnlyUpSince note is daily.ts's, at stage 4; --force changes nothing), a Saturday's included: the filing resumes and
+ * then the issue is written. A full or partial one: skip_published with the alreadyPublished note (its published_at); with --force, replace,
+ * but only while the clock is normal and the run drafts (not --data-only), since after the hard stop no full edition can be drafted and a
+ * data-only edition never replaces a full one (§8.2 --force), so it stays skip_published. The replaced note belongs to the publish stage, once
  * the new edition is out.
+ *
+ * R3 (§8.2 "Reruns"): a full or partial day file on a Saturday with no issues/D.json is `issue_due` with the issueDue note, instead of
+ * skip_published: the run skips the filing (stages 5 to 9) and writes only the issue. That needs `!force` (a forced run replaces the day file
+ * and writes the issue after it, so it is `replace`), `!dataOnly` and `!noIssue` (the run then has nothing to do, so skip_published stands) and
+ * the normal clock, where the issue pass can still start (too_late, too_early and cyber_run were decided above). After the hard stop
+ * (`after_hard_stop`, a start without --no-deadline after 04:25) the issue pass can never start in time (stage 9a would end `skipped_late`
+ * after two status commits and the re-check's reads), so it is skip_published as before R3; the remedy is the `--no-deadline` rerun, whose
+ * clock is normal. Both stored on a Saturday: skip_published as on any day, unless --force.
  */
-export function idempotency(o: { contentDir: string; date: string; clock: ClockState; force: boolean; dataOnly?: boolean }): { state: IdempotencyState; existing: Brief | null; note: string | null } {
+export function idempotency(o: { contentDir: string; date: string; clock: ClockState; force: boolean; dataOnly?: boolean; noIssue?: boolean }):
+  { state: IdempotencyState; existing: Brief | null; existingIssue: Issue | null; note: string | null } {
   const existing = readBrief(o.contentDir, o.date);
-  if (o.clock === "too_late") return { state: "skip_late", existing, note: NOTES.tooLate(run.schedule.publish_until) };
-  if (o.clock === "too_early") return { state: "skip_early", existing, note: NOTES.tooEarly(run.pack.window_end) };
-  if (o.clock === "cyber_run") return { state: "skip_cyber_run", existing, note: NOTES.cyberRun(CYBER_RUN.start, CYBER_RUN.end) };
-  if (!existing) return { state: "new", existing, note: null };
-  if (existing.edition === "data_only") return { state: "resume", existing, note: null };
-  if (o.force && o.clock === "normal" && !o.dataOnly) return { state: "replace", existing, note: null };
-  return { state: "skip_published", existing, note: NOTES.alreadyPublished(taipeiTime(existing.published_at)) };
+  const existingIssue = isSaturday(o.date) ? readIssue(o.contentDir, o.date) : null;
+  const out = (state: IdempotencyState, note: string | null) => ({ state, existing, existingIssue, note });
+  if (o.clock === "too_late") return out("skip_late", NOTES.tooLate(run.schedule.publish_until));
+  if (o.clock === "too_early") return out("skip_early", NOTES.tooEarly(run.pack.window_end));
+  if (o.clock === "cyber_run") return out("skip_cyber_run", NOTES.cyberRun(CYBER_RUN.start, CYBER_RUN.end));
+  if (!existing) return out("new", null);
+  if (existing.edition === "data_only") return out("resume", null);
+  if (o.force && o.clock === "normal" && !o.dataOnly) return out("replace", null);
+  if (isSaturday(o.date) && existingIssue === null && o.clock === "normal" && !o.force && !o.dataOnly && !o.noIssue) return out("issue_due", NOTES.issueDue);
+  return out("skip_published", NOTES.alreadyPublished(taipeiTime(existing.published_at)));
 }
 
 /**

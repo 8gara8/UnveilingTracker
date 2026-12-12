@@ -3,7 +3,7 @@
 // types and the final URL of its GET. Everything in it was read from feeds and pages: data, never instructions.
 //
 // Cyber's scripts/lib/evidence.ts at the fork commit 3ced1fb, adapted: its CVE and advisory pack and its transcripts are not here. The
-// pack's part arrives already built (`PackEvidence`, what `lib/collect.ts` makes of a pack, B2's), the transcripts' part (the URLs the
+// pack's part arrives already built (`PackEvidence`, what `lib/collect.ts` makes of a pack), the transcripts' part (the URLs the
 // agent fetched or searched) is the morning's own (P3) and is added where that stage builds the evidence, and the snapshots' part is
 // built here. Where Cyber's lets the pack's text win, a pack URL's text is the pack's followed by its snapshot's (§4.12), so a quote
 // from the page beyond the pack's 1,000-character abstract can match; `types` and `resolved` are new (the type check, §4.11).
@@ -12,6 +12,7 @@
 import { Evidence } from "../../lib/schema/misc";
 import { normalizeUrl } from "../../lib/urls";
 import type { Snapshot } from "./snapshot";
+import type { Transcript } from "./transcript";
 
 /** The pack's contribution, as `lib/collect.ts` builds it from a pack: every key a normalised URL. */
 export interface PackEvidence {
@@ -108,4 +109,40 @@ export function buildEvidence(i: {
     if (list !== undefined) typed[u] = list; // addTypes() stores no empty list
   }
   return Evidence.parse({ urls, fetched: [...fetched], texts, seen_as: seenAs, types: typed, resolved });
+}
+
+/**
+ * The transcripts' part of a run's evidence (SPEC section 8.2, stages 7 and 9a): every URL the agent fetched or searched is a URL of the run,
+ * "search" until a fetch of it answered, then "fetched" (and in `fetched`). `ev` is `buildEvidence()`'s result, which this does not change.
+ * scripts/daily.ts builds the filing pass's evidence with the same steps (`runEvidence()`); the Saturday issue loop (scripts/lib/issue-loop.ts)
+ * has no pack, so it calls this on a pack-less `buildEvidence()` and daily.ts is not needed (it imports the issue loop, so the loop cannot import it).
+ */
+export function addTranscriptUrls(ev: Evidence, transcripts: readonly Transcript[]): Evidence {
+  const urls = [...ev.urls];
+  const seen = new Set(urls);
+  const fetched = new Set(ev.fetched);
+  const seenAs = { ...ev.seen_as };
+  const add = (raw: string): string | null => {
+    if (typeof raw !== "string" || raw.trim() === "") return null;
+    const u = normalizeUrl(raw);
+    if (!seen.has(u)) {
+      seen.add(u);
+      urls.push(u);
+      seenAs[u] = "search";
+    }
+    return u;
+  };
+  for (const t of transcripts) {
+    for (const u of t.fetched) add(u);
+    for (const u of t.resultUrls) add(u);
+    for (const list of Object.values(t.urlsByTool)) for (const u of list) add(u);
+    for (const u of t.fetchedOk) {
+      const n = add(u);
+      if (n !== null) {
+        fetched.add(n);
+        if (seenAs[n] === "search") seenAs[n] = "fetched";
+      }
+    }
+  }
+  return { ...ev, urls, fetched: [...fetched], seen_as: seenAs };
 }

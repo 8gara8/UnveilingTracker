@@ -166,8 +166,8 @@ export interface NewParts {
  * Which records of a published-mode run are being published (SPEC §4.12 "Stored records"): the brief `validateAll()` names
  * as `publishing`, the findings it adds (first briefed on its date, or given text by it), the terms it adds, the corrections dated
  * on its date and the reports decided on it. Only those are judged against `config/`, and only on those do the safety codes stay
- * errors. A finding first briefed on the date is judged whole; a returning finding that the date gave text is judged only on that
- * text (`parts`), the rest of it staying an archived record.
+ * errors. A finding first briefed on the date is judged whole, a Ledger seed and a catch-up finding excepted; a returning finding (one of those two
+ * included) that the date gave text is judged only on that text (`parts`), the rest of it staying an archived record.
  */
 export interface BeingPublished {
   readonly brief: boolean;

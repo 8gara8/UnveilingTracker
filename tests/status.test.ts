@@ -9,14 +9,14 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import run from "@/config/run.json";
 import {
-  CYBER_RUN, ERROR_CODES, NOT_VALID, STAGE_NOTES, chatInputFor, lastRunRecords, renderChat, runCounts, runSpan, whatHappened,
+  CYBER_RUN, ERROR_CODES, ISSUE_LINES, ISSUE_NOTE_RES, NOT_VALID, STAGE_NOTES, chatInputFor, lastRunRecords, renderChat, runCounts, runSpan, whatHappened,
   type ChatInput, type WhatFacts,
 } from "@/lib/chat";
 import { loadConfig } from "@/lib/config";
 import { addDays, at, taipeiTimestamp } from "@/lib/dates";
 import { loadContent } from "@/lib/content";
 import { cachePaths } from "@/lib/feeds/cache";
-import { RunRecord, RUN_OUTCOMES, RUN_STAGES, StatusFile, ZH_OUTCOMES, type FeedRecord, type RunOutcome } from "@/lib/schema/status";
+import { ISSUE_LEARN_USES, ISSUE_OUTCOMES, IssueRecord, RunRecord, RUN_OUTCOMES, RUN_STAGES, StatusFile, ZH_OUTCOMES, type FeedRecord, type RunOutcome } from "@/lib/schema/status";
 import { SITE_NAME, siteUrl } from "@/lib/site";
 import { EDITIONS } from "@/lib/vocab";
 import { MIN, P3_LIMITS } from "@/scripts/lib/clock";
@@ -24,8 +24,8 @@ import type { FeedIndexEntry, FeedIndexFile } from "@/scripts/lib/feed-cache";
 import { isCandidateFeed } from "@/scripts/lib/feeds";
 import { LINES } from "@/scripts/lib/run-lines";
 import {
-  CHAT_READ_NOTES, NOTES, NOTE_MAX, addNote, budgetsFrom, candidateCounts, closeRecord, exitCodeFor, feedRecords, mergeRuns, newRunRecord,
-  outcomeFor, priorStatus, runIdFor, runsJsonlLine, setStage, splitNotes, statusFileText, zhNotRun, type BudgetTranscript,
+  CHAT_READ_NOTES, NOTES, NOTE_MAX, addNote, budgetsFrom, candidateCounts, closeRecord, exitCodeFor, failedFeedNames, feedRecords, mergeRuns, newRunRecord,
+  issueNotRun, outcomeFor, priorStatus, runErrorCode, runIdFor, runsJsonlLine, setStage, splitNotes, statusFileText, zhNotRun, type BudgetTranscript,
 } from "@/scripts/lib/status";
 import { checkChat, copyFolder, deepFreeze, removeCopies, sample } from "./helpers/chat-world";
 
@@ -69,11 +69,11 @@ describe("run records (§4.8)", () => {
     expect(rec).toEqual({
       run_id: "20261014-031502", trigger: "schedule", attempt: 1, started_at: "2026-10-14T03:15:02+08:00", finished_at: null, outcome: null,
       edition: null, error_code: null, code_commit: SHA, pace_status: null, data_only_published_at: null, full_published_at: null, late: false,
-      stages: rec.stages, feeds: [], candidates: null, validation: null, soft_gates: null, zh: null, recheck: null, links: null,
-      deploy: { triggered: false, ready_at: null, shows_date: null, shows_edition: null },
+      stages: rec.stages, feeds: [], candidates: null, validation: null, soft_gates: null, zh: null, issue: null, recheck: null, links: null,
+      deploy: { triggered: false, ready_at: null, shows_date: null, shows_edition: null, shows_issue: null },
       budgets: {
-        agent_seconds: 0, zh_agent_seconds: 0, web_fetches: 0, web_searches: 0, repair_rounds: 0, tokens_in: null, tokens_out: null, usage: null,
-        safety_stops: 0,
+        agent_seconds: 0, zh_agent_seconds: 0, issue_agent_seconds: 0, web_fetches: 0, web_searches: 0, repair_rounds: 0, tokens_in: null, tokens_out: null,
+        usage: null, safety_stops: 0,
       },
     });
     // Two records share nothing: a stage set on one leaves the other alone.
@@ -119,6 +119,104 @@ describe("run records (§4.8)", () => {
     expect(zhNotRun("not_run")).not.toBe(zhNotRun("not_run"));
   });
 
+  it("the issue notes are exactly the words the chat edition's reply lines build on, each with a final full stop (SPEC §8.2, §8.8)", () => {
+    // lib/chat.ts's ISSUE_LINES are these texts without the full stop; changing a word here changes the reply.
+    expect(NOTES.issueFailed("E_ISSUE")).toBe("Weekly issue not published (E_ISSUE).");
+    expect(NOTES.issueFailed("E_AUTH")).toBe("Weekly issue not published (E_AUTH).");
+    expect(NOTES.issueTooLate).toBe("Weekly issue not written: too late (it can be rerun from 05:30).");
+    expect(NOTES.issueNoDay).toBe("Weekly issue not written: no day file is stored for this date.");
+    expect(NOTES.issueFlag).toBe("Weekly issue not written: --no-issue or --data-only was set.");
+    expect(NOTES.issueSimulated).toBe("Simulated issue failure (--simulate-issue-failure).");
+  });
+
+  it("the issue record (R3) has eight keys in order, is null on a new record, and issueNotRun gives the three not-attempted forms (SPEC §4.8)", () => {
+    const rec = record();
+    expect(rec.issue).toBeNull();
+    expect(rec.budgets.issue_agent_seconds).toBe(0);
+    expect(rec.deploy.shows_issue).toBeNull();
+    expect(Object.keys(rec.budgets)).toEqual([
+      "agent_seconds", "zh_agent_seconds", "issue_agent_seconds", "web_fetches", "web_searches", "repair_rounds", "tokens_in", "tokens_out", "usage", "safety_stops",
+    ]);
+    expect([...ISSUE_OUTCOMES]).toEqual(["ok", "failed", "skipped_late", "skipped_flag", "not_run"]);
+    expect([...ISSUE_LEARN_USES]).toEqual(["stored", "new"]);
+    expect(Object.keys(issueNotRun("not_run", null))).toEqual(["attempted", "repair_rounds", "outcome", "started_at", "ended_at", "development_count", "learn", "note"]);
+    expect(issueNotRun("skipped_flag", NOTES.issueFlag)).toEqual({
+      attempted: false, repair_rounds: 0, outcome: "skipped_flag", started_at: null, ended_at: null, development_count: null, learn: null, note: NOTES.issueFlag,
+    });
+    for (const outcome of ["not_run", "skipped_flag", "skipped_late"] as const) {
+      rec.issue = issueNotRun(outcome, null);
+      expect(() => RunRecord.parse(rec), outcome).not.toThrow();
+    }
+    expect(issueNotRun("not_run", null)).not.toBe(issueNotRun("not_run", null));
+  });
+
+  it("IssueRecord judges each outcome's own shape and nothing else (SPEC §4.8)", () => {
+    const T0 = "2026-10-24T03:50:00+08:00";
+    const T1 = "2026-10-24T04:08:00+08:00";
+    const ok = { attempted: true, repair_rounds: 0, outcome: "ok", started_at: T0, ended_at: T1, development_count: 5, learn: "stored", note: null };
+    expect(IssueRecord.safeParse(ok).success).toBe(true);
+    expect(IssueRecord.safeParse({ ...ok, learn: "new", repair_rounds: 1, development_count: 0 }).success).toBe(true);
+    // An ok issue needs an agent call, both times, a development count (0 is a count) and its Learn piece.
+    for (const patch of [{ attempted: false }, { started_at: null }, { ended_at: null }, { development_count: null }, { learn: null }]) {
+      expect(IssueRecord.safeParse({ ...ok, ...patch }).success, JSON.stringify(patch)).toBe(false);
+    }
+    // A failed issue may or may not have called the agent (a context that failed to build did not); it never has a count or a Learn piece.
+    const failed = { attempted: true, repair_rounds: 1, outcome: "failed", started_at: T0, ended_at: T1, development_count: null, learn: null, note: "Weekly issue not published (E_ISSUE)." };
+    expect(IssueRecord.safeParse(failed).success).toBe(true);
+    expect(IssueRecord.safeParse({ ...failed, attempted: false, repair_rounds: 0 }).success).toBe(true);
+    expect(IssueRecord.safeParse({ ...failed, development_count: 3 }).success).toBe(false);
+    expect(IssueRecord.safeParse({ ...failed, learn: "new" }).success).toBe(false);
+    expect(IssueRecord.safeParse({ ...failed, attempted: false }).success).toBe(false);
+    // A skipped or not-run stage did nothing.
+    for (const outcome of ["skipped_late", "skipped_flag", "not_run"]) {
+      const none = { attempted: false, repair_rounds: 0, outcome, started_at: null, ended_at: null, development_count: null, learn: null, note: null };
+      expect(IssueRecord.safeParse(none).success, outcome).toBe(true);
+      for (const patch of [{ attempted: true }, { repair_rounds: 1 }, { started_at: T0 }, { ended_at: T1 }, { development_count: 1 }, { learn: "stored" }]) {
+        expect(IssueRecord.safeParse({ ...none, ...patch }).success, `${outcome} ${JSON.stringify(patch)}`).toBe(false);
+      }
+    }
+    // Strict keys, a closed outcome set, a note of at most 200 characters.
+    expect(IssueRecord.safeParse({ ...ok, extra: 1 }).success).toBe(false);
+    expect(IssueRecord.safeParse({ ...ok, outcome: "partial" }).success).toBe(false);
+    expect(IssueRecord.safeParse({ ...failed, note: "x".repeat(201) }).success).toBe(false);
+    expect(IssueRecord.safeParse({ ...failed, note: "" }).success).toBe(false);
+  });
+
+  it("a stored run record from before R3 reads issue null, issue_agent_seconds 0 and shows_issue null, and the stage list stays eleven (SPEC §4.8)", () => {
+    const rec = record();
+    const old = JSON.parse(JSON.stringify(rec)) as Record<string, unknown> & { budgets: Record<string, unknown>; deploy: Record<string, unknown> };
+    delete old.issue;
+    delete old.budgets.issue_agent_seconds;
+    delete old.deploy.shows_issue;
+    const read = RunRecord.parse(old);
+    expect(read.issue).toBeNull();
+    expect(read.budgets.issue_agent_seconds).toBe(0);
+    expect(read.deploy.shows_issue).toBeNull();
+    expect(RUN_STAGES).toHaveLength(11);
+    expect(RUN_STAGES).not.toContain("issue");
+  });
+
+  it("a run record with an issue, an issue pass's seconds and a deploy that showed the issue round-trips through JSON and the schema (SPEC §4.8)", () => {
+    const rec = record({ date: "2026-10-24" });
+    rec.issue = {
+      attempted: true, repair_rounds: 1, outcome: "ok", started_at: "2026-10-24T04:00:00+08:00", ended_at: "2026-10-24T04:14:30+08:00",
+      development_count: 5, learn: "new", note: null,
+    };
+    rec.budgets = budgetsFrom([], { agentSeconds: 700, repairRounds: 1, issueAgentSeconds: 612 });
+    rec.deploy = { ...rec.deploy, triggered: true, ready_at: "2026-10-24T04:16:10+08:00", shows_date: "2026-10-24", shows_edition: "full", shows_issue: "2026-10-24" };
+    closeRecord(rec, { outcome: "published_full", errorCode: "E_ISSUE", edition: "full", late: false, finishedAt: at("2026-10-24", "04:17") });
+    const back = RunRecord.parse(JSON.parse(JSON.stringify(rec)));
+    expect(back).toEqual(rec);
+    expect(back.issue?.outcome).toBe("ok");
+    expect(back.budgets.issue_agent_seconds).toBe(612);
+    expect(back.deploy.shows_issue).toBe("2026-10-24");
+    // A failed issue on a published edition keeps E_ISSUE as the record's code, and the run line still reads one outcome.
+    expect(back.error_code).toBe("E_ISSUE");
+    // The deploy block is strict: a key of another shape is refused, and shows_issue is one date or null.
+    expect(RunRecord.safeParse({ ...rec, deploy: { ...rec.deploy, shows_issue: 5 } }).success).toBe(false);
+    expect(RunRecord.safeParse({ ...rec, deploy: { ...rec.deploy, shows_issues: "2026-10-24" } }).success).toBe(false);
+  });
+
   it("setStage writes Taipei times and adds the note; closeRecord fills the end of the record", () => {
     const rec = record();
     const t0 = at(D, "03:20");
@@ -147,8 +245,8 @@ describe("run records (§4.8)", () => {
     expect(() => setStage(rec, "nope" as never, { status: "ok" })).toThrow(/no nope stage/);
   });
 
-  it("closeRecord takes every error code of §8.2's table (E_ZH among them) and null, and refuses any other without changing the record", () => {
-    const table = ["E_ARCH", "E_NODE", "E_CONFIG", "E_NET", "E_GIT", "E_CLOCK", "E_CLI", "E_AUTH", "E_PUSH", "E_METRICS", "E_DATA_ONLY", "E_ZH", "E_SANDBOX",
+  it("closeRecord takes every error code of §8.2's table (E_ZH and E_ISSUE among them) and null, and refuses any other without changing the record", () => {
+    const table = ["E_ARCH", "E_NODE", "E_CONFIG", "E_NET", "E_GIT", "E_CLOCK", "E_CLI", "E_AUTH", "E_PUSH", "E_METRICS", "E_DATA_ONLY", "E_ZH", "E_ISSUE", "E_SANDBOX",
       "E_LIMIT", "E_AGENT", "E_TIMEOUT", "E_VALIDATION", "E_PUBLISH", "E_TOO_LATE", "E_SIMULATED", "E_INTERNAL"];
     expect([...ERROR_CODES]).toEqual(table);
     for (const errorCode of table) {
@@ -215,6 +313,8 @@ describe("stage notes (§4.8: notes come only from these templates)", () => {
     NOTES.tooLittleTime("04:25"), NOTES.notInDryRun, NOTES.missedTarget("data_only", "03:41", "03:35"), NOTES.missedTarget("full", "04:21", "04:15"),
     NOTES.siteNotShowing(1), NOTES.siteNotShowing(8), NOTES.notReached(1), NOTES.notReached(12), NOTES.simulated, NOTES.notRun("metrics"),
     NOTES.notRun("cli"), NOTES.notRun("data_only"), NOTES.notRun("hard_stop"), NOTES.pendingNotPushed,
+    NOTES.issueFailed("E_ISSUE"), NOTES.issueFailed("E_METRICS"), NOTES.issueTooLate, NOTES.issueNoDay, NOTES.issueFlag, NOTES.issueSimulated,
+    NOTES.issueDue, NOTES.siteNotShowing(1, "issue"), NOTES.siteNotShowing(8, "issue"), NOTES.siteNotShowing(8, "edition"),
     ...ERROR_CODES.filter((c) => c !== "E_ZH").map((c) => NOTES.failure(c, facts)),
     NOTES.failure("E_TIMEOUT", { ...facts, agentMinutes: null }), NOTES.failure("NOT_A_CODE", facts),
   ];
@@ -261,6 +361,10 @@ describe("stage notes (§4.8: notes come only from these templates)", () => {
     expect(NOTES.missedTarget("full", "04:21", "04:15")).toBe("Full edition published at 04:21, after the 04:15 target.");
     expect(NOTES.siteNotShowing(1)).toBe("The site did not show this edition within 1 minute.");
     expect(NOTES.siteNotShowing(8)).toBe("The site did not show this edition within 8 minutes.");
+    // R3: the same note for a Saturday's issue says "this issue"; the edition's words are unchanged whether or not `what` is given.
+    expect(NOTES.siteNotShowing(8, "issue")).toBe("The site did not show this issue within 8 minutes.");
+    expect(NOTES.siteNotShowing(1, "issue")).toBe("The site did not show this issue within 1 minute.");
+    expect(NOTES.siteNotShowing(8, "edition")).toBe(NOTES.siteNotShowing(8));
     expect(NOTES.notReached(1)).toBe("1 link not reached in time.");
     expect(NOTES.notReached(12)).toBe("12 links not reached in time.");
     expect(NOTES.notInDryRun).toBe("Not run in a dry run.");
@@ -271,6 +375,20 @@ describe("stage notes (§4.8: notes come only from these templates)", () => {
     expect(NOTES.notRun("data_only")).toBe("Not run: the data-only edition stands.");
     expect(NOTES.notRun("hard_stop")).toBe(NOTES.startedAfterHardStop("04:25"));
     expect(NOTES.pendingNotPushed).toBe("Commits left unpushed by an earlier run could not be pushed; the next run tries again.");
+  });
+
+  it("gives the spec's words for the Saturday issue's notes (SPEC §8.2 stage 9a and Reruns), each one sentence", () => {
+    expect(NOTES.issueFailed("E_TIMEOUT")).toBe("Weekly issue not published (E_TIMEOUT).");
+    expect(NOTES.issueFailed("E_ISSUE")).toBe("Weekly issue not published (E_ISSUE).");
+    expect(NOTES.issueTooLate).toBe("Weekly issue not written: too late (it can be rerun from 05:30).");
+    expect(NOTES.issueNoDay).toBe("Weekly issue not written: no day file is stored for this date.");
+    expect(NOTES.issueFlag).toBe("Weekly issue not written: --no-issue or --data-only was set.");
+    expect(NOTES.issueSimulated).toBe("Simulated issue failure (--simulate-issue-failure).");
+    expect(NOTES.issueDue).toBe("Weekly issue due: the day file is published and the issue is not.");
+    // lib/chat.ts (`ISSUE_NOTE_RES`, the reply's one line for a failed issue) reads the code back out of this note; keep its shape exactly.
+    for (const code of ["E_TIMEOUT", "E_VALIDATION", "E_SIMULATED", "E_METRICS"]) {
+      expect(/^Weekly issue not published \((E_[A-Z_]+)\)\.$/.exec(NOTES.issueFailed(code))?.[1]).toBe(code);
+    }
   });
 
   it("tooLittleTime names the 6 minutes the re-check and links need before the end limit (§8.2 TIMEOUTS), taken from the clock's constant", () => {
@@ -507,7 +625,7 @@ describe("what these records show in the chat edition (§8.8): every chat-read n
     rec.data_only_published_at = at(brief.date, "03:19") ? `${brief.date}T03:19:50+08:00` : null;
     rec.full_published_at = brief.edition === "data_only" ? null : brief.published_at;
     rec.zh = zhNotRun("skipped_flag");
-    rec.deploy = { triggered: true, ready_at: brief.published_at, shows_date: brief.date, shows_edition: brief.edition };
+    rec.deploy = { triggered: true, ready_at: brief.published_at, shows_date: brief.date, shows_edition: brief.edition, shows_issue: null };
     closeRecord(rec, { outcome, errorCode: null, edition: brief.edition, late: false, finishedAt: at(brief.date, "04:05") });
     return RunRecord.parse(rec);
   }
@@ -535,7 +653,7 @@ describe("what these records show in the chat edition (§8.8): every chat-read n
     expect(splitNotes(rec.stages.find((s) => s.id === "publish")!.note!)).toContain(NOTES.notValid);
     rec.data_only_published_at = dataOnly.published_at;
     rec.zh = zhNotRun("not_run");
-    rec.deploy = { triggered: true, ready_at: dataOnly.published_at, shows_date: dataOnly.date, shows_edition: "data_only" };
+    rec.deploy = { triggered: true, ready_at: dataOnly.published_at, shows_date: dataOnly.date, shows_edition: "data_only", shows_issue: null };
     closeRecord(rec, { outcome: "published_data_only", errorCode: "E_PUBLISH", edition: "data_only", late: false, finishedAt: at(dataOnly.date, "04:10") });
     const input = chatInputFor(chatSource(dataOnly.date, [RunRecord.parse(rec)]));
     expect(input).toMatchObject({ kind: "data_only", code: "E_PUBLISH", what: NOT_VALID.what, nextStep: NOT_VALID.nextStep.replaceAll("{date}", dataOnly.date) });
@@ -659,7 +777,7 @@ describe("what these records show in the chat edition (§8.8): every chat-read n
   it("the dropped count of soft_gates and the site check of deploy reach the Notes line", () => {
     const rec = published(english, "published_full", { stage: "publish", note: NOTES.dataOnlyUpSince("03:19") });
     rec.soft_gates = { checked: 3, dropped: 2, by_code: {} };
-    rec.deploy = { triggered: true, ready_at: null, shows_date: "2026-10-12", shows_edition: "full" };
+    rec.deploy = { triggered: true, ready_at: null, shows_date: "2026-10-12", shows_edition: "full", shows_issue: null };
     addNote(rec, "deploy", NOTES.siteNotShowing(8));
     const line = notesLine(render(chatInputFor(chatSource(english.date, [RunRecord.parse(rec)]))));
     expect(line).toContain("2 findings dropped (unverified)");
@@ -759,7 +877,7 @@ describe("the status file", () => {
     rec.full_published_at = `${date}T03:54:50+08:00`;
     rec.validation = { errors: 0, warnings: 1, codes: [] };
     rec.soft_gates = { checked: 3, dropped: 0, by_code: {} };
-    rec.deploy = { triggered: true, ready_at: `${date}T03:56:00+08:00`, shows_date: date, shows_edition: "full" };
+    rec.deploy = { triggered: true, ready_at: `${date}T03:56:00+08:00`, shows_date: date, shows_edition: "full", shows_issue: null };
     closeRecord(rec, { outcome: "published_full", errorCode: null, edition: "full", late: false, finishedAt: at(date, "04:05") });
     fs.writeFileSync(path.join(dir, "status", `${date}.json`), statusFileText(date, [], [rec]));
     expect(end.run_id).toBeTruthy();
@@ -787,12 +905,55 @@ describe("the status file", () => {
       [{ dryRun: true, skipped: false, full: null, dataOnly: false }, "dry_run", 0],
       [{ dryRun: true, skipped: true, full: null, dataOnly: false }, "dry_run", 0],
       [{ dryRun: true, skipped: false, full: "full", dataOnly: true }, "dry_run", 0],
+      // R3: an issue_due run published no edition itself, so the stored day file's edition makes it published_full or published_partial (exit 0).
+      [{ dryRun: false, skipped: false, full: null, dataOnly: false, issueDue: "full" }, "published_full", 0],
+      [{ dryRun: false, skipped: false, full: null, dataOnly: false, issueDue: "partial" }, "published_partial", 0],
+      [{ dryRun: false, skipped: false, full: null, dataOnly: true, issueDue: "full" }, "published_full", 0],
+      [{ dryRun: false, skipped: false, full: null, dataOnly: false, issueDue: null }, "failed", 1],
+      [{ dryRun: false, skipped: false, full: null, dataOnly: true, issueDue: null }, "published_data_only", 3],
+      [{ dryRun: true, skipped: false, full: null, dataOnly: false, issueDue: "full" }, "dry_run", 0],
+      [{ dryRun: false, skipped: true, full: null, dataOnly: false, issueDue: "full" }, "skipped", 0],
     ];
     for (const [input, outcome, exit] of cases) {
       expect(outcomeFor(input), JSON.stringify(input)).toBe(outcome);
       expect(exitCodeFor(outcomeFor(input))).toBe(exit);
     }
     expect(RUN_OUTCOMES.map(exitCodeFor)).toEqual([0, 0, 3, 1, 0, 0]);
+    // A run's own full edition wins over the stored one an issue_due run would have named; the key left out is the old behaviour.
+    expect(outcomeFor({ dryRun: false, skipped: false, full: "partial", dataOnly: true, issueDue: "full" })).toBe("published_partial");
+    expect(outcomeFor({ dryRun: false, skipped: false, full: null, dataOnly: false })).toBe("failed");
+  });
+
+  it("runErrorCode keeps the code stages 4 to 9 raised, adds E_ISSUE only for a failed issue stage, and never fails a published edition for it", () => {
+    const failed = { outcome: "failed" as const };
+    const ok = { outcome: "ok" as const };
+    const none = null;
+    // A failed, data-only or dry run carries its own code, else E_ISSUE when the issue stage failed, else none.
+    for (const outcome of ["failed", "published_data_only", "dry_run"] as const) {
+      expect(runErrorCode({ outcome, code: "E_AGENT", issue: none })).toBe("E_AGENT");
+      expect(runErrorCode({ outcome, code: "E_AGENT", issue: failed })).toBe("E_AGENT");
+      expect(runErrorCode({ outcome, code: null, issue: failed })).toBe("E_ISSUE");
+      expect(runErrorCode({ outcome, code: null, issue: ok })).toBeNull();
+      expect(runErrorCode({ outcome, code: null, issue: none })).toBeNull();
+    }
+    // A full or partial edition carries no code of the filing, but a Saturday whose issue failed keeps E_ISSUE (exit 0, the edition is out).
+    for (const outcome of ["published_full", "published_partial"] as const) {
+      expect(runErrorCode({ outcome, code: null, issue: failed })).toBe("E_ISSUE");
+      expect(runErrorCode({ outcome, code: "E_PUBLISH", issue: failed })).toBe("E_ISSUE");
+      expect(runErrorCode({ outcome, code: "E_PUBLISH", issue: ok })).toBeNull();
+      expect(runErrorCode({ outcome, code: null, issue: none })).toBeNull();
+      expect(exitCodeFor(outcome)).toBe(0);
+    }
+    // Only a failed outcome counts: a skipped or not-run issue record sets nothing, and a skipped run carries no code at all.
+    for (const issue of ["skipped_flag", "skipped_late", "not_run", "ok"] as const) {
+      expect(runErrorCode({ outcome: "published_full", code: null, issue: { outcome: issue } }), issue).toBeNull();
+    }
+    expect(runErrorCode({ outcome: "skipped", code: "E_AGENT", issue: failed })).toBeNull();
+    // Every code it can return is one closeRecord accepts.
+    const rec = record();
+    for (const code of ["E_ISSUE", "E_AGENT", null]) {
+      expect(() => closeRecord(rec, { outcome: "failed", errorCode: code, edition: null, late: false, finishedAt: at(D, "04:00") })).not.toThrow();
+    }
   });
 
   it("runsJsonlLine writes one JSON line with the spec's keys in order", () => {
@@ -1033,20 +1194,24 @@ describe("feeds, candidates and budgets", () => {
     const repair = tx({ toolUses: { WebFetch: 1 }, usage: { input: 200, output: 50 }, rateLimitUsage: { window: "five_hour", utilization: 0.83 } });
     const noUsage = tx({ toolUses: { WebSearch: 1 }, safetyStops: 2 });
     expect(budgetsFrom([first, repair, noUsage], { agentSeconds: 1234.6, repairRounds: 1 })).toEqual({
-      agent_seconds: 1235, zh_agent_seconds: 0, web_fetches: 3, web_searches: 2, repair_rounds: 1, tokens_in: 1700, tokens_out: 350,
+      agent_seconds: 1235, zh_agent_seconds: 0, issue_agent_seconds: 0, web_fetches: 3, web_searches: 2, repair_rounds: 1, tokens_in: 1700, tokens_out: 350,
       usage: { window: "five_hour", utilization: 0.83 }, safety_stops: 3,
     });
     // No transcript with usage: tokens null; usage from the newest transcript that reported one.
     expect(budgetsFrom([noUsage], { agentSeconds: 0, repairRounds: 0 })).toEqual({
-      agent_seconds: 0, zh_agent_seconds: 0, web_fetches: 0, web_searches: 1, repair_rounds: 0, tokens_in: null, tokens_out: null, usage: null, safety_stops: 2,
+      agent_seconds: 0, zh_agent_seconds: 0, issue_agent_seconds: 0, web_fetches: 0, web_searches: 1, repair_rounds: 0, tokens_in: null, tokens_out: null, usage: null,
+      safety_stops: 2,
     });
     expect(budgetsFrom([first, noUsage], { agentSeconds: 60, repairRounds: 0 }).usage).toEqual({ window: "seven_day", utilization: 0.41 });
     expect(budgetsFrom([], { agentSeconds: 0, repairRounds: 0 })).toEqual(record().budgets);
     // The Chinese pass's time is its own number, rounded, and never negative; absent it is 0.
     expect(budgetsFrom([first], { agentSeconds: 900, repairRounds: 2, zhAgentSeconds: 540.4 })).toMatchObject({ agent_seconds: 900, zh_agent_seconds: 540 });
     expect(budgetsFrom([first], { agentSeconds: -5, repairRounds: -1, zhAgentSeconds: -1 })).toMatchObject({ agent_seconds: 0, zh_agent_seconds: 0, repair_rounds: 0 });
+    // The issue pass's time (R3) is its own number too: rounded, never negative, absent it is 0.
+    expect(budgetsFrom([first], { agentSeconds: 900, repairRounds: 2, issueAgentSeconds: 612.6 })).toMatchObject({ agent_seconds: 900, zh_agent_seconds: 0, issue_agent_seconds: 613 });
+    expect(budgetsFrom([first], { agentSeconds: 900, repairRounds: 2, issueAgentSeconds: -3 })).toMatchObject({ issue_agent_seconds: 0 });
     const rec = record();
-    rec.budgets = budgetsFrom([first, repair], { agentSeconds: 900, repairRounds: 2, zhAgentSeconds: 540 });
+    rec.budgets = budgetsFrom([first, repair], { agentSeconds: 900, repairRounds: 2, zhAgentSeconds: 540, issueAgentSeconds: 300 });
     expect(() => RunRecord.parse(rec)).not.toThrow();
   });
 
@@ -1068,5 +1233,40 @@ describe("cache paths the records are built from", () => {
   it("the feed index feedRecords() reads is the one collect writes, cache/feeds/index.json", () => {
     expect(path.relative("/r", cachePaths("/r").feedIndex)).toBe("cache/feeds/index.json");
     expect(path.basename(cachePaths("/r").feedIndex)).toBe("index.json");
+  });
+});
+
+describe("the issue notes the status file writes and the chat edition reads (SPEC §4.8, §8.8)", () => {
+  it("reads the cause of a failed issue back from NOTES.issueFailed for every error code, and from nothing else", () => {
+    for (const code of ERROR_CODES) {
+      const note = NOTES.issueFailed(code);
+      expect(ISSUE_NOTE_RES.failed.exec(note)?.[1], code).toBe(code);
+    }
+    for (const other of [NOTES.issueTooLate, NOTES.issueNoDay, NOTES.issueFlag, NOTES.issueSimulated, "Weekly issue not published.", "Weekly issue not published (e_issue)."]) {
+      expect(ISSUE_NOTE_RES.failed.exec(other), other).toBeNull();
+    }
+  });
+
+  it("writes the three not-written notes as the chat edition's issue lines plus a full stop, so the two cannot drift apart", () => {
+    expect(NOTES.issueTooLate).toBe(`${ISSUE_LINES.tooLate}.`);
+    expect(NOTES.issueFlag).toBe(`${ISSUE_LINES.flag}.`);
+    expect(NOTES.issueNoDay).toBe(`${ISSUE_LINES.noDay}.`);
+  });
+
+  it("carries a skipped or failed issue record's note unchanged into the record issueNotRun builds", () => {
+    for (const [outcome, note] of [["skipped_late", NOTES.issueTooLate], ["skipped_flag", NOTES.issueFlag], ["not_run", NOTES.issueNoDay]] as const) {
+      const record = issueNotRun(outcome, note);
+      expect(IssueRecord.parse(record).note).toBe(note);
+      expect(record.attempted).toBe(false);
+    }
+  });
+});
+
+describe("failedFeedNames() lives with the other status helpers (SPEC §8.7, §8.8)", () => {
+  it("is exported from scripts/lib/status.ts and is the function scripts/publish.ts re-exports", async () => {
+    const publish = await import("@/scripts/publish");
+    expect(typeof failedFeedNames).toBe("function");
+    expect(publish.failedFeedNames).toBe(failedFeedNames);
+    expect(failedFeedNames([], config)).toEqual([]);
   });
 });

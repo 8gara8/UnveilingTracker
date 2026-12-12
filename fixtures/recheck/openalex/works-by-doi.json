@@ -1,0 +1,7 @@
+{
+  "meta": { "count": 2, "page": 1, "per_page": 100 },
+  "results": [
+    { "id": "https://openalex.org/W99900000001", "doi": "https://doi.org/10.48550/arxiv.2610.99001" },
+    { "id": "https://openalex.org/W99900000002", "doi": "https://doi.org/10.48550/arxiv.2608.99103" }
+  ]
+}

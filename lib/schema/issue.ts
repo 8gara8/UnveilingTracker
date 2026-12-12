@@ -1,6 +1,6 @@
 // The issue, `content/issues/<id>.json` (SPEC §4.16), written only by publish: the weekly issue that R3's Saturday run writes,
-// and the special issue (the 2026 catch-up's `2026-so-far`, SPEC §8.14). R1 builds the schema before any phase writes one, so
-// the validator, the loader and the site can be built and tested against sample issues.
+// and the special issue (the 2026 catch-up's `2026-so-far`, SPEC §8.14). R1 built the schema before any phase wrote one, so
+// the validator, the loader and the site could be built and tested against sample issues.
 //
 // Shape and what an issue says about itself, as common.ts explains: the id against the format, the date and the covered days,
 // the metrics file against the date, the paths `disclosure` lists, the weekly issue's Saturday and its Learn piece. The rules of

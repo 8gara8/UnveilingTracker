@@ -921,7 +921,7 @@ export function rungRecorded(by: RungEntry["by"], recorded: string): Bilingual {
     case "agent": return { en: `Recorded ${en} by Claude`, zh: `${zh}由 Claude 記錄` };
     case "script": return { en: `Recorded ${en} by script`, zh: `${zh}由程式記錄` };
     case "seed": return { en: `Recorded ${en} in the Ledger`, zh: `${zh}記錄於發現紀錄` };
-    // The 2026 catch-up's own entries (SPEC §4.16): R2 words them; until then they read as the seed's do, so a page never throws on one.
+    // The 2026 catch-up's own entries (SPEC §4.16): they read as the seed's do (R2 left that wording as it was, SPEC §7 FindingPage), so a page never throws on one.
     case "catch_up": return { en: `Recorded ${en} in the Ledger`, zh: `${zh}記錄於發現紀錄` };
     default: throw new RangeError(`Unknown rung entry source: ${String(by)}`);
   }
@@ -1255,7 +1255,7 @@ export function issueCovers(issue: Pick<IssueLike, "format" | "covers">): Biling
 }
 
 /**
- * The same two days as `issueCovers()` names, short, for the chat edition's header (§12.6): "5 Dec to 11 Dec 2026" for a weekly issue, "1 Jan to 7 Dec 2026"
+ * The same two days as `issueCovers()` names, short, for the chat edition's header (§8.8, "Saturday: the weekly issue as the chat edition"): "5 Dec to 11 Dec 2026" for a weekly issue, "1 Jan to 7 Dec 2026"
  * for a special one; both years are written when they differ.
  */
 export function issueCoversShort(issue: Pick<IssueLike, "format" | "covers">): Bilingual {

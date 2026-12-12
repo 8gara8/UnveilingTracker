@@ -11,7 +11,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import type { LoadedConfig } from "../lib/config";
-import { addDays, isMonday } from "../lib/dates";
+import { addDays, dataCutoffFor, isSaturday, lastSunday } from "../lib/dates";
+import { countersDue } from "../lib/metrics/counters";
 import { compareFindingIds } from "../lib/ids";
 import { jsonText, sha256Hex } from "../lib/json";
 import { ReportsFile, type Report } from "../lib/schema/misc";
@@ -30,7 +31,7 @@ import { snapshotFile } from "../scripts/lib/snapshot";
 import { cachePaths } from "../lib/feeds/cache";
 import {
   FORM_LABELS, INTAKE_LIMITS, LOCK_HELD_LINE, NO_RESPONSE, PROPOSAL_NOTES, RUNGS_LIMITS, RecheckLog, intakeReports, intakeSince, intakeUrl, issueUrl, main, parseCrossrefRecord,
-  parseReportForm, readRecheckLog, readRungWatch, recheckFindings, recheckRecord, safetyFlags, withoutTerms, writeRecheckLog, writeRungWatch,
+  parseReportForm, readRecheckLog, readRungWatch, readRungWatchState, recheckFindings, recheckRecord, safetyFlags, withoutTerms, writeRecheckLog, writeRungWatch,
   type TermWorld,
 } from "../scripts/recheck";
 import { SAMPLE_DIR, SampleCopy, sampleConfig } from "./helpers/sample-copy";
@@ -50,9 +51,18 @@ const fxJson = (rel: string): any => JSON.parse(fx(rel).toString("utf8"));
 /** A Monday: the sample's editions are 2026-10-12 to 2026-10-18, so this is the first morning after them. */
 const MONDAY = "2026-10-19";
 const TUESDAY = "2026-10-20";
+/** The Saturday of that week, the day the counters are read and the Retraction Watch match runs (SPEC §5.7, §5.8); its metrics file has the sample's cutoff, Sunday 2026-10-18. */
+const SATURDAY = "2026-10-24";
 /** 03:20 Taipei on the Monday, as epoch ms. */
 const T0 = Date.parse(`${MONDAY}T03:20:00+08:00`);
-const config = sampleConfig();
+/**
+ * The repo's config with `fast_route_max` at 0: this file counts the usual watch's calls and budgets, so its watches read no fast route (a strict no-op, §5.8). The fast routes
+ * are tested in tests/recheck-fast.test.ts.
+ */
+const config: LoadedConfig = (() => {
+  const real = sampleConfig();
+  return { ...real, run: { ...real.run, budgets: { ...real.run.budgets, fast_route_max: 0 } } };
+})();
 
 let copies: SampleCopy[] = [];
 /**
@@ -1254,12 +1264,14 @@ describe("the rung watch: the morning's list and the state file", () => {
       seen.push(Object.keys(state).filter((id) => state[id] === date));
       expect(w.listed, date).toBe(5);
     }
-    expect(seen[0]).toEqual(["bio-2026-0143", "chem-2026-0142", "earth-2026-0141", "math-2026-0131", "math-2026-0140"]);
-    expect(seen[1]).toEqual(["hum-2026-0148", "phys-2026-0147", "soc-2026-0144", "soc-2026-0145", "soc-2026-0146"]);
-    // The four never checked, then the finding checked longest ago with the lowest id (the first morning's math-2026-0131).
-    expect(seen[2]).toEqual(["bio-2026-0149", "chem-2026-0150", "hum-2026-0152", "math-2026-0131", "math-2026-0151"]);
-    // The fourth morning: the first morning's four that are left, then the second morning's lowest id.
-    expect(seen[3]).toEqual(["bio-2026-0143", "chem-2026-0142", "earth-2026-0141", "math-2026-0140", "soc-2026-0144"]);
+    // The sample's one waiting big claim, math-2026-0151, sits in the watch's second group (SPEC §5.8): it is listed every morning ahead of
+    // the others, so four places a morning are left for them, taken never-checked first and then least recently checked, by id number.
+    // Each list is in code-unit order, as the state file writes its keys.
+    expect(seen[0]).toEqual(["chem-2026-0142", "earth-2026-0141", "math-2026-0131", "math-2026-0140", "math-2026-0151"]);
+    expect(seen[1]).toEqual(["bio-2026-0143", "math-2026-0151", "soc-2026-0144", "soc-2026-0145", "soc-2026-0146"]);
+    expect(seen[2]).toEqual(["bio-2026-0149", "chem-2026-0150", "hum-2026-0148", "math-2026-0151", "phys-2026-0147"]);
+    // The fourth morning: the one finding never checked (hum-2026-0152), then the three checked longest ago with the lowest ids.
+    expect(seen[3]).toEqual(["earth-2026-0141", "hum-2026-0152", "math-2026-0131", "math-2026-0140", "math-2026-0151"]);
   });
 
   it("covers hundreds of findings in ceil(N / 300) mornings, one briefed long ago and one with a long history among them", async () => {
@@ -1280,9 +1292,10 @@ describe("the rung watch: the morning's list and the state file", () => {
       expect(w.not_reached, date).toEqual([]);
       expect(r.lines.filter((l) => l.startsWith("run-inputs: left out")), date).toEqual([]);
     }
-    // 300 a morning, and on the third the 54 never checked come first, then the 246 checked longest ago.
+    // 300 a morning. math-2026-0151, a waiting big claim, is listed every morning (SPEC §5.8), so the second morning reaches 299 findings
+    // not yet known and the third the 55 never checked, then the 244 checked longest ago.
     expect(listed).toEqual([300, 300, 300]);
-    expect(known).toEqual([300, 600, 654]);
+    expect(known).toEqual([300, 599, 654]);
     expect([...done].sort(compareFindingIds)).toEqual([...all].sort(compareFindingIds));
     expect(Object.keys(readRungWatch(r.root))).toHaveLength(654);
   });
@@ -1361,6 +1374,97 @@ describe("the rung watch: the morning's list and the state file", () => {
     expect(Object.keys(state)).toHaveLength(13);
   });
 
+  describe("the state file `cache/rung-watch.json`: `checked`, `proposed` and `fast` (§5.8)", () => {
+    const stateFile = (root: string): string => path.join(root, "cache", "rung-watch.json");
+    const writeText = (root: string, text: string): void => { fs.mkdirSync(path.join(root, "cache"), { recursive: true }); fs.writeFileSync(stateFile(root), text); };
+
+    it("reads a file written before R3, `checked` alone, as a state with nothing proposed and no fast read remembered", () => {
+      const root = tempDir("ut-recheck-");
+      writeText(root, `${JSON.stringify({ schema_version: 1, checked: { "bio-2026-0143": "2026-10-03" } })}\n`);
+      expect(readRungWatchState(root)).toEqual({ checked: { "bio-2026-0143": "2026-10-03" }, proposed: {}, fast: {} });
+      expect(readRungWatch(root)).toEqual({ "bio-2026-0143": "2026-10-03" });
+    });
+
+    it("reads a missing file, and a file that is not JSON or breaks its schema, as an empty state, and says so for the last two", () => {
+      const root = tempDir("ut-recheck-");
+      const lines: string[] = [];
+      expect(readRungWatchState(root, (l) => lines.push(l))).toEqual({ checked: {}, proposed: {}, fast: {} });
+      expect(lines).toEqual([]);
+      for (const text of ["{ nope", JSON.stringify({ schema_version: 1, checked: {}, proposed: { "bio-2026-0143": ["http://example.org/a"] } }), JSON.stringify({ schema_version: 1, checked: {}, fast: { "bio-2026-0143": "yesterday" } })]) {
+        writeText(root, text);
+        expect(readRungWatchState(root, (l) => lines.push(l)), text).toEqual({ checked: {}, proposed: {}, fast: {} });
+      }
+      expect(lines).toEqual(Array(3).fill("rung watch: cache/rung-watch.json is not valid; every finding counts as never checked."));
+    });
+
+    it("writes a whole state in code-unit order, through its schema, leaving out a finding's empty list, and reads it back as it was", () => {
+      const root = tempDir("ut-recheck-");
+      writeRungWatch(root, {
+        checked: { "soc-2026-0144": "2026-10-01", "bio-2026-0143": "2026-10-02" },
+        proposed: { "soc-2026-0144": ["https://example.org/b", "https://example.org/a"], "bio-2026-0143": ["https://example.org/c"], "math-2026-0140": [] },
+        fast: { "soc-2026-0144": "2026-10-03", "bio-2026-0143": "2026-10-04" },
+      });
+      const text = fs.readFileSync(stateFile(root), "utf8");
+      const parsed = RungWatchFile.parse(JSON.parse(text));
+      expect(text).toBe(jsonText(parsed, RungWatchFile));
+      expect(Object.keys(JSON.parse(text))).toEqual(["schema_version", "checked", "proposed", "fast"]);
+      expect(Object.keys(parsed.checked)).toEqual(["bio-2026-0143", "soc-2026-0144"]);
+      expect(Object.keys(parsed.proposed)).toEqual(["bio-2026-0143", "soc-2026-0144"]);
+      expect(Object.keys(parsed.fast)).toEqual(["bio-2026-0143", "soc-2026-0144"]);
+      // The order a list was sent in is kept: it is the memory of what went first.
+      expect(readRungWatchState(root)).toEqual({
+        checked: { "bio-2026-0143": "2026-10-02", "soc-2026-0144": "2026-10-01" },
+        proposed: { "bio-2026-0143": ["https://example.org/c"], "soc-2026-0144": ["https://example.org/b", "https://example.org/a"] },
+        fast: { "bio-2026-0143": "2026-10-04", "soc-2026-0144": "2026-10-03" },
+      });
+      expect(fs.readdirSync(path.join(root, "cache")).filter((n) => n.includes(".tmp"))).toEqual([]);
+    });
+
+    it("keeps a finding's newest 50 proposed addresses and forgets the oldest, rather than failing the write and losing the morning's state", () => {
+      const root = tempDir("ut-recheck-");
+      const urls = Array.from({ length: 53 }, (_, i) => `https://example.org/p${String(i).padStart(2, "0")}`);
+      writeRungWatch(root, { checked: { "bio-2026-0143": "2026-10-02" }, proposed: { "bio-2026-0143": urls, "soc-2026-0144": urls.slice(0, 50) }, fast: {} });
+      const state = readRungWatchState(root);
+      expect(state.checked).toEqual({ "bio-2026-0143": "2026-10-02" });
+      expect(state.proposed["bio-2026-0143"]).toEqual(urls.slice(3));
+      expect(state.proposed["soc-2026-0144"]).toEqual(urls.slice(0, 50));
+    });
+
+    it("writes a plain map of dates, as every caller before R3 did, as a state with nothing proposed and no fast read remembered", () => {
+      const root = tempDir("ut-recheck-");
+      writeRungWatch(root, { "soc-2026-0144": "2026-10-01", "bio-2026-0143": "2026-10-02" });
+      expect(JSON.parse(fs.readFileSync(stateFile(root), "utf8"))).toEqual({
+        schema_version: 1, checked: { "bio-2026-0143": "2026-10-02", "soc-2026-0144": "2026-10-01" }, proposed: {}, fast: {},
+      });
+    });
+
+    it("keeps `proposed` and `fast` through a morning that writes its state, drops the ids that are no longer findings, and leaves them alone without `writeState`", async () => {
+      const r = rig();
+      const proposed = { "bio-2026-0143": ["https://example.org/a"], "phys-2026-0134": ["https://example.org/b"], "chem-2026-0001": ["https://example.org/c"] };
+      const fast = { "bio-2026-0143": "2026-10-01", "chem-2026-0001": "2026-10-02", "math-2026-0140": "2026-10-03" };
+      writeRungWatch(r.root, { checked: { "bio-2026-0143": "2026-10-03" }, proposed, fast });
+      r.copy.remove("findings/math-2026-0140.json");
+      const before = fs.readFileSync(stateFile(r.root), "utf8");
+      const w = await watch(r, quiet(), { writeState: false });
+      expect(w.fast).toBeNull();
+      expect(fs.readFileSync(stateFile(r.root), "utf8")).toBe(before);
+      await watch(r, quiet(), { writeState: true });
+      const state = readRungWatchState(r.root);
+      // phys-2026-0134 is stored but retracted: its list stays (a finding is dropped from `proposed` and `fast` when it is no longer stored, not when it falls); chem-2026-0001 and math-2026-0140 are not stored.
+      expect(state.proposed).toEqual({ "bio-2026-0143": ["https://example.org/a"], "phys-2026-0134": ["https://example.org/b"] });
+      expect(state.fast).toEqual({ "bio-2026-0143": "2026-10-01" });
+      expect(Object.keys(state.checked)).toHaveLength(13);
+    });
+
+    it("gives the result no fast part until the fast routes run, and an empty state when the file is unreadable", async () => {
+      const r = rig();
+      writeText(r.root, "{ nope");
+      const w = await watch(r, quiet(), { writeState: true });
+      expect(w.fast).toBeNull();
+      expect(readRungWatchState(r.root).proposed).toEqual({});
+    });
+  });
+
   it("reads a finding that fails its schema as no finding: it is left out and said so", async () => {
     const r = rig();
     r.copy.writeRaw("findings/phys-2026-0147.json", "{ not json");
@@ -1370,14 +1474,14 @@ describe("the rung watch: the morning's list and the state file", () => {
   });
 });
 
-// ── The rung watch: the Monday match of the Retraction Watch file ────────────────────────────────
+// ── The rung watch: the Saturday match of the Retraction Watch file ────────────────────────────────
 
 /**
  * Puts this morning's Retraction Watch file where the counter keeps it and records its request in the day's inputs manifest, as the morning's
  * metrics stage does: `cache/feeds/retraction-watch.csv`, and `ai_retractions`' request in `metrics/inputs/D.json` (and the metrics file it goes with).
  */
-function mondayWorld(r: Rig, csv: string | Buffer | null, o: { date?: string; fetchedAt?: string; sha?: string | null; ai_drugs?: number } = {}): void {
-  const date = o.date ?? MONDAY;
+function saturdayWorld(r: Rig, csv: string | Buffer | null, o: { date?: string; fetchedAt?: string; sha?: string | null; ai_drugs?: number } = {}): void {
+  const date = o.date ?? SATURDAY;
   const body = csv === null ? null : Buffer.from(csv);
   if (body !== null) {
     fs.mkdirSync(path.join(r.root, "cache", "feeds"), { recursive: true });
@@ -1385,6 +1489,8 @@ function mondayWorld(r: Rig, csv: string | Buffer | null, o: { date?: string; fe
   }
   const metrics = r.copy.read("metrics/2026-10-18.json");
   metrics.date = date;
+  // The Pace's data cutoff is the newest Sunday on or before the date minus 2 days (SPEC §4.7): Sunday 2026-10-11 for the sample's own day, the 18th for the Saturday.
+  metrics.data_cutoff = lastSunday(dataCutoffFor(date));
   // Check speed (R1) is a window that ends the day before the file's date.
   metrics.check_speed.window = { from: addDays(date, -7 * config.run.pace.check_speed_weeks), to: addDays(date, -1) };
   r.copy.write(`metrics/${date}.json`, metrics);
@@ -1399,19 +1505,19 @@ function mondayWorld(r: Rig, csv: string | Buffer | null, o: { date?: string; fe
   r.copy.write(`metrics/inputs/${date}.json`, inputs);
 }
 
-const monday = (): Route[] => [
+const saturdayRoutes = (): Route[] => [
   emptyUpdates, ctgovStudies(), arxivList(fx("arxiv/id-list-unpublished.xml")),
   crossrefWork("10.1007/ut-sample-0095", fx("crossref/work-notice.json")),
   crossrefWork("10.1007/ut-sample-0094", answer(null, { status: 404, error: "http_404" })),
   crossrefWork("10.1007/ut-sample-0093", fx("crossref/work-notice-year-month.json")),
 ];
 
-describe("the rung watch: Mondays, the Retraction Watch match", () => {
+describe("the rung watch: Saturdays, the Retraction Watch match", () => {
   it("matches the saved file's rows to the findings that hold the DOI, reads each notice's Crossref record, and decides as for any notice", async () => {
-    expect(isMonday(MONDAY)).toBe(true);
-    const r = rig(MONDAY);
-    mondayWorld(r, fx("retraction-watch/rows.txt"));
-    const w = await watch(r, monday(), { date: MONDAY });
+    expect(isSaturday(SATURDAY)).toBe(true);
+    const r = rig(SATURDAY);
+    saturdayWorld(r, fx("retraction-watch/rows.txt"));
+    const w = await watch(r, saturdayRoutes(), { date: SATURDAY });
     expect(w.script).toEqual([{
       change: {
         finding_id: "phys-2026-0147", kind: "retraction", from: "checked", to: "retracted", date: "2026-10-16", doi: "10.1007/ut-sample-0095",
@@ -1435,16 +1541,16 @@ describe("the rung watch: Mondays, the Retraction Watch match", () => {
   });
 
   it("uses a notice's record before the `updates:` answer's, so the Retraction Watch notice is the change when both name the paper", async () => {
-    const r = rig(MONDAY);
-    mondayWorld(r, fx("retraction-watch/rows.txt"));
-    const w = await watch(r, [crossrefUpdates(), ...monday().slice(1)], { date: MONDAY });
+    const r = rig(SATURDAY);
+    saturdayWorld(r, fx("retraction-watch/rows.txt"));
+    const w = await watch(r, [crossrefUpdates(), ...saturdayRoutes().slice(1)], { date: SATURDAY });
     expect(w.script.filter((s) => s.change.finding_id === "phys-2026-0147").map((s) => s.change.doi)).toEqual(["10.1007/ut-sample-0095"]);
   });
 
   it("says why each proposal was left to the agent, in the fixed words of its reason", async () => {
-    const r = rig(MONDAY);
-    mondayWorld(r, fx("retraction-watch/rows.txt"));
-    const w = await watch(r, monday(), { date: MONDAY });
+    const r = rig(SATURDAY);
+    saturdayWorld(r, fx("retraction-watch/rows.txt"));
+    const w = await watch(r, saturdayRoutes(), { date: SATURDAY });
     expect(w.proposals.map((p) => [p.finding_id, p.note])).toEqual([
       ["bio-2026-0143", proposalNote("retraction", "no_record")],
       ["bio-2026-0149", proposalNote("retraction", "incomplete_record")],
@@ -1453,15 +1559,15 @@ describe("the rung watch: Mondays, the Retraction Watch match", () => {
   });
 
   it("sorts the proposals by kind, then finding, then link, whatever order the findings were checked in", async () => {
-    const r = rig(MONDAY);
+    const r = rig(SATURDAY);
     const rows = retractionCsv([
       { originalDoi: "10.1016/ut-sample-0014", retractionDoi: "unavailable", date: "10/17/2026 0:00" },
       { originalDoi: "10.1007/ut-sample-0008", retractionDoi: "unavailable", date: "10/17/2026 0:00" },
       { originalDoi: "10.1017/ut-sample-0013", retractionDoi: "unavailable", date: "10/17/2026 0:00" },
       { originalDoi: "10.1126/ut-sample.0012", retractionDoi: "unavailable", date: "10/17/2026 0:00", nature: "Expression of concern" },
     ]);
-    mondayWorld(r, rows);
-    const w = await watch(r, monday(), { date: MONDAY });
+    saturdayWorld(r, rows);
+    const w = await watch(r, saturdayRoutes(), { date: SATURDAY });
     const order = w.proposals.map((p) => `${p.kind}:${p.finding_id}`);
     expect(order).toEqual([
       "retraction:math-2026-0140", "retraction:chem-2026-0142", "retraction:bio-2026-0143",
@@ -1471,37 +1577,78 @@ describe("the rung watch: Mondays, the Retraction Watch match", () => {
   });
 
   it("leaves the check for another morning when a notice's Crossref answer is ok but holds no body, and does not throw", async () => {
-    const r = rig(MONDAY);
-    mondayWorld(r, fx("retraction-watch/rows.txt"));
+    const r = rig(SATURDAY);
+    saturdayWorld(r, fx("retraction-watch/rows.txt"));
     const empty = (url: string): FetchResult => ({ ...answer("x", { url }), body: null });
-    const w = await watch(r, [emptyUpdates, ctgovStudies(), arxivList(fx("arxiv/id-list-unpublished.xml")), (url) => (url.startsWith(`${CROSSREF}/10.1007/ut-sample-009`) ? empty(url) : null)], { date: MONDAY });
+    const w = await watch(r, [emptyUpdates, ctgovStudies(), arxivList(fx("arxiv/id-list-unpublished.xml")), (url) => (url.startsWith(`${CROSSREF}/10.1007/ut-sample-009`) ? empty(url) : null)], { date: SATURDAY });
     expect(w.script).toEqual([]);
     expect(w.not_reached).toEqual(expect.arrayContaining(["phys-2026-0147", "bio-2026-0149", "math-2026-0140"]));
   });
 
   it("does nothing with the file on any other day, though it sits in the cache", async () => {
     const r = rig();
-    mondayWorld(r, fx("retraction-watch/rows.txt"), { date: TUESDAY });
-    const w = await watch(r, monday());
+    saturdayWorld(r, fx("retraction-watch/rows.txt"), { date: TUESDAY });
+    const w = await watch(r, saturdayRoutes());
     expect(w.script).toEqual([]);
     expect(w.proposals).toEqual([]);
     expect(w.calls.some((u) => u.startsWith(`${CROSSREF}/`))).toBe(false);
     expect(r.lines.some((l) => l.includes("Retraction Watch"))).toBe(false);
   });
 
+  it("does no match on a Monday, the day it ran before the weekly issue, though that morning's file sits in the cache", async () => {
+    expect(isSaturday(MONDAY)).toBe(false);
+    const r = rig(MONDAY);
+    saturdayWorld(r, fx("retraction-watch/rows.txt"), { date: MONDAY });
+    const w = await watch(r, saturdayRoutes(), { date: MONDAY });
+    expect([w.script, w.proposals]).toEqual([[], []]);
+    expect(w.calls.some((u) => u.startsWith(`${CROSSREF}/`))).toBe(false);
+    expect(r.lines.some((l) => l.includes("Retraction Watch"))).toBe(false);
+  });
+
+  it("runs the match on the days `countersDue()` reads the counters and on no other, for a fortnight of mornings", async () => {
+    const days = Array.from({ length: 14 }, (_, i) => addDays("2026-10-17", i));
+    const ran = [];
+    for (const day of days) {
+      const r = rig(day);
+      saturdayWorld(r, fx("retraction-watch/rows.txt"), { date: day });
+      const w = await watch(r, saturdayRoutes(), { date: day });
+      ran.push([day, w.script.some((s) => s.change.finding_id === "phys-2026-0147")]);
+    }
+    expect(ran.filter(([, matched]) => matched).map(([day]) => day)).toEqual(days.filter((day) => countersDue(day)));
+    expect(days.filter((day) => countersDue(day))).toEqual(["2026-10-17", "2026-10-24"]);
+  });
+
+  it("brings a change the Saturday did not match back on the next Saturday: the file was not fetched on the first, and the match of the second finds it", async () => {
+    const r = rig(SATURDAY);
+    // Stage 3 failed on the first Saturday: no request of the file in the manifest, so the match is skipped with a line.
+    saturdayWorld(r, fx("retraction-watch/rows.txt"), { sha: null });
+    const first = await watch(r, saturdayRoutes(), { date: SATURDAY });
+    expect(first.script).toEqual([]);
+    expect(r.lines).toContain("rung watch: the Retraction Watch file was not fetched this morning; its match is skipped.");
+    // Nothing on the days between: no Saturday, no match.
+    const NEXT = addDays(SATURDAY, 7);
+    for (const day of [addDays(SATURDAY, 1), addDays(SATURDAY, 2), addDays(SATURDAY, 6)]) {
+      saturdayWorld(r, fx("retraction-watch/rows.txt"), { date: day });
+      expect((await watch(r, saturdayRoutes(), { date: day })).script, day).toEqual([]);
+    }
+    saturdayWorld(r, fx("retraction-watch/rows.txt"), { date: NEXT });
+    const next = await watch(r, saturdayRoutes(), { date: NEXT });
+    expect(next.script.map((s) => [s.change.finding_id, s.change.kind])).toEqual([["phys-2026-0147", "retraction"]]);
+  });
+
   it("skips the match, with a line, when the file was not fetched this morning, is not in the manifest, or is not the bytes the manifest recorded", async () => {
     const cases: [string, (r: Rig) => void, string][] = [
-      ["fetched yesterday", (r) => mondayWorld(r, fx("retraction-watch/rows.txt"), { fetchedAt: "2026-10-18T03:17:22+08:00" }), "rung watch: the Retraction Watch file was not fetched this morning; its match is skipped."],
-      ["no request", (r) => mondayWorld(r, fx("retraction-watch/rows.txt"), { sha: null }), "rung watch: the Retraction Watch file was not fetched this morning; its match is skipped."],
+      ["fetched yesterday", (r) => saturdayWorld(r, fx("retraction-watch/rows.txt"), { fetchedAt: "2026-10-18T03:17:22+08:00" }), "rung watch: the Retraction Watch file was not fetched this morning; its match is skipped."],
+      ["no request", (r) => saturdayWorld(r, fx("retraction-watch/rows.txt"), { sha: null }), "rung watch: the Retraction Watch file was not fetched this morning; its match is skipped."],
       ["no manifest", () => {}, "rung watch: the Retraction Watch file was not fetched this morning; its match is skipped."],
-      ["a changed file", (r) => mondayWorld(r, `${fx("retraction-watch/rows.txt").toString("utf8")}\n`, { sha: sha256Hex(fx("retraction-watch/rows.txt")) }), "rung watch: this morning's Retraction Watch file could not be read back; its match is skipped."],
-      ["a missing file", (r) => mondayWorld(r, null, { sha: sha256Hex("x") }), "rung watch: this morning's Retraction Watch file could not be read back; its match is skipped."],
-      ["not a CSV with the columns", (r) => mondayWorld(r, "a,b,c\n1,2,3\n"), "rung watch: this morning's Retraction Watch file could not be read back; its match is skipped."],
+      ["a changed file", (r) => saturdayWorld(r, `${fx("retraction-watch/rows.txt").toString("utf8")}\n`, { sha: sha256Hex(fx("retraction-watch/rows.txt")) }), "rung watch: this morning's Retraction Watch file could not be read back; its match is skipped."],
+      ["a missing file", (r) => saturdayWorld(r, null, { sha: sha256Hex("x") }), "rung watch: this morning's Retraction Watch file could not be read back; its match is skipped."],
+      ["not a CSV with the columns", (r) => saturdayWorld(r, "a,b,c\n1,2,3\n"), "rung watch: this morning's Retraction Watch file could not be read back; its match is skipped."],
     ];
     for (const [what, setup, line] of cases) {
-      const r = rig(MONDAY);
+      const r = rig(SATURDAY);
       setup(r);
-      const w = await watch(r, monday(), { date: MONDAY });
+      const w = await watch(r, saturdayRoutes(), { date: SATURDAY });
       expect([what, w.script.length, w.proposals.length, r.lines.includes(line)], what).toEqual([what, 0, 0, true]);
       expect(w.calls.some((u) => u.startsWith(`${CROSSREF}/`)), what).toBe(false);
       expect(w.findings_checked, what).toBe(14);
@@ -1509,20 +1656,20 @@ describe("the rung watch: Mondays, the Retraction Watch match", () => {
   });
 
   it("matches on the DOIs of a finding's `artefacts`, never on its sources, and never a retracted finding", async () => {
-    const r = rig(MONDAY);
+    const r = rig(SATURDAY);
     const csv = retractionCsv([
       { originalDoi: "10.1007/ut-sample-0021", retractionDoi: "10.1007/ut-sample-0095" }, // soc-2026-0144 cites it as a notice source only
       { originalDoi: "10.1007/ut-sample-0016", retractionDoi: "10.1007/ut-sample-0095" }, // phys-2026-0134 is retracted already
       { originalDoi: "10.1007/ut-sample-0005", retractionDoi: "10.1007/ut-sample-0095" }, // chem-2026-0150's notice source
     ]);
-    mondayWorld(r, csv);
-    const w = await watch(r, monday(), { date: MONDAY });
+    saturdayWorld(r, csv);
+    const w = await watch(r, saturdayRoutes(), { date: SATURDAY });
     expect([w.script, w.proposals]).toEqual([[], []]);
     expect(w.calls.some((u) => u.startsWith(`${CROSSREF}/`))).toBe(false);
   });
 
   it("takes only the rows of nature Retraction and Expression of concern, whatever their case, and leaves out a row dated after today", async () => {
-    const r = rig(MONDAY);
+    const r = rig(SATURDAY);
     const csv = retractionCsv([
       { nature: "Correction", originalDoi: "10.1007/ut-sample-0020", retractionDoi: "10.1007/ut-sample-0095" },
       { nature: "Reinstatement", originalDoi: "10.1007/ut-sample-0020", retractionDoi: "10.1007/ut-sample-0095" },
@@ -1530,42 +1677,42 @@ describe("the rung watch: Mondays, the Retraction Watch match", () => {
       { nature: " Expression Of Concern ", originalDoi: "10.1126/ut-sample.0012", retractionDoi: "10.1007/ut-sample-0094" },
       { nature: "retraction", originalDoi: "10.1038/NATURE-UT-SAMPLE-0001", retractionDoi: "https://doi.org/10.1007/ut-sample-0095" },
     ]);
-    mondayWorld(r, csv);
-    const w = await watch(r, monday(), { date: MONDAY });
+    saturdayWorld(r, csv);
+    const w = await watch(r, saturdayRoutes(), { date: SATURDAY });
     expect(w.script.map((s) => [s.change.finding_id, s.change.kind])).toEqual([["hum-2026-0148", "retraction"]]);
     expect(w.proposals.map((p) => [p.finding_id, p.kind, p.url])).toEqual([["earth-2026-0141", "expression_of_concern", null]]);
   });
 
   it("leaves a row's notice alone when the finding already cites it, reading nothing", async () => {
-    const r = rig(MONDAY);
+    const r = rig(SATURDAY);
     patchFinding(r.copy, "phys-2026-0147", (f) => { f.sources.push({ ...f.sources[0], id: "s3", kind: "notice", doi: "10.1007/ut-sample-0095", url: "https://doi.org/10.1007/ut-sample-0095" }); });
-    mondayWorld(r, retractionCsv([{ originalDoi: "10.1007/ut-sample-0020", retractionDoi: "10.1007/ut-sample-0095" }]));
-    const w = await watch(r, monday(), { date: MONDAY });
+    saturdayWorld(r, retractionCsv([{ originalDoi: "10.1007/ut-sample-0020", retractionDoi: "10.1007/ut-sample-0095" }]));
+    const w = await watch(r, saturdayRoutes(), { date: SATURDAY });
     expect([w.script, w.proposals]).toEqual([[], []]);
     expect(w.calls.some((u) => u.startsWith(`${CROSSREF}/`))).toBe(false);
   });
 
   it("reads a notice's record once for every finding its rows name, and a record that cannot be read leaves that finding for another morning", async () => {
-    const r = rig(MONDAY);
+    const r = rig(SATURDAY);
     patchFinding(r.copy, "hum-2026-0148", (f) => { f.artefacts.doi.push("10.1007/ut-sample-0020"); });
-    mondayWorld(r, retractionCsv([{ originalDoi: "10.1007/ut-sample-0020", retractionDoi: "10.1007/ut-sample-0095" }]));
-    const w = await watch(r, monday(), { date: MONDAY });
+    saturdayWorld(r, retractionCsv([{ originalDoi: "10.1007/ut-sample-0020", retractionDoi: "10.1007/ut-sample-0095" }]));
+    const w = await watch(r, saturdayRoutes(), { date: SATURDAY });
     expect(w.calls.filter((u) => u === `${CROSSREF}/10.1007/ut-sample-0095`)).toHaveLength(1);
     expect(w.script.map((s) => s.change.finding_id).sort()).toEqual(["hum-2026-0148", "phys-2026-0147"]);
-    const down = rig(MONDAY);
-    mondayWorld(down, retractionCsv([{ originalDoi: "10.1007/ut-sample-0020", retractionDoi: "10.1007/ut-sample-0095" }]));
+    const down = rig(SATURDAY);
+    saturdayWorld(down, retractionCsv([{ originalDoi: "10.1007/ut-sample-0020", retractionDoi: "10.1007/ut-sample-0095" }]));
     for (const bad of [answer(null, { status: 500, error: "http_500" }), answer("not json"), answer(JSON.stringify({ message: { DOI: "nope" } })), answer(null, { error: "timeout" })]) {
-      const rg = rig(MONDAY);
-      mondayWorld(rg, retractionCsv([{ originalDoi: "10.1007/ut-sample-0020", retractionDoi: "10.1007/ut-sample-0095" }]));
-      const w2 = await watch(rg, [...monday().slice(0, 3), crossrefWork("10.1007/ut-sample-0095", bad)], { date: MONDAY });
+      const rg = rig(SATURDAY);
+      saturdayWorld(rg, retractionCsv([{ originalDoi: "10.1007/ut-sample-0020", retractionDoi: "10.1007/ut-sample-0095" }]));
+      const w2 = await watch(rg, [...saturdayRoutes().slice(0, 3), crossrefWork("10.1007/ut-sample-0095", bad)], { date: SATURDAY });
       expect([w2.script, w2.not_reached]).toEqual([[], ["phys-2026-0147"]]);
     }
   });
 
   it("matches every finding the file names, not only the day's list, and counts only the listed ones as checked", async () => {
-    const r = rig(MONDAY);
-    mondayWorld(r, fx("retraction-watch/rows.txt"));
-    const w = await watch(r, monday(), { date: MONDAY, config: configWith({ rungMax: 1 }), writeState: true });
+    const r = rig(SATURDAY);
+    saturdayWorld(r, fx("retraction-watch/rows.txt"));
+    const w = await watch(r, saturdayRoutes(), { date: SATURDAY, config: configWith({ rungMax: 1 }), writeState: true });
     expect(w.listed).toBe(1);
     expect(w.script.map((s) => s.change.finding_id)).toEqual(["phys-2026-0147"]);
     expect(w.proposals.map((p) => p.finding_id)).toEqual(["bio-2026-0143", "bio-2026-0149", "math-2026-0140"]);
@@ -1573,17 +1720,17 @@ describe("the rung watch: Mondays, the Retraction Watch match", () => {
   });
 
   it("reads each notice's record out of the same budget of Crossref requests as the `updates:` batches", async () => {
-    const r = rig(MONDAY);
-    mondayWorld(r, fx("retraction-watch/rows.txt"));
-    const w = await watch(r, monday(), { date: MONDAY, config: configWith({ budget: { "crossref-updates": 3 } }) });
+    const r = rig(SATURDAY);
+    saturdayWorld(r, fx("retraction-watch/rows.txt"));
+    const w = await watch(r, saturdayRoutes(), { date: SATURDAY, config: configWith({ budget: { "crossref-updates": 3 } }) });
     // Three notice records spend the three requests: the batch of DOIs is not asked, and every finding with a DOI is left for another morning.
     expect(w.calls.filter((u) => u.startsWith(UPDATES))).toEqual([]);
     expect(r.lines).toContain("rung watch: no Crossref request is left for the notice checks.");
     expect(w.script.map((s) => s.change.finding_id)).toEqual(["phys-2026-0147"]);
     expect(w.not_reached).toEqual(["math-2026-0140", "earth-2026-0141", "chem-2026-0142", "bio-2026-0143", "phys-2026-0147", "hum-2026-0148", "bio-2026-0149", "soc-2026-0146"].sort(compareFindingIds));
-    const tight = rig(MONDAY);
-    mondayWorld(tight, fx("retraction-watch/rows.txt"));
-    const w2 = await watch(tight, monday(), { date: MONDAY, config: configWith({ budget: { "crossref-updates": 1 } }) });
+    const tight = rig(SATURDAY);
+    saturdayWorld(tight, fx("retraction-watch/rows.txt"));
+    const w2 = await watch(tight, saturdayRoutes(), { date: SATURDAY, config: configWith({ budget: { "crossref-updates": 1 } }) });
     expect(w2.calls.filter((u) => u.startsWith(`${CROSSREF}/`))).toHaveLength(1);
   });
 });
@@ -1656,26 +1803,26 @@ describe("the rung watch: a trial's registry entry", () => {
   });
 
   it("asks for no more requests than the feed's budget less today's `ai_drugs` counter requests", async () => {
-    // The sample's metrics file of a Monday holds the counters' requests (a Tuesday's would need another data cutoff).
+    // The sample's metrics file of a Saturday holds the counters' requests (a Tuesday's would need another data cutoff).
     const world = (n: number): Rig => {
-      const r = rig(MONDAY);
-      mondayWorld(r, null, { sha: null, ai_drugs: n });
+      const r = rig(SATURDAY);
+      saturdayWorld(r, null, { sha: null, ai_drugs: n });
       return r;
     };
     const spent = world(10);
-    const w = await watch(spent, standard(), { date: MONDAY });
+    const w = await watch(spent, standard(), { date: SATURDAY });
     expect(w.calls.some((u) => u.startsWith(CTGOV))).toBe(false);
     expect(w.not_reached).toEqual(["bio-2026-0143", "bio-2026-0149"]);
     const one = world(9);
-    const w2 = await watch(one, standard(), { date: MONDAY });
+    const w2 = await watch(one, standard(), { date: SATURDAY });
     expect(w2.calls.filter((u) => u.startsWith(CTGOV))).toHaveLength(1);
     expect(w2.not_reached).toEqual([]);
     // Another day's requests are not today's.
     const other = world(10);
-    const inputs = other.copy.read(`metrics/inputs/${MONDAY}.json`);
-    for (const c of inputs.counters) for (const q of c.requests) q.fetched_at = q.fetched_at.replace(MONDAY, "2026-10-18");
-    other.copy.write(`metrics/inputs/${MONDAY}.json`, inputs);
-    expect((await watch(other, standard(), { date: MONDAY })).calls.some((u) => u.startsWith(CTGOV))).toBe(true);
+    const inputs = other.copy.read(`metrics/inputs/${SATURDAY}.json`);
+    for (const c of inputs.counters) for (const q of c.requests) q.fetched_at = q.fetched_at.replace(SATURDAY, "2026-10-18");
+    other.copy.write(`metrics/inputs/${SATURDAY}.json`, inputs);
+    expect((await watch(other, standard(), { date: SATURDAY })).calls.some((u) => u.startsWith(CTGOV))).toBe(true);
   });
 
   it("asks nothing of the registry when no listed finding has a trial, and has no check to leave for another morning when the feed is not configured", async () => {
@@ -2128,6 +2275,27 @@ describe("the run log: logs/D.recheck.json", () => {
     expect(third.rungs).toEqual({ listed: 4, findings_checked: 4, not_reached: [] });
     expect(third.flagged).toHaveLength(1);
     expect(readRecheckLog(root, TUESDAY)).toEqual(third);
+  });
+
+  it("holds the fast routes' part of the rungs record or none: a log from before R3 and a null part read back as written, a full part round-trips, and a stray key or a negative count is refused", () => {
+    const root = tempDir("ut-recheck-log-");
+    const fast = { read: ["bio-2026-0001"], not_reached: ["math-2026-0002"], proposals: 1, requests: { mathlib_prs: 6, openalex: 2, curator: 1 } };
+    const before = writeRecheckLog(root, TUESDAY, { rungs: { listed: 3, findings_checked: 2, not_reached: [] } });
+    expect(before.rungs).not.toHaveProperty("fast");
+    expect(readRecheckLog(root, TUESDAY)).toEqual(before);
+    const none = writeRecheckLog(root, TUESDAY, { rungs: { listed: 3, findings_checked: 2, not_reached: [], fast: null } });
+    expect(readRecheckLog(root, TUESDAY)!.rungs).toEqual({ listed: 3, findings_checked: 2, not_reached: [], fast: null });
+    expect(none.rungs!.fast).toBeNull();
+    const full = writeRecheckLog(root, TUESDAY, { rungs: { listed: 3, findings_checked: 2, not_reached: [], fast } });
+    expect(readRecheckLog(root, TUESDAY)).toEqual(full);
+    expect(readRecheckLog(root, TUESDAY)!.rungs!.fast).toEqual(fast);
+    const parses = (f: unknown): boolean => RecheckLog.safeParse({ ...EMPTY_LOG, rungs: { listed: 1, findings_checked: 1, not_reached: [], fast: f } }).success;
+    expect(parses(fast)).toBe(true);
+    expect(parses({ ...fast, extra: 1 })).toBe(false);
+    expect(parses({ ...fast, proposals: -1 })).toBe(false);
+    expect(parses({ ...fast, requests: { ...fast.requests, github: 1 } })).toBe(false);
+    expect(parses({ ...fast, requests: { mathlib_prs: 1, openalex: 1 } })).toBe(false);
+    expect(parses({ ...fast, read: ["not an id"] })).toBe(false);
   });
 
   it("keeps each date in its own file", () => {
@@ -2598,12 +2766,12 @@ describe("second reader: the rung watch", () => {
     });
   });
 
-  it("on a Monday, a Retraction Watch row with no usable notice does not hide a retraction record Crossref's own notice check found", async () => {
+  it("on a Saturday, a Retraction Watch row with no usable notice does not hide a retraction record Crossref's own notice check found", async () => {
     for (const retractionDoi of ["unavailable", "10.1007/ut-sample-0094"]) {
-      const r = rig(MONDAY);
-      mondayWorld(r, retractionCsv([{ originalDoi: "10.1007/ut-sample-0020", retractionDoi, date: "10/17/2026 0:00" }]));
+      const r = rig(SATURDAY);
+      saturdayWorld(r, retractionCsv([{ originalDoi: "10.1007/ut-sample-0020", retractionDoi, date: "10/17/2026 0:00" }]));
       // The updates answer holds the retraction notice 10.1007/ut-sample-0099 for the same paper (phys-2026-0147); the saved record of 0094 is a 404.
-      const w = await watch(r, [crossrefUpdates(), ...monday().slice(1)], { date: MONDAY });
+      const w = await watch(r, [crossrefUpdates(), ...saturdayRoutes().slice(1)], { date: SATURDAY });
       expect([retractionDoi, w.script.filter((s) => s.change.finding_id === "phys-2026-0147").map((s) => [s.change.kind, s.change.doi])]).toEqual([retractionDoi, [["retraction", "10.1007/ut-sample-0099"]]]);
       expect([retractionDoi, w.proposals.filter((p) => p.finding_id === "phys-2026-0147")]).toEqual([retractionDoi, []]);
     }
@@ -2648,11 +2816,11 @@ describe("second reader: edges the first pass left unpinned", () => {
   });
 
   it("asks the registry for a finding's trials in code-unit order, so a budget that cuts the list cuts the same ones every morning", async () => {
-    const r = rig(MONDAY);
-    mondayWorld(r, null, { sha: null, ai_drugs: 9 });
+    const r = rig(SATURDAY);
+    saturdayWorld(r, null, { sha: null, ai_drugs: 9 });
     const ncts = Array.from({ length: 101 }, (_, i) => `NCT0999${String(1000 + i).padStart(4, "0")}`);
     patchFinding(r.copy, "bio-2026-0143", (f) => { f.artefacts.trial = [...ncts].reverse(); });
-    const w = await watch(r, standard(), { date: MONDAY, config: configWith({ rungMax: 1 }) });
+    const w = await watch(r, standard(), { date: SATURDAY, config: configWith({ rungMax: 1 }) });
     const asks = w.calls.filter((u) => u.startsWith(CTGOV));
     expect(asks).toHaveLength(1);
     expect(decodeURIComponent(/filter\.ids=([^&]+)/.exec(asks[0]!)![1]!).split(",")).toEqual(ncts.slice(0, 100));

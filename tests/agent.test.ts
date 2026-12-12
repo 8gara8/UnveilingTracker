@@ -13,8 +13,9 @@ import { BLOCKED_HOSTS, blockedHostEntries } from "@/lib/vocab";
 import { error, warning, type ValidationIssue } from "@/lib/rules/types";
 import {
   AGENT_ALLOWED, AGENT_DISALLOWED, AGENT_ENV_KEYS, AGENT_PATH, AGENT_PERMISSION_MODE, AGENT_SETTINGS, AGENT_TOOLS, DEFAULT_CLAUDE_BIN,
-  DEFAULT_CLAUDE_CONFIG_DIR, ENGLISH_PASS, PROMPT_VARS, REPAIR_VARS, SOFT_GATES, STYLE_FILE, agentArgs, agentConfig, agentEnv, agentStopCode,
-  cliVersion, fetchBudgetLeft, promptVars, renderTemplate, repairIssues, repairVars, runAgent, sandboxViolations, type AgentConfig, type AgentPass,
+  DEFAULT_CLAUDE_CONFIG_DIR, ENGLISH_PASS, ISSUE_PROMPT_VARS, ISSUE_REPAIR_VARS, PROMPT_VARS, REPAIR_VARS, SOFT_GATES, STYLE_FILE, agentArgs,
+  agentConfig, agentEnv, agentStopCode, cliVersion, fetchBudgetLeft, issuePromptVars, issueRepairVars, promptVars, renderTemplate, repairIssues,
+  repairVars, runAgent, sandboxViolations, type AgentConfig, type AgentPass,
 } from "@/scripts/lib/agent";
 import { P3_LIMITS } from "@/scripts/lib/clock";
 import { runPaths } from "@/scripts/lib/paths";
@@ -22,6 +23,7 @@ import * as template from "@/scripts/lib/template";
 import { parseTranscript } from "@/scripts/lib/transcript";
 import { FAKE_CLAUDE, type FakeAgentConfig } from "./helpers/harness";
 import { modelRe } from "./helpers/model-names";
+import { dayContextFrom, issueContextMin, SATURDAY } from "./helpers/prompt-world";
 import { mondayContext, sundayContext, weekdayContext } from "./helpers/rule-world";
 
 const root = path.join(__dirname, "..");
@@ -1030,5 +1032,136 @@ describe("P1: promptVars and repairVars (SPEC §8.5)", () => {
     const named = new Set([...text.slice(0, text.indexOf("`PROMPT-ZH.md`")).matchAll(/`([A-Z_]+)`/g)].map((m) => m[1]!));
     for (const k of [...PROMPT_VARS, ...REPAIR_VARS]) expect(named.has(k), k).toBe(true);
     for (const k of ["WEEKLY", "MAX_ITEMS"]) expect(named.has(k), k).toBe(false);
+  });
+});
+
+describe("P1b: the filing pass's day context and the issue pass's variables (SPEC §8.5, §9.4)", () => {
+  const ROOT = "/work/ut";
+  const base = { root: ROOT, date: SATURDAY, fetchBudget: 15 };
+  const ctx = issueContextMin();
+  const issues: ValidationIssue[] = [
+    error("SCHEMA", "development[0].text", "text must be a string"),
+    warning("WORDS", "(root)", "The page has 1,050 words; the target is 1,000."),
+    warning("INPUT_MISSING", "(root)", "no metrics file was given"),
+  ];
+
+  it("P1b: a day context has the format `day` and the same twelve variables as a weekday, in the same order, on the DraftDay's schema file", () => {
+    const day = dayContextFrom();
+    expect(day.format).toBe("day");
+    const v = promptVars({ root: ROOT, date: "2026-11-24", fetchBudget: 12, maxFindings: 5, context: day });
+    expect(v.FORMAT).toBe("day");
+    expect(Object.keys(v)).toEqual([...PROMPT_VARS]);
+    expect(v.SCHEMA_PATH).toBe("/work/ut/routine/schema/draft-brief.schema.json");
+    expect(v.DRAFT_PATH).toBe("/work/ut/drafts/2026-11-24.json");
+    const legacy = promptVars({ root: ROOT, date: "2026-11-24", fetchBudget: 12, maxFindings: 5, context: weekdayContext() });
+    expect({ ...v, FORMAT: legacy.FORMAT }).toEqual(legacy);
+  });
+  it("P1b: the issue lists are exactly SPEC §8.5's and the repair adds only ERRORS_JSON", () => {
+    expect([...ISSUE_PROMPT_VARS]).toEqual(["DATE", "ISSUE_CONTEXT_PATH", "ISSUE_SCHEMA_PATH", "STYLE_PATH", "ISSUE_DRAFT_PATH", "FETCH_BUDGET", "DEADLINE_LOCAL"]);
+    expect([...ISSUE_REPAIR_VARS]).toEqual([...ISSUE_PROMPT_VARS, "ERRORS_JSON"]);
+    expect(new Set(ISSUE_PROMPT_VARS).size).toBe(ISSUE_PROMPT_VARS.length);
+    // Four names are the filing pass's own, and the issue's three paths are a separate list: they never join the filing pass's 13 (pinned by §8.5).
+    const shared = ISSUE_PROMPT_VARS.filter((k) => (PROMPT_VARS as readonly string[]).includes(k));
+    expect(shared).toEqual(["DATE", "STYLE_PATH", "FETCH_BUDGET", "DEADLINE_LOCAL"]);
+    for (const k of ["ISSUE_CONTEXT_PATH", "ISSUE_SCHEMA_PATH", "ISSUE_DRAFT_PATH"]) expect([...PROMPT_VARS, ...REPAIR_VARS], k).not.toContain(k);
+  });
+  it("P1b: a Saturday's values: paths absolute under the root, the deadline in Taipei, the budget a plain number", () => {
+    expect(issuePromptVars({ ...base, context: ctx })).toEqual({
+      DATE: "2026-11-28",
+      ISSUE_CONTEXT_PATH: "/work/ut/drafts/issue-context.json",
+      ISSUE_SCHEMA_PATH: "/work/ut/routine/schema/draft-issue.schema.json",
+      STYLE_PATH: "/work/ut/routine/STYLE.md",
+      ISSUE_DRAFT_PATH: "/work/ut/drafts/2026-11-28.issue.json",
+      FETCH_BUDGET: "15",
+      DEADLINE_LOCAL: "04:05",
+    });
+  });
+  it("P1b: the keys are exactly ISSUE_PROMPT_VARS, in its order, and each path is the one runPaths() gives", () => {
+    const v = issuePromptVars({ ...base, context: ctx });
+    expect(Object.keys(v)).toEqual([...ISSUE_PROMPT_VARS]);
+    const p = runPaths(ROOT, SATURDAY);
+    expect([v.ISSUE_DRAFT_PATH, v.ISSUE_CONTEXT_PATH]).toEqual([p.issueDraft, p.issueContextCopy]);
+    expect(v.STYLE_PATH).toBe(promptVars({ ...base, maxFindings: 5, context: dayContextFrom() }).STYLE_PATH);
+  });
+  it("P1b: the issue's schema is its own file and the filing pass's stays the DraftDay's", () => {
+    const v = issuePromptVars({ ...base, context: ctx });
+    expect(v.ISSUE_SCHEMA_PATH).toBe(`${ROOT}/routine/schema/draft-issue.schema.json`);
+    expect(v.ISSUE_SCHEMA_PATH).not.toBe(promptVars({ ...base, maxFindings: 5, context: dayContextFrom() }).SCHEMA_PATH);
+    for (const f of ["draft-issue.schema.json", "draft-brief.schema.json"]) expect(fs.existsSync(path.join(root, "routine", "schema", f)), f).toBe(true);
+  });
+  it("P1b: DEADLINE_LOCAL is read in Taipei whatever offset the context writes the deadline in", () => {
+    const at = (deadline: string) => issuePromptVars({ ...base, context: { ...ctx, deadline } }).DEADLINE_LOCAL;
+    expect(at("2026-11-28T04:05:00+08:00")).toBe("04:05");
+    expect(at("2026-11-27T20:05:00Z")).toBe("04:05");
+    expect(at("2026-11-28T00:20:00-08:00")).toBe("16:20");
+    expect(at("2026-11-27T23:45:00Z")).toBe("07:45");
+  });
+  it("P1b: the budget is a whole number, never below 0 (NaN and infinities become 0, a fraction is cut)", () => {
+    const f = (n: number) => issuePromptVars({ ...base, fetchBudget: n, context: ctx }).FETCH_BUDGET;
+    expect([f(0), f(7.9), f(-3), f(Number.NaN), f(Number.POSITIVE_INFINITY), f(Number.NEGATIVE_INFINITY), f(15)]).toEqual(["0", "7", "0", "0", "0", "0", "15"]);
+  });
+  it("P1b: a path override (the canary's own files) replaces the draft and context paths; a relative one resolves against the root", () => {
+    const v = issuePromptVars({ ...base, context: ctx, paths: { draft: "drafts/canary-ab12.issue.json", context: "drafts/canary-ab12.issue-context.json" } });
+    expect(v.ISSUE_DRAFT_PATH).toBe("/work/ut/drafts/canary-ab12.issue.json");
+    expect(v.ISSUE_CONTEXT_PATH).toBe("/work/ut/drafts/canary-ab12.issue-context.json");
+    expect(v.ISSUE_SCHEMA_PATH).toBe("/work/ut/routine/schema/draft-issue.schema.json");
+    const absolute = issuePromptVars({ ...base, context: ctx, paths: { draft: "/elsewhere/x.issue.json" } });
+    expect([absolute.ISSUE_DRAFT_PATH, absolute.ISSUE_CONTEXT_PATH]).toEqual(["/elsewhere/x.issue.json", "/work/ut/drafts/issue-context.json"]);
+  });
+  it("P1b: a date that is no date is refused (runPaths throws), never a path with a hole in it", () => {
+    expect(() => issuePromptVars({ ...base, date: "2026-13-40", context: ctx })).toThrow(/not a valid date/);
+  });
+  it("P1b: issueRepairVars: the keys are ISSUE_REPAIR_VARS in order, the shared values are the first pass's, and ERRORS_JSON is the listed issues", () => {
+    const r = issueRepairVars({ ...base, context: ctx, issues });
+    expect(Object.keys(r)).toEqual([...ISSUE_REPAIR_VARS]);
+    const v = issuePromptVars({ ...base, context: ctx });
+    for (const k of ISSUE_PROMPT_VARS) expect(r[k], k).toBe(v[k]);
+    expect(r.ERRORS_JSON).toBe(JSON.stringify(repairIssues(issues), null, 2));
+    expect(JSON.parse(r.ERRORS_JSON).map((i: { code: string }) => i.code)).toEqual(["SCHEMA", "WORDS"]);
+    expect(issueRepairVars({ ...base, context: ctx, issues: [] }).ERRORS_JSON).toBe("[]");
+    expect(issueRepairVars({ ...base, fetchBudget: 4, context: ctx, issues }).FETCH_BUDGET).toBe("4");
+  });
+  it("P1b: the repair carries the same path overrides as the first prompt", () => {
+    const paths = { draft: "drafts/c.issue.json", context: "drafts/c.issue-context.json" };
+    const r = issueRepairVars({ ...base, context: ctx, issues, paths });
+    expect([r.ISSUE_DRAFT_PATH, r.ISSUE_CONTEXT_PATH]).toEqual(["/work/ut/drafts/c.issue.json", "/work/ut/drafts/c.issue-context.json"]);
+  });
+  it("P1b: an error's own text is quoted as it is: a placeholder inside it is never filled, in the issue's repair too", () => {
+    const hostile = error("SCHEMA", "x", "the text {{DATE}} and {{ISSUE_DRAFT_PATH}} and $& stay as written");
+    const out = renderTemplate("Errors:\n{{ERRORS_JSON}}\nfor {{DATE}}", issueRepairVars({ ...base, context: ctx, issues: [hostile] }));
+    expect(out).toContain("the text {{DATE}} and {{ISSUE_DRAFT_PATH}} and $& stay as written");
+    expect(out.endsWith(`for ${SATURDAY}`)).toBe(true);
+  });
+  it("P1b: a template that names every issue variable renders with no placeholder left", () => {
+    const body = ISSUE_REPAIR_VARS.map((k) => `{{${k}}}`).join("\n");
+    const out = renderTemplate(body, issueRepairVars({ ...base, context: ctx, issues }));
+    expect(out).not.toMatch(/\{\{[A-Z_]+\}\}/);
+    expect(out).toContain("/work/ut/drafts/2026-11-28.issue.json");
+  });
+  it("P1b: the lists and the template function are scripts/lib/template.ts's, re-exported (one implementation)", () => {
+    expect(ISSUE_PROMPT_VARS).toBe(template.ISSUE_PROMPT_VARS);
+    expect(ISSUE_REPAIR_VARS).toBe(template.ISSUE_REPAIR_VARS);
+    expect(renderTemplate).toBe(template.renderTemplate);
+  });
+  it("P1b: SPEC §8.5 names every issue variable beside the filing pass's thirteen", () => {
+    const text = flat(SPEC.slice(SPEC.indexOf("### 8.5 build-context.ts"), SPEC.indexOf("### 8.6 validate.ts")));
+    for (const k of ISSUE_REPAIR_VARS) expect(text.includes(`\`${k}\``), k).toBe(true);
+    expect(text).toContain("ISSUE_PROMPT_VARS");
+    expect(text).toContain("ISSUE_REPAIR_VARS");
+  });
+  it("P1b: the issue pass is the English command with another prompt: the call is agentArgs(prompt) and the draft is the one the prompt names", async () => {
+    const w = fakeWorld();
+    try {
+      const draft = { schema_version: 2, date: SATURDAY };
+      w.fake({ mode: "ok", draft: { schema_version: 2, date: "1999-01-01" }, issue: { draft } });
+      const prompt = `Write \`${path.join(w.cfg.repo, "drafts", `${SATURDAY}.issue.json`)}\` now.`;
+      const r = await runAgent(prompt, w.cfg, { timeoutMs: 30_000, transcriptFile: path.join(w.base, "logs", `${SATURDAY}.issue-1.jsonl`), sessionId: SID });
+      expect(w.calls().at(-1)!.argv).toEqual(agentArgs(prompt, { sessionId: SID }));
+      expect(r.sandbox).toEqual([]);
+      expect(JSON.parse(fs.readFileSync(path.join(w.cfg.repo, "drafts", `${SATURDAY}.issue.json`), "utf8"))).toEqual(draft);
+      expect(fs.existsSync(path.join(w.cfg.repo, "drafts", `${SATURDAY}.json`))).toBe(false);
+    } finally {
+      w.dispose();
+    }
   });
 });

@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import run from "@/config/run.json";
 import { cachePaths } from "@/lib/feeds/cache";
-import { agentTranscript, runPaths } from "@/scripts/lib/paths";
+import { agentTranscript, issueTranscript, runPaths } from "@/scripts/lib/paths";
 
 const ROOT = "/work/ut";
 const D = "2026-10-14";
@@ -36,6 +36,11 @@ describe("runPaths", () => {
       evidence: `${ROOT}/logs/${D}.evidence.json`,
       validation: `${ROOT}/logs/${D}.validation.json`,
       dropped: `${ROOT}/logs/${D}.dropped.json`,
+      issueDraft: `${ROOT}/drafts/${D}.issue.json`,
+      issueContextCopy: `${ROOT}/drafts/issue-context.json`,
+      issueContextLog: `${ROOT}/logs/${D}.issue-context.json`,
+      issueEvidence: `${ROOT}/logs/${D}.issue-evidence.json`,
+      issueValidation: `${ROOT}/logs/${D}.issue-validation.json`,
       recheck: `${ROOT}/logs/${D}.recheck.json`,
       statusMirror: `${ROOT}/logs/${D}.status.json`,
       dryRunCopy: `${ROOT}/logs/dry-run/${D}`,
@@ -113,13 +118,13 @@ describe("runPaths", () => {
     const b = runPaths(ROOT, "2026-10-15");
     expect(runPaths(ROOT, "2026-10-14")).toEqual(a);
     const perDate = ["dailyLog", "summary", "reply", "collectLog", "metricsLog", "candidatesLog", "contextLog", "evidence", "validation", "dropped",
-      "recheck", "statusMirror", "dryRunCopy", "recompute", "draft", "pack", "packMd", "needsReview", "staged"] as const;
+      "issueDraft", "issueContextLog", "issueEvidence", "issueValidation", "recheck", "statusMirror", "dryRunCopy", "recompute", "draft", "pack", "packMd", "needsReview", "staged"] as const;
     for (const k of perDate) {
       expect(a[k], k).not.toBe(b[k]);
       expect(a[k], k).toContain("2026-10-14");
     }
     // The undated files are shared by every date.
-    for (const k of ["lock", "runsJsonl", "dryRunTree", "agentCheckDir", "contextCopy", "snapshotsDir", "feedIndex", "rungWatch", "lockSha", "packageLock"] as const) {
+    for (const k of ["lock", "runsJsonl", "dryRunTree", "agentCheckDir", "contextCopy", "issueContextCopy", "snapshotsDir", "feedIndex", "rungWatch", "lockSha", "packageLock"] as const) {
       expect(a[k], k).toBe(b[k]);
       expect(a[k], k).not.toContain("2026-10");
     }
@@ -151,5 +156,35 @@ describe("agentTranscript", () => {
     const p = runPaths(ROOT, D);
     for (const bad of [0, -1, 1.5, Number.NaN]) expect(() => agentTranscript(p, bad), String(bad)).toThrow(/attempt must be 1 or more/);
     for (const bad of [0, -2, 0.5, Number.NaN]) expect(() => agentTranscript(p, 1, bad), String(bad)).toThrow(/repair must be 1 or more/);
+  });
+});
+
+describe("issueTranscript (SPEC §8.2 stage 9a, §9.4)", () => {
+  it("names the issue pass logs/D.issue-1.jsonl and its repair logs/D.issue-1-repair-K.jsonl, beside the daily log", () => {
+    const p = runPaths(ROOT, D);
+    expect(issueTranscript(p)).toBe(`${ROOT}/logs/${D}.issue-1.jsonl`);
+    expect(issueTranscript(p, 1)).toBe(`${ROOT}/logs/${D}.issue-1-repair-1.jsonl`);
+    expect(path.dirname(issueTranscript(p))).toBe(path.dirname(p.dailyLog));
+    expect(path.dirname(issueTranscript(p, 1))).toBe(path.dirname(p.dailyLog));
+  });
+
+  it("is told apart from the filing pass's transcripts, so one never overwrites the other", () => {
+    const p = runPaths(ROOT, D);
+    const all = [agentTranscript(p, 1), agentTranscript(p, 1, 1), agentTranscript(p, 2), issueTranscript(p), issueTranscript(p, 1)];
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it("throws on a repair that is not a whole number of 1 or more", () => {
+    const p = runPaths(ROOT, D);
+    for (const bad of [0, -2, 0.5, Number.NaN]) expect(() => issueTranscript(p, bad), String(bad)).toThrow(/repair must be 1 or more/);
+  });
+
+  it("puts the issue's draft, context copies, evidence and validation where SPEC §8.2 stage 9a and §4.15 name them", () => {
+    const p = runPaths(ROOT, D);
+    expect(path.relative(ROOT, p.issueDraft)).toBe(`drafts/${D}.issue.json`);
+    expect(path.relative(ROOT, p.issueContextCopy)).toBe("drafts/issue-context.json");
+    expect(path.relative(ROOT, p.issueContextLog)).toBe(`logs/${D}.issue-context.json`);
+    expect(path.relative(ROOT, p.issueEvidence)).toBe(`logs/${D}.issue-evidence.json`);
+    expect(path.relative(ROOT, p.issueValidation)).toBe(`logs/${D}.issue-validation.json`);
   });
 });

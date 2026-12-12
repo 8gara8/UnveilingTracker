@@ -37,7 +37,7 @@ import { FIELDS, SOURCE_KIND_INFO, type FieldId, type SourceKind } from "../../l
 import { allowlistSummary, contextRoutes } from "../../lib/context";
 import type { RungChange } from "../../lib/schema/brief";
 import {
-  AgentContext, type ContextConfig, type ContextReport, type LedgerCandidate, type RecentFinding, type RungProposal,
+  LegacyAgentContext, type ContextConfig, type ContextReport, type LedgerCandidate, type RecentFinding, type RungProposal,
   type StoredFinding, type WeekContext,
 } from "../../lib/schema/context";
 import type { DraftBrief } from "../../lib/schema/draft";
@@ -668,7 +668,12 @@ function buildEvidence(name: EditionName): Evidence {
 
 /** A stored finding as the context carries it (§4.15): its English record, filed on `date`. */
 export function toStoredFinding(f: Finding, date: string): StoredFinding {
-  const filed = filedAs(f, correctionsBefore(date), date);
+  return toStoredFindingWith(f, correctionsBefore(date), date);
+}
+
+/** `toStoredFinding()` for a world whose stored corrections are not the weekday world's (the issue fixtures read the sample's). */
+export function toStoredFindingWith(f: Finding, corrections: readonly FilingCorrection[], date: string): StoredFinding {
+  const filed = filedAs(f, corrections, date);
   const e = f.explainer;
   return {
     id: f.id, title: f.title.en, field: filed.field, kind: filed.kind, significance: filed.significance,
@@ -680,7 +685,7 @@ export function toStoredFinding(f: Finding, date: string): StoredFinding {
     big_if_holds: f.big_if_holds === null ? null : f.big_if_holds.en,
     released: [...f.artefacts.released],
     rung_history: f.rung_history.map((r) => ({
-      ...r, route: routeOf(r, f, correctionsBefore(date), fixtureConfig().checkers.checkers), note: r.note === null ? null : r.note.en,
+      ...r, route: routeOf(r, f, corrections, fixtureConfig().checkers.checkers), note: r.note === null ? null : r.note.en,
     })),
     since_then: f.since_then.map((s) => ({ date: s.date, text: s.text.en, source_ids: [...s.source_ids] })),
     sources: structuredClone(f.sources),
@@ -817,13 +822,13 @@ export function contextConfig(): ContextConfig {
   };
 }
 
-function buildContext(name: EditionName): AgentContext {
+function buildContext(name: EditionName): LegacyAgentContext {
   const e = EDITIONS[name];
   const c = fixtureConfig();
   const b = c.run.budgets;
   const metrics = editionMetrics(name);
   const pack = editionPack(name);
-  return AgentContext.parse({
+  return LegacyAgentContext.parse({
     date: e.date,
     format: e.format,
     window: { ...e.window },
@@ -873,10 +878,10 @@ export const editionPack: (name: EditionName) => Pack = cached(buildPack);
 export const editionEvidence: (name: EditionName) => Evidence = cached(buildEvidence);
 
 /** A fresh copy of an edition's context (`fixtures/context/<name>.json`). */
-export const editionContext: (name: EditionName) => AgentContext = cached(buildContext);
+export const editionContext: (name: EditionName) => LegacyAgentContext = cached(buildContext);
 
 /** Everything `validateDraft()` reads besides an edition's draft, as fresh copies, with the repo's config and no file name. */
-export function draftInputs(name: EditionName): DraftInputs {
+export function draftInputs(name: EditionName): DraftInputs & { context: LegacyAgentContext } {
   return {
     context: editionContext(name), evidence: editionEvidence(name), metrics: editionMetrics(name), pack: editionPack(name),
     config: fixtureConfig(), fileDate: null,

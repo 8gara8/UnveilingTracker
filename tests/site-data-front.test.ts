@@ -458,7 +458,7 @@ describe("aiLandmarks()", () => {
 // ── The quiet line's count ───────────────────────────────────────────────────────────────────────
 
 describe("screenedThisWeek()", () => {
-  it("sums the last run's ranked candidates over the week's status files that hold one", () => {
+  it("sums the newest run's ranked candidates that holds a count over the week's status files that hold one", () => {
     const content = copyOfSample();
     expect(screenedThisWeek(content, week(content))).toEqual({ ranked: 36 + 43 + 50 + 52, mornings: 4 });
     // A status file without a count (the feed-down mornings) is not a morning.
@@ -471,6 +471,21 @@ describe("screenedThisWeek()", () => {
     const status = content.status.find((s) => s.date === "2026-11-04")!;
     status.runs.push({ ...structuredClone(status.runs.at(-1)!), candidates: { ...status.runs.at(-1)!.candidates!, ranked: 7 } });
     expect(screenedThisWeek(content, week(content)).ranked).toBe(36 + 43 + 7 + 52);
+  });
+
+  it("reads the newest run record that has a count: a later record with no candidates (an issue-only rerun, a skipped Run now) does not drop the morning", () => {
+    const content = copyOfSample();
+    const status = content.status.find((s) => s.date === "2026-11-04")!;
+    const counted = status.runs.at(-1)!;
+    status.runs.push({ ...structuredClone(counted), run_id: `${counted.run_id}-b`, candidates: null });
+    status.runs.push({ ...structuredClone(counted), run_id: `${counted.run_id}-c`, candidates: null });
+    expect(screenedThisWeek(content, week(content))).toEqual({ ranked: 36 + 43 + 50 + 52, mornings: 4 });
+    // The newest record that has a count wins over an older one: 7 replaces 50 when it comes after it, whatever follows.
+    status.runs.splice(status.runs.length - 2, 0, { ...structuredClone(counted), run_id: `${counted.run_id}-d`, candidates: { ...counted.candidates!, ranked: 7 } });
+    expect(screenedThisWeek(content, week(content))).toEqual({ ranked: 36 + 43 + 7 + 52, mornings: 4 });
+    // A morning whose every record has no count is still no morning.
+    for (const run of status.runs) run.candidates = null;
+    expect(screenedThisWeek(content, week(content))).toEqual({ ranked: 36 + 43 + 52, mornings: 3 });
   });
 
   it("is null with no status file in the week", () => {

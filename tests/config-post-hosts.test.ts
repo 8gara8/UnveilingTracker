@@ -13,7 +13,7 @@ import type { ConfigFiles, ConfigIssue } from "@/lib/config";
 import { sha256Hex } from "@/lib/json";
 import { checkerFor, isPrimary, primaryKindsFor } from "@/lib/primary";
 import {
-  Checker, CheckersFile, CheckersFileReplay, CHECK_SPEED_MIN_CASES_SEED, CHECK_SPEED_WEEKS_SEED, PostHostsFile, PostPage, PostPlatform, Publisher, RunFile,
+  Checker, CheckersFile, CheckersFileReplay, CHECK_SPEED_MIN_CASES_SEED, CHECK_SPEED_WEEKS_SEED, ISSUE_SEEDS, PostHostsFile, PostPage, PostPlatform, Publisher, RunFile,
   RunFileReplay,
 } from "@/lib/schema/config";
 import { RUNG_ROUTES } from "@/lib/vocab";
@@ -53,11 +53,24 @@ function tree(opts: TreeOptions = {}): string {
   return dir;
 }
 
-/** The config tree of a commit before R1: no post-hosts.json, no rules_v05_from or check speed keys, checkers without route or deny_paths, and Terence Tao's blog a reaction source. */
+/** R3's six run.json keys (SPEC §4.11): the schedule key and the five budget keys a config older than R3 lacks. */
+const R3_KEYS = [
+  ["schedule", "issue_start_by"], ["budgets", "issue_minutes"], ["budgets", "issue_repair_rounds"], ["budgets", "issue_fetches"],
+  ["budgets", "open_claims_max"], ["budgets", "fast_route_max"],
+] as const;
+const dropR3Keys = (run: any): void => { for (const [group, key] of R3_KEYS) delete run[group][key]; };
+
+/** The config tree of a commit before R3: run.json without R3's six keys, everything else as it is now. */
+function preR3(): string {
+  return tree({ edit: (f) => { dropR3Keys(f["run.json"]); } });
+}
+
+/** The config tree of a commit before R1 (so before R3 too): no post-hosts.json, no rules_v05_from, check speed or R3 keys, checkers without route or deny_paths, and Terence Tao's blog a reaction source. */
 function preR1(opts: { keepRules?: boolean } = {}): string {
   return tree({
     missing: ["post-hosts.json"],
     edit: (f) => {
+      dropR3Keys(f["run.json"]);
       if (opts.keepRules !== true) delete f["run.json"].rules_v05_from;
       delete f["run.json"].pace.check_speed_weeks;
       delete f["run.json"].pace.check_speed_min_cases;
@@ -440,6 +453,68 @@ describe("RunFile: rules_v05_from and the check speed settings (SPEC §5.10)", (
   });
 });
 
+describe("RunFile: R3's six keys (SPEC §4.11)", () => {
+  const run = (): any => raw("run.json");
+
+  it("the seeds are the values of config/run.json, and the file holds each key where the spec prints it", () => {
+    expect(ISSUE_SEEDS).toEqual({ issue_start_by: "04:00", issue_minutes: 25, issue_repair_rounds: 1, issue_fetches: 15, open_claims_max: 15, fast_route_max: 20 });
+    const r = run();
+    expect(r.schedule.issue_start_by).toBe(ISSUE_SEEDS.issue_start_by);
+    for (const key of ["issue_minutes", "issue_repair_rounds", "issue_fetches", "open_claims_max", "fast_route_max"] as const) expect(r.budgets[key], key).toBe(ISSUE_SEEDS[key]);
+    expect(Object.keys(r.schedule).slice(4, 7)).toEqual(["retry_cutoff", "issue_start_by", "zh_start_by"]);
+    expect(Object.keys(r.budgets).slice(-6)).toEqual(["deploy_wait_minutes", "issue_minutes", "issue_repair_rounds", "issue_fetches", "open_claims_max", "fast_route_max"]);
+  });
+
+  it("the strict form needs each of the six, and refuses the clock out of order around issue_start_by", () => {
+    for (const [group, key] of R3_KEYS) expectMutationFails(RunFile, run(), (r) => { delete r[group][key]; }, `${group}.${key}`);
+    expectMutationFails(RunFile, run(), (r) => { r.schedule.issue_start_by = "03:50"; }, "schedule.issue_start_by", "must be earlier than");
+    expectMutationFails(RunFile, run(), (r) => { r.schedule.issue_start_by = "03:40"; }, "schedule.issue_start_by", "schedule.retry_cutoff (03:50) must be earlier than schedule.issue_start_by (03:40)");
+    expectMutationFails(RunFile, run(), (r) => { r.schedule.issue_start_by = "04:05"; }, "schedule.zh_start_by", "schedule.issue_start_by (04:05) must be earlier than schedule.zh_start_by (04:05)");
+    expectMutationFails(RunFile, run(), (r) => { r.schedule.issue_start_by = "04:30"; }, "schedule.zh_start_by");
+    // issue_start_by + issue_minutes may reach the hard stop: the clock trims the pass, so the sum is not checked
+    const wide = run();
+    wide.budgets.issue_minutes = 90;
+    expectValid(RunFile, wide);
+  });
+
+  it("holds issue_minutes, open_claims_max and fast_route_max from 1, and issue_repair_rounds and issue_fetches from 0", () => {
+    for (const key of ["issue_minutes", "open_claims_max", "fast_route_max"]) {
+      for (const bad of [0, -1, 1.5, "3", null]) expectMutationFails(RunFile, run(), (r) => { r.budgets[key] = bad; }, `budgets.${key}`);
+    }
+    for (const key of ["issue_repair_rounds", "issue_fetches"]) {
+      const zero = run();
+      zero.budgets[key] = 0;
+      expectValid(RunFile, zero);
+      for (const bad of [-1, 1.5, "3", null]) expectMutationFails(RunFile, run(), (r) => { r.budgets[key] = bad; }, `budgets.${key}`);
+    }
+  });
+
+  it("the replay form reads an older config's missing six as their seeds, keeps a given value, and still checks the clock", () => {
+    const old = run();
+    dropR3Keys(old);
+    expectIssue(RunFile, old, "schedule.issue_start_by");
+    const parsed = RunFileReplay.parse(old);
+    expect(parsed.schedule.issue_start_by).toBe("04:00");
+    expect(parsed.budgets).toMatchObject({ issue_minutes: 25, issue_repair_rounds: 1, issue_fetches: 15, open_claims_max: 15, fast_route_max: 20 });
+    expect(Object.keys(parsed.schedule)).toEqual(Object.keys(RunFile.shape.schedule.shape));
+    expect(Object.keys(parsed.budgets)).toEqual(Object.keys(RunFile.shape.budgets.shape));
+    const given = run();
+    given.schedule.issue_start_by = "03:55";
+    given.budgets.issue_minutes = 20;
+    const kept = RunFileReplay.parse(given);
+    expect(kept.schedule.issue_start_by).toBe("03:55");
+    expect(kept.budgets.issue_minutes).toBe(20);
+    // a seed is still checked against the clock: an older schedule whose zh_start_by is before 04:00 fails on the order
+    const early = structuredClone(old);
+    early.schedule.zh_start_by = "03:55";
+    early.schedule.retry_cutoff = "03:45";
+    expectIssue(RunFileReplay, early, "schedule.zh_start_by");
+    // a bad value is judged, never defaulted
+    expectMutationFails(RunFileReplay, run(), (r) => { r.schedule.issue_start_by = "4:00"; }, "schedule.issue_start_by");
+    expectMutationFails(RunFileReplay, run(), (r) => { r.budgets.issue_minutes = 0; }, "budgets.issue_minutes");
+  });
+});
+
 // ── Replay ───────────────────────────────────────────────────────────────────────────────────────
 
 describe("loadConfig(dir, { replay: true }) reads a config older than R1 (SPEC §4.11, \"Reading an older config\")", () => {
@@ -449,6 +524,7 @@ describe("loadConfig(dir, { replay: true }) reads a config older than R1 (SPEC �
     expectFound(found, "CONFIG_FILE", here("post-hosts.json"), "File is missing.");
     expectFound(found, "CONFIG_SCHEMA", here("run.json", "pace.check_speed_weeks"));
     expectFound(found, "CONFIG_SCHEMA", here("run.json", "pace.check_speed_min_cases"));
+    for (const [group, key] of R3_KEYS) expectFound(found, "CONFIG_SCHEMA", here("run.json", `${group}.${key}`));
     expectFound(found, "CONFIG_SCHEMA", here("checkers.json", "checkers[0].route"));
     expectFound(found, "CONFIG_SCHEMA", here("checkers.json", "checkers[0].deny_paths"));
     expect(() => loadConfig(dir)).toThrow(ConfigError);
@@ -465,6 +541,8 @@ describe("loadConfig(dir, { replay: true }) reads a config older than R1 (SPEC �
     expect(rulesV05From(c)).toBeNull();
     expect(c.run.pace.check_speed_weeks).toBe(52);
     expect(c.run.pace.check_speed_min_cases).toBe(5);
+    expect(c.run.schedule.issue_start_by).toBe("04:00");
+    expect(c.run.budgets).toMatchObject({ issue_minutes: 25, issue_repair_rounds: 1, issue_fetches: 15, open_claims_max: 15, fast_route_max: 20 });
     expect(c.checkers.checkers.length).toBe(SEED.checkers.checkers.length);
     for (const k of c.checkers.checkers) {
       expect(k.route, k.id).toBe("curator");
@@ -474,6 +552,18 @@ describe("loadConfig(dir, { replay: true }) reads a config older than R1 (SPEC �
     expect(c.sourceTiers.reaction_sources.map((r) => r.id)).toEqual(["smc", "scimex", "terence-tao"]);
     expect(c.labs).toEqual(SEED.labs);
     expect(c.versions).toEqual(SEED.versions);
+  });
+
+  it("a config older than R3 (run.json without its six keys): a strict load fails on each, a replay load reads their seeds", () => {
+    const dir = preR3();
+    const found = configIssues(dir);
+    for (const [group, key] of R3_KEYS) expectFound(found, "CONFIG_SCHEMA", here("run.json", `${group}.${key}`));
+    expect(() => loadConfig(dir)).toThrow(ConfigError);
+    const c = loadConfig(dir, { replay: true });
+    expect(c.run.schedule.issue_start_by).toBe(ISSUE_SEEDS.issue_start_by);
+    expect(c.run.budgets.issue_minutes).toBe(ISSUE_SEEDS.issue_minutes);
+    expect(c.run).toEqual(SEED.run);
+    expect(c.sha256.run).not.toBe(SEED.sha256.run);
   });
 
   it("finding 5: a replay load reads a platform without exact_hosts and a page without deny_paths as [], and a strict load refuses them", () => {

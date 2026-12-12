@@ -14,12 +14,12 @@
 //   ancient_texts_ai  the stored findings, as `filedAs()` files them on D - 1 (§4.10)
 //
 // `computeCounters()` is what `computeMetrics()` (index.ts) calls: it reads a manual counter from the config every day, the
-// ledger counter and the attempts of the API counters on a day the counters are read (a Monday, or `metrics --counters`), and
+// ledger counter and the attempts of the API counters on a day the counters are read (a Saturday, or `metrics --counters`), and
 // carries the rest from the previous file.
 //
 // New for this project; Cyber's lib/metrics/ has no counterpart (its metrics read exploit and flaw data).
 
-import { addDays, isMonday, isValidDate } from "../dates";
+import { addDays, isSaturday, isValidDate } from "../dates";
 import { filedAs, hasAiRole, isCounted, type Filable, type FilingCorrection } from "../items";
 import { normalizeDoi } from "../urls";
 import type { IsoDate } from "../schema/common";
@@ -180,7 +180,7 @@ export function pdbStructures(counter: CounterIdentity, data: PdbData, asOf: Iso
 
 // ── ai_retractions ───────────────────────────────────────────────────────────────────────────────
 
-/** The Retraction Watch columns the counter and the rung watch's Monday match read (§5.7, §5.8). */
+/** The Retraction Watch columns the counter and the rung watch's Saturday match read (§5.7, §5.8). */
 export const RETRACTION_COLUMNS = ["RetractionNature", "Reason", "OriginalPaperDOI", "RetractionDOI", "RetractionDate"] as const;
 
 /** The reason that makes a retraction count, as the file words it once hyphens and case are set aside (§5.7: "computer-generated content"). */
@@ -332,16 +332,19 @@ export interface PreviousCounters {
   readonly inputs: readonly CounterInput[];
 }
 
-/** True on the days the counters are read (§5.7): a Monday, or when `metrics --counters` forces it. */
+/** True on the days the counters are read (§5.7): a Saturday, the day of the weekly issue, or when `metrics --counters` forces it. */
 export function countersDue(date: IsoDate, forced = false): boolean {
-  return forced || isMonday(date);
+  return forced || isSaturday(date);
 }
 
 export interface CountersRun {
   /** `config/counters.json`'s counters, in its order: the order of the result. */
   readonly counters: readonly Counter[];
   readonly date: IsoDate;
-  /** Whether today is a day the counters are read (`countersDue()`): the ledger counter is read then, and carried otherwise. */
+  /**
+   * Whether today is a day the counters are read (`countersDue()`, a Saturday or a forced day): the ledger counter is read then, and carried
+   * otherwise. The rung watch's Saturday Retraction Watch match reads the file the `ai_retractions` counter fetched on the same morning (§5.8).
+   */
   readonly readToday: boolean;
   /** An API counter's attempt today, by id; one with no attempt was not read today and is carried. */
   readonly attempts: Readonly<Record<string, CounterAttempt | undefined>>;

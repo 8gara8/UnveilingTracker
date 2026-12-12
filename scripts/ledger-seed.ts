@@ -47,7 +47,7 @@ import { subfieldIssue } from "../lib/rules/history";
 import { officialUrlProblem, rungLabelProblem } from "../lib/rules/zh";
 import { error, warning, type Rule, type ValidationIssue } from "../lib/rules/types";
 import { TermId } from "../lib/schema/common";
-import { AgentContext } from "../lib/schema/context";
+import { LegacyAgentContext } from "../lib/schema/context";
 import { DraftBrief, isRemovablePath } from "../lib/schema/draft";
 import { DraftZh, ZhContext, type ZhString, type ZhTerm } from "../lib/schema/draft-zh";
 import type { RungRoute } from "../lib/vocab";
@@ -517,9 +517,9 @@ export function frameDate(seeded: string): string {
 }
 
 /** The agent context of a judging run: the day's budgets and the config's lists, with no pack, no findings and no reports (nothing else is read by the finding rules). */
-export function contextFor(config: LoadedConfig, date: string): AgentContext {
+export function contextFor(config: LoadedConfig, date: string): LegacyAgentContext {
   const b = config.run.budgets;
-  return AgentContext.parse({
+  return LegacyAgentContext.parse({
     date,
     format: formatForWeekday(weekday(date)),
     window: { start: `${addDays(date, -1)}T03:00:00+08:00`, end: `${date}T03:00:00+08:00` },

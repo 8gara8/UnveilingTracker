@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BreakingDay, CONCEPT_BASIS_MAX, DISCOVERY_BASIS_MAX, ISSUE_FIELD_CAP, LEARN_REPEAT_ISSUES, LEARN_TITLE_ID_MAX, breakingFacts, breakingProblems,
-  issueFieldCapProblems, issueLearnChoiceProblems, issueOrderProblems, issueSectionsProblems, issuesRules, learnBasisProblems, learnFirstFacts,
+  issueFieldCapProblems, issueLearnChoiceProblems, issueOrderProblems, issueSectionsProblems, issueTrendChartProblems, issuesRules, learnBasisProblems, learnFirstFacts,
   type SectionsContext, type SectionsIssue,
 } from "@/lib/rules/issues";
 import { codeInfo } from "@/lib/rules";
@@ -46,13 +46,14 @@ const CTX: SectionsContext = { weekFindings: new Set(["a", "b"]), breaking: [], 
 const messages = (problems: { message: string }[]): string => problems.map((p) => p.message).join("\n");
 
 describe("the code table", () => {
-  it("lists the five issue codes as published-mode, hard rules of the structure group", () => {
+  it("lists the five issue codes as published-mode, hard rules of the structure group, four of them also in the issue scope of the Saturday draft", () => {
     for (const code of ["ISSUE_SECTIONS", "ISSUE_FIELD_CAP", "ISSUE_ORDER", "LEARN_BASIS", "BREAKING"]) {
       const row = codeInfo(code);
       expect(row, code).toBeDefined();
       expect(row!.group, code).toBe("structure");
       expect(row!.severity, code).toBe("H");
-      expect(row!.scopes, code).toEqual(["published"]);
+      // BREAKING judges the day file, a stored record in every mode; the other four also judge the Saturday issue's draft (SPEC §4.12 "Modes")
+      expect(row!.scopes, code).toEqual(code === "BREAKING" ? ["published"] : ["published", "issue"]);
     }
     expect(issuesRules.map((r) => r.codes[0])).toEqual(["ISSUE_SECTIONS", "ISSUE_FIELD_CAP", "ISSUE_ORDER", "LEARN_BASIS", "BREAKING"]);
   });
@@ -119,6 +120,23 @@ describe("ISSUE_SECTIONS, the pure check", () => {
   it("passes a special issue whose fallen development has its didnt_hold entry", () => {
     const special: SectionsIssue = { format: "special", developments: [{ finding_id: "a", rung: "retracted" }], ladder: [], learn: null, didnt_hold: [{ finding_id: "a" }] };
     expect(issueSectionsProblems(special, CTX)).toEqual([]);
+  });
+});
+
+describe("the draft's trend chart", () => {
+  it("passes a chart the context offers, and null whatever is offered", () => {
+    expect(issueTrendChartProblems("pace", ["pace", "hold"])).toEqual([]);
+    expect(issueTrendChartProblems("hold", ["pace", "hold"])).toEqual([]);
+    expect(issueTrendChartProblems(null, ["pace", "hold"])).toEqual([]);
+    expect(issueTrendChartProblems(null, [])).toEqual([]);
+  });
+  it("fails a chart the context does not offer, at trend.chart, naming the offered list", () => {
+    const found = issueTrendChartProblems("counters", ["pace", "hold"]);
+    expect(found.map((p) => p.path)).toEqual(["trend.chart"]);
+    expect(found[0]!.message).toContain("trend.chart is counters");
+    expect(found[0]!.message).toContain("offers pace, hold");
+    expect(found[0]!.message).toContain("set chart to null");
+    expect(issueTrendChartProblems("pace", [])[0]!.message).toContain("offers none");
   });
 });
 

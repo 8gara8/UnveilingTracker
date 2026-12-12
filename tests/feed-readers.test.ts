@@ -18,12 +18,12 @@ import { sha256Hex } from "@/lib/json";
 import type { RequestRecord } from "@/lib/schema/metrics";
 import type { FeedEntry } from "@/lib/schema/registry";
 import {
-  ARXIV_MAX_RESULTS, ARXIV_QUERIES, BIORXIV_PAGE, CROSSREF_ROWS, CROSSREF_UPDATES_BATCH, CROSSREF_UPDATES_ROWS, CTGOV_BATCH, PAGE_FEEDS, PUBMED_BATCH, PUBMED_RETMAX,
+  ARXIV_MAX_RESULTS, ARXIV_QUERIES, BIORXIV_PAGE, CROSSREF_ROWS, FAST_OPENALEX_REQUESTS, GITHUB_ACCEPT, GITHUB_API_ORIGIN, MATHLIB_PRS_PER_PAGE, CROSSREF_UPDATES_BATCH, CROSSREF_UPDATES_ROWS, CTGOV_BATCH, PAGE_FEEDS, PUBMED_BATCH, PUBMED_RETMAX,
   ReadFail, UNZIPPED_CAP, arxivApiUrl, biorxivUrl, cacheWrite, crossrefJournalUrl, crossrefUpdatesUrl, ctgovUrl, feedCtx, get, hasBudget, holdingsText, isCandidateFeed,
-  isSmcReactionPath, journalIdOfFeed, newestCachedArxiv, parseAnthropic, parseArc, parseBiorxiv, parseClass, parseCrossrefNotices, parseCrossrefWorks, parseCtgov,
-  parseErdos, parseEurekAlert, parseFutureHouse, parseIsomorphic, parseLila, parseMathlibStats, parseMetaFair, parsePeriodic, parsePubmedAbstracts, parsePubmedSearch,
+  isSearchableId, isSmcReactionPath, journalIdOfFeed, mathlibContentsUrl, mathlibFilePath, mathlibMasterUrl, mathlibProbeUrl, mathlibSearchUrl, newestCachedArxiv, parseAnthropic, parseArc, parseBiorxiv, parseClass, parseCrossrefNotices, parseCrossrefWorks, parseCtgov,
+  parseErdos, parseEurekAlert, parseFutureHouse, parseIsomorphic, parseLila, parseMathlibPrs, parseMathlibStats, parseMetaFair, parsePeriodic, parsePubmedAbstracts, parsePubmedSearch,
   parsePubmedSummary, parseRcsbCount, parseRcsbUnreleased, parseRetractionWatch, parseSmcPage, plain, probeDataFeed, pubmedFetchUrl, pubmedSearchUrl, pubmedSummaryUrl,
-  rcsbCountUrl, rcsbQuery, readArxiv, readArxivList, readBiorxiv, readCrossrefJournals, readCrossrefUpdates, readCtgov, readFeed, readMathlib, readPageFeed, readPdbStructures,
+  rcsbCountUrl, rcsbQuery, readArxiv, readArxivList, readBiorxiv, readCrossrefJournals, readCrossrefUpdates, readCtgov, readFeed, readMathlib, readMathlibFiles, readMathlibPrs, readPageFeed, readPdbStructures,
   readPubmed, readRcsbCounts, readRcsbUnreleased, readRetractionWatch, readRssFeed, readSmc, readerKind, spendOf, textDate,
   type FeedCtx, type FeedRun, type Spend,
 } from "../scripts/lib/feeds";
@@ -2416,6 +2416,265 @@ describe("mathlib's statistics page", () => {
   });
 });
 
+// ── mathlib's merged pull requests: the rung watch's machine-proof read (SPEC §5.8) ──────────────
+
+describe("mathlibSearchUrl(), mathlibProbeUrl() and the file addresses", () => {
+  it("builds the search with URL and searchParams: the repository, merged pull requests, the id in quotes, five results", () => {
+    expect(mathlibSearchUrl("2601.99001")).toBe("https://api.github.com/search/issues?q=repo%3Aleanprover-community%2Fmathlib4+is%3Apr+is%3Amerged+%222601.99001%22&per_page=5");
+    expect(MATHLIB_PRS_PER_PAGE).toBe(5);
+    expect(mathlibSearchUrl("10.48550/arXiv.2601.99001", 2)).toBe(
+      "https://api.github.com/search/issues?q=repo%3Aleanprover-community%2Fmathlib4+is%3Apr+is%3Amerged+%2210.48550%2FarXiv.2601.99001%22&per_page=2",
+    );
+    expect(mathlibProbeUrl()).toBe("https://api.github.com/search/issues?q=repo%3Aleanprover-community%2Fmathlib4+is%3Apr+is%3Amerged&per_page=1");
+  });
+
+  it("refuses an id that cannot stand inside the quotes: a quote, a backslash, a space, a control character, nothing, or more than 200 characters", () => {
+    for (const bad of ['2601.99001" OR is:open', "a\\b", "two words", "tab\there", "line\nbreak", "", "x".repeat(201), "nul\u0000"]) {
+      expect(isSearchableId(bad), JSON.stringify(bad)).toBe(false);
+      expect(() => mathlibSearchUrl(bad), JSON.stringify(bad)).toThrow(RangeError);
+    }
+    for (const good of ["2601.99001", "10.1000/ut-sample-0001", "hep-th/9901001", "x".repeat(200)]) expect(isSearchableId(good), good).toBe(true);
+  });
+
+  it("reads a file path from a github.com blob address or a raw address of the repository, and from nothing else", () => {
+    const repo = "leanprover-community/mathlib4";
+    expect(mathlibFilePath(`https://github.com/${repo}/blob/master/Mathlib/Sample/Ut990001.lean`)).toBe("Mathlib/Sample/Ut990001.lean");
+    // the address parser resolves a dot segment before the path is read, so no path with one comes out
+    expect(mathlibFilePath(`https://github.com/${repo}/blob/master/Mathlib/../Sample.lean`)).toBe("Sample.lean");
+    expect(mathlibFilePath(`https://github.com/${repo}/blob/abc123/Mathlib/Sample/Ut990001.lean`)).toBe("Mathlib/Sample/Ut990001.lean");
+    expect(mathlibFilePath(`https://raw.githubusercontent.com/${repo}/master/Mathlib/Sample/Ut990001.lean`)).toBe("Mathlib/Sample/Ut990001.lean");
+    for (const no of [
+      `https://github.com/${repo}/pull/990001`, `https://github.com/${repo}/blob/master/README.md`, `https://github.com/${repo}/blob/master/Mathlib/%252e%252e/Secret.lean`,
+      `https://github.com/${repo}/blob/master/Mathlib/a%2Fb.lean`, `https://github.com/${repo}/blob/master/Mathlib/a%5Cb.lean`,
+      "https://github.com/someone/else/blob/master/Mathlib/Ut990001.lean", `http://github.com/${repo}/blob/master/Mathlib/Ut990001.lean`, `https://example.org/${repo}/blob/master/Mathlib/Ut990001.lean`,
+      `https://user@github.com/${repo}/blob/master/Mathlib/Ut990001.lean`, `https://github.com:8443/${repo}/blob/master/Mathlib/Ut990001.lean`, `https://github.com/${repo}/blob/master/`, "not a url",
+      `https://github.com/${repo}/blob/master/Mathlib/%zz.lean`,
+    ]) expect(mathlibFilePath(no), no).toBeNull();
+  });
+
+  it("names a file on master by its address and asks GitHub's contents API for it, with each path segment escaped", () => {
+    expect(mathlibMasterUrl("Mathlib/Sample/Ut990001.lean")).toBe("https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Sample/Ut990001.lean");
+    expect(mathlibContentsUrl("Mathlib/Sample/Ut990001.lean")).toBe(
+      "https://api.github.com/repos/leanprover-community/mathlib4/contents/Mathlib/Sample/Ut990001.lean?ref=master",
+    );
+    expect(mathlibContentsUrl("Mathlib/A B.lean")).toContain("/contents/Mathlib/A%20B.lean?ref=master");
+  });
+});
+
+describe("parseMathlibPrs()", () => {
+  const PR = "https://github.com/leanprover-community/mathlib4/pull/990001";
+  const item = (o: Record<string, unknown> = {}) => ({ state: "closed", html_url: PR, pull_request: { merged_at: "2026-10-20T03:15:00Z" }, ...o });
+  const body = (items: unknown[], total = items.length) => Buffer.from(JSON.stringify({ total_count: total, items }));
+
+  it("takes the first closed, merged pull request of the repository, with its merge day in Taipei time", () => {
+    expect(parseMathlibPrs(body([item()]))).toEqual({ total: 1, items: 1, first: { url: PR, merged: "2026-10-20" }, incomplete: false });
+    // 2026-10-20 17:00 UTC is already 2026-10-21 in Taipei
+    expect(parseMathlibPrs(body([item({ pull_request: { merged_at: "2026-10-20T17:00:00Z" } })])).first).toEqual({ url: PR, merged: "2026-10-21" });
+  });
+
+  it("scans every item for one that is merged and a pull request of the repository, and passes over the rest", () => {
+    const other = "https://github.com/leanprover-community/mathlib4/pull/990002";
+    const r = parseMathlibPrs(body([
+      item({ state: "open" }),
+      item({ pull_request: { merged_at: null } }),
+      item({ pull_request: {} }),
+      item({ pull_request: undefined }),
+      item({ html_url: "https://github.com/someone/else/pull/990003" }),
+      item({ html_url: "https://example.org/ut-sample/pull/990004" }),
+      item({ html_url: `${PR}/files` }),
+      item({ html_url: `${PR}?x=1` }),
+      item({ pull_request: { merged_at: "not a time" } }),
+      "x",
+      null,
+      item({ html_url: other }),
+      item(),
+    ]));
+    expect(r.first).toEqual({ url: other, merged: "2026-10-20" });
+    expect(r.items).toBe(13);
+  });
+
+  it("gives none for a list with no such item, and the count of results when the answer has one", () => {
+    expect(parseMathlibPrs(body([]))).toEqual({ total: 0, items: 0, first: null, incomplete: false });
+    expect(parseMathlibPrs(body([item({ state: "open" })], 7))).toEqual({ total: 7, items: 1, first: null, incomplete: false });
+    expect(parseMathlibPrs(Buffer.from(JSON.stringify({ items: [] }))).total).toBe(0);
+  });
+
+  it("reports GitHub's `incomplete_results` when it is a literal true, and no other value", () => {
+    const withFlag = (v: unknown) => Buffer.from(JSON.stringify({ total_count: 0, incomplete_results: v, items: [] }));
+    expect(parseMathlibPrs(withFlag(true)).incomplete).toBe(true);
+    for (const v of [false, "true", 1, null]) expect(parseMathlibPrs(withFlag(v)).incomplete, String(v)).toBe(false);
+    expect(parseMathlibPrs(Buffer.from(JSON.stringify({ items: [] }))).incomplete).toBe(false);
+    expect(parseMathlibPrs(Buffer.from(JSON.stringify({ incomplete_results: true, items: [item()] }))).first).toEqual({ url: PR, merged: "2026-10-20" });
+  });
+
+  it("fails as `schema` for an answer with no items list and as `parse` for one that is not a JSON object", () => {
+    const code = (b: Buffer): string | undefined => {
+      try {
+        parseMathlibPrs(b);
+      } catch (e) {
+        return (e as FeedParseError).errorClass;
+      }
+      return undefined;
+    };
+    expect(code(Buffer.from('{"message":"Validation Failed"}'))).toBe("schema");
+    expect(code(Buffer.from('{"items":"x"}'))).toBe("schema");
+    expect(code(Buffer.from("<html>"))).toBe("parse");
+    expect(code(Buffer.from("[1]"))).toBe("parse");
+  });
+});
+
+describe("readMathlibPrs() and readMathlibFiles()", () => {
+  const entry = (): FeedEntry => feedEntry("mathlib-prs");
+  const PR = "https://github.com/leanprover-community/mathlib4/pull/990001";
+  const hit = JSON.stringify({ total_count: 1, items: [{ state: "closed", html_url: PR, pull_request: { merged_at: "2026-10-20T03:15:00Z" } }] });
+  const none = JSON.stringify({ total_count: 0, items: [] });
+  const json = { contentType: "application/json; charset=utf-8" };
+  const searchOf = (url: string): string => decodeURIComponent(new URL(url).searchParams.get("q") ?? "");
+
+  it("is a registry feed of kind api and parser json, at the search address, with a budget of 6 and no fallback", () => {
+    // The registry names the repository's pull request page: api.github.com is on BLOCKED_HOSTS (§9.5), so no config entry may carry it and the code builds the API address.
+    expect(entry()).toMatchObject({ kind: "api", parser: "json", url: "https://github.com/leanprover-community/mathlib4/pulls", fallback_url: null, budget: 6, priority: 3, fresh_days: null, must_match: false });
+    expect(GITHUB_API_ORIGIN).toBe("https://api.github.com");
+    expect(readerKind(entry())).toBe("mathlib-prs");
+    expect(isCandidateFeed(entry())).toBe(false);
+  });
+
+  it("finds the merged pull request that names an id: one search, sent with GitHub's Accept header, and keeps the body in nothing the morning reads again", async () => {
+    const f = fakeFetch(() => answer(hit, json));
+    const spend = spendOf(entry());
+    const r = await readMathlibPrs(entry(), ctxFor({ fetch: f.fetch }), spend, ["2601.99001"]);
+    expect([r.ok, r.error, r.requests]).toEqual([true, null, 1]);
+    expect(r.data!.limited).toBe(false);
+    expect(r.data!.found.get("2601.99001")).toEqual({ url: PR, merged: "2026-10-20" });
+    expect(f.urls()).toEqual([mathlibSearchUrl("2601.99001")]);
+    expect(f.calls[0]!.opts.accept).toBe(GITHUB_ACCEPT);
+    expect(searchOf(f.urls()[0]!)).toBe('repo:leanprover-community/mathlib4 is:pr is:merged "2601.99001"');
+    expect(spend.used).toBe(1);
+    expect(r.fetched).toHaveLength(1);
+  });
+
+  it("answers none for an id no merged pull request names, and for one GitHub refuses with a 4xx that is no limit (422 for a query it cannot run)", async () => {
+    const f = fakeFetch((url) => (searchOf(url).includes('"2601.99002"') ? answer('{"message":"Validation Failed"}', { ...json, status: 422, error: "http_422" }) : answer(none, json)));
+    const r = await readMathlibPrs(entry(), ctxFor({ fetch: f.fetch }), spendOf(entry()), ["2601.99001", "2601.99002", "2601.99003"]);
+    expect(r.ok).toBe(false);
+    expect(r.data!.limited).toBe(false);
+    expect([...r.data!.found.entries()]).toEqual([["2601.99001", null], ["2601.99002", null], ["2601.99003", null]]);
+    expect(f.calls).toHaveLength(3);
+  });
+
+  it("leaves an id out of the answers when GitHub's search timed out (incomplete_results true, no merged item), with one log line; a merged item in such an answer is a hit", async () => {
+    const incomplete = JSON.stringify({ total_count: 0, incomplete_results: true, items: [] });
+    const partial = JSON.stringify({ total_count: 1, incomplete_results: true, items: [{ state: "closed", html_url: PR, pull_request: { merged_at: "2026-10-20T03:15:00Z" } }] });
+    const f = fakeFetch((url) => answer(searchOf(url).includes('"2601.99001"') ? incomplete : searchOf(url).includes('"2601.99002"') ? partial : none, json));
+    const lines: string[] = [];
+    const r = await readMathlibPrs(entry(), ctxFor({ fetch: f.fetch, log: (l: string) => lines.push(l) }), spendOf(entry()), ["2601.99001", "2601.99002", "2601.99003"]);
+    expect(r.ok).toBe(false);
+    expect(r.error).toBe("schema");
+    expect(r.data!.limited).toBe(false);
+    expect([...r.data!.found.entries()]).toEqual([["2601.99002", { url: PR, merged: "2026-10-20" }], ["2601.99003", null]]);
+    expect(lines.filter((l) => l.includes("is incomplete"))).toHaveLength(1);
+    expect(f.calls).toHaveLength(3);
+  });
+
+  it("stops at an answer of 403 or 429, marks the read limited and asks no more", async () => {
+    for (const status of [403, 429]) {
+      const f = fakeFetch((url) => (searchOf(url).includes('"2601.99002"') ? answer("{}", { status, error: `http_${status}` }) : answer(hit, json)));
+      const lines: string[] = [];
+      const r = await readMathlibPrs(entry(), ctxFor({ fetch: f.fetch, log: (l: string) => lines.push(l) }), spendOf(entry()), ["2601.99001", "2601.99002", "2601.99003"]);
+      expect([r.ok, r.data!.limited, f.calls.length], String(status)).toEqual([false, true, 2]);
+      expect([...r.data!.found.keys()], String(status)).toEqual(["2601.99001"]);
+      expect(lines.some((l) => l.includes(`HTTP ${status}`) && l.includes("no more GitHub reads")), String(status)).toBe(true);
+    }
+  });
+
+  it("leaves an id out of the answers when its request timed out, failed, got a 5xx or came back unreadable, so its finding keeps its turn", async () => {
+    const kinds: [string, (n: number) => FetchResult][] = [
+      ["timeout", () => answer(null, { error: "timeout", attempts: 1 })],
+      ["5xx", () => answer("oops", { status: 503, error: "http_503", attempts: 1 })],
+      ["not JSON", () => answer("<html>", json)],
+      ["no items", () => answer('{"message":"x"}', json)],
+    ];
+    for (const [name, reply] of kinds) {
+      const f = fakeFetch((_url, n) => reply(n));
+      const r = await readMathlibPrs(entry(), ctxFor({ fetch: f.fetch }), spendOf(entry()), ["2601.99001"]);
+      expect(r.ok, name).toBe(false);
+      expect(r.data!.found.has("2601.99001"), name).toBe(false);
+      expect(r.data!.limited, name).toBe(false);
+    }
+  });
+
+  it("spends the feed's budget of 6 across calls and asks no id past it, counting every attempt", async () => {
+    const f = fakeFetch(() => answer(none, json));
+    const spend = spendOf(entry());
+    const ids = Array.from({ length: 9 }, (_, i) => `2601.9900${i}`);
+    const r = await readMathlibPrs(entry(), ctxFor({ fetch: f.fetch }), spend, ids);
+    expect(f.calls).toHaveLength(6);
+    expect(spend.used).toBe(6);
+    expect([...r.data!.found.keys()]).toEqual(ids.slice(0, 6));
+    const again = await readMathlibPrs(entry(), ctxFor({ fetch: f.fetch }), spend, ["2601.99100"]);
+    expect(f.calls).toHaveLength(6);
+    expect(again.data!.found.size).toBe(0);
+    // an attempt that was retried counts twice
+    const retried = fakeFetch(() => answer(none, { ...json, attempts: 2 }));
+    const s2 = spendOf(entry());
+    await readMathlibPrs(entry(), ctxFor({ fetch: retried.fetch }), s2, ids);
+    expect(retried.calls).toHaveLength(3);
+    expect(s2.used).toBe(6);
+  });
+
+  it("asks nothing past the run's deadline, asks a repeated id once, and never asks for an id that cannot be searched", async () => {
+    const f = fakeFetch(() => answer(none, json));
+    const late = await readMathlibPrs(entry(), ctxFor({ fetch: f.fetch, now: () => 10, deadline: 10 }), spendOf(entry()), ["2601.99001"]);
+    expect([f.calls.length, late.data!.found.size]).toEqual([0, 0]);
+    const lines: string[] = [];
+    const r = await readMathlibPrs(entry(), ctxFor({ fetch: f.fetch, log: (l: string) => lines.push(l) }), spendOf(entry()), ["2601.99001", "2601.99001", 'a"b', "two words"]);
+    expect(f.calls).toHaveLength(1);
+    expect([...r.data!.found.keys()]).toEqual(["2601.99001"]);
+    expect(lines.filter((l) => l.includes("cannot be searched for"))).toHaveLength(2);
+  });
+
+  it("checks that a file is on master with one request each: 200 is there, 404 is not, 403 or 429 stops the read, anything else leaves the path out", async () => {
+    const paths = ["Mathlib/Sample/Ut990001.lean", "Mathlib/Sample/Ut990002.lean", "Mathlib/Sample/Ut990003.lean"];
+    const f = fakeFetch((url) => {
+      if (url.includes("Ut990001")) return answer('{"type":"file"}', json);
+      if (url.includes("Ut990002")) return answer("{}", { status: 404, error: "http_404" });
+      return answer("{}", { status: 429, error: "http_429" });
+    });
+    const r = await readMathlibFiles(entry(), ctxFor({ fetch: f.fetch }), spendOf(entry()), [...paths, "Mathlib/Sample/Ut990004.lean"]);
+    expect(r.data!.limited).toBe(true);
+    expect([...r.data!.found.entries()]).toEqual([
+      [paths[0], { url: "https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Sample/Ut990001.lean", merged: "" }],
+      [paths[1], null],
+    ]);
+    expect(f.urls()).toEqual(paths.map((p) => mathlibContentsUrl(p)));
+    expect(f.calls.every((c) => c.opts.accept === GITHUB_ACCEPT)).toBe(true);
+    const flaky = fakeFetch(() => answer("x", { status: 502, error: "http_502", attempts: 1 }));
+    const g = await readMathlibFiles(entry(), ctxFor({ fetch: flaky.fetch }), spendOf(entry()), [paths[0]!]);
+    expect([g.ok, g.data!.found.size, g.data!.limited]).toEqual([false, 0, false]);
+  });
+
+  it("is read by sources:check as one request for the newest merged pull request, kept as mathlib-prs.json, and fails when the answer has no result", async () => {
+    // GitHub's API host is on BLOCKED_HOSTS (§9.5), so the saved answer sits in fixtures/recheck/mathlib/ and is given for the address the reader builds.
+    const saved = fs.readFileSync(path.join(FEEDS_DIR, "..", "recheck", "mathlib", "search-hit.json"));
+    const g = fakeFetch(() => answer(saved, json));
+    const r = await probeDataFeed(entry(), ctxFor({ fetch: g.fetch }), fixtureRun());
+    expect([r!.ok, r!.data, r!.requests]).toEqual([true, { total: 1, items: 1 }, 1]);
+    expect(g.urls()).toEqual([mathlibProbeUrl()]);
+    expect(cached("mathlib-prs.json")).toBe(saved.toString("utf8"));
+    const f = fakeFetch(() => answer(none, json));
+    const empty = await probeDataFeed(entry(), ctxFor({ fetch: f.fetch }), fixtureRun());
+    expect([empty!.ok, empty!.error]).toEqual([false, "schema"]);
+    expect(f.urls()).toEqual([mathlibProbeUrl()]);
+    expect(f.calls[0]!.opts.accept).toBe(GITHUB_ACCEPT);
+  });
+
+  it("holds 10 of `openalex`'s budget for the rung watch's rerun read, which collect leaves out of its own allowance", () => {
+    expect(FAST_OPENALEX_REQUESTS).toBe(10);
+    expect(realConfig().sources.feeds.find((x) => x.id === "openalex")!.budget).toBe(88 + 12 + FAST_OPENALEX_REQUESTS);
+  });
+});
+
+
 // ── Which reader a feed has ──────────────────────────────────────────────────────────────────────
 
 describe("readerKind(), isCandidateFeed() and readFeed()", () => {
@@ -2424,7 +2683,7 @@ describe("readerKind(), isCandidateFeed() and readFeed()", () => {
   it("gives every registry feed the reader its id and parser name, and no feed is left without one", () => {
     const named: Record<string, string> = {
       biorxiv: "biorxiv", medrxiv: "biorxiv", pubmed: "pubmed", "crossref-journals": "crossref-journals", "crossref-updates": "crossref-updates", openalex: "openalex", ctgov: "ctgov",
-      rcsb: "rcsb", "rcsb-unreleased": "rcsb-unreleased", "retraction-watch": "retraction-watch", "mathlib-stats": "mathlib", "smc-reactions": "smc", "naer-terms": "none",
+      rcsb: "rcsb", "rcsb-unreleased": "rcsb-unreleased", "retraction-watch": "retraction-watch", "mathlib-stats": "mathlib", "mathlib-prs": "mathlib-prs", "smc-reactions": "smc", "naer-terms": "none",
       eurekalert: "page", erdos: "page", scrollprize: "rss",
     };
     for (const f of feeds) {
@@ -2437,7 +2696,7 @@ describe("readerKind(), isCandidateFeed() and readFeed()", () => {
   it("is null for a feed whose id and parser do not belong together, whatever its name", () => {
     const none: [string, FeedEntry["parser"]][] = [
       ["arxiv-bogus", "atom"], ["arxiv-math", "rss"], ["arxiv-math", "json"], ["biorxiv", "html"], ["medrxiv", "atom"], ["pubmed", "rss"], ["crossref-journals", "csv"], ["crossref-updates", "rss"],
-      ["retraction-watch", "json"], ["mathlib-stats", "json"], ["smc-reactions", "html"], ["ctgov", "csv"], ["rcsb", "rss"], ["rcsb-unreleased", "csv"], ["openalex", "html"],
+      ["retraction-watch", "json"], ["mathlib-stats", "json"], ["mathlib-prs", "html"], ["mathlib-prs", "atom"], ["smc-reactions", "html"], ["ctgov", "csv"], ["rcsb", "rss"], ["rcsb-unreleased", "csv"], ["openalex", "html"],
       ["a-new-page-feed", "html"], ["constructor", "html"], ["__proto__", "html"], ["toString", "atom"], ["lab-x", "csv"], ["lab-x", "json"], ["lab-x", "atom"],
     ];
     for (const [id, parser] of none) expect(readerKind({ id, parser }), `${id} ${parser}`).toBeNull();
@@ -2448,14 +2707,14 @@ describe("readerKind(), isCandidateFeed() and readFeed()", () => {
   it("gives candidates only for the seven kinds that read items", () => {
     const candidates = feeds.filter((f) => isCandidateFeed(f)).map((f) => readerKind(f));
     expect(new Set(candidates)).toEqual(new Set(["arxiv", "biorxiv", "pubmed", "crossref-journals", "rss", "smc", "page"]));
-    for (const id of ["crossref-updates", "ctgov", "rcsb", "rcsb-unreleased", "retraction-watch", "mathlib-stats", "openalex", "naer-terms"]) {
+    for (const id of ["crossref-updates", "ctgov", "rcsb", "rcsb-unreleased", "retraction-watch", "mathlib-stats", "mathlib-prs", "openalex", "naer-terms"]) {
       expect(isCandidateFeed(feedEntry(id)), id).toBe(false);
     }
     expect(isCandidateFeed({ id: "a-new-page-feed", parser: "html" })).toBe(false);
   });
 
   it("throws, and does not report a failure, for a feed that gives no candidates: that is a call that should never be made", async () => {
-    for (const id of ["crossref-updates", "ctgov", "rcsb", "rcsb-unreleased", "retraction-watch", "mathlib-stats", "openalex", "naer-terms"]) {
+    for (const id of ["crossref-updates", "ctgov", "rcsb", "rcsb-unreleased", "retraction-watch", "mathlib-stats", "mathlib-prs", "openalex", "naer-terms"]) {
       const f = fakeFetch(() => answer("x"));
       await expect(readFeed(feedEntry(id), ctxFor({ fetch: f.fetch }), fixtureRun()), id).rejects.toThrow(`readFeed: ${id} is not a candidate feed`);
       expect(f.calls, id).toHaveLength(0);
@@ -2490,9 +2749,13 @@ describe("probeDataFeed()", () => {
       ["rcsb", (r) => JSON.stringify(r) === JSON.stringify({ "2025": 17052, "2026": 4632 })],
       ["rcsb-unreleased", (r) => Array.isArray(r) && r.length === 7],
       ["mathlib-stats", (r) => r === 297_154],
+      ["mathlib-prs", (r) => JSON.stringify(r) === JSON.stringify({ total: 1, items: 1 })],
     ];
+    // GitHub's API host is on BLOCKED_HOSTS (§9.5), so the fixture folder holds no answer for it: the saved one is given for the probe's address.
+    const saved = fs.readFileSync(path.join(FEEDS_DIR, "..", "recheck", "mathlib", "search-hit.json"));
+    const github = fakeFetch(() => answer(saved, { contentType: "application/json; charset=utf-8" }));
     for (const [id, check] of kinds) {
-      const r = await probeDataFeed(feedEntry(id), ctxFor(), run);
+      const r = await probeDataFeed(feedEntry(id), id === "mathlib-prs" ? ctxFor({ fetch: github.fetch }) : ctxFor(), run);
       expect(r, id).not.toBeNull();
       expect(r!.ok, id).toBe(true);
       expect(check(r!.data), id).toBe(true);

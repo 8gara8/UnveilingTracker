@@ -1,32 +1,34 @@
-// applyDraft() (SPEC §8.7, §4.3 to §4.6, §4.9, §4.10): the pure step that turns a validated English draft into the records an
-// edition writes: the brief with its S and C fields, the new and changed findings, the glossary, the corrections, the reports
-// and the archive index. Nothing here reads a file, the clock or the network: every input is passed in, and the result is
-// validated again as stored (`validatePublished()`) before it is returned, so a caller never commits a record the stored-record
-// rules would refuse.
+// applyDraft() (SPEC §8.7, §4.3 to §4.6, §4.9, §4.10): the pure step that turns a validated English day draft into the records a morning's
+// filing writes: the day file with its S and C fields, the new and changed findings, the glossary, the corrections, the reports and the
+// archive index. Nothing here reads a file, the clock or the network: every input is passed in, and the result is validated again as
+// stored (`validatePublished()`) before it is returned, so a caller never commits a record the stored-record rules would refuse.
 //
 // What it does, by the sentence of SPEC §8.7:
-//   - new findings get their id (§4.3: the field's code, the year of D, a counter across all fields, in display order), `depth`,
-//     `first_brief`, `briefs`, `terms`, `seen_as` and `added`; returning findings get their `since_then` note, new sources (ids
-//     continuing their list) and rung entries; every finding written gets `updated` D and its `disclosure`;
+//   - new findings get their id (§4.3: the field's code, the year of D, a counter across all fields, in the order of the draft's `items`),
+//     `depth` `item`, `first_brief`, `briefs`, `terms`, `seen_as` and `added`; returning findings get their `since_then` note, new sources
+//     (ids continuing their list) and rung entries; every finding written gets `updated` D and its `disclosure`;
 //   - a brief-level source (`b` id) that a returning note or an agent's rung entry cites is copied into that finding as its next
 //     `s` source, unless the finding already holds the address (`normalizeUrl()`), whose id is then cited;
 //   - terms new to the glossary are stored under `termIdOf()`; a term whose `first_date` is D (an earlier run of this edition
 //     wrote it) is replaced by id and never added twice; a term of any other date is an `ApplyError`;
-//   - `briefs` and `first_brief`: D joins `briefs` for each finding the edition shows (story, items, deep dive), and
-//     `first_brief` is set where it is null (a Ledger seed that the edition shows first keeps `history` true); a finding the brief
-//     only names keeps its `briefs`;
+//   - `briefs` and `first_brief`: D joins `briefs` for each finding the day file files (the draft's `items`, new and returning), and
+//     `first_brief` is set where it is null (a Ledger seed that the day file files first keeps `history` true); a finding the day
+//     file only names (a rung change, a correction, a report) keeps its `briefs`;
 //   - corrections get `C-NNNN` after the highest stored number, `before` copied from the value at the path just before (the `after`
 //     of the latest earlier correction there, by `date` then id, else the stored record's; `REMOVED_BEFORE` for a `removed` one;
 //     for the six filing paths the id the finding was filed with, `filedAs()`); a `removed` correction rewrites its path in the
-//     finding, the edition's brief or the glossary term, and an earlier brief it rewrites is returned in `rewritten`;
+//     finding, the day file or brief, the glossary term, the issue or the Learn piece, and an earlier brief it rewrites is returned in `rewritten`;
 //   - report decisions set status, reason, `decided_by` "claude", `resolved_on` D and `correction_id`; a correction that answers a
 //     report (through an upheld decision or its own `report_id`) is stored with trigger `reader_report` and that report's id, and
 //     the report gets the correction's id;
-//   - the brief's `computed` fields are written (`zh_chars` null in P3, since every P3 edition is English-only);
-//   - a rerun of the edition (`--force`, SPEC §8.7) first takes out what an earlier run of D wrote, in `rollbackEdition()`: the findings
+//   - the day file's `computed` fields are written (`zh_chars` null in P3, since every edition is English-only until P6), its `note`
+//     is the fixed template of `dayNote()` (the findings filed and the candidates the run screened) and its `breaking` is the finding
+//     `breakingOf()` (lib/items.ts) picks over the day's whole file, or null (SPEC §4.5);
+//   - a rerun of the edition (`--force`, SPEC §8.7) first takes out what an earlier run of D wrote, in `rollbackIssue()` (the issue
+//     D, the Learn piece only it published with its terms, the `first_used` it set; SPEC §8.7) and `rollbackEdition()`: the findings
 //     only that run published (returned in `dropped`, whose files the commit deletes, their ids burned, §4.3), its agent rung entries,
-//     its dated note and the trailing sources only those cited on the findings it showed again, and the terms it first used; the script's
-//     entries, the corrections and the reports stay. Run on a world that has no earlier run of D, it changes nothing;
+//     its dated note and the trailing sources only those cited on the findings it filed again, and the terms it first used; the
+//     script's entries, the corrections and the reports stay. Run on a world that has no earlier run of D, both change nothing;
 //   - a script climb to a journal version adds the published paper's DOI to the finding's `artefacts.doi` (§5.8, §4.4), so that the
 //     notice checks follow the paper.
 //
@@ -35,8 +37,13 @@
 // on a new finding and appends a returning entry's `released` URLs to `artefacts.released`; files a correction under any of its five
 // targets (a finding, an edition's brief or day file, a term, an issue, a Learn piece) and rewrites a removed text in an issue or a Learn
 // piece as in a brief; refuses a correction on a rung entry's `route` or on an issue's snapshot (`correctionTruthProblem()`); and keeps the
-// archive index's `issues` and `learn` lists (and a Learn piece's `learn/<id>` refs) as it keeps the editions. It writes weekday briefs
-// only: the day file, the issue and the Learn piece are written by R3 and the catch-up, whose records this module reads and corrects.
+// archive index's `issues` and `learn` lists (and a Learn piece's `learn/<id>` refs) as it keeps the editions.
+//
+// From R3 a run writes the day file (`format` "day", `schema_version` 2; SPEC §4.5) and no weekday brief: the weekday formats, the Monday
+// review, the Sunday deep dive, the Lead and the Pace sentence are gone from what a run writes, and every stored brief of those formats is
+// still read, judged and corrected as before (a correction may name one; `briefComputed()` and `withEdition()` read both shapes). Each rung
+// line of the day file carries the `route` of the entry it reports. The issue and the Learn piece are written by `applyIssue()`
+// (lib/apply-issue.ts) and the catch-up, whose records this module reads and corrects.
 //
 // The Chinese join (the Chinese draft's strings and terms by key, the backlog's findings and terms, `zh_chars`) is P6's (SPEC §10
 // P6). The input `zh` exists so that P6 adds the join without changing this file's shape: P3 always passes null, a non-null join
@@ -48,22 +55,24 @@
 // archived value, a rerun's identical correction not added twice), its archive-index update (`withEdition()`, `markCorrected()`,
 // refs capped at 20, a rerun's references dropped) and its `ContentChanges` result (the brief, the archived briefs a rewrite
 // changed, the files that changed or null, the archive index) are the pattern; its item freezing and the rest of Cyber's domain
-// parts are not here. `fixtures/src/site.ts` `publishDraft()` is the sample's own version of this
-// function: `tests/apply.test.ts` holds this one to it on the four valid drafts.
+// parts are not here. `fixtures/src/site.ts` `publishDraft()` is the sample's own version of the weekday function: `tests/apply.test.ts`
+// holds this one to it for the findings, the glossary, the corrections and the reports of the four valid drafts.
 
 import { ZodError, type ZodType } from "zod";
 import type { LoadedConfig } from "./config";
-import { addDays, at, dataCutoffFor, lastSunday, weekday } from "./dates";
+import { addDays, at, dataCutoffFor, lastSunday } from "./dates";
 import { byCodeUnit, compareFindingIds, termIdOf } from "./ids";
-import { displayOrder, filedAs, isFilingPath, type FilingPath } from "./items";
+import { rollbackIssue } from "./apply-issue";
+import { breakingOf, filedAs, isFilingPath, type FilingPath } from "./items";
 import type { MetricsFile } from "./schema/metrics";
 import { PACE_MISSING } from "./metrics/pace";
+import { issueFieldCapProblems, issueSectionsProblems } from "./rules/issues";
 import { isL10nShape } from "./rules/published";
-import { isCountedRung, isFellRung, rungOf, scriptRungChange, scriptRungEntry, type ScriptChange } from "./rungs";
-import { Brief, WeekdayBrief, isDayFile, type BriefComputed, type DayFile, type RungChange, type WeekReview } from "./schema/brief";
+import { CHANGE_ROUTE, isCountedRung, isFellRung, rungOf, scriptRungChange, scriptRungEntry, type ScriptChange } from "./rungs";
+import { Brief, DayFile, isDayFile, type BriefComputed, type DayRungChange, type WeekReview, type WeekdayBrief } from "./schema/brief";
 import type { DataStatus, DraftSource, IsoDate, L10n, SeenAs } from "./schema/common";
 import { ID_PATTERNS } from "./schema/common";
-import { correctionTruthProblem, type DraftBrief, type DraftRung } from "./schema/draft";
+import { correctionTruthProblem, type DraftDay, type DraftRung } from "./schema/draft";
 import { Finding } from "./schema/finding";
 import { GlossaryFile, Term } from "./schema/glossary";
 import { Issue } from "./schema/issue";
@@ -77,7 +86,7 @@ import { validatePublished } from "./validate-stored";
 import type { ValidationIssue } from "./rules/types";
 import type { ValidationResult } from "./validate";
 import {
-  FIELDS, FIELD_CODE_OF, NONE_FOUND, REMOVED_BEFORE, REMOVED_TEXT, formatForWeekday, idLabel, statusNote,
+  FIELDS, FIELD_CODE_OF, NONE_FOUND, REMOVED_BEFORE, REMOVED_TEXT, RUN_FORMAT, dayNote, idLabel, statusNote,
 } from "./vocab";
 import { countZhChars } from "./zh";
 
@@ -92,7 +101,10 @@ import { countZhChars } from "./zh";
  */
 export type ApplyErrorCode =
   | "DATE" | "ZH_NOT_BUILT" | "NO_FINDING" | "NO_SOURCE" | "NO_REF" | "NO_VALUE" | "NO_EDITION" | "NO_REPORT" | "REPORT_STATE"
-  | "NO_ISSUE" | "NO_LEARN" | "TERM_EXISTS" | "ID_RANGE" | "SCHEMA" | "STORED_INVALID";
+  | "NO_ISSUE" | "NO_LEARN" | "TERM_EXISTS" | "TERM_IN_USE" | "ID_RANGE" | "SCHEMA" | "STORED_INVALID"
+  // The Saturday issue's (lib/apply-issue.ts, SPEC §8.7): no day file D is stored, D is no Saturday, an issue D is stored and the run does not replace
+  // it, a stored correction names the issue or a record a rollback would drop.
+  | "NO_DAY" | "NOT_SATURDAY" | "ISSUE_EXISTS" | "ISSUE_CORRECTED";
 
 export class ApplyError extends Error {
   readonly code: ApplyErrorCode;
@@ -189,8 +201,8 @@ export interface ApplyInput {
   readonly date: IsoDate;
   /** "partial" when feeds failed: the notice names `feeds`. */
   readonly edition: "full" | "partial";
-  /** A valid draft (`validateDraft()` passed it). */
-  readonly draft: DraftBrief;
+  /** A valid day draft (`validateDay()` passed it, SPEC §4.5, `DraftDay`). */
+  readonly draft: DraftDay;
   /** Always null in P3 (every edition is English-only). */
   readonly zh?: ZhJoin | null;
   readonly world: StoredWorld;
@@ -211,17 +223,32 @@ export interface ApplyInput {
   readonly snapshots?: SnapshotHashes;
   /** The morning's script rung changes: applied here when the findings do not hold them yet (E_DATA_ONLY), listed in `rung_changes` either way. */
   readonly script?: readonly ScriptInput[];
+  /**
+   * The candidates the run screened (`candidates.ranked` of the run record, SPEC §4.8), for the day file's `note` (`dayNote()`); null or absent
+   * when the record has none, which leaves the note's second clause out.
+   */
+  readonly screened?: number | null;
+  /**
+   * The run replaces what an earlier run of D wrote (`--force`, and a dry run, which works on a copy; SPEC §8.7): the issue D stored goes out with
+   * the edition (`rollbackIssue()`), since it names the earlier edition's findings. Absent or false, a plain rerun (the `resume` of a data-only day
+   * file) keeps the issue D, which was written from that very day file, unless the new day file's Breaking finding or a field's places would break the
+   * issue's own rules (`issueStandsBeside()`); the issue then goes out as on a forced run, and stage 9a writes a new one.
+   */
+  readonly force?: boolean;
 }
 
 /** What an edition writes. A file's field is null when the edition leaves it as it was. */
 export interface ContentChanges {
-  /** briefs/D.json: a weekday brief (the day file is R3's writer, SPEC §4.5). */
-  readonly brief: WeekdayBrief;
+  /** briefs/D.json: the day file (SPEC §4.5). */
+  readonly brief: DayFile;
   /** Earlier briefs (weekday briefs or day files) a `removed` correction rewrote, oldest first: they join the full commit. */
   readonly rewritten: readonly Brief[];
   /** The stored issues a `removed` correction rewrote, by date then id: they join the full commit (SPEC §4.10). */
   readonly issues: readonly Issue[];
-  /** The stored Learn pieces a `removed` correction rewrote, by id: they join the full commit; each has `updated` D (SPEC §4.10). */
+  /**
+   * The stored Learn pieces a `removed` correction rewrote (each has `updated` D, SPEC §4.10) and those a rolled-back issue's `first_used`
+   * was taken off (`rollbackIssue()`), by id: they join the full commit.
+   */
   readonly learn: readonly LearnPiece[];
   /** The findings written (new, returning, rung-changed, deep-dived, rewritten by a removal), in id order. */
   readonly findings: readonly Finding[];
@@ -230,13 +257,17 @@ export interface ContentChanges {
    * files. Empty on a first run of the edition.
    */
   readonly dropped: readonly string[];
+  /** The ids (dates) of the stored issues an earlier run's issue D the rerun takes out (`rollbackIssue()`): the commit deletes their files. Empty on a first run. */
+  readonly issuesDropped: readonly string[];
+  /** The ids of the Learn pieces only that issue published (`rollbackIssue()`): the commit deletes their files. Empty on a first run. */
+  readonly learnDropped: readonly string[];
   readonly glossary: GlossaryFile | null;
   readonly corrections: CorrectionsFile | null;
   readonly reports: ReportsFile | null;
   readonly archiveIndex: ArchiveIndex;
   /** The id publish gave each `new-N` ref. */
   readonly ids: Readonly<Record<string, string>>;
-  /** Every record as stored after the edition (briefs without the data-only edition D replaced). */
+  /** Every record as stored after the edition (briefs without the data-only day file D replaced). */
   readonly world: StoredWorld;
   /** The stored-record rules over the result: always `ok`; the warnings are the rules' soft findings. */
   readonly validation: ValidationResult;
@@ -313,46 +344,6 @@ export function findingDisclosure(finding: Pick<Finding, "sources">, config: Pic
   return englishStrings(finding).some((s) => mentionsAnthropicText(s)) || finding.sources.some((s) => onAnthropicHost(s.url, config));
 }
 
-/** A brief-level source line names Anthropic or Claude: its title, publisher or address does, or the address is on an Anthropic host. */
-const sourceMentions = (s: { readonly title: string; readonly publisher: string; readonly url: string }, config: Pick<LoadedConfig, "labs">): boolean =>
-  englishStrings([s.title, s.publisher, s.url]).some((x) => mentionsAnthropicText(x)) || onAnthropicHost(s.url, config);
-
-/**
- * The brief's `disclosure` (§4.4): the brief-level paths whose line matches, `ideas.<i>`, `also.<i>`, `deep_dive` (also when its
- * finding's `disclosure` is true) and `review` (its big picture, remarkable note or strongest evidence against, a source of that
- * evidence, or its remarkable finding's `disclosure`), in that order.
- */
-export function briefDisclosure(
-  brief: Pick<WeekdayBrief, "ideas" | "also" | "deep_dive" | "review" | "sources">,
-  findingBy: ReadonlyMap<string, Pick<Finding, "disclosure">>,
-  config: Pick<LoadedConfig, "labs">,
-): string[] {
-  const sourcesMention = (ids: readonly string[]): boolean =>
-    ids.some((id) => {
-      const s = brief.sources.find((x) => x.id === id);
-      return s !== undefined && sourceMentions(s, config);
-    });
-  const findingMentions = (id: string): boolean => must(findingBy.get(id), "NO_FINDING", `${id} is named by the brief but is not stored`).disclosure;
-  const out: string[] = [];
-  brief.ideas.forEach((x, i) => {
-    if (mentionsAnthropicText(x.text.en) || mentionsAnthropicText(x.who) || sourcesMention([x.source_id])) out.push(`ideas.${i}`);
-  });
-  brief.also.forEach((x, i) => {
-    if (mentionsAnthropicText(x.title.en) || sourcesMention([x.source_id])) out.push(`also.${i}`);
-  });
-  const dive = brief.deep_dive;
-  if (dive !== null && (mentionsAnthropicText(dive.text.en) || sourcesMention(dive.source_ids) || findingMentions(dive.finding_id))) out.push("deep_dive");
-  const review = brief.review;
-  if (review !== null) {
-    const r = review.remarkable;
-    const hit = mentionsAnthropicText(review.big_picture.en) || mentionsAnthropicText(review.strongest_against.text.en)
-      || sourcesMention(review.strongest_against.source_ids)
-      || (r !== null && (mentionsAnthropicText(r.note.en) || findingMentions(r.finding_id)));
-    if (hit) out.push("review");
-  }
-  return out;
-}
-
 // ── Paths: the value a correction names ──────────────────────────────────────────────────────────
 
 const INDEX = /^(?:0|[1-9][0-9]*)$/;
@@ -411,14 +402,22 @@ function citeSource(f: Finding, src: SourceFields, seen: SeenAs, date: IsoDate):
 // ── The script's rung changes (§5.8) ─────────────────────────────────────────────────────────────
 
 /**
- * Writes each script rung change into its finding unless the finding already holds it (a data-only edition wrote it, or an earlier
+ * The day file's `rung_changes` line for a script change (SPEC §4.5): the change as the brief listed it, with the `route` its entry carries
+ * (`CHANGE_ROUTE`: a journal version of a preprint is `peer_review`, a retraction and an expression of concern have none).
+ */
+export function scriptDayRungChange(change: ScriptChange): DayRungChange {
+  return { ...scriptRungChange(change), route: CHANGE_ROUTE[change.kind] };
+}
+
+/**
+ * Writes each script rung change into its finding unless the finding already holds it (a data-only day file wrote it, or an earlier
  * run of this edition): the notice joins the finding as its next source, and the entry is the script's, recorded D. Returns the
- * brief's `rung_changes` lines for all of them, held or written, and marks the findings written in `touched`.
+ * day file's `rung_changes` lines (each with its route) for all of them, held or written, and marks the findings written in `touched`.
  */
 export function applyScriptChanges(
   findings: Map<string, Finding>, script: readonly ScriptInput[], date: IsoDate, touched: Set<string>,
-): RungChange[] {
-  const lines: RungChange[] = [];
+): DayRungChange[] {
+  const lines: DayRungChange[] = [];
   for (const s of script) {
     const f = must(findings.get(s.change.finding_id), "NO_FINDING", `${s.change.finding_id} has a script rung change but is not stored`);
     const held = f.rung_history.some((r) => r.by === "script" && r.recorded === date && r.rung === s.change.to && r.date === s.change.date);
@@ -430,7 +429,7 @@ export function applyScriptChanges(
       if (s.change.kind === "journal_version" && !f.artefacts.doi.includes(s.change.doi)) f.artefacts.doi.push(s.change.doi);
       touched.add(f.id);
     }
-    lines.push(scriptRungChange(s.change));
+    lines.push(scriptDayRungChange(s.change));
   }
   return lines;
 }
@@ -450,6 +449,11 @@ export function applyScriptChanges(
  * The script's entries recorded D stay: the data-only edition wrote them, and `applyScriptChanges()` holds them. Corrections, reports and
  * the other terms stay as the earlier run left them (a correction is a published record, §4.10). On a first run of the edition nothing
  * carries these marks and nothing changes.
+ *
+ * A history seed or a catch-up finding that the earlier run listed as an item was not first published on D: it takes the second branch, so its
+ * file stays and only D, the agent's entries and the dated note D come out. A term a dropped finding first used stays out of the drop only if no
+ * finding that stays lists it; otherwise the rerun is refused (`ApplyError` TERM_IN_USE, naming the term and the finding), since the stored finding
+ * would name a term the glossary no longer holds. The maps are changed in place, and a refusal leaves them as they were after the finding loop.
  */
 export function rollbackEdition(
   findings: Map<string, Finding>, glossary: Map<string, Term>, date: IsoDate,
@@ -457,7 +461,9 @@ export function rollbackEdition(
   const dropped: string[] = [];
   const touched = new Set<string>();
   for (const f of [...findings.values()]) {
-    if (f.first_brief === date && !f.history) {
+    // A history seed or a catch-up finding was first published long before D whatever `first_brief` says (the schema dates both by `first_published`,
+    // SPEC §4.3), so a day file that listed it only gave it D among its `briefs`: it is taken out of that list below, never deleted.
+    if (f.first_brief === date && !f.history && !f.catch_up) {
       if (f.briefs.every((b) => b === date)) {
         findings.delete(f.id);
         dropped.push(f.id);
@@ -493,14 +499,17 @@ export function rollbackEdition(
     touched.add(f.id);
   }
   const gone = new Set(dropped);
-  let termsDropped = false;
-  for (const t of [...glossary.values()]) {
-    if (t.first_date === date && t.first_finding !== null && gone.has(t.first_finding)) {
-      glossary.delete(t.id);
-      termsDropped = true;
+  const outTerms = [...glossary.values()].filter((t) => t.first_date === date && t.first_finding !== null && gone.has(t.first_finding));
+  // A term the rerun takes out must be listed by no finding that stays: the stored finding would name a term the glossary lacks (XREF). That is a finding
+  // another edition showed or one stored after D (such as a catch-up finding), so the rerun is refused, by ids, and a person resolves it first (SPEC §8.7).
+  for (const t of outTerms) {
+    const user = [...findings.values()].find((f) => f.terms.includes(t.id));
+    if (user !== undefined) {
+      throw new ApplyError("TERM_IN_USE", `the term ${t.id} was first used by ${t.first_finding}, which the rerun of ${date} takes out, and ${user.id} still lists it, so the edition is not replaced`);
     }
   }
-  return { dropped: dropped.sort(compareFindingIds), touched, termsDropped };
+  for (const t of outTerms) glossary.delete(t.id);
+  return { dropped: dropped.sort(compareFindingIds), touched, termsDropped: outTerms.length > 0 };
 }
 
 // ── Ids (§4.3) ───────────────────────────────────────────────────────────────────────────────────
@@ -508,11 +517,11 @@ export function rollbackEdition(
 const pad4 = (n: number): string => String(n).padStart(4, "0");
 
 /**
- * The id publish gives each `new-N` ref of a draft: the field's code, the year of D and a counter across all fields within the
+ * The id publish gives each `new-N` ref of a day draft: the field's code, the year of D and a counter across all fields within the
  * year, continuing after the highest counter any stored finding of that year holds (a stored id is never reused), assigned in
- * display order (the story first, then the items).
+ * the order of the draft's `items` (the agent's; a day file has no story, SPEC §4.5).
  */
-export function findingIdsFor(draft: Pick<DraftBrief, "story" | "items" | "new_findings">, stored: readonly { readonly id: string }[], date: IsoDate): Record<string, string> {
+export function findingIdsFor(draft: Pick<DraftDay, "items" | "new_findings">, stored: readonly { readonly id: string }[], date: IsoDate): Record<string, string> {
   const year = date.slice(0, 4);
   let counter = 0;
   for (const f of stored) {
@@ -520,7 +529,7 @@ export function findingIdsFor(draft: Pick<DraftBrief, "story" | "items" | "new_f
     if (m !== null && m[1] === year) counter = Math.max(counter, Number(m[2]));
   }
   const ids: Record<string, string> = {};
-  for (const ref of displayOrder(draft.story, draft.items)) {
+  for (const ref of draft.items) {
     if (!ID_PATTERNS.newRef.test(ref)) continue;
     const nf = must(draft.new_findings.find((f) => f.ref === ref), "NO_REF", `${ref} is shown but new_findings does not define it`);
     counter += 1;
@@ -610,7 +619,8 @@ function citedBy(sources: readonly { readonly url: string; readonly added: strin
  * From R1 (SPEC §4.16) the index also lists `issues` (newest date first, then by id) and `learn` (by id): the lists given in `o.issues` and
  * `o.learn` (every stored one after the edition), else the previous index's own with `corrected` set again; a Learn piece in
  * `o.learnWritten` (written or rewritten by the call) has its sources registered under the ref `learn/<id>`, as a brief's under `D/brief`.
- * An issue cites no source, so it has no ref. A brief may be a day file.
+ * An issue cites no source, so it has no ref. A brief may be a day file. The references in `o.droppedRefs` (records the call takes out) are
+ * taken off every address before the records above are put back.
  */
 export function updateArchiveIndex(
   prev: ArchiveIndex | null,
@@ -628,9 +638,15 @@ export function updateArchiveIndex(
     readonly learn?: readonly LearnPiece[];
     /** The Learn pieces the call wrote or rewrote: their sources are registered under `learn/<id>`. */
     readonly learnWritten?: readonly LearnPiece[];
+    /**
+     * References of records the call takes out (a finding id, a Learn piece's `learn/<id>`): taken off every address first, and an address left with
+     * none is dropped, as a record the call rewrites loses its old references (SPEC §8.7: a rerun's rollback).
+     */
+    readonly droppedRefs?: readonly string[];
   },
 ): ArchiveIndex {
-  const entries = new Map(Object.entries(prev?.urls ?? {}).map(([k, e]) => [k, { ...clone(e), refs: [...e.refs] }]));
+  const gone = new Set(o.droppedRefs ?? []);
+  const entries = new Map(Object.entries(prev?.urls ?? {}).map(([k, e]) => [k, { ...clone(e), refs: e.refs.filter((r) => !gone.has(r)) }]));
   const records: { ref: string; cited: Map<string, string> }[] = [
     ...o.findings.map((f) => ({ ref: f.id, cited: citedBy(f.sources) })),
     ...[o.brief, ...o.rewritten].map((b) => ({ ref: `${b.date}/brief`, cited: citedBy(b.sources) })),
@@ -806,10 +822,44 @@ function invalid(what: string, result: ValidationResult): ApplyError {
 }
 
 /**
- * The records an edition writes (SPEC §8.7; see the header). Does not check the draft: the caller has validated it. Throws
- * `ApplyError` for an input it cannot write and, last, when the result fails `validatePublished()`.
+ * Whether the stored weekly issue D can stand beside `after`, the world after a plain rerun's filing (SPEC §8.7 "A rerun of D"). The issue was written
+ * from the day file D it found stored, a data-only one, so what the new day file changes under it that the issue's own rules read from the day files of
+ * its window is the Breaking findings, which ISSUE_SECTIONS and ISSUE_FIELD_CAP ask. Both rules are asked with the stored issue and the window's Breaking
+ * findings as `after` holds them, the functions the stored-record rules run, so this answer and `validateAll()`'s never differ on those two codes. An issue
+ * that is not weekly has no such rule. A rung entry the filing records on D for the first finding of a Learn piece the issue published (LEARN_BASIS) is
+ * not asked here: it is rare, and stage 9's `validateAll()` of the tree judges it.
+ */
+export function issueStandsBeside(issue: Issue, after: Pick<StoredWorld, "briefs" | "findings" | "corrections">): boolean {
+  if (issue.format !== "weekly") return true;
+  const ids = [...new Set(after.briefs
+    .filter((b) => b.date >= issue.covers.from && b.date <= issue.covers.to)
+    .flatMap((b) => (isDayFile(b) && b.breaking !== null ? [b.breaking] : [])))];
+  const findingBy = new Map(after.findings.map((f) => [f.id, f]));
+  const breaking = ids.flatMap((id) => {
+    const f = findingBy.get(id);
+    return f === undefined ? [] : [{ id, field: filedAs(f, after.corrections, issue.date).field }];
+  });
+  return issueSectionsProblems(issue, { weekFindings: null, breaking: ids, earlierLearn: [] }).length === 0 && issueFieldCapProblems(issue, breaking).length === 0;
+}
+
+/**
+ * The records a morning's filing writes (SPEC §8.7; see the header): the day file and what it files. Does not check the draft: the
+ * caller has validated it. Throws `ApplyError` for an input it cannot write and, last, when the result fails `validatePublished()`.
+ *
+ * A run that replaces an earlier run of D (`input.force`) takes the issue D out first. A plain rerun, the `resume` of a data-only day file, keeps it:
+ * the issue stands beside the new day file when `issueStandsBeside()` says so, and otherwise the run is composed again as a replacement, so stage 9a
+ * finds no issue and writes a new one, and the rerun does not end with a tree the stored-record rules refuse.
  */
 export function applyDraft(i: ApplyInput): ContentChanges {
+  const replace = i.force === true;
+  const kept = applyEdition(i, replace);
+  const issue = replace ? undefined : (i.world.issues ?? []).find((x) => x.id === i.date);
+  if (issue === undefined || issueStandsBeside(issue, kept.world)) return kept;
+  return applyEdition(i, true);
+}
+
+/** `applyDraft()`'s composition. `replaceIssue` runs `rollbackIssue()`: the issue D stored goes out of the world, with what only it wrote. */
+function applyEdition(i: ApplyInput, replaceIssue: boolean): ContentChanges {
   const { date, draft, config, world } = i;
   if (i.zh !== undefined && i.zh !== null) throw new ApplyError("ZH_NOT_BUILT", "the Chinese join is built in P6; P3 passes no Chinese draft");
   if (draft.date !== date) throw new ApplyError("DATE", "the draft is for another date");
@@ -823,23 +873,28 @@ export function applyDraft(i: ApplyInput): ContentChanges {
     if (problem !== null) throw new ApplyError("SCHEMA", `correction ${k} of the draft is refused: ${problem.slice(0, 160)}`);
   });
 
-  const findings = new Map(world.findings.map((f) => [f.id, clone(f)]));
-  const glossary = new Map(world.glossary.map((t) => [t.id, clone(t)]));
-  const storedIssues = new Map((world.issues ?? []).map((x) => [x.id, x]));
-  const storedLearn = new Map((world.learn ?? []).map((x) => [x.id, x]));
+  // A rerun of the edition first takes the earlier run's writes out: the issue D and what only it introduced, when the run replaces it
+  // (`rollbackIssue()`, which changes nothing when no issue D is stored; a plain rerun keeps the issue, `applyDraft()`), then what the earlier filing
+  // wrote (`rollbackEdition()`). The counter still counts the findings it drops, since an id is never reused (§4.3).
+  const issueUndone: ReturnType<typeof rollbackIssue> = replaceIssue
+    ? rollbackIssue(world, date)
+    : { world, issuesDropped: [], learnDropped: [], learnRewritten: [], termsDropped: [] };
+  const base = issueUndone.world;
+  const findings = new Map(base.findings.map((f) => [f.id, clone(f)]));
+  const glossary = new Map(base.glossary.map((t) => [t.id, clone(t)]));
+  const storedIssues = new Map((base.issues ?? []).map((x) => [x.id, x]));
+  const storedLearn = new Map((base.learn ?? []).map((x) => [x.id, x]));
   const storedDay = world.briefs.find((b) => b.date === date) ?? null;
   const touched = new Set<string>();
   const get = (id: string): Finding => must(findings.get(id), "NO_FINDING", `${id} is named but is not stored`);
   const seen = (url: string): SeenAs => seenAsOf(i.evidence, url);
 
-  // A rerun of the edition first takes the earlier run's writes out (see `rollbackEdition()`); the counter still counts the findings it
-  // dropped, since an id is never reused (§4.3).
   const undone = rollbackEdition(findings, glossary, date);
   for (const id of undone.touched) touched.add(id);
 
   const ids = findingIdsFor(d, world.findings, date);
   const idOf = (ref: string): string => (ID_PATTERNS.newRef.test(ref) ? must(ids[ref], "NO_REF", `${ref} has no id`) : ref);
-  const briefSource = (sid: string): DraftBrief["sources"][number] => must(d.sources.find((s) => s.id === sid), "NO_SOURCE", `the draft has no source ${sid}`);
+  const briefSource = (sid: string): DraftDay["sources"][number] => must(d.sources.find((s) => s.id === sid), "NO_SOURCE", `the draft has no source ${sid}`);
   /** A source a returning note or an agent's rung entry cites: a finding's own (`s`), else a brief-level one (`b`) copied in. */
   const ownSource = (f: Finding, sid: string): string => {
     if (sid.startsWith("s")) return must(f.sources.find((s) => s.id === sid), "NO_SOURCE", `${f.id} has no source ${sid}`).id;
@@ -847,24 +902,25 @@ export function applyDraft(i: ApplyInput): ContentChanges {
     return citeSource(f, b, seen(b.url), date);
   };
 
-  const changes: RungChange[] = [];
+  const changes: DayRungChange[] = [];
   const addRung = (f: Finding, r: DraftRung, key: string): void => {
     const from = f.rung;
     // `route` and `checks` are written on every entry from R1 (§4.3); each counted post of `checks` is one of the finding's own sources, or a
-    // brief-level one copied in, as the entry's own source is.
+    // brief-level one copied in, as the entry's own source is. The day file's line carries the route of the entry it reports (§4.5).
     const source_id = ownSource(f, r.source_id);
     f.rung_history.push({
       rung: r.rung, date: r.date, recorded: date, source_id, route: r.route, checks: r.checks.map((c) => ({ source_id: ownSource(f, c.source_id), quote: c.quote })),
       by: "agent", note: r.note === null ? null : lt(key, r.note),
     });
     f.rung = r.rung;
-    changes.push({ finding_id: f.id, from, to: r.rung, date: r.date, by: "agent" });
+    changes.push({ finding_id: f.id, from, to: r.rung, date: r.date, by: "agent", route: r.route });
   };
 
   // 1. The morning's script rung changes (§5.8), applied where the findings do not hold them yet, listed either way, with those a
-  // stored data-only edition of D already lists.
-  const carried: RungChange[] = (storedDay?.rung_changes ?? []).filter((c) => c.by === "script")
-    .map((c) => ({ finding_id: c.finding_id, from: c.from, to: c.to, date: c.date, by: c.by }));
+  // stored data-only day file of D already lists. A line carried from a stored day file keeps its stored route; one carried from a stored
+  // brief of an old format (the data-only edition of the morning R3 first ran) has none to keep.
+  const carried: DayRungChange[] = (storedDay?.rung_changes ?? []).filter((c) => c.by === "script")
+    .map((c): DayRungChange => ({ finding_id: c.finding_id, from: c.from, to: c.to, date: c.date, by: c.by, route: (c as Partial<DayRungChange>).route ?? null }));
   const scriptLines = applyScriptChanges(findings, i.script ?? [], date, touched);
   const lines = [...carried];
   for (const l of scriptLines) {
@@ -873,7 +929,7 @@ export function applyDraft(i: ApplyInput): ContentChanges {
   changes.unshift(...lines);
 
   // 2. New findings, and the glossary terms they define.
-  let glossaryChanged = undone.termsDropped;
+  let glossaryChanged = undone.termsDropped || issueUndone.termsDropped.length > 0;
   for (const nf of d.new_findings) {
     const fid = idOf(nf.ref);
     const key = `new.${nf.ref}`;
@@ -884,7 +940,8 @@ export function applyDraft(i: ApplyInput): ContentChanges {
       subfield: nf.subfield,
       kind: nf.kind,
       title: lt(`${key}.title`, nf.title),
-      depth: d.story === nf.ref ? "story" : "item",
+      // A day file has no story: every finding a run writes is an item, and the 250-word story explainer never applies (SPEC §4.5, §4.12).
+      depth: "item",
       explainer: {
         found: lt(`${key}.explainer.found`, nf.explainer.found),
         matters: lt(`${key}.explainer.matters`, nf.explainer.matters),
@@ -923,7 +980,17 @@ export function applyDraft(i: ApplyInput): ContentChanges {
     findings.set(fid, f);
     touched.add(fid);
     for (const t of nf.terms) {
-      if (!t.new) continue;
+      if (!t.new) {
+        // A term only the issue D's Learn piece defined, which the rerun's rollback took out with the piece, and which this finding lists as an
+        // existing one (the filing context shows the glossary as stored): the finding is now where it was first used, so the term stays (SPEC §8.7).
+        const gone = glossary.has(t.id) || !issueUndone.termsDropped.includes(t.id) ? undefined : world.glossary.find((x) => x.id === t.id);
+        if (gone !== undefined) {
+          const fields = FIELDS.filter((x) => x === nf.field || gone.fields.includes(x));
+          glossary.set(t.id, parsed(Term, { ...clone(gone), fields, first_finding: fid, first_learn: null, first_date: date }, `the term ${t.id}`));
+          glossaryChanged = true;
+        }
+        continue;
+      }
       const id = termIdOf(t.term);
       const have = glossary.get(id);
       if (have !== undefined && have.first_date !== date) throw new ApplyError("TERM_EXISTS", `the term ${id} is already in the glossary from another date`);
@@ -949,16 +1016,16 @@ export function applyDraft(i: ApplyInput): ContentChanges {
     touched.add(f.id);
   }
 
-  // 4. Each finding the edition shows has D among its briefs, and a first brief.
-  const shown = [...displayOrder(d.story, d.items).map(idOf), ...(d.deep_dive === null ? [] : [d.deep_dive.finding_id])];
-  for (const fid of new Set(shown)) {
+  // 4. Each finding the day file files (the draft's `items`) has D among its briefs, and a first brief. A finding that is only named (a rung
+  // change, a correction, a report) keeps its `briefs`.
+  for (const fid of new Set(d.items.map(idOf))) {
     const f = get(fid);
     if (!f.briefs.includes(date)) f.briefs = [...f.briefs, date].sort(byCodeUnit);
     f.first_brief = f.briefs[0]!;
     touched.add(fid);
   }
 
-  // 5. Corrections get their ids, trigger and report here; `before` and the removals come after the brief exists (step 8).
+  // 5. Corrections get their ids, trigger and report here; `before` and the removals come after the day file exists (step 8).
   const decisions = d.report_decisions;
   const answeredBy = (k: number): string | null => {
     const own = d.corrections[k]!.report_id;
@@ -1019,8 +1086,8 @@ export function applyDraft(i: ApplyInput): ContentChanges {
   });
   const finalReports = reports.map((r) => (reportsChanged.has(r.id) ? parsed(Report, r, `the report ${r.id}`) : r));
 
-  // 7. The brief, with its S fields. Its text is written here; `before`, the removals, `disclosure` and `computed` follow.
-  const item = (ref: string): Brief["items"][number] => {
+  // 7. The day file, with its S fields. Its text is written here; `before`, the removals, `breaking` and `computed` follow.
+  const item = (ref: string): DayFile["items"][number] => {
     const fid = idOf(ref);
     if (ID_PATTERNS.newRef.test(ref)) return { finding_id: fid, new: true, update: null };
     const r = must(d.returning.find((x) => x.finding_id === fid), "NO_REF", `${fid} is shown without a returning entry`);
@@ -1028,46 +1095,35 @@ export function applyDraft(i: ApplyInput): ContentChanges {
   };
   const briefSources = d.sources.map((s) => ({ ...s, seen_as: seen(s.url), added: date }));
   const dayCorrections = sortCorrections(all.filter((x) => x.date === date));
-  const dive = d.deep_dive;
-  const rv = d.review;
-  const b: WeekdayBrief = {
-    schema_version: 1,
+  const items = d.items.map(item);
+  // Newest first; a stable sort keeps the script's lines ahead of the agent's at one date (the order they were made in, SPEC §4.5).
+  const sortedChanges = [...changes].sort((a, c) => byCodeUnit(c.date, a.date));
+  const note = dayNote(items.length, i.screened ?? null);
+  const b: DayFile = {
+    schema_version: 2,
     date,
     edition: i.edition,
-    format: formatForWeekday(weekday(date)),
+    format: RUN_FORMAT,
     languages: { en: true, zh: !englishOnly },
     published_at: i.publishedAt,
     late: lateOf(date, i.publishedAt, config),
-    pace: { sentence: { ...i.pace.sentence }, status: i.pace.status, metrics_file: `metrics/${date}.json` },
-    lead: d.lead.map((x, k) => ({ text: lt(`lead.${k}`, x.text), finding_ids: x.refs.map(idOf) })),
-    story: d.story === null ? null : item(d.story),
-    items: d.items.map(item),
-    rung_changes: [...changes].sort((a, c) => byCodeUnit(c.date, a.date)),
-    ideas: d.ideas.map((x, k) => ({ text: lt(`ideas.${k}`, x.text), who: x.who, source_id: x.source_id })),
-    also: d.also.map((x, k) => ({ title: lt(`also.${k}`, x.title), field: x.field, source_id: x.source_id })),
-    deep_dive: dive === null ? null : { finding_id: dive.finding_id, text: lt("deep_dive", dive.text), source_ids: [...dive.source_ids], why_today: dive.why_today },
-    review: rv === null ? null : {
-      big_picture: lt("review.big_picture", rv.big_picture),
-      remarkable: rv.remarkable === null ? null : { finding_id: rv.remarkable.finding_id, note: lt("review.remarkable", rv.remarkable.note) },
-      strongest_against: {
-        text: lt("review.strongest_against", rv.strongest_against.text), finding_ids: [...rv.strongest_against.finding_ids], source_ids: [...rv.strongest_against.source_ids],
-      },
-      field_counts: [], fell: [], setbacks: [],
-    },
+    pace: { status: i.pace.status, metrics_file: `metrics/${date}.json` },
+    items,
+    rung_changes: sortedChanges,
+    breaking: null,
+    note: { ...note },
     corrections: dayCorrections.map((x) => ({
       id: x.id, finding_id: x.finding_id, edition_date: x.edition_date, term_id: x.term_id, issue_id: x.issue_id, learn_id: x.learn_id, type: x.type, reason: clone(x.reason),
     })),
     reports: finalReports.filter((r) => r.resolved_on === date && r.status !== "open")
       .sort((a, c) => byCodeUnit(a.id, c.id)).map((r) => ({ id: r.id, finding_id: r.finding_id, status: r.status as "upheld" | "rejected" })),
     sources: briefSources,
-    disclosure: [],
     status_note: statusNote({ edition: i.edition, englishOnly, feeds: i.feeds ?? [] }),
     computed: { word_count: 0, zh_chars: null, finding_count: 0, source_count: 0 },
     provenance: { run_id: i.runId, code_commit: i.codeCommit, data_cutoff: i.pace.data_cutoff },
   };
-  if (b.review !== null) Object.assign(b.review, weekReview([...findings.values()], all, date));
 
-  // 8. Each new correction's `before`, then each `removed` one's rewrite (the finding, the edition's brief or day file, the term, the issue or
+  // 8. Each new correction's `before`, then each `removed` one's rewrite (the finding, the edition's day file or brief, the term, the issue or
   // the Learn piece it names).
   const rewritten = new Map<string, Brief>();
   const rewrittenIssues = new Map<string, Issue>();
@@ -1149,7 +1205,7 @@ export function applyDraft(i: ApplyInput): ContentChanges {
     }
   }
 
-  // 9. Every finding written gets `updated` D and its `disclosure`; then the brief's `disclosure` and `computed`, and an earlier brief's `computed` again.
+  // 9. Every finding written gets `updated` D and its `disclosure`; then the day file's `breaking` and `computed`, and an earlier brief's `computed` again.
   const finalFindings = new Map<string, Finding>();
   for (const f of findings.values()) {
     if (touched.has(f.id)) {
@@ -1160,9 +1216,12 @@ export function applyDraft(i: ApplyInput): ContentChanges {
       finalFindings.set(f.id, f);
     }
   }
-  b.disclosure = briefDisclosure(b, finalFindings, config);
+  // `breaking` is the finding `breakingOf()` picks over the day's whole file (the script's lines carried from a data-only day file included),
+  // from the findings as this commit stores them and every correction in force, the day's own among them (SPEC §4.5, §4.12 BREAKING): a
+  // `significance` or `ai.role` correction of the day counts, and so does a fall the data-only day file already named, which stays while it is a candidate.
+  b.breaking = breakingOf({ date, edition: i.edition, items: b.items, rung_changes: b.rung_changes }, { findings: finalFindings, corrections: all }, date);
   b.computed = briefComputed(b, finalFindings);
-  const brief = parsed(WeekdayBrief, b, "the brief");
+  const brief = parsed(DayFile, b, "the day file");
   const rewrittenBriefs = [...rewritten.values()].sort((x, y) => byCodeUnit(x.date, y.date)).map((rb) => {
     rb.computed = briefComputed(rb, finalFindings);
     return parsed(Brief, rb, `the ${rb.date} brief`);
@@ -1171,20 +1230,21 @@ export function applyDraft(i: ApplyInput): ContentChanges {
   const rewrittenIssueList = [...rewrittenIssues.values()].map((x) => parsed(Issue, { ...x, computed: issueComputed(x) }, `the issue ${x.id}`))
     .sort((x, y) => byCodeUnit(y.date, x.date) || byCodeUnit(x.id, y.id));
   const rewrittenLearnList = [...rewrittenLearn.values()].map((x) => parsed(LearnPiece, x, `the Learn piece ${x.id}`)).sort((x, y) => byCodeUnit(x.id, y.id));
+  // The pieces a rolled-back issue's `first_used` was taken off join the pieces a removal rewrote (a piece both did is the removal's, which started from the rolled-back one).
+  const rewrittenLearnIds = new Set(rewrittenLearnList.map((x) => x.id));
+  const learnWritten = [...issueUndone.learnRewritten.filter((x) => !rewrittenLearnIds.has(x.id)), ...rewrittenLearnList].sort((x, y) => byCodeUnit(x.id, y.id));
 
-  // 10. The world after the edition, the archive index, and the stored-record rules over all of it.
+  // 10. The world after the filing, the archive index, and the stored-record rules over all of it.
   const touchedFindings = [...touched].sort(compareFindingIds).map((id) => finalFindings.get(id)!);
   const finalCorrections = sortCorrections(all);
-  const gone = new Set(undone.dropped);
-  const archiveBefore = world.archive === null || gone.size === 0 ? world.archive : {
-    ...world.archive, urls: Object.fromEntries(Object.entries(world.archive.urls).map(([k, e]) => [k, { ...e, refs: e.refs.filter((r) => !gone.has(r)) }])),
-  };
-  // The issues and Learn pieces after the call: the stored ones with the rewritten ones in place (absent when the world holds none to list).
-  const issuesAfter = world.issues === undefined ? undefined : [...world.issues.filter((x) => !rewrittenIssues.has(x.id)), ...rewrittenIssueList];
-  const learnAfter = world.learn === undefined ? undefined : [...world.learn.filter((x) => !rewrittenLearn.has(x.id)), ...rewrittenLearnList];
-  const archiveIndex = updateArchiveIndex(archiveBefore, {
+  const goneRefs = [...undone.dropped, ...issueUndone.learnDropped.map((id) => `learn/${id}`)];
+  // The issues and Learn pieces after the call: the stored ones (less what the rollback took out) with the rewritten ones in place (absent when the world holds none to list).
+  const issuesAfter = base.issues === undefined ? undefined : [...base.issues.filter((x) => !rewrittenIssues.has(x.id)), ...rewrittenIssueList];
+  const learnAfter = base.learn === undefined ? undefined : [...base.learn.filter((x) => !rewrittenLearn.has(x.id)), ...rewrittenLearnList];
+  const archiveIndex = updateArchiveIndex(base.archive, {
     brief, findings: touchedFindings, rewritten: rewrittenBriefs, snapshots: i.snapshots ?? {}, corrections: finalCorrections, briefs: world.briefs,
     ...(issuesAfter === undefined ? {} : { issues: issuesAfter }), ...(learnAfter === undefined ? {} : { learn: learnAfter }), learnWritten: rewrittenLearnList,
+    droppedRefs: goneRefs,
   });
   const keptBriefs = world.briefs.filter((x) => x.date !== date && !rewritten.has(x.date));
   const after = sortedWorld({
@@ -1196,7 +1256,7 @@ export function applyDraft(i: ApplyInput): ContentChanges {
     findings: after.findings, terms: after.glossary, corrections: after.corrections, reports: after.reports, issues: after.issues ?? [], learn: after.learn ?? [], config,
   };
   const validation = validatePublished(brief, { ...inputs, publishing: date, fileDate: date });
-  if (!validation.ok) throw invalid(`the ${date} brief and its records`, validation);
+  if (!validation.ok) throw invalid(`the ${date} day file and its records`, validation);
   for (const rb of rewrittenBriefs) {
     const result = validatePublished(rb, { ...inputs, publishing: null, fileDate: rb.date });
     if (!result.ok) throw invalid(`the rewritten ${rb.date} brief`, result);
@@ -1206,9 +1266,11 @@ export function applyDraft(i: ApplyInput): ContentChanges {
     brief,
     rewritten: rewrittenBriefs,
     issues: rewrittenIssueList,
-    learn: rewrittenLearnList,
+    learn: learnWritten,
     findings: touchedFindings,
     dropped: undone.dropped,
+    issuesDropped: issueUndone.issuesDropped,
+    learnDropped: issueUndone.learnDropped,
     glossary: glossaryChanged ? parsed(GlossaryFile, { schema_version: 1, terms: after.glossary }, "glossary.json") : null,
     corrections: fresh.length > 0 ? parsed(CorrectionsFile, { schema_version: 1, corrections: after.corrections }, "corrections.json") : null,
     reports: reportsChanged.size > 0 ? parsed(ReportsFile, { schema_version: 1, reports: after.reports }, "reports.json") : null,

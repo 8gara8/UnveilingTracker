@@ -1,5 +1,5 @@
 // A small, strict CSV reader for the Retraction Watch data file (SPEC §4.13 `retraction-watch`, parser `csv`;
-// §5.7's counter and §5.8's Monday match read it). Pure: text in, rows out. It reads RFC 4180's form: comma
+// §5.7's counter and §5.8's Saturday match read it). Pure: text in, rows out. It reads RFC 4180's form: comma
 // separated, a field may be quoted, a quote inside a quoted field is doubled, a quoted field may hold commas
 // and line breaks, a record ends at LF or CRLF, and a byte order mark in front of the header is dropped. It
 // refuses what that form does not allow rather than guessing: a quote inside an unquoted field, text after a

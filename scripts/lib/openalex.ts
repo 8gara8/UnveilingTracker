@@ -504,6 +504,8 @@ export interface OpenAlexClientOptions {
   now?: () => Date;
   /** Epoch ms: no attempt starts after it (`fetchFeed()`'s deadline). */
   deadline?: number;
+  /** The fetcher; default `fetchFeed()`. The rung watch (§5.8) passes its guarded fetcher, which stops at the watch's time and measures it on the run's clock, and tests pass a fake. */
+  fetch?: typeof fetchFeed;
 }
 
 export interface OpenAlexStats {
@@ -559,7 +561,7 @@ export function createOpenAlexClient(o: OpenAlexClientOptions): OpenAlexClient {
       refuseRedirect: (target) => (target.startsWith(`${OPENALEX_ORIGIN}/`) ? null : "the client follows redirects within api.openalex.org only"),
     };
     if (o.deadline !== undefined) options.deadline = o.deadline;
-    const r = await fetchFeed(wire, options);
+    const r = await (o.fetch ?? fetchFeed)(wire, options);
     if (!r.ok || r.body === null) throw failed(r, url, what);
     stats.requests += 1;
     stats.credits += requestCredits(url);

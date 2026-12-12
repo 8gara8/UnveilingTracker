@@ -45,7 +45,7 @@ describe("config/run.json", () => {
 
   it("R2: the schedule runs in order and ends before 04:30, when Cyber's run starts (SPEC §0.2, §8.2)", () => {
     const s = run.schedule;
-    const order = [s.start, s.data_only_target, s.retry_cutoff, s.zh_start_by, s.full_target, s.hard_stop, "04:30"];
+    const order = [s.start, s.data_only_target, s.retry_cutoff, s.issue_start_by, s.zh_start_by, s.full_target, s.hard_stop, "04:30"];
     expect([...order].sort()).toEqual(order);
     expect(new Set(order).size).toBe(order.length);
     expect([s.timezone, s.start, s.hard_stop, s.stale_after, s.publish_until]).toEqual(["Asia/Taipei", "03:15", "04:25", "08:00", "11:00"]);
@@ -154,7 +154,7 @@ describe("config/sources.yaml (SPEC §4.13)", () => {
   it("S2: holds a feed for every row of the spec's table", () => {
     const ids = reg.feeds.map((f) => String(f.id));
     for (const id of ["biorxiv", "medrxiv", "pubmed", "crossref-journals", "eurekalert", "smc-reactions", "openalex", "crossref-updates",
-      "retraction-watch", "ctgov", "rcsb", "rcsb-unreleased", "mathlib-stats", "erdos", "scrollprize", "naer-terms"]) {
+      "retraction-watch", "ctgov", "rcsb", "rcsb-unreleased", "mathlib-stats", "mathlib-prs", "erdos", "scrollprize", "naer-terms"]) {
       expect(ids, id).toContain(id);
     }
     for (const prefix of ["arxiv-", "journal-", "lab-"]) expect(ids.some((i) => i.startsWith(prefix)), prefix).toBe(true);
@@ -165,7 +165,7 @@ describe("config/sources.yaml (SPEC §4.13)", () => {
 
   it("S3: the families have the counts §4.13's table gives, and every journal has its feed but the five with none", () => {
     const ids = reg.feeds.map((f) => String(f.id));
-    expect(reg.feeds).toHaveLength(61);
+    expect(reg.feeds).toHaveLength(62);
     expect(ids.filter((i) => i.startsWith("arxiv-"))).toHaveLength(8);
     expect(ids.filter((i) => i.startsWith("journal-"))).toHaveLength(25);
     expect(ids.filter((i) => i.startsWith("lab-"))).toHaveLength(12);

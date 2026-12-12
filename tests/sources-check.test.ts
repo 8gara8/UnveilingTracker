@@ -52,7 +52,7 @@ type Fetch = typeof fetchFeed;
 type Opts = Parameters<Fetch>[1];
 
 /**
- * A fetcher that answers the four data feeds the fixture folder does not hold (the OpenAlex probe, Crossref's updates, ClinicalTrials.gov, the Retraction Watch file),
+ * A fetcher that answers the five data feeds the fixture folder does not hold (the OpenAlex probe, Crossref's updates, ClinicalTrials.gov, the Retraction Watch file, the mathlib search),
  * lets every other request through to fixture mode, and records every address asked.
  */
 function fetcher(over: (url: string) => FetchResult | null = () => null): { fetch: Fetch; urls: string[] } {
@@ -64,6 +64,8 @@ function fetcher(over: (url: string) => FetchResult | null = () => null): { fetc
     if (url.startsWith("https://api.openalex.org/works?per-page=1")) return answer('{"meta":{"count":1},"results":[]}', { contentType: "application/json" });
     if (url.startsWith("https://api.crossref.org/works?filter=updates")) return answer(fixture("api/crossref-updates.json"), { contentType: "application/json" });
     if (url.startsWith("https://clinicaltrials.gov/api/v2/studies")) return answer(fixture("api/ctgov-studies.json"), { contentType: "application/json" });
+    // GitHub's API host is on BLOCKED_HOSTS (§9.5), so the fixture folder names no address on it: the answer for `mathlib-prs` is a body of fixtures/recheck/mathlib/.
+    if (url.startsWith("https://api.github.com/search/issues")) return answer(fs.readFileSync(path.join(ROOT, "fixtures", "recheck", "mathlib", "search-hit.json")), { contentType: "application/json" });
     if (url.includes("retraction_watch.csv")) return answer(retractionCsv([{ date: "10/1/2026 0:00" }, { date: "9/1/2026 0:00" }]), { contentType: "text/csv" });
     return fetchFeed(url, opts);
   }) as Fetch;

@@ -25,7 +25,7 @@ export class FeedParseError extends Error {
   }
 }
 
-/** §8.3 "each returns { newest, items | records, version, sha256 }". `sha256` is of the raw body; `total` counts what was read. */
+/** What each feed reader returns, `{ newest, items | records, version, sha256 }` (Cyber's shape; the parsers are SPEC §4.13's). `sha256` is of the raw body; `total` counts what was read. */
 export interface Parsed<T> {
   newest: string | null;
   entries: T[];

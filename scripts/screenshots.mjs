@@ -1,4 +1,4 @@
-// SPEC section 9.9 item 3, section 10 P4 item 2 and section 12.5 "Screenshots and looks on Kobol (R2)": full-page screenshots of a running build of
+// SPEC section 9.9 item 3, section 10 P4 item 2 and section 7 "Site tests (R2)" (Screenshots): full-page screenshots of a running build of
 // the site, for the PR's looks (P4 shot it in dawn gold and, for JL's pick, in the blue alternative since deleted; JL picked gold). playwright-core
 // lives outside the repo, in /Users/kobol/.unveiling/tools (nothing is added to the project's dependencies), and drives Kobol's installed Google
 // Chrome. Node's ES module resolver ignores NODE_PATH, so the package is loaded with createRequire. Waits until --base answers 200, finds the
@@ -36,7 +36,7 @@ export const WEEKLY_ISSUE_ID = /^\d{4}-\d{2}-\d{2}$/;
 export const LEARN_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
- * The pages shot, as <name>-<width>.png (section 10 P4 item 2, section 12.5 "Screenshots and looks on Kobol (R2)"). `{finding}`, `{issue}` and
+ * The pages shot, as <name>-<width>.png (section 10 P4 item 2, section 7 "Site tests (R2)", Screenshots). `{finding}`, `{issue}` and
  * `{learn}` in a path are the record's id; a page whose path holds one needs that record chosen.
  */
 export const PAGES = [

@@ -72,8 +72,8 @@ describe("the invented setbacks, retractions and disputes of the sample world", 
   const FORMER_ACTORS = /Springer Nature|eLife|Physical Review Letters|elifesciences\.org|journals\.aps\.org|group\.springernature\.com/u;
 
   it("never reach the written fixtures under a real name or on a real publisher's own site: no draft, input, stored record or sample page names Springer Nature, eLife or Physical Review Letters", () => {
-    // The context files and the injection context carry a copy of the config, whose lists of journals and newsroom paths do name them.
-    const configCopies = (p: string): boolean => p.startsWith("fixtures/context/") || p === "fixtures/injection/context.json";
+    // The context files and the injection contexts (the day's, and the issue pass's two) carry a copy of the config, whose lists of journals and newsroom paths do name them.
+    const configCopies = (p: string): boolean => p.startsWith("fixtures/context/") || p === "fixtures/injection/context.json" || /^fixtures\/injection\/issue(?:-smoke)?-context\.json$/.test(p);
     const outputs = allOutputs().filter((o) => !configCopies(o.path));
     expect(outputs.length).toBeGreaterThan(100);
     expect(outputs.filter((o) => FORMER_ACTORS.test(o.text)).map((o) => o.path)).toEqual([]);
