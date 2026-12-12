@@ -37,6 +37,7 @@ import { CONFIG_DIR, loadConfig, type LoadedConfig } from "../lib/config";
 import { composeDataOnly, type DataOnlyChanges, type DataOnlyInput } from "../lib/data-only";
 import { at, isSaturday, isValidDate, taipeiTimestamp } from "../lib/dates";
 import { cachePaths } from "../lib/feeds/cache";
+import { FRAME_BATCH_MAX, FRAME_BATCH_PATTERN, FRAME_SUBJECT_PREFIX, isFrameBatch } from "../lib/frame-batch";
 import { byCodeUnit } from "../lib/ids";
 import { jsonText } from "../lib/json";
 import { readIssues, readLearnPieces, unreadableRecords } from "../lib/stored-records";
@@ -110,12 +111,14 @@ export type CommitArgs = {
   state: { cutoff: string };
   /** The 2026 catch-up's one commit (SPEC §8.14 "The push"): the special issue's id, which must be one (§4.3's special-id pattern). */
   catch_up: { issue: string };
+  /** The 2026 Landmark frame's commit for one batch (SPEC §8.15): the batch's name (lib/frame-batch.ts), which is all its subject holds. */
+  ledger_frame: { batch: string };
   /** The Saturday issue's commit (SPEC §8.7 "Commit forms"): the issue's date, which is all its subject holds. */
   issue: { date: string };
 };
 
 /** The run id or outcome of a status subject, checked where the subject is made: a subject holds dates, run ids and outcomes and nothing else. */
-function subjectPart(what: "a run id" | "an outcome" | "a special issue id", value: string, ok: boolean): string {
+function subjectPart(what: "a run id" | "an outcome" | "a special issue id" | "a ledger-frame batch", value: string, ok: boolean): string {
   if (!ok) throw new Error(`commitTitle: not ${what}: ${JSON.stringify(value).slice(0, 40)}`);
   return value;
 }
@@ -130,7 +133,13 @@ export function commitTitle<K extends keyof CommitArgs>(kind: K, args: CommitArg
     const id = (args as CommitArgs["catch_up"]).issue;
     return `catch-up: ${subjectPart("a special issue id", typeof id === "string" ? id : String(id), typeof id === "string" && ID_PATTERNS.specialIssue.test(id) && id.length <= ISSUE_ID_MAX)}`;
   }
-  const a = args as Exclude<CommitArgs[keyof CommitArgs], CommitArgs["catch_up"]>;
+  if (kind === "ledger_frame") {
+    // The frame's subject holds the batch's name and nothing else (SPEC §8.15): a name that is no batch (a path, a space, a line break, a capital, one past
+    // FRAME_BATCH_MAX) is refused where the subject is made, so no page or model text can reach it.
+    const batch = (args as CommitArgs["ledger_frame"]).batch;
+    return `${FRAME_SUBJECT_PREFIX}${subjectPart("a ledger-frame batch", typeof batch === "string" ? batch : String(batch), isFrameBatch(batch))}`;
+  }
+  const a = args as Exclude<CommitArgs[keyof CommitArgs], CommitArgs["catch_up"] | CommitArgs["ledger_frame"]>;
   const date = "date" in a ? a.date : a.cutoff;
   if (!isValidDate(date)) throw new Error(`commitTitle: not a valid date: ${JSON.stringify(date)}`);
   switch (kind) {
@@ -168,12 +177,15 @@ export const COMMIT_RE = new RegExp(
   + "|state: pace to \\d{4}-\\d{2}-\\d{2}"
   + "|issue: \\d{4}-\\d{2}-\\d{2}"
   // A special issue's id (§4.3): a year, a hyphen, a letter and up to 34 more lower-case letters, digits and hyphens (at most ISSUE_ID_MAX characters).
-  + "|catch-up: \\d{4}-[a-z][a-z0-9-]{0,34})$",
+  + "|catch-up: \\d{4}-[a-z][a-z0-9-]{0,34}"
+  // A ledger-frame batch's name (lib/frame-batch.ts): the lookahead holds it to FRAME_BATCH_MAX characters, the pattern to words joined by single hyphens.
+  + `|${FRAME_SUBJECT_PREFIX}(?=[a-z0-9-]{1,${FRAME_BATCH_MAX}}$)${FRAME_BATCH_PATTERN})$`,
 );
 
 /**
- * A data-only, full edition or issue commit: the subjects `pushPending()` refuses and `dropPendingEditions()` drops (SPEC §8.7). A `state:` or `catch-up:` commit is
- * not one: `publishCatchUp()` drops its own commit when its push fails (§8.14), so none waits for the morning's `pushPending()`.
+ * A data-only, full edition or issue commit: the subjects `pushPending()` refuses and `dropPendingEditions()` drops (SPEC §8.7). A `state:`, `catch-up:` or
+ * `ledger-frame:` commit is not one: `publishCatchUp()` and `publishFrame()` drop their own commit when its push fails (§8.14, §8.15), so none waits for the morning's
+ * `pushPending()`, which pushes a lone one that a kill left behind.
  */
 export const isEditionSubject = (subject: string): boolean => subject.startsWith("data-only: ") || subject.startsWith("edition: ") || subject.startsWith("issue: ");
 
@@ -1002,6 +1014,9 @@ export function catchUpRollback(root: string, dir: string, rels: Iterable<string
  * as it was, and a push that fails, once its retries are used, drops the commit again: it never waits locally (§8.7 step 9), since a later push of it would
  * be an unsupervised publish. `onStop` takes a synchronous clean-up for a signal. Throws `PublishError` ("too late", "wrong repository", "pending commits",
  * "already published", "validation", "push"), `SyncError`, or what `prepare` throws.
+ *
+ * `publishFrame()` below is its sibling for the 2026 Landmark frame (SPEC §8.15): the same private helpers in the same order, for a commit of new findings
+ * alone, so a change to a step here (the order of the refusals, the copy, the roll-back, the push) is a change there too.
  */
 export async function publishCatchUp(o: Omit<PublishOptions, "records" | "dryRun" | "freshCopy"> & {
   /** Reads the synced tree and builds the plan; throws to refuse (nothing has been written). */
@@ -1055,6 +1070,160 @@ export async function publishCatchUp(o: Omit<PublishOptions, "records" | "dryRun
     off?.();
   }
   if (sha === null) throw new Error("publishCatchUp: the files changed nothing, so nothing was committed.");
+  return { sha, files: rels.map((rel) => `content/${rel}`), subject };
+}
+
+// ── The 2026 Landmark frame (SPEC §8.15) ────────────────────────────────────────────────────────
+
+/** The folder, under the checkout's root, where a ledger-frame batch's copy of `content/` is validated before a file of `content/` is written (`logs/` is gitignored). */
+export const FRAME_PUSH_DIR = "logs/ledger-frame-push";
+
+/**
+ * What `publishFrame()`'s `prepare` hands back: the batch's name and the text of every file of the commit, by path under `content/`. A batch holds findings only,
+ * so where `CatchUpPlan` names a special issue this names a batch, and `files` holds exactly these paths: `findings/<id>.json` for each new finding (at least one),
+ * `glossary.json` when a new term is listed (the caller leaves it out when none is) and `archive-index.json` (always).
+ *
+ * The glossary and the archive index are whole files that replace the stored ones, and `publishFrame()` checks only that the tree they make validates, not that they
+ * keep what was stored: the caller must build both additively (every stored term as it was, every stored address's row as it was but for a new finding's ref), as
+ * `catchUpArchive()` does. A published record is corrected, never edited, so the caller's tests pin that, as `checkLedgerFrameFiles()` pins it for a finding.
+ */
+export interface FramePlan {
+  /** The batch's name (lib/frame-batch.ts): all the commit's subject holds, `ledger-frame: <batch>`. `commitTitle()` refuses a name that is no batch. */
+  batch: string;
+  /** The text of every file of the commit, by path under `content/`; `checkLedgerFrameFiles()` says which paths are allowed. */
+  files: ReadonlyMap<string, string>;
+}
+
+/** The synced checkout `prepare` reads, as `publishCatchUp()` gives it: its root, its content folder and the commit it is at. */
+export type FrameTree = CatchUpTree;
+
+/**
+ * The files a ledger-frame commit may hold (SPEC §8.15): `findings/<id>.json` for each new finding, `glossary.json` and `archive-index.json`; the archive index and at
+ * least one finding must be there. Every other path of the content layout (a brief or day file, an issue, a Learn piece, a metrics, status, corrections or reports
+ * file, the Pace state) is refused, and a finding a stored file already holds is never written again (`PublishError` "already published"): a published record is
+ * corrected, never edited, so a batch adds new files and rewrites none of its findings. A path outside the layout is the caller's refusal, made before this one.
+ */
+export function checkLedgerFrameFiles(ctx: { dir: string; log: (line: string) => void }, files: Iterable<string>): void {
+  // The kind of every file is read before any is looked up, so a stranger is refused whatever its place in the list; then a stored finding; then what must be there.
+  const rels = [...files];
+  const findings: string[] = [];
+  for (const rel of rels) {
+    const c = classifyPath(rel);
+    if (c === null || (c.kind !== "finding" && c.kind !== "glossary" && c.kind !== "archive")) throw new Error(`publishFrame: content/${rel} is no file of a ledger-frame commit.`);
+    if (c.kind === "finding") findings.push(rel);
+  }
+  for (const rel of findings) {
+    if (entryExists(path.join(ctx.dir, rel))) {
+      ctx.log(`content/${rel} already exists: a published record is never written again.`);
+      throw new PublishError("already published");
+    }
+  }
+  if (!rels.includes("archive-index.json")) throw new Error("publishFrame: the commit's files hold no archive-index.json.");
+  if (findings.length === 0) throw new Error("publishFrame: the commit's files hold no finding.");
+}
+
+/** Whether anything is at `file`, a link that points nowhere included (`fs.existsSync()` follows links and would say no). */
+function entryExists(file: string): boolean {
+  try {
+    fs.lstatSync(file);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether a commit whose whole subject is `subject` is in origin's main or in HEAD, which is how a batch that was pushed once is told from a new one. The subjects are
+ * read NUL-separated and compared as whole strings, so no pattern is built from them and a trailing space is no match.
+ */
+async function subjectIsPushed(free: Git, subject: string): Promise<boolean> {
+  const subjects = (await free(["log", "-z", "--format=%s", "origin/main", "HEAD"])).split("\0");
+  return subjects.includes(subject);
+}
+
+/**
+ * Whether the batch's commit, `ledger-frame: <batch>`, is already in origin's main or in HEAD, as the checkout last fetched it: the check `publishFrame()` makes before it
+ * writes, for a caller that would rather refuse before it reads pages. A caller whose `prepare` reads pages should call it first, right after the arguments are read:
+ * a batch that was pushed is refused in one clear line there, where the same refusal inside `publishFrame()` comes only after `prepare`, which on a repeat may fail on
+ * the batch's own stored findings first. Its answer is as fresh as the checkout's last fetch; the call inside `publishFrame()`, after the sync, stays the backstop.
+ * A name that is no batch throws, as `commitTitle()` does.
+ */
+export async function frameBatchPushed(g: Git, batch: string): Promise<boolean> {
+  return subjectIsPushed(g, commitTitle("ledger_frame", { batch }));
+}
+
+/**
+ * Publishes one batch of the 2026 Landmark frame (SPEC §8.15): one commit, `ledger-frame: <batch>`, holding the new findings `prepare` returns, the glossary when a
+ * term is new and the archive index, and nothing else, pushed to `main` with the edition calls' loop. The caller holds the run lock (`logs/.lock`), as for
+ * `publishCatchUp()`, whose steps these are. In order: the 11:00 limit, the target check and `syncMain()` (as every call opens); a refusal (`PublishError` "pending commits")
+ * when `main` then holds a commit that GitHub lacks, since the push would carry it too and no one watches it; `prepare()` on the synced tree (the checks of `--verify` and
+ * the records, which the caller does: this file knows no frame file); the 11:00 limit again, since the verify reads pages; a refusal (`PublishError` "already published")
+ * when a commit with exactly this subject is in origin's main or in HEAD, since a batch is pushed once and a correction goes in a new batch; the layout and what a stored
+ * record already holds (`checkLedgerFrameFiles()`); the whole tree as it will stand, validated in a copy under `logs/ledger-frame-push/` with the config and no
+ * publishing target, so that every record is judged as stored, before a file of `content/` is touched; then the files written and validated again on the tree itself, the
+ * commit by explicit path (a refusal if any other path is staged) and the push, whose rebase after a rejection is checked and validated again. A refusal or a failure at any
+ * step leaves `content/` as it was, and a push that fails, once its retries are used, drops the commit again: it never waits locally (§8.7 step 9). `onStop` takes a synchronous
+ * clean-up for a signal (`catchUpRollback()`, which undoes a commit that creates nothing but findings, the glossary and the archive index as well as the catch-up's). Throws
+ * `PublishError` ("too late", "wrong repository", "pending commits", "already published", "validation", "push"), `SyncError`, or what `prepare` throws. Its sibling is
+ * `publishCatchUp()` above: a change to a step of one is a change to the other.
+ */
+export async function publishFrame(o: Omit<PublishOptions, "records" | "dryRun" | "freshCopy"> & {
+  /** Reads the synced tree and builds the plan; throws to refuse (nothing has been written). */
+  prepare: (tree: FrameTree) => Promise<FramePlan>;
+  onStop?: OnStop;
+}, deps: PublishDeps = {}): Promise<{ sha: string; files: string[]; subject: string }> {
+  const ctx = await open({ ...o, dryRun: false }, true);
+  ctx.what = "ledger-frame";
+  // The push sends every commit GitHub lacks, so it may not run over one that is not its own (see publishCatchUp()).
+  const waiting = lines(await ctx.free!(["log", "--format=%h %s", "origin/main..HEAD"]));
+  if (waiting.length > 0) {
+    ctx.log(`main holds ${waiting.length} commit${waiting.length === 1 ? "" : "s"} that GitHub lacks (git log origin/main..HEAD: ${waiting.slice(0, 3).map((l) => l.slice(0, 60)).join("; ")}${waiting.length > 3 ? "; ..." : ""}). `
+      + "A ledger-frame batch pushes its own commit alone: the morning's start pushes or drops those first.");
+    throw new PublishError("pending commits");
+  }
+  const head = await ctx.free!(["rev-parse", "HEAD"]);
+  const plan = await o.prepare({ root: ctx.root, dir: ctx.dir, head });
+  // The verify reads pages, which can take minutes: the 11:00 limit is checked again before anything is written.
+  if (o.now() >= publishUntil(o.config, o.date)) throw new PublishError("too late");
+  const subject = commitTitle("ledger_frame", { batch: plan.batch });
+  if (await subjectIsPushed(ctx.free!, subject)) {
+    ctx.log(`${subject} is already in main's history: a batch is pushed once, and a correction goes in a new batch.`);
+    throw new PublishError("already published");
+  }
+  const rels = [...plan.files.keys()].sort(byCodeUnit);
+  for (const rel of rels) {
+    if (!CONTENT_LAYOUT(`content/${rel}`)) throw new Error(`publishFrame: content/${rel} is outside the content layout`);
+  }
+  checkLedgerFrameFiles(ctx, rels);
+  // No publishing target: every record is judged as stored (the seeds' way), so a text-safety hit on a new finding (dangerous detail, a secret-like string, a hype
+  // word) is a warning here, not an error. This call is therefore no strict text check: `prepare` must have judged each new file strictly before it returns the plan.
+  const validate: AllOptions = { config: o.config };
+
+  // The tree as it will stand, in a copy: content/ is not touched unless this passes.
+  const copy = path.join(ctx.root, FRAME_PUSH_DIR);
+  fs.rmSync(copy, { recursive: true, force: true });
+  try {
+    fs.mkdirSync(copy, { recursive: true });
+    const tree = path.join(copy, "content");
+    fs.cpSync(ctx.dir, tree, { recursive: true });
+    writeFiles(tree, new Map(rels.map((rel) => [rel, plan.files.get(rel)!])), []);
+    check({ ...ctx, dir: tree }, validate, deps);
+  } finally {
+    fs.rmSync(copy, { recursive: true, force: true });
+  }
+
+  const created = ["findings"].filter((d) => !fs.existsSync(path.join(ctx.dir, d)));
+  const off = o.onStop?.(catchUpRollback(ctx.root, ctx.dir, rels, head));
+  let sha: string | null;
+  try {
+    sha = await runPlan(ctx, { files: new Map(rels.map((rel) => [rel, plan.files.get(rel)!])), title: subject, validate, exact: true }, deps);
+  } catch (e) {
+    removeEmptyCreated(ctx.dir, created);
+    throw e;
+  } finally {
+    off?.();
+  }
+  if (sha === null) throw new Error("publishFrame: the files changed nothing, so nothing was committed.");
   return { sha, files: rels.map((rel) => `content/${rel}`), subject };
 }
 

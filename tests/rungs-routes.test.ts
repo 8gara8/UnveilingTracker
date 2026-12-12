@@ -10,7 +10,7 @@ import { loadConfig } from "@/lib/config";
 import type { FilingCorrection } from "@/lib/items";
 import { checkerFor } from "@/lib/primary";
 import {
-  changeEntry, checkerEntryFor, hasOldRoute, independentAffiliations, legacyRoute, meetsOldLandmarkBar, nameKey, routeOf,
+  changeEntry, checkerEntryFor, hasOldRoute, independentAffiliations, isCountedRung, legacyRoute, meetsOldLandmarkBar, nameKey, routeOf,
   V04_CHECKER_IDS, type OldBarFinding, type RouteEntry, type RouteFinding, type RouteSource,
 } from "@/lib/rungs";
 import type { Checker } from "@/lib/schema/config";
@@ -618,13 +618,17 @@ describe("meetsOldLandmarkBar", () => {
   });
 
   it("keeps every stored Landmark that is counted: the stored counted Landmarks all meet it", () => {
+    const asOf = "2026-12-07";
     let checked = 0;
     for (const n of fs.readdirSync(path.join(REPO, "content/findings"))) {
       const fnd = Finding.parse(JSON.parse(fs.readFileSync(path.join(REPO, "content/findings", n), "utf8")));
       if (fnd.significance !== "landmark" || fnd.kind === "setback") continue;
-      if (!["checked", "confirmed", "applied"].includes(fnd.rung)) continue;
+      if (!isCountedRung(fnd.rung)) continue;
+      // The bar reads only entries recorded on or before the date, so a Landmark whose counted entries were all recorded later (a history batch
+      // pushed after this date) is not yet in C at all, and is no case for "kept".
+      if (!fnd.rung_history.some((x) => x.recorded <= asOf && isCountedRung(x.rung))) continue;
       checked += 1;
-      expect(meetsOldLandmarkBar(fnd, [], "2026-12-07", CHECKERS), fnd.id).toBe(true);
+      expect(meetsOldLandmarkBar(fnd, [], asOf, CHECKERS), fnd.id).toBe(true);
     }
     expect(checked).toBeGreaterThan(40);
   });

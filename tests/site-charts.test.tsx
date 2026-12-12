@@ -42,7 +42,7 @@ import { loadContent } from "@/lib/content";
 import { addDays } from "@/lib/dates";
 import type { Bilingual } from "@/lib/i18n";
 import { fmtInt, fmtPct1 } from "@/lib/metrics/stats";
-import { PAGE_TEXT_KEYS, breakdownLabel, checkSpeedLine, frozenCounterLine, holdSummary, landmarkCompare, pageText, rulesWidened, shortDateText } from "@/lib/page-text";
+import { PAGE_TEXT_KEYS, breakdownLabel, checkSpeedLine, frozenCounterLine, holdSummary, landmarkCompare, pageText, rulesDated, rulesWidened, shortDateText } from "@/lib/page-text";
 import { CHECK_SPEED_GROUPS, type PaceCell } from "@/lib/schema/metrics";
 import type { TrendChart } from "@/lib/schema/common";
 import { FIELDS, FIELD_INFO, TREND_CHARTS, routeBadge, type FieldId } from "@/lib/vocab";
@@ -1784,7 +1784,9 @@ describe("Pace C's caption (SPEC §7 'Charts')", () => {
     expect(lines).toHaveLength(4);
     expect(lines[1]).toBe(pageText("charts.landmarksCaption", "en"));
     expect(lines[2]).toMatch(/ in 2026 so far, against /);
-    expect(lines[3]).toBe("Counted by the Landmark bar in force before 1 Sep 2026, so the years compare fairly with 2015 to 2019. C leaves out every 2026 catch-up Landmark until all of 2026's Landmarks from the Ledger's own lists are added.");
+    expect(lines[3]).toBe(rulesDated("charts.landmarksOldBar", "2026-09-01").en);
+    // The sentence on C's 2026 row follows the old-bar sentence: the Ledger's lists as they are added, in batches, and the catch-up's findings out.
+    expect(lines[3]).toContain("before 1 Sep 2026, so the years compare fairly with 2015 to 2019. C's 2026 row takes in Landmarks from the Ledger's own 2026 lists as they are added, in batches, so it can still change. The 2026 catch-up's findings stay out.");
     expect($("figcaption [data-old-bar]").text()).toBe(lines[3]);
   });
 
@@ -1794,8 +1796,9 @@ describe("Pace C's caption (SPEC §7 'Charts')", () => {
     const none = dom(<LandmarkBars data={quietNewest()} lang="en" />);
     expect(none("[data-old-bar]")).toHaveLength(0);
     expect(none("figcaption").text()).not.toContain("Counted by the Landmark bar");
-    expect(none("figcaption").text()).not.toContain("catch-up Landmark");
-    expect(dom(<LandmarkBars data={busyNewest()} lang="zh" />)("[data-old-bar]").text()).toBe("依 2026 年 9 月 1 日之前施行的里程碑標準計算，使各年份能與 2015 至 2019 年公平比較。在發現紀錄自有名單上的 2026 年里程碑發現全部補齊之前，C 不計入 2026 年補登的任何里程碑發現。");
+    expect(none("figcaption").text()).not.toContain("catch-up's findings");
+    expect(dom(<LandmarkBars data={busyNewest()} lang="zh" />)("[data-old-bar]").text()).toBe(rulesDated("charts.landmarksOldBar", "2026-09-01").zh);
+    expect(rulesDated("charts.landmarksOldBar", "2026-09-01").zh).toContain("依 2026 年 9 月 1 日之前施行的里程碑標準計算，使各年份能與 2015 至 2019 年公平比較。C 的 2026 年數字會納入發現紀錄自有名單上的 2026 年里程碑發現，這些發現是分批加入的，所以數字仍可能變動。2026 年補登專刊所報導的發現不計入 C。");
   });
 
   it("keeps the compare sentence as it was", () => {
@@ -1836,7 +1839,8 @@ describe("TrendsPage, the R2 sections (SPEC §7 Charts, Page text and Trends, as
   });
 
   it("puts C's old-bar sentence in its caption, dated from the file", () => {
-    expect($("#landmarks-section [data-old-bar]").text()).toBe("Counted by the Landmark bar in force before 1 Sep 2026, so the years compare fairly with 2015 to 2019. C leaves out every 2026 catch-up Landmark until all of 2026's Landmarks from the Ledger's own lists are added.");
+    expect($("#landmarks-section [data-old-bar]").text()).toBe(rulesDated("charts.landmarksOldBar", "2026-09-01").en);
+    expect($("#landmarks-section [data-old-bar]").text()).toContain("C's 2026 row takes in Landmarks from the Ledger's own 2026 lists as they are added, in batches, so it can still change. The 2026 catch-up's findings stay out.");
   });
 
   it("prints the file's own date everywhere: a copy with another date prints it in all four notes and in C's sentence", () => {
