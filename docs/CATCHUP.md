@@ -78,7 +78,7 @@ The Erdős problems curator's list and wiki are a curator's own record. Under to
 | L-067 | A randomised trial measures what coding agents do for researchers | a maker own trial of its own tool, and not a discovery |
 | L-068 | A model runs routine quantum chip measurements in a lab | routine lab automation, not a discovery |
 
-Also out, on purpose: the Science paper on AI-designed bacteriophage genomes (writing it means describing how whole working genomes were made; it is written by its significance alone only if JL says "include phage"); the sphere-packing result in Lean (its host `math.inc` needs a `checkers.json` entry after a Kobol read) and the gluon amplitude paper (not found by its subject); the Chinese pass (P6).
+Also out, on purpose: the Science paper on AI-designed bacteriophage genomes (writing it means describing how whole working genomes were made; it is written by its significance alone only if JL says "include phage"); the sphere-packing result in Lean (its page was refused unread, since no list admitted its host; `config-hosts` has since admitted `math.inc` as a lab, kind `lab_post` and no checker entry, SPEC §0.4 row 869, but the result is still not in this catch-up) and the gluon amplitude paper (not found by its subject); the Chinese pass (P6).
 
 ## Could not be written
 

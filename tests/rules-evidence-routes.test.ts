@@ -292,6 +292,127 @@ describe("RUNG_EVIDENCE by curator (draft)", () => {
   });
 });
 
+// ── The Archive of Formal Proofs and Math, Inc. (SPEC §0.4 row 869) ───────────────────────────────
+
+const AFP = "https://isa-afp.org/entries/Prime_Number_Theorem.html";
+const AFP_OTHER = "https://www.isa-afp.org/entries/Zeta_Function.html";
+const AFP_DEVEL = "https://devel.isa-afp.org/entries/Prime_Number_Theorem.html";
+const MATH_INC = "https://www.math.inc/sphere-packing";
+
+describe("RUNG_EVIDENCE with the Archive of Formal Proofs, a curator's record", () => {
+  const curated = (url: string, publisher = "Archive of Formal Proofs") => (n: Json): void => {
+    n.sources.push(src("s2", "checker", publisher, { url, published_at: "2026-11-19" }));
+    n.rung_history = [entry("checked", "curator", "s2")];
+  };
+  const proof = (url: string, extra: (n: Json) => void = () => {}) => (n: Json): void => {
+    n.sources.push(src("s2", "proof", "Archive of Formal Proofs", { url, published_at: "2026-11-19" }));
+    n.rung_history = [entry("checked", "machine_proof", "s2")];
+    extra(n);
+  };
+
+  it("an entry page cited as a checker lifts Checked by curator, on the bare host and on www", () => {
+    expect(run(curated(AFP))).toEqual([]);
+    expect(run(curated(AFP_OTHER))).toEqual([]);
+  });
+
+  it("the entry lists Checked only: the same page cited as a checker for Applied fails lists_rung", () => {
+    const applied = run((n) => {
+      n.sources.push(src("s2", "checker", "Archive of Formal Proofs", { url: AFP, published_at: "2026-11-19" }));
+      n.rung_history = [entry("checked", "peer_review", "s1"), entry("applied", null, "s2", { date: "2026-11-21" })];
+    });
+    expect(paths(applied)).toEqual([`${ENTRY}[1].source_id`]);
+    expect(messages(applied)).toContain("no config/checkers.json entry lists");
+  });
+
+  it("the development host is no curator's record: a page there fails the route as an address no checkers.json entry lists", () => {
+    const issues = run(curated(AFP_DEVEL));
+    expect(paths(issues)).toEqual([`${ENTRY}[0].source_id`]);
+    expect(messages(issues)).toContain("no config/checkers.json entry lists");
+    // and as a proof for machine_proof, even beside a real AFP record
+    const held = run(proof(AFP_DEVEL, (n) => { n.sources.push(src("s3", "checker", "Archive of Formal Proofs", { url: AFP_DEVEL, published_at: "2026-11-19" })); }));
+    expect(paths(held)).toEqual([`${ENTRY}[0].source_id`]);
+  });
+
+  it("other pages of the archive are no curator's record: an author, topic or download page, and /entries without its slash", () => {
+    for (const url of ["https://isa-afp.org/authors/eberl/", "https://isa-afp.org/topics/", "https://isa-afp.org/download/", "https://isa-afp.org/entries"]) {
+      const issues = run(curated(url));
+      expect(paths(issues), url).toEqual([`${ENTRY}[0].source_id`]);
+      expect(messages(issues), url).toContain("no config/checkers.json entry lists");
+    }
+  });
+
+  it("fails a curator whose checker is named in who", () => {
+    const issues = run((n) => {
+      curated(AFP)(n);
+      n.who = [{ name: "Archive of Formal Proofs", ror: null }];
+    });
+    expect(paths(issues)).toEqual([`${ENTRY}[0].source_id`]);
+    expect(messages(issues)).toContain("checker is a name in the finding's who");
+  });
+
+  it("a team's own proof cited as a proof is accepted through a held AFP entry cited as a checker (SPEC §4.12 `accepted`: a Coq or Isabelle proof is accepted through a curator's record)", () => {
+    const held = run(proof(AFP, (n) => { n.sources.push(src("s3", "checker", "Archive of Formal Proofs", { url: AFP_OTHER, published_at: "2026-11-19" })); }));
+    expect(held).toEqual([]);
+  });
+
+  it("an AFP entry cited as a proof and held as nothing else is not accepted: the registry kind alone says the proof is in the archive, not that the archive took it", () => {
+    const alone = run(proof(AFP));
+    expect(paths(alone)).toEqual([`${ENTRY}[0].source_id`]);
+    expect(messages(alone)).toContain("accepted outside the team");
+  });
+
+  it("the held AFP entry does not count when it is the team's own (named in who) or is the development host", () => {
+    const own = run(proof(AFP, (n) => {
+      n.sources.push(src("s3", "checker", "Archive of Formal Proofs", { url: AFP_OTHER, published_at: "2026-11-19" }));
+      n.who = [{ name: "Archive of Formal Proofs", ror: null }];
+    }));
+    expect(paths(own)).toEqual([`${ENTRY}[0].source_id`]);
+    const devel = run(proof(AFP, (n) => { n.sources.push(src("s3", "checker", "Archive of Formal Proofs", { url: AFP_DEVEL, published_at: "2026-11-19" })); }));
+    expect(paths(devel)).toEqual([`${ENTRY}[0].source_id`]);
+  });
+
+  it("without the checkers.json entry the same record fails: the rule reads the entry, not the host (the entry is what makes the case pass)", () => {
+    const config0 = config();
+    const stripped = {
+      ...config0,
+      checkers: { ...config0.checkers, checkers: config0.checkers.checkers.filter((c) => c.id !== "isa-afp") },
+    };
+    expect(paths(run(curated(AFP)))).toEqual([]);
+    expect(paths(run(curated(AFP), { config: stripped }))).toEqual([`${ENTRY}[0].source_id`]);
+  });
+});
+
+describe("RUNG_EVIDENCE with Math, Inc., a maker's own pages (kind lab_post, Claimed only)", () => {
+  it("passes a lab_post page at Claimed", () => {
+    const claimed = run((n) => {
+      n.sources.push(src("s2", "lab_post", "Math, Inc.", { url: MATH_INC, published_at: "2026-11-19" }));
+      n.rung_history = [entry("claimed", null, "s2")];
+    });
+    expect(claimed).toEqual([]);
+  });
+
+  it("is no checker: the same page cited as a checker for Checked by curator fails, since no checkers.json entry lists it", () => {
+    for (const url of [MATH_INC, "https://www.math.inc/blog"]) {
+      const issues = run((n) => {
+        n.sources.push(src("s2", "checker", "Math, Inc.", { url, published_at: "2026-11-19" }));
+        n.rung_history = [entry("checked", "curator", "s2")];
+      });
+      expect(paths(issues), url).toEqual([`${ENTRY}[0].source_id`]);
+      expect(messages(issues), url).toContain("no config/checkers.json entry lists");
+    }
+  });
+
+  it("is no proof for machine_proof and no source for any Checked route: a lab_post carries no weight above Claimed", () => {
+    for (const route of ["machine_proof", "peer_review", "rerun", "curator"]) {
+      const issues = run((n) => {
+        n.sources.push(src("s2", "lab_post", "Math, Inc.", { url: MATH_INC, published_at: "2026-11-19" }));
+        n.rung_history = [entry("checked", route, "s2")];
+      });
+      expect(paths(issues).length, route).toBeGreaterThan(0);
+    }
+  });
+});
+
 // ── rerun ────────────────────────────────────────────────────────────────────────────────────────
 
 describe("RUNG_EVIDENCE by rerun (draft)", () => {

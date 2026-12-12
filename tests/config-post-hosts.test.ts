@@ -138,6 +138,10 @@ describe("the R1 seeds (SPEC §4.3, §5.10, Appendix B)", () => {
     for (const id of ["erdosproblems", "erdosproblems-data", "nobel-prize", "breakthrough-prize", "fields-medal", "abel-prize", "wolf-prize", "kavli-prize", "lasker-awards", "vesuvius-challenge", "casp"]) {
       expect(routes[id], id).toBe("curator");
     }
+    // the Archive of Formal Proofs (SPEC section 0.4 row 869) is a curator's record: acceptedFact() takes a machine_proof entry for the two mathlib ids alone and
+    // curatorRungsFor() leaves every machine_proof entry out, so a machine_proof entry for it could never lift a finding
+    expect(routes["isa-afp"]).toBe("curator");
+    expect(Object.entries(routes).filter(([, r]) => r === "machine_proof").map(([id]) => id)).toEqual(["lean-mathlib-repo", "lean-mathlib-docs"]);
   });
 
   it("checkers.json: the deny_paths of the spec, and [] on every other entry", () => {

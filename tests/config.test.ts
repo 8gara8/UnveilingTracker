@@ -506,14 +506,16 @@ describe("config/source-tiers.json, labs.json and checkers.json", () => {
   it("lists the labs and checkers of section 4.11, with the rung each can give", () => {
     expect(SEED.labs.labs.map((l) => l.name)).toEqual(expect.arrayContaining([
       "Google DeepMind", "OpenAI", "Anthropic", "Meta FAIR", "Microsoft Research AI for Science", "FutureHouse", "Periodic Labs", "Isomorphic Labs",
-      "Lila Sciences", "Sakana AI", "Arc Institute", "Allen Institute for AI",
+      "Lila Sciences", "Sakana AI", "Arc Institute", "Allen Institute for AI", "Math, Inc.",
     ]));
+    // 13 labs and 19 checkers since SPEC section 0.4 row 869 (Math, Inc. and the Archive of Formal Proofs), and 8 registries
+    expect([SEED.labs.labs.length, SEED.checkers.checkers.length, SEED.sourceTiers.registries.length, SEED.sourceTiers.publishers.length]).toEqual([13, 19, 8, 41]);
     const rungs = Object.fromEntries(SEED.checkers.checkers.map((c) => [c.id, c.rungs.join()]));
     expect(rungs).toMatchObject({
       erdosproblems: "checked", "lean-mathlib-repo": "checked", "lean-mathlib-docs": "checked", "nobel-prize": "checked", "breakthrough-prize": "checked",
       "fields-medal": "checked", "abel-prize": "checked", "wolf-prize": "checked", "kavli-prize": "checked", "lasker-awards": "checked",
       "vesuvius-challenge": "checked", casp: "checked", fda: "applied", ema: "applied", "taiwan-fda": "applied", pmda: "applied",
-      "clinicaltrials-gov-results": "confirmed",
+      "clinicaltrials-gov-results": "confirmed", "isa-afp": "checked",
     });
   });
 
@@ -530,11 +532,18 @@ describe("config/source-tiers.json, labs.json and checkers.json", () => {
     // the repository and the site are two entries, since an entry's hosts and paths are crossed (section 4.11)
     expect(checker("erdosproblems").hosts).toEqual(["www.erdosproblems.com", "erdosproblems.com"]);
     expect(checker("erdosproblems-data")).toMatchObject({ hosts: ["github.com"], paths: ["/teorth/erdosproblems"], rungs: ["checked"] });
+    // SPEC section 0.4 row 869: Math, Inc. is a lab (its own pages are lab_post, Claimed only) and has no checkers.json entry, since a maker's own page may not
+    // show a Checked rung; the Archive of Formal Proofs is a curator's record, not machine_proof, which acceptedFact() reads for the two mathlib ids alone
+    expect(lab("math-inc")).toEqual({ id: "math-inc", name: "Math, Inc.", hosts: ["math.inc", "www.math.inc"], paths: ["/sphere-packing", "/blog"] });
+    expect(SEED.checkers.checkers.flatMap((c) => c.hosts).filter((h) => h === "math.inc" || h.endsWith(".math.inc"))).toEqual([]);
+    expect(checker("isa-afp")).toEqual({
+      id: "isa-afp", name: "Archive of Formal Proofs", hosts: ["isa-afp.org", "www.isa-afp.org"], paths: ["/entries/"], rungs: ["checked"], deny_paths: [], route: "curator",
+    });
   });
 
   it("holds K1b's source-tiers: the refusal lists of the two registries, the DOI prefixes, the suffixes and the reaction sources", () => {
     const t = SEED.sourceTiers;
-    expect(t.version).toBe(5);
+    expect(t.version).toBe(6);
     // Version 3 (K1e, section 0.4 row 347): three publishers whose DOIs land on their own pages, kinds paper and notice, no type.
     expect(t.publishers.filter((p) => ["ametsoc", "iop", "aip"].includes(p.id)).map((p) => [p.id, p.hosts, p.paths, p.kinds, p.type_field])).toEqual([
       ["ametsoc", ["journals.ametsoc.org"], ["/view/journals/"], ["paper", "notice"], null],
@@ -559,7 +568,15 @@ describe("config/source-tiers.json, labs.json and checkers.json", () => {
     expect(Object.fromEntries(t.registries.filter((r) => r.deny_hosts.length + r.deny_paths.length > 0).map((r) => [r.id, [r.deny_hosts, r.deny_paths]]))).toEqual({
       github: [["docs.github.com"], []],
       huggingface: [["discuss.huggingface.co"], ["/docs", "/blog", "/learn", "/posts", "/papers"]],
+      "isa-afp": [["devel.isa-afp.org"], []],
     });
+    // Version 6 (SPEC section 0.4 row 869): the Archive of Formal Proofs, a registry of kind proof on the entry pages. Its development host says "This is a
+    // development version of this entry ... Please refer to release versions for citations" and is refused here, since a checkers.json entry has no deny_hosts.
+    expect(t.registries.find((r) => r.id === "isa-afp")).toEqual({
+      id: "isa-afp", name: "Archive of Formal Proofs", hosts: ["isa-afp.org", "www.isa-afp.org"], kinds: ["proof"], paths: ["/entries/"], deny_hosts: ["devel.isa-afp.org"], deny_paths: [],
+    });
+    // the publishers did not change in version 6 (Methodology's "Publishers (41)")
+    expect(t.publishers).toHaveLength(41);
     expect(t.deny_doi_prefixes).toEqual(["10.1038/scientificamerican", "10.1021/cen-", "10.1063/pt.", "10.1038/nature.20"]);
     expect(t.statement_suffixes).toEqual(expect.arrayContaining([".ac.id", ".edu.tw", ".edu.cn", ".edu.hk", ".edu.sg", ".edu.au"]));
     expect(t.reaction_sources.find((r) => r.id === "smc")!.paths).toEqual(["/expert-reaction-", "/experts-react-"]);
