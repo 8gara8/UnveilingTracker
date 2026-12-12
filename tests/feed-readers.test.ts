@@ -2679,7 +2679,7 @@ describe("readMathlibPrs() and readMathlibFiles()", () => {
     expect([g.ok, g.data!.found.size, g.data!.limited]).toEqual([false, 0, false]);
   });
 
-  it("is read by sources:check as one request for the newest merged pull request, kept as mathlib-prs.json, and fails when the answer has no result", async () => {
+  it("is read by sources:check as one request for a closed pull request, kept as mathlib-prs.json, and fails when the answer has no result", async () => {
     // GitHub's API host is on BLOCKED_HOSTS (§9.5), so the saved answer sits in fixtures/recheck/mathlib/ and is given for the address the reader builds.
     const saved = fs.readFileSync(path.join(FEEDS_DIR, "..", "recheck", "mathlib", "search-hit.json"));
     const g = fakeFetch(() => answer(saved, json));

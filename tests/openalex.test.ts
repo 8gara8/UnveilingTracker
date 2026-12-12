@@ -24,6 +24,7 @@ import {
   searchFilter, seededDraw, weekEnd, weekFetch, weekInputs, weekRequests,
   type DoiCandidate, type GroupByAnswer, type OpenAlexClient, type PaceQuery, type SampleSpec,
 } from "@/scripts/lib/openalex";
+import { citingWorksUrl } from "@/scripts/lib/fast-routes";
 
 // The real harness, behind a spy: it answers from the fixture folder, and the spy keeps what it was asked.
 vi.mock("@/lib/feeds/http", async (importOriginal) => {
@@ -327,6 +328,9 @@ describe("the query from the config", () => {
     expect(requestCredits(`${OPENALEX_ORIGIN}/works?search=machine%20learning&per-page=1`)).toBe(10);
     expect(requestCredits(`${OPENALEX_ORIGIN}/works?filter=type:article&group_by=title_and_abstract.search`)).toBe(10);
     expect(requestCredits(`${OPENALEX_ORIGIN}/works?filter=openalex:W1|W2&per-page=100`)).toBe(1);
+    // A search sub-field costs the same as the search: the rerun read's citing-works request filters on `.search.exact` (§5.8).
+    expect(requestCredits(`${OPENALEX_ORIGIN}/works?filter=title_and_abstract.search.exact:replicat*|rerun`)).toBe(10);
+    expect(requestCredits(citingWorksUrl("W2741809807", "2026-08-26"))).toBe(10);
     // A week's four requests: 1 + 10 + 1 + 10.
     expect(lt! + la! + at! + aa!).toBe(22);
   });

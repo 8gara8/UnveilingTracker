@@ -1840,7 +1840,7 @@ export const isSearchableId = (id: string): boolean => SEARCHABLE_ID.test(id);
 /**
  * `https://api.github.com/search/issues?q=repo:<repo> is:pr is:closed "<id>"&per_page=<n>`, built with `URL` and `searchParams` so that nothing of `id` reaches the address
  * unescaped. `id` is an arXiv id or a DOI; one that cannot stand inside the quotes (`isSearchableId()`) throws a `RangeError`. The query says `is:closed` and not `is:merged` because
- * mathlib4 merges through Bors, which pushes the commit itself: GitHub then records the pull request as closed and never merged, so `is:merged` finds 371 of its 43,000 (Kobol's
+ * mathlib4 merges through Bors, which pushes the commit itself: GitHub then records the pull request as closed and never merged, so `is:merged` finds 371 of its 43,539 closed pull requests (Kobol's
  * live read of 2026-12-12). `parseMathlibPrs()` tells a merged one from a closed one.
  */
 export function mathlibSearchUrl(id: string, perPage: number = MATHLIB_PRS_PER_PAGE): string {
@@ -1876,7 +1876,8 @@ const MATHLIB_PR_URL = new RegExp(`^https://github\\.com/${MATHLIB_REPO.replace(
  * The first merged pull request of a search answer: an item whose `state` is `closed` and whose `html_url` is a pull request of the repository, and that is merged in one of two
  * ways: its `pull_request.merged_at` is a timestamp (a merge GitHub knows of), or it has no `merged_at`, its `title` starts `[Merged by Bors] - ` and its `closed_at` is a timestamp
  * (mathlib4's merges, which Bors does by pushing, so GitHub counts the pull request as closed and never merged; the merge day is the day it was closed). A `merged_at` that is
- * present but is no timestamp is no merge. Anything else in the answer is never read. `total` is `total_count` (0 when the answer has none), `items` the length of the list and `incomplete` GitHub's
+ * present but is no timestamp is no merge. The items are read in the order GitHub gives (best match first: the search sets no `sort`), so the first one is the best match and its
+ * merge day is its own, not the earliest or latest of several; one proposal is enough for a finding. Anything else in the answer is never read. `total` is `total_count` (0 when the answer has none), `items` the length of the list and `incomplete` GitHub's
  * `incomplete_results` (true: the search timed out and the list may lack what exists; only a literal true counts). An answer with no `items` list is a `schema` failure; a list with no such
  * item gives `first: null`.
  */
@@ -2053,7 +2054,7 @@ export async function readMathlibPrsProbe(entry: FeedEntry, ctx: FeedCtx): Promi
   const spend = spendOf(entry);
   return withFallback(ctx, entry, spend, mathlibProbeUrl(), (body) => {
     const parsed = parseMathlibPrs(body);
-    if (parsed.items === 0) throw new FeedParseError("schema", "mathlib-prs: the probe's answer has no result, and the repository has merged pull requests");
+    if (parsed.items === 0) throw new FeedParseError("schema", "mathlib-prs: the probe's answer has no result, and the repository has closed pull requests");
     return { total: parsed.total, items: parsed.items };
   }, { accept: GITHUB_ACCEPT, body: (body) => cacheWrite(ctx, ctx.paths.feedBody(entry.id, "json"), body) });
 }

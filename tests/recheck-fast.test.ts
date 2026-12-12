@@ -2,7 +2,7 @@
 // claim: a merged mathlib pull request or a file on `master` (`machine_proof`), a curator's page that changed (`curator`) and a work citing an Open finding that names a reproduction
 // (`rerun`, OpenAlex). Each gives a proposal, never a script change. No test reaches GitHub, OpenAlex or a curator's page (tests/setup/offline.ts): every answer is a saved one from
 // fixtures/recheck/{mathlib,openalex,curator}/ or is built here, through a fake fetcher or a fake OpenAlex client that records what it was asked, and time is a test clock. What the live
-// services answer is the Kobol Verify's (SPEC §5.8, "To verify live (Kobol)").
+// services answer is the Kobol Verify's (SPEC §5.8, "Verified live (Kobol, 2026-12-12) and still to verify").
 
 import fs from "node:fs";
 import path from "node:path";
@@ -247,6 +247,16 @@ describe("the machine_proof read: a merged mathlib pull request that names the p
     const late = JSON.stringify({ items: [{ state: "closed", html_url: PR_URL, pull_request: { merged_at: "2026-10-20T17:30:00Z" } }] });
     const r = await runFast(w, feedFake(searchRoute({ [MATH_ARXIV]: late })), { findings: [finding(MATH_ID)] });
     expect(r.proposals.map((p) => p.date)).toEqual(["2026-10-21"]);
+  });
+
+  it("proposes a pull request that Bors merged (GitHub records it as closed, `merged_at` null) with the Taipei day it was closed, and passes over a closed one that was never merged", async () => {
+    const w = world();
+    const r = await runFast(w, feedFake(searchRoute({ [MATH_ARXIV]: fx("mathlib/search-bors.json") })), { findings: [finding(MATH_ID)] });
+    // closed_at 2026-10-20T17:30:00Z is 01:30 on the 21st in Taipei; the closed-and-never-merged item before it has no "[Merged by Bors] - " title.
+    const bors = "https://github.com/leanprover-community/mathlib4/pull/990004";
+    expect(r.proposals).toEqual([{ finding_id: MATH_ID, kind: "proof_accepted", to: "checked", date: "2026-10-21", url: bors, note: FAST_PROPOSAL_NOTES.proof_accepted }]);
+    expect(r.proposed).toEqual({ [MATH_ID]: [bors] });
+    expect(r.read).toEqual([MATH_ID]);
   });
 
   it("proposes nothing for a pull request that is still open, and nothing for an empty answer, and the finding has been read either way", async () => {
