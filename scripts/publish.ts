@@ -1195,8 +1195,9 @@ export async function publishFrame(o: Omit<PublishOptions, "records" | "dryRun" 
     if (!CONTENT_LAYOUT(`content/${rel}`)) throw new Error(`publishFrame: content/${rel} is outside the content layout`);
   }
   checkLedgerFrameFiles(ctx, rels);
-  // No publishing target: every record is judged as stored (the seeds' way), so a text-safety hit on a new finding (dangerous detail, a secret-like string, a hype
-  // word) is a warning here, not an error. This call is therefore no strict text check: `prepare` must have judged each new file strictly before it returns the plan.
+  // No publishing target: every record is judged as stored (the seeds' way), so a dangerous-detail hit (DUAL_USE), a blocked host (BLOCKED_HOST) or a source address
+  // problem (SOURCE_URL) on a new finding is a warning here, not an error (ARCHIVE_WARNING_CODES, lib/rules/run.ts); a secret-like string and the canary stay errors
+  // everywhere. This call is therefore no strict text check: `prepare` must have judged each new file strictly before it returns the plan.
   const validate: AllOptions = { config: o.config };
 
   // The tree as it will stand, in a copy: content/ is not touched unless this passes.

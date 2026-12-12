@@ -7527,6 +7527,7 @@ Cyber's block with `UT_` for `CT_` and `node_modules/.ut-lock-sha` for `.ct-lock
     "samples": "tsx scripts/pace-samples.ts",
     "ledger:seed": "tsx scripts/ledger-seed.ts",
     "catchup": "tsx scripts/catchup.ts",
+    "ledger:frame": "tsx scripts/ledger-frame.ts",
     "context": "tsx scripts/build-context.ts",
     "daily": "tsx scripts/daily.ts",
     "publish": "tsx scripts/publish.ts",
