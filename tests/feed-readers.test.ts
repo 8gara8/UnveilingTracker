@@ -2419,13 +2419,13 @@ describe("mathlib's statistics page", () => {
 // ── mathlib's merged pull requests: the rung watch's machine-proof read (SPEC §5.8) ──────────────
 
 describe("mathlibSearchUrl(), mathlibProbeUrl() and the file addresses", () => {
-  it("builds the search with URL and searchParams: the repository, merged pull requests, the id in quotes, five results", () => {
-    expect(mathlibSearchUrl("2601.99001")).toBe("https://api.github.com/search/issues?q=repo%3Aleanprover-community%2Fmathlib4+is%3Apr+is%3Amerged+%222601.99001%22&per_page=5");
-    expect(MATHLIB_PRS_PER_PAGE).toBe(5);
+  it("builds the search with URL and searchParams: the repository, closed pull requests (GitHub never counts a Bors merge as merged), the id in quotes, ten results", () => {
+    expect(mathlibSearchUrl("2601.99001")).toBe("https://api.github.com/search/issues?q=repo%3Aleanprover-community%2Fmathlib4+is%3Apr+is%3Aclosed+%222601.99001%22&per_page=10");
+    expect(MATHLIB_PRS_PER_PAGE).toBe(10);
     expect(mathlibSearchUrl("10.48550/arXiv.2601.99001", 2)).toBe(
-      "https://api.github.com/search/issues?q=repo%3Aleanprover-community%2Fmathlib4+is%3Apr+is%3Amerged+%2210.48550%2FarXiv.2601.99001%22&per_page=2",
+      "https://api.github.com/search/issues?q=repo%3Aleanprover-community%2Fmathlib4+is%3Apr+is%3Aclosed+%2210.48550%2FarXiv.2601.99001%22&per_page=2",
     );
-    expect(mathlibProbeUrl()).toBe("https://api.github.com/search/issues?q=repo%3Aleanprover-community%2Fmathlib4+is%3Apr+is%3Amerged&per_page=1");
+    expect(mathlibProbeUrl()).toBe("https://api.github.com/search/issues?q=repo%3Aleanprover-community%2Fmathlib4+is%3Apr+is%3Aclosed&per_page=1");
   });
 
   it("refuses an id that cannot stand inside the quotes: a quote, a backslash, a space, a control character, nothing, or more than 200 characters", () => {
@@ -2470,6 +2470,32 @@ describe("parseMathlibPrs()", () => {
     expect(parseMathlibPrs(body([item()]))).toEqual({ total: 1, items: 1, first: { url: PR, merged: "2026-10-20" }, incomplete: false });
     // 2026-10-20 17:00 UTC is already 2026-10-21 in Taipei
     expect(parseMathlibPrs(body([item({ pull_request: { merged_at: "2026-10-20T17:00:00Z" } })])).first).toEqual({ url: PR, merged: "2026-10-21" });
+  });
+
+  it("takes a pull request Bors merged: closed, no merged_at, a `[Merged by Bors] - ` title and a closed_at, whose merge day is the day it was closed (mathlib4 merges this way, Kobol 2026-12-12)", () => {
+    const bors = (o: Record<string, unknown> = {}) => item({ pull_request: { merged_at: null }, title: "[Merged by Bors] - feat(Sample): a sample theorem", closed_at: "2026-10-20T17:00:00Z", ...o });
+    expect(parseMathlibPrs(body([bors()])).first).toEqual({ url: PR, merged: "2026-10-21" });
+    // GitHub leaves `merged_at` out of some search items as well as null.
+    expect(parseMathlibPrs(body([bors({ pull_request: {} })])).first).toEqual({ url: PR, merged: "2026-10-21" });
+    // A real merge still wins by its own time, and a Bors title does not change it.
+    expect(parseMathlibPrs(body([bors({ pull_request: { merged_at: "2026-10-19T03:15:00Z" } })])).first).toEqual({ url: PR, merged: "2026-10-19" });
+    // Not a Bors merge: an open pull request, a title that only mentions Bors, a title without the dash, no closed_at, a closed_at that is no time, a merged_at that is no time.
+    const no = [
+      bors({ state: "open" }),
+      bors({ title: "feat: wait for [Merged by Bors] - later" }),
+      bors({ title: "[Merged by Bors]- feat: x" }),
+      bors({ title: "[merged by bors] - feat: x" }),
+      bors({ title: undefined }),
+      bors({ title: 7 }),
+      bors({ closed_at: null }),
+      bors({ closed_at: "not a time" }),
+      bors({ pull_request: { merged_at: "not a time" } }),
+      bors({ html_url: "https://github.com/someone/else/pull/990003" }),
+    ];
+    for (const [i, n] of no.entries()) expect(parseMathlibPrs(body([n])).first, `case ${i}`).toBeNull();
+    // A closed pull request that was never merged (no Bors title) is passed over for the Bors one after it.
+    const other = "https://github.com/leanprover-community/mathlib4/pull/990002";
+    expect(parseMathlibPrs(body([item({ pull_request: { merged_at: null }, title: "feat: abandoned" }), bors({ html_url: other })])).first).toEqual({ url: other, merged: "2026-10-21" });
   });
 
   it("scans every item for one that is merged and a pull request of the repository, and passes over the rest", () => {
@@ -2548,7 +2574,7 @@ describe("readMathlibPrs() and readMathlibFiles()", () => {
     expect(r.data!.found.get("2601.99001")).toEqual({ url: PR, merged: "2026-10-20" });
     expect(f.urls()).toEqual([mathlibSearchUrl("2601.99001")]);
     expect(f.calls[0]!.opts.accept).toBe(GITHUB_ACCEPT);
-    expect(searchOf(f.urls()[0]!)).toBe('repo:leanprover-community/mathlib4 is:pr is:merged "2601.99001"');
+    expect(searchOf(f.urls()[0]!)).toBe('repo:leanprover-community/mathlib4 is:pr is:closed "2601.99001"');
     expect(spend.used).toBe(1);
     expect(r.fetched).toHaveLength(1);
   });
@@ -2653,7 +2679,7 @@ describe("readMathlibPrs() and readMathlibFiles()", () => {
     expect([g.ok, g.data!.found.size, g.data!.limited]).toEqual([false, 0, false]);
   });
 
-  it("is read by sources:check as one request for the newest merged pull request, kept as mathlib-prs.json, and fails when the answer has no result", async () => {
+  it("is read by sources:check as one request for a closed pull request, kept as mathlib-prs.json, and fails when the answer has no result", async () => {
     // GitHub's API host is on BLOCKED_HOSTS (§9.5), so the saved answer sits in fixtures/recheck/mathlib/ and is given for the address the reader builds.
     const saved = fs.readFileSync(path.join(FEEDS_DIR, "..", "recheck", "mathlib", "search-hit.json"));
     const g = fakeFetch(() => answer(saved, json));

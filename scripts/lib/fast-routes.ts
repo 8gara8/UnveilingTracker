@@ -42,7 +42,7 @@ export const FAST_PROPOSALS_MAX = 20;
 /** Cited curator pages read at once: a page is one request, and the 2 minutes bound the lot. */
 export const CURATOR_CONCURRENCY = 4;
 
-/** The words that make a citing work a candidate for a rerun: OpenAlex's own title and abstract search, with its wildcard. */
+/** The words that make a citing work a candidate for a rerun: OpenAlex's title and abstract search without stemming (`title_and_abstract.search.exact`), which is the field that takes a wildcard. */
 export const RERUN_WORDS = "replicat*|reproduc*|rerun";
 
 /** Works one citing search asks for: the first one with a DOI or an https page that was not proposed before is proposed, so a handful is plenty, and five works already proposed use the answer up (SPEC §5.8, Memory). */
@@ -216,11 +216,11 @@ export function worksByDoiUrl(dois: readonly string[]): string {
   return `${OPENALEX_ORIGIN}/works?filter=doi:${values.join("|")}&select=id,doi&per-page=${FILTER_VALUES_MAX}`;
 }
 
-/** `works?filter=cites:<W id>,from_publication_date:<date>,title_and_abstract.search:replicat*|reproduc*|rerun&select=...&per-page=5`: the works that cite a finding's work since its first publication and name a reproduction (§5.8). */
+/** `works?filter=cites:<W id>,from_publication_date:<date>,title_and_abstract.search.exact:replicat*|reproduc*|rerun&select=...&per-page=5`: the works that cite a finding's work since its first publication and name a reproduction (§5.8). The `.exact` field is the one OpenAlex lets a wildcard stand in (the stemmed `title_and_abstract.search` answers HTTP 400 to it; Kobol's live read of 2026-12-12). */
 export function citingWorksUrl(workId: string, since: string): string {
   if (!/^W\d{1,12}$/.test(workId)) throw new RangeError(`An OpenAlex work id looks like W2741809807, got ${JSON.stringify(workId)}`);
   if (!isValidDate(since)) throw new RangeError(`A date is YYYY-MM-DD, got ${JSON.stringify(since)}`);
-  return `${OPENALEX_ORIGIN}/works?filter=cites:${workId},from_publication_date:${since},title_and_abstract.search:${RERUN_WORDS}&select=id,doi,title,publication_date,primary_location&per-page=${CITING_PER_PAGE}`;
+  return `${OPENALEX_ORIGIN}/works?filter=cites:${workId},from_publication_date:${since},title_and_abstract.search.exact:${RERUN_WORDS}&select=id,doi,title,publication_date,primary_location&per-page=${CITING_PER_PAGE}`;
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);

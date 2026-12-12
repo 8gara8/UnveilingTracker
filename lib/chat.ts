@@ -442,7 +442,7 @@ export type ChatInput =
   | ({ kind: "day"; brief: DayFile; content: ChatContent; runs: RunRecord[]; notes: string[]; dryRun: boolean; issueLine: string | null } & Routing)
   /**
    * A Saturday with a stored weekly issue (`renderIssueChat()`): `day` is D's day file when it is stored (the issue's Today part), `dataOnly`
-   * what the data-only edition's own lines would say when that day file is a data-only one, and `issueRepairs` the issue pass's repair
+   * what the data-only edition's own lines would say when that day file is a data-only one, and `issueRepairs` the issue pass's repair rounds
    * rounds. `runs` and `notes` are empty for `--issue`, which prints any stored issue (a special one too) with no Today, Notes or Run line.
    */
   | ({ kind: "issue"; issue: Issue; day: DayFile | null; issueRepairs: number;
@@ -1176,7 +1176,7 @@ function todayLine(input: Extract<ChatInput, { kind: "issue" }>, site: string): 
   return `Today: ${renderDayLine({ kind: "day", brief: day, content, runs, notes: [], dryRun, issueLine: null, checkers, failedFeeds }, site, { header: false, notes: false, link: false })}`;
 }
 
-/** The issue edition's Run line (§8.8): `Run HH:MM to HH:MM (joined by the Run line's range mark) · data-only HH:MM · filed HH:MM · issue HH:MM[, 1 repair] · <S> sources · Pace data to <d Mon>`; null with no record. */
+/** The issue edition's Run line (§8.8): `Run HH:MM to HH:MM (joined by the Run line's range mark) · data-only HH:MM · filed HH:MM · issue HH:MM[, N repairs] · <S> sources · Pace data to <d Mon>`; null with no record. */
 function issueRunLine(input: Extract<ChatInput, { kind: "issue" }>): string | null {
   const span = runSpan(input.runs);
   if (span === null) return null;

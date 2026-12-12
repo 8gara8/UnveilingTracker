@@ -262,6 +262,27 @@ describe("issueValidateLoop: the check and the one repair (SPEC section 8.2 stag
     expect(f.repairs.map((r) => r.round)).toEqual([1, 2]);
   });
 
+  it("IL10b the budget is asked again before the second round, and a 0 there ends the loop with one repair run", async () => {
+    const f = fake(weekOf("HARD"), [weekOf("HARD"), weekOf("fixed")]);
+    let asks = 0;
+    f.io.repairBudgetMs = () => (++asks === 1 ? 5 * 60_000 : 0);
+    const out = await issueValidateLoop(loopInputs(), f.io, state(2), { validate: judge(), citedUrls: urlsOf() });
+    expect(asks).toBe(2);
+    expect(out.ok).toBe(false);
+    expect(out.repairs).toBe(1);
+    expect(f.repairs.map((r) => r.round)).toEqual([1]);
+  });
+
+  it("IL10c the second round is told the errors of the check after the first repair, not the first check's", async () => {
+    // BOTH is a hard error and a soft-gate warning; the first repair leaves the hard error alone, with no warning.
+    const f = fake(weekOf("BOTH"), [weekOf("HARD"), weekOf("fixed")]);
+    const out = await issueValidateLoop(loopInputs(), f.io, state(2), { validate: judge(), citedUrls: urlsOf() });
+    expect(out.ok).toBe(true);
+    expect(out.repairs).toBe(2);
+    expect(f.repairs[0]!.issues.map((i) => i.code)).toEqual(["ISSUE_SECTIONS", "READING_LEVEL"]);
+    expect(f.repairs[1]!.issues.map((i) => i.code)).toEqual(["ISSUE_SECTIONS"]);
+  });
+
   it("IL11 a draft that is not JSON is one SCHEMA issue at (file) naming the schema, and a repair may fix it", async () => {
     const f = fake(undefined, [weekOf("fixed")]);
     const out = await issueValidateLoop(loopInputs(), f.io, state(), { validate: judge(), citedUrls: urlsOf() });
@@ -739,16 +760,17 @@ describe("runIssueStage over the fake CLI (SPEC section 8.2 stage 9a)", () => {
     expect(w.prompts()[1]).toContain(`within ${budget - 2} WebFetch calls`);
   });
 
-  it("IS9 a repair that breaks a draft with a soft warning is dropped: ok with droppedRepair, the first draft, its own validation and evidence in the files", async () => {
+  it("IS9 repairs that break a draft with a soft warning are dropped: ok with droppedRepair, the first draft, its own validation and evidence in the files", async () => {
     const w = stageWorld();
     const first = weekOf("SOFT");
-    w.fake({ mode: "ok", issue: { mode: "ok", draft: first, repairs: [weekOf("HARD")] } as FakeAgentConfig["issue"] });
+    // Both rounds of the shipped budget (issue_repair_rounds 2) leave a hard error, so the first draft stands.
+    w.fake({ mode: "ok", issue: { mode: "ok", draft: first, repairs: [weekOf("HARD"), weekOf("HARD")] } as FakeAgentConfig["issue"] });
     const r = await w.run();
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.droppedRepair).toBe(true);
     expect(r.draft).toEqual(first);
-    expect(r.repairs).toBe(1);
+    expect(r.repairs).toBe(2);
     expect(r.validation.errors).toEqual([]);
     expect(r.validation.warnings.map((x) => x.code)).toEqual(["READING_LEVEL"]);
     const P = runPaths(w.repo, CTX.date);
@@ -757,20 +779,36 @@ describe("runIssueStage over the fake CLI (SPEC section 8.2 stage 9a)", () => {
     expect((JSON.parse(fs.readFileSync(P.issueDraft, "utf8")) as { week: string }).week).toBe("HARD");
   });
 
-  it("IS10 a hard error the repair leaves is E_VALIDATION with the last validation and evidence, repairs 1", async () => {
+  it("IS10 a hard error the repairs leave is E_VALIDATION with the last validation and evidence, repairs 2 (the shipped budget)", async () => {
     const w = stageWorld();
-    w.fake({ mode: "ok", issue: { mode: "ok", draft: weekOf("HARD"), repairs: [weekOf("HARD")] } as FakeAgentConfig["issue"] });
+    w.fake({ mode: "ok", issue: { mode: "ok", draft: weekOf("HARD"), repairs: [weekOf("HARD"), weekOf("HARD")] } as FakeAgentConfig["issue"] });
     const r = await w.run();
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.cause).toBe("E_VALIDATION");
     expect(r.draft).toBeNull();
-    expect(r.repairs).toBe(1);
+    expect(r.repairs).toBe(CONFIG.run.budgets.issue_repair_rounds);
+    expect(r.repairs).toBe(2);
     expect(r.attempted).toBe(true);
     expect(r.validation?.errors).toHaveLength(1);
     expect(r.evidence).not.toBeNull();
     expect(r.droppedRepair).toBe(false);
-    expect(r.transcripts).toHaveLength(2);
+    expect(r.transcripts).toHaveLength(3);
+    expect(w.calls()).toHaveLength(3);
+  });
+
+  it("IS10b a second round puts right what the first repair broke: ok, repairs 2, nothing dropped (the Kobol rehearsal's Saturday)", async () => {
+    const w = stageWorld();
+    // The first repair joins two sentences and leaves a hard error; the second, told that error, splits them again.
+    w.fake({ mode: "ok", issue: { mode: "ok", draft: weekOf("HARD"), repairs: [weekOf("HARD"), weekOf("fixed")] } as FakeAgentConfig["issue"] });
+    const r = await w.run();
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.repairs).toBe(2);
+    expect(r.droppedRepair).toBe(false);
+    expect((r.draft as { week: string }).week).toBe("fixed");
+    expect(r.validation.errors).toEqual([]);
+    expect(r.transcripts).toHaveLength(3);
   });
 
   it("IS11 no repair time: a hard error is E_VALIDATION with one agent call and repairs 0", async () => {

@@ -4195,6 +4195,16 @@ describe("the issue edition's Today part, dry run, Run line and notes (SPEC §8.
     expect(lines(chatFor(w.content, date, { runs: [retry] })).at(-1)).not.toContain("repair");
   });
 
+  it("prints ', 2 repairs' after the issue time when the issue stage repaired twice (issue_repair_rounds 2), and the larger count of two records wins", () => {
+    const w = saturday(date);
+    const run = issueRun(date, "ok", { issue: { repair_rounds: 2 } });
+    const ls = lines(chatFor(w.content, date, { runs: [run] }));
+    expect(ls.at(-1)).toContain(`issue ${hm(w.issue.published_at)}, 2 repairs${DOT}`);
+    expect(ls).toEqual(expectedIssue(w.content, w.issue, w.day, [run], { repairs: 2 }));
+    const retry = issueRun(date, "ok", { issue: { repair_rounds: 1 } });
+    expect(lines(chatFor(w.content, date, { runs: [run, { ...retry, trigger: "retry" }] })).at(-1)).toContain(", 2 repairs");
+  });
+
   it("heads a dry run '· dry run (weekly issue)' and ends it with the dry-run line in place of 'Full issue:'", () => {
     const w = saturday(date);
     const run = issueRun(date, "ok", { record: { trigger: "dry_run", outcome: "dry_run", edition: "full" }, seen: false });

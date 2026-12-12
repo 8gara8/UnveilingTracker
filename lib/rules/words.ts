@@ -318,7 +318,11 @@ export function issueWordIssues(entries: readonly StringEntry[]): ValidationIssu
     if (e.field === "development") {
       const sentences = splitSentences(e.text).filter((x) => countWords(x) > 0).length;
       if (sentences < DEVELOPMENT_SENTENCES.min || sentences > DEVELOPMENT_SENTENCES.max) {
-        out.push(error("WORDS", e.path, `A development's text has ${plural(sentences, "sentence")}; the budget is ${DEVELOPMENT_SENTENCES.min} or ${DEVELOPMENT_SENTENCES.max}.`));
+        // A fix that joins two sentences into one long one trades this error for SENTENCE_LENGTH (the issue's first Kobol rehearsal saw it), so the message says how to fix it.
+        const fix = sentences > DEVELOPMENT_SENTENCES.max
+          ? `Drop at least ${plural(sentences - DEVELOPMENT_SENTENCES.max, "sentence")} the point can do without; do not join two sentences, since each has at most ${SENTENCE_MAX} words.`
+          : "Add a sentence.";
+        out.push(error("WORDS", e.path, `A development's text has ${plural(sentences, "sentence")}; the budget is ${DEVELOPMENT_SENTENCES.min} or ${DEVELOPMENT_SENTENCES.max}. ${fix}`));
       }
     }
     const learn = e.field === null ? undefined : LEARN_TEXT.get(e.field);
@@ -363,7 +367,12 @@ function checkSentences(input: RuleInput): ValidationIssue[] {
     for (const sentence of splitSentences(e.text)) {
       const n = countWords(sentence);
       if (n > SENTENCE_MAX) {
-        out.push(error("SENTENCE_LENGTH", e.path, `${e.path} has a sentence of ${plural(n, "word")} (${preview(sentence)}); the limit is ${SENTENCE_MAX}. Split it in two, or cut at least ${n - SENTENCE_MAX}.`,
+        // A development already at its sentence ceiling cannot take a split (that trades this error for WORDS), so only a cut is offered there.
+        const atCeiling = e.field === "development" && splitSentences(e.text).filter((x) => countWords(x) > 0).length >= DEVELOPMENT_SENTENCES.max;
+        const fix = atCeiling
+          ? `Cut at least ${n - SENTENCE_MAX}; the development already has ${plural(DEVELOPMENT_SENTENCES.max, "sentence")}, so do not split it.`
+          : `Split it in two, or cut at least ${n - SENTENCE_MAX}.`;
+        out.push(error("SENTENCE_LENGTH", e.path, `${e.path} has a sentence of ${plural(n, "word")} (${preview(sentence)}); the limit is ${SENTENCE_MAX}. ${fix}`,
           "A semicolon or a colon does not end a sentence; a quotation is never split, so a long quote makes a long sentence."));
       }
     }

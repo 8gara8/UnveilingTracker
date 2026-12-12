@@ -207,10 +207,10 @@ export function weekRequests(weekStart: IsoDate, query: Pick<PaceQuery, "sources
   return OPENALEX_REQUESTS.map((request) => ({ request, week_start: weekStart, url: groupByUrl(paceFilter(request, weekStart, query)) }));
 }
 
-/** The credits a request costs: 10 when its filter, its `search` or its group_by holds a search, else 1 (standing facts from K1a). */
+/** The credits a request costs: 10 when its filter, its `search` or its group_by holds a search (a `.search:` filter or one of its sub-fields, such as `.search.exact:`), else 1 (standing facts from K1a). */
 export function requestCredits(url: string): number {
   const params = new URL(url).searchParams;
-  const search = /\.search:/.test(params.get("filter") ?? "") || params.has("search") || /\.search$/.test(params.get("group_by") ?? "");
+  const search = /\.search(\.[a-z_]+)?:/.test(params.get("filter") ?? "") || params.has("search") || /\.search$/.test(params.get("group_by") ?? "");
   return search ? CREDITS.search : CREDITS.plain;
 }
 

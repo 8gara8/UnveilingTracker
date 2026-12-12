@@ -65,6 +65,8 @@ Edit, so that a run stopped at its limit keeps it. When it is final, reply with 
   cites nothing: it names a finding. Never cite press, never invent a URL, and never open a shortener, a
   redirect wrapper, a web archive, a paste site or a shadow library.
 - **No dangerous detail** (STYLE.md §9). **No invisible character** (STYLE.md §8).
+- **Short sentences** (STYLE.md §8). Aim for twelve to eighteen words and never pass twenty-four, in every text
+  you write, definitions included. Give a sentence one idea: split one that joins two ideas with "and".
 - **Numbers** come only from the context's `trend.quotable`, exactly as given, or from the sources of the
   finding or Learn piece the sentence is about; a number from one to ten as a word needs no source.
 - **The Anthropic line** is a script's: never write it, and treat that work as warily as any lab's (STYLE.md
@@ -79,8 +81,8 @@ Edit, so that a run stopped at its limit keeps it. When it is final, reply with 
   fall; one Learn piece.
 - [ ] The Learn piece (`LEARN_BASIS`, `SOURCE_IDS`, `TERM_DEFINED`): its basis, its length, its `l` sources in
   order, every new term defined.
-- [ ] Word budgets per part and in total (`WORDS`); sentence length (`SENTENCE_LENGTH`); reading grade
-  (`READING_LEVEL`); no em dash (`NO_EM_DASH`); no hype word (`HYPE_WORDS`).
+- [ ] Word budgets per part and in total (`WORDS`); sentence length, every sentence counted (`SENTENCE_LENGTH`);
+  reading grade (`READING_LEVEL`); no em dash (`NO_EM_DASH`); no hype word (`HYPE_WORDS`).
 - [ ] The refs (`REF_UNKNOWN`): every finding id is the context's.
 - [ ] Every source primary, seen and whole (`PRIMARY_ONLY`, `SOURCE_SEEN`, `SOURCE_URL`, `BLOCKED_HOST`).
 - [ ] Every number sourced (`NUMBER_SOURCED`).

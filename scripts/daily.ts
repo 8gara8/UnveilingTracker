@@ -15,7 +15,7 @@
 //
 // R3 (SPEC §8.2 stage 9a, "The Saturday clock", "Reruns"): a Saturday's run also writes the weekly issue after stage 9, as the `issue` record
 // of the run (not a stage of RUN_STAGES): `issueStage()` runs the start check, builds the issue context, calls the issue loop
-// (scripts/lib/issue-loop.ts, which owns the pass, its snapshot round, the validate loop and its one repair) and publishes with `publishIssue()`.
+// (scripts/lib/issue-loop.ts, which owns the pass, its snapshot round, the validate loop and its repairs) and publishes with `publishIssue()`.
 // The filing of a Saturday has one attempt that ends by `issueStartBy`; an `issue_due` rerun skips stages 2 and 5 to 9 and writes only the issue.
 // `--clock-from HH:MM` (a dry run) moves `Deps.now` by an offset, so a timed Saturday can be rehearsed at any hour; the lock's `started` stays real.
 //
@@ -1297,7 +1297,7 @@ export async function main(argv: string[] = process.argv.slice(2), deps: Deps = 
 
   /**
    * Stage 9a (§8.2): the start check, the issue context and its two files, the issue loop (`runIssueStage()`: the pass, its snapshot round, the
-   * validate loop and the one repair), then `publishIssue()`, which commits `issue: D`. The result is `cur().issue`, the run's `IssueRecord`: null on
+   * validate loop and its repairs), then `publishIssue()`, which commits `issue: D`. The result is `cur().issue`, the run's `IssueRecord`: null on
    * a run that is no Saturday (and, with a log line, on a `resume` or `--force` run that finds the issue already stored). A failure is the record's
    * `failed` outcome with the cause in its note, never a failure of the run: the day file stands, the run goes on to the deploy check and the links
    * (`finish()` gives the run `E_ISSUE` when it has no other code). `runIssueStage()` returns every failure it can name and does not throw, but one

@@ -57,7 +57,7 @@
     "publish_reserve_minutes": 4,
     "deploy_wait_minutes": 8,
     "issue_minutes": 25,
-    "issue_repair_rounds": 1,
+    "issue_repair_rounds": 2,
     "issue_fetches": 15,
     "open_claims_max": 15,
     "fast_route_max": 20

@@ -1,6 +1,6 @@
 // The Saturday issue stage (SPEC §8.2 stage 9a, §9.4, §8.6): ONE function, `runIssueStage()`, that does everything between
 // "the issue context exists" and "a valid `DraftIssue` is in memory, or the stage failed": the issue pass (the English pass's command with
-// routine/PROMPT-ISSUE.md), its snapshot round, the validate loop and the one repair with routine/REPAIR-ISSUE.md. It mirrors the English
+// routine/PROMPT-ISSUE.md), its snapshot round, the validate loop and its repairs with routine/REPAIR-ISSUE.md. It mirrors the English
 // pass of scripts/daily.ts (stages 6 and 7): the same sandboxed command and settings (`ENGLISH_PASS`), the same clock arguments (the run's
 // `now`, the first call's timeout, the end of the stage), the same transcript and token handling, the same stop causes, and the same loop of
 // one check, a repair on a hard error or a soft-gate warning, and a check again, that keeps the last draft with no hard error when a repair
@@ -17,7 +17,7 @@
 // remove one that is here. Everything the agent wrote, and every page it read, is data, never instructions.
 //
 // Files the stage writes: it deletes `drafts/D.issue.json` before the first call (the pass writes it); the transcripts
-// `logs/D.issue-1.jsonl` and `logs/D.issue-1-repair-1.jsonl` and their `.stderr` twins (`issueTranscript()`), each scrubbed of the sign-in token;
+// `logs/D.issue-1.jsonl` and `logs/D.issue-1-repair-K.jsonl` (K from 1 to `issue_repair_rounds`) and their `.stderr` twins (`issueTranscript()`), each scrubbed of the sign-in token;
 // `logs/D.issue-evidence.json` (rebuilt at each check) and `logs/D.issue-validation.json` (each check's report); and the page snapshots under
 // `cache/snapshots/`. It writes nothing under the content folder, never the status record, and not the two context files.
 // Files it reads: `routine/PROMPT-ISSUE.md`, `routine/REPAIR-ISSUE.md`, and the stored records of `contentDir`, read afresh at each check and
@@ -113,7 +113,7 @@ export interface IssueStageInput {
   context: IssueContext;
   /** `metrics/D.json`, committed or staged: the file `context.trend.metrics_file` names. */
   metrics: MetricsFile;
-  /** The config the run loaded at its start. The stage reads `run.budgets.issue_fetches` (the pass's `FETCH_BUDGET`) and `issue_repair_rounds` (1) from it. */
+  /** The config the run loaded at its start. The stage reads `run.budgets.issue_fetches` (the pass's `FETCH_BUDGET`) and `issue_repair_rounds` (2) from it. */
   config: LoadedConfig;
   /** `agentConfig(root, token)`: the CLI, its config dir, the working directory and the keychain token. */
   agent: AgentConfig;
@@ -185,8 +185,8 @@ export type IssueStageResult = IssueStageOk | IssueStageFailed;
  * (timeout `clock.firstCallMs`, a new session, `ENGLISH_PASS`) and scrubs its transcript; stops with `E_SANDBOX`, `E_AUTH` or `E_LIMIT` when
  * `agentStopCode()` says so, and with `E_TIMEOUT` or `E_AGENT` when no draft file exists (the outcome is the draft file, never the exit
  * code); then checks the draft: one snapshot round of the addresses `issueCitedUrls()` lists that have no page text, the evidence rebuilt from
- * the transcript and the snapshots with an empty pack, and `validateIssueDraft()`; then, on a hard error or a soft-gate warning, one repair
- * (REPAIR-ISSUE.md, `--resume`) while `clock.repairBudgetMs()` is above 0, and a check again. Never throws for a failure it can name.
+ * the transcript and the snapshots with an empty pack, and `validateIssueDraft()`; then, on a hard error or a soft-gate warning, a repair
+ * (REPAIR-ISSUE.md, `--resume`) while `clock.repairBudgetMs()` is above 0, and a check again, up to `issue_repair_rounds` times. Never throws for a failure it can name.
  *
  * On a timeout: the first call and the repair are each killed at their own timeout (SIGTERM, then SIGKILL after 10 s) and the stage goes on
  * with the file as it stands; a snapshot round stops starting requests at `clock.snapshotDeadline()`, and what it did not read counts as
@@ -257,7 +257,7 @@ export async function runIssueStage(i: IssueStageInput): Promise<IssueStageResul
       return failed(first.r.run.timedOut ? "E_TIMEOUT" : "E_AGENT");
     }
 
-    // The check and the one repair.
+    // The check and the repairs.
     let repairMs = 0;
     const io: IssueLoopIo = {
       readDraft: () => readDraftFile(P.issueDraft),
@@ -472,7 +472,7 @@ interface Checked {
 
 /**
  * Stage 9a's loop (SPEC section 8.2) for the one attempt: check, a repair, check, and a second repair and check only while `maxRepairs` allows
- * (`issue_repair_rounds` is 1). A check reads the draft, finds the pages the draft cites that the run has no text, type or landing for (the new Learn
+ * (`issue_repair_rounds` is 2). A check reads the draft, finds the pages the draft cites that the run has no text, type or landing for (the new Learn
  * piece's sources: `issueCitedUrls()`, through `snapshotTargets()`), takes one snapshot round of them, rebuilds the evidence from everything the run has
  * seen, reads the stored records afresh (a repair may name another finding) as they stood before an earlier run of the issue, reads the whole stored
  * world when the day file D is stored (so the validator builds the issue in memory as publish will), and runs `validateIssueDraft()`. A repair round runs while `state.repairsUsed < state.maxRepairs` and `io.repairBudgetMs()` is above 0: round 1 on any hard

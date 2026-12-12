@@ -2,7 +2,7 @@
 // claim: a merged mathlib pull request or a file on `master` (`machine_proof`), a curator's page that changed (`curator`) and a work citing an Open finding that names a reproduction
 // (`rerun`, OpenAlex). Each gives a proposal, never a script change. No test reaches GitHub, OpenAlex or a curator's page (tests/setup/offline.ts): every answer is a saved one from
 // fixtures/recheck/{mathlib,openalex,curator}/ or is built here, through a fake fetcher or a fake OpenAlex client that records what it was asked, and time is a test clock. What the live
-// services answer is the Kobol Verify's (SPEC §5.8, "To verify live (Kobol)").
+// services answer is the Kobol Verify's (SPEC §5.8, "Verified live (Kobol, 2026-12-12) and still to verify").
 
 import fs from "node:fs";
 import path from "node:path";
@@ -227,12 +227,12 @@ const withMathlibFile = (...paths: string[]) => (f: any) => {
 // ── The machine_proof read ──────────────────────────────────────────────────────────────────────
 
 describe("the machine_proof read: a merged mathlib pull request that names the paper (SPEC §5.8)", () => {
-  it("searches the repository's merged pull requests for the finding's arXiv id and proposes the first that is merged, with the Taipei day it was merged", async () => {
+  it("searches the repository's closed pull requests for the finding's arXiv id and proposes the first that is merged, with the Taipei day it was merged", async () => {
     const w = world();
     const fake = feedFake(searchRoute({ [MATH_ARXIV]: fx("mathlib/search-hit.json") }));
     const r = await runFast(w, fake, { findings: [finding(MATH_ID)] });
     expect(fake.calls).toEqual([mathlibSearchUrl(MATH_ARXIV)]);
-    expect(fake.calls[0]).toBe(`https://api.github.com/search/issues?q=repo%3Aleanprover-community%2Fmathlib4+is%3Apr+is%3Amerged+%22${MATH_ARXIV}%22&per_page=5`);
+    expect(fake.calls[0]).toBe(`https://api.github.com/search/issues?q=repo%3Aleanprover-community%2Fmathlib4+is%3Apr+is%3Aclosed+%22${MATH_ARXIV}%22&per_page=10`);
     expect(fake.opts[0]!.accept).toBe(GITHUB_ACCEPT);
     // merged_at 2026-10-20T03:15:00Z is 11:15 that day in Taipei.
     expect(r.proposals).toEqual([{ finding_id: MATH_ID, kind: "proof_accepted", to: "checked", date: "2026-10-20", url: PR_URL, note: FAST_PROPOSAL_NOTES.proof_accepted }]);
@@ -247,6 +247,16 @@ describe("the machine_proof read: a merged mathlib pull request that names the p
     const late = JSON.stringify({ items: [{ state: "closed", html_url: PR_URL, pull_request: { merged_at: "2026-10-20T17:30:00Z" } }] });
     const r = await runFast(w, feedFake(searchRoute({ [MATH_ARXIV]: late })), { findings: [finding(MATH_ID)] });
     expect(r.proposals.map((p) => p.date)).toEqual(["2026-10-21"]);
+  });
+
+  it("proposes a pull request that Bors merged (GitHub records it as closed, `merged_at` null) with the Taipei day it was closed, and passes over a closed one that was never merged", async () => {
+    const w = world();
+    const r = await runFast(w, feedFake(searchRoute({ [MATH_ARXIV]: fx("mathlib/search-bors.json") })), { findings: [finding(MATH_ID)] });
+    // closed_at 2026-10-20T17:30:00Z is 01:30 on the 21st in Taipei; the closed-and-never-merged item before it has no "[Merged by Bors] - " title.
+    const bors = "https://github.com/leanprover-community/mathlib4/pull/990004";
+    expect(r.proposals).toEqual([{ finding_id: MATH_ID, kind: "proof_accepted", to: "checked", date: "2026-10-21", url: bors, note: FAST_PROPOSAL_NOTES.proof_accepted }]);
+    expect(r.proposed).toEqual({ [MATH_ID]: [bors] });
+    expect(r.read).toEqual([MATH_ID]);
   });
 
   it("proposes nothing for a pull request that is still open, and nothing for an empty answer, and the finding has been read either way", async () => {
@@ -610,9 +620,12 @@ describe("the rerun read: a work that cites an Open finding and names a reproduc
     expect(alex.calls.map((c) => c.url)).toEqual([worksByDoiUrl([EARTH_DOI]), citingWorksUrl(W_EARTH, "2026-08-26")]);
     expect(alex.calls[0]!.url).toBe(`https://api.openalex.org/works?filter=doi:${encodeURIComponent(EARTH_DOI)}&select=id,doi&per-page=100`);
     expect(alex.calls[1]!.url).toBe(
-      `https://api.openalex.org/works?filter=cites:${W_EARTH},from_publication_date:2026-08-26,title_and_abstract.search:replicat*|reproduc*|rerun&select=id,doi,title,publication_date,primary_location&per-page=5`,
+      `https://api.openalex.org/works?filter=cites:${W_EARTH},from_publication_date:2026-08-26,title_and_abstract.search.exact:replicat*|reproduc*|rerun&select=id,doi,title,publication_date,primary_location&per-page=5`,
     );
     expect(RERUN_WORDS).toBe("replicat*|reproduc*|rerun");
+    // OpenAlex answers HTTP 400 to a wildcard in the stemmed field (Kobol, 2026-12-12), so the filter must name the exact one.
+    expect(alex.calls[1]!.url).toContain("title_and_abstract.search.exact:replicat*");
+    expect(alex.calls[1]!.url).not.toMatch(/title_and_abstract\.search:/);
     expect(CITING_PER_PAGE).toBe(5);
     expect(r.proposals).toEqual([{
       finding_id: OPEN_EARTH, kind: "rerun_candidate", to: "confirmed", date: "2026-10-19", url: "https://doi.org/10.1000/ut-sample-rerun-0001", note: FAST_PROPOSAL_NOTES.rerun_candidate,

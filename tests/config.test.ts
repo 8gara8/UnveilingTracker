@@ -280,7 +280,7 @@ describe("config/run.json", () => {
         agent_minutes: 30, zh_minutes: 12, zh_reserve_minutes: 14, web_fetches: 40, zh_fetches: 10, repair_rounds: 2, zh_repair_rounds: 1,
         attempts_max: 2, candidates_max: 40, deep_read_max: 15, findings_max: 5, typical_findings: [3, 5], words_target: 1000, words_max: 1300,
         zh_factor: 1.8, reading_grade_soft: 12, reading_grade_max: 14, reports_max: 5, zh_backlog_max: 5, rung_watch_max: 300,
-        publish_reserve_minutes: 4, deploy_wait_minutes: 8, issue_minutes: 25, issue_repair_rounds: 1, issue_fetches: 15, open_claims_max: 15, fast_route_max: 20,
+        publish_reserve_minutes: 4, deploy_wait_minutes: 8, issue_minutes: 25, issue_repair_rounds: 2, issue_fetches: 15, open_claims_max: 15, fast_route_max: 20,
       },
       pack: { window_end: "03:15", window_hours: 24, lookback_hours: 48 },
       pace: { window_weeks: 13, provisional_weeks: 8, min_cases: 30, min_ratio: 1.25, hold_after_days: 182, check_speed_weeks: 52, check_speed_min_cases: 5 },
