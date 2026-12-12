@@ -290,10 +290,10 @@ morning whether or not Claude has fast-forwarded the checkout (rule 4).
   `docs/reports/r1-kobol/post-json/`, and the two readers still need Kobol to re-run the Verify on the final commit). After the
   merge: `rules_v05_from` stands at 2026-12-10 in `config/run.json`, the morning after JL merged, and the Kobol main
   checkout's fast-forward is Kobol's housekeeping (rule 4; `package-lock.json` is unchanged, so no `npm ci`). Seen by the Verify for later config PRs: the Archive of
-  Formal Proofs has no `checkers.json` entry yet (an entry page reads fine, on `isa-afp.org` and `www.isa-afp.org`, path
+  Formal Proofs had no `checkers.json` entry when the Verify ran (an entry page reads fine, on `isa-afp.org` and `www.isa-afp.org`, path
   `/entries/`), and a concept card's proof-assistant documentation, AFP entry and benchmark site take the kinds `lab_post`,
-  `proof` and `dataset` (the `config-hosts` PR, SPEC row 869, added the AFP as a `proof` registry and a `curator` checker, not
-  `machine_proof`; the documentation and benchmark pages still wait).
+  `proof` and `dataset` (the `config-hosts` PR, SPEC row 869, has since added the AFP as a `proof` registry and a `curator` checker; the
+  documentation and benchmark pages still wait).
 - **R2 on `r2-site`, PR #12, merged by JL on 2026-12-10 at 07:36 Taipei (23:36 UTC on 2026-12-09; `main` at `adff1bb`; Codex round 1 found nothing, CI passed; code, tests, sample and spec), then the Kobol looks, PR #13 (`r2-looks`, docs and screenshots only), merged on 2026-12-10 at 08:12 Taipei (`main` at `907863f`), then `r2-fix-looks`, PR #14, merged by JL on 2026-12-10 at 10:08 Taipei (`main` at `aa586c0`; the production deploy was READY and the live front page prints the Pace sentence once):** the site of design v0.5,
   built in the cloud container from 2026-12-09 in four waves (the sample and the page text, the badges and the charts, the front,
   issue and Learn pages, then the feed, share previews, screenshots tool and test pins) and then folded into SPEC as built. What it

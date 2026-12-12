@@ -532,7 +532,7 @@ describe("config/source-tiers.json, labs.json and checkers.json", () => {
     // the repository and the site are two entries, since an entry's hosts and paths are crossed (section 4.11)
     expect(checker("erdosproblems").hosts).toEqual(["www.erdosproblems.com", "erdosproblems.com"]);
     expect(checker("erdosproblems-data")).toMatchObject({ hosts: ["github.com"], paths: ["/teorth/erdosproblems"], rungs: ["checked"] });
-    // SPEC section 0.4 row 869: Math, Inc. is a lab (its own pages are lab_post, Claimed only) and has no checkers.json entry, since a maker's own page may not
+    // SPEC section 0.4 row 869: Math, Inc. is a lab (its own pages are lab_post, Claimed only) and has no checkers.json entry, since a party's own page may not
     // show a Checked rung; the Archive of Formal Proofs is a curator's record, not machine_proof, which acceptedFact() reads for the two mathlib ids alone
     expect(lab("math-inc")).toEqual({ id: "math-inc", name: "Math, Inc.", hosts: ["math.inc", "www.math.inc"], paths: ["/sphere-packing", "/blog"] });
     expect(SEED.checkers.checkers.flatMap((c) => c.hosts).filter((h) => h === "math.inc" || h.endsWith(".math.inc"))).toEqual([]);

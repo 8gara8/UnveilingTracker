@@ -454,10 +454,12 @@ describe("source-tiers.json version 5: EarthArXiv, a preprint server (SPEC §8.1
   });
 });
 
-describe("labs.json: Math, Inc., a maker's own pages as lab_post and nothing else (SPEC §0.4 row 869)", () => {
-  // Math, Inc. made the sphere-packing formalisation that its own page reports, so the page can only ever be a statement of its own work: kind
-  // lab_post, whose one rung weight is Claimed. A checkers.json entry would let a maker's page show a Checked rung (RUNG_EVIDENCE's `outside`
-  // compares names only), so there is none. Kobol read /sphere-packing on 2026-12-12 (200, plain text, no form); /blog was named, not read.
+describe("labs.json: Math, Inc., a party to the work and its own pages as lab_post and nothing else (SPEC §0.4 row 869)", () => {
+  // Math, Inc. is a maker of part of the sphere-packing formalisation that its own page reports (the page says Gauss "helped formally verify" the
+  // result; others launched the project), so the page can only ever be a statement of its own part: kind lab_post, whose one rung weight is
+  // Claimed. A checkers.json entry would let a party's page show a Checked rung (RUNG_EVIDENCE's `outside` compares names only), so there is none.
+  // Kobol read /sphere-packing on 2026-12-12 (200, an HTML page whose article text reads without a browser, no form); /blog was seen as a site path
+  // and not read, and the one post read lives at /sphere-packing.
   const PAGES = ["https://www.math.inc/sphere-packing", "https://math.inc/sphere-packing", "https://www.math.inc/blog", "https://math.inc/blog", "https://www.math.inc/blog/a-post"];
   /** Pages of the site that the entry leaves out: the home page, the two pages Kobol did not read (a job page may take uploads, a sign-up page forms), and other paths. */
   const OUT = [

@@ -6,10 +6,12 @@
 
 import { describe, expect, it } from "vitest";
 import { ladderAiRules } from "@/lib/rules/ladder-ai";
+import { sourcesRules } from "@/lib/rules/sources";
 import { buildDraftInput, buildPublishedInput, runRules, type DraftInputs } from "@/lib/rules/run";
 import type { ValidationIssue } from "@/lib/rules/types";
 import { Finding } from "@/lib/schema/finding";
 import { Correction } from "@/lib/schema/misc";
+import { normalizeUrl } from "@/lib/urls";
 import type { DraftBrief } from "@/lib/schema/draft";
 import { D, config, draftInputs, parseDraft, storedWorld, weekdayDraft, type Json } from "./helpers/rule-world";
 
@@ -294,6 +296,9 @@ describe("RUNG_EVIDENCE by curator (draft)", () => {
 
 // ── The Archive of Formal Proofs and Math, Inc. (SPEC §0.4 row 869) ───────────────────────────────
 
+// One finding cannot cite the same entry page under two kinds: `normalizeUrl` maps the bare and the www host of an entry to one key and
+// SOURCE_URL refuses two sources of one list with the same key. So a held AFP `checker` that lets a team's `proof` be accepted is a second,
+// different entry page (AFP_OTHER below), or the proof is hosted elsewhere (a repository) and the one entry page is held as the checker.
 const AFP = "https://isa-afp.org/entries/Prime_Number_Theorem.html";
 const AFP_OTHER = "https://www.isa-afp.org/entries/Zeta_Function.html";
 const AFP_DEVEL = "https://devel.isa-afp.org/entries/Prime_Number_Theorem.html";
@@ -355,6 +360,18 @@ describe("RUNG_EVIDENCE with the Archive of Formal Proofs, a curator's record", 
     expect(held).toEqual([]);
   });
 
+  it("one entry page cannot be both the proof and the held checker: SOURCE_URL reads the bare and the www address as one page", () => {
+    expect(normalizeUrl(AFP)).toBe(normalizeUrl("https://www.isa-afp.org/entries/Prime_Number_Theorem.html"));
+    const sourceUrl = sourcesRules.find((r) => r.codes[0] === "SOURCE_URL")!;
+    const d = structuredClone(weekdayDraft()) as Json;
+    const n = d.new_findings[0];
+    n.sources = [src("s1", "paper", "Example Journal", { url: "https://example.org/paper/1", doi: "10.1234/example.1", published_at: "2026-11-10" })];
+    n.sources.push(src("s2", "proof", "Archive of Formal Proofs", { url: AFP, published_at: "2026-11-19" }));
+    n.sources.push(src("s3", "checker", "Archive of Formal Proofs", { url: "https://www.isa-afp.org/entries/Prime_Number_Theorem.html", published_at: "2026-11-19" }));
+    const issues = runRules(buildDraftInput(parseDraft(d) as DraftBrief, draftInputs()), [sourceUrl]);
+    expect(issues.map((i) => i.message).join(" | ")).toContain("s3 has the same URL as s2");
+  });
+
   it("an AFP entry cited as a proof and held as nothing else is not accepted: the registry kind alone says the proof is in the archive, not that the archive took it", () => {
     const alone = run(proof(AFP));
     expect(paths(alone)).toEqual([`${ENTRY}[0].source_id`]);
@@ -382,7 +399,7 @@ describe("RUNG_EVIDENCE with the Archive of Formal Proofs, a curator's record", 
   });
 });
 
-describe("RUNG_EVIDENCE with Math, Inc., a maker's own pages (kind lab_post, Claimed only)", () => {
+describe("RUNG_EVIDENCE with Math, Inc., a party to the work and its own pages (kind lab_post, Claimed only)", () => {
   it("passes a lab_post page at Claimed", () => {
     const claimed = run((n) => {
       n.sources.push(src("s2", "lab_post", "Math, Inc.", { url: MATH_INC, published_at: "2026-11-19" }));
@@ -402,13 +419,16 @@ describe("RUNG_EVIDENCE with Math, Inc., a maker's own pages (kind lab_post, Cla
     }
   });
 
-  it("is no proof for machine_proof and no source for any Checked route: a lab_post carries no weight above Claimed", () => {
-    for (const route of ["machine_proof", "peer_review", "rerun", "curator"]) {
+  it("is no source for any Checked route: a lab_post cannot show Checked by machine-checked proof, peer review, a rerun or a curator", () => {
+    const labels: Record<string, string> = { machine_proof: "machine-checked proof", peer_review: "peer review", rerun: "rerun by another team", curator: "curator" };
+    for (const [route, label] of Object.entries(labels)) {
       const issues = run((n) => {
         n.sources.push(src("s2", "lab_post", "Math, Inc.", { url: MATH_INC, published_at: "2026-11-19" }));
-        n.rung_history = [entry("checked", route, "s2")];
+        // the note is there so that the rerun route's one other need (a note) is met and the kind is the only thing that fails
+        n.rung_history = [entry("checked", route, "s2", { note: NOTE })];
       });
-      expect(paths(issues).length, route).toBeGreaterThan(0);
+      expect(paths(issues), route).toEqual([`${ENTRY}[0].source_id`]);
+      expect(messages(issues), route).toContain(`A lab post cannot show Checked by ${label}`);
     }
   });
 });
