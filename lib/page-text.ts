@@ -407,6 +407,7 @@ export const PAGE_TEXT = {
 
   // R2: the issue page `/issues/[id]`, its sections in order. The ladder's group names come from the rung labels of lib/vocab.ts.
   "issue.week": { en: "The week", zh: "本週概況" },
+  "issue.special": { en: "About this issue", zh: "本期說明" },
   "issue.developments": { en: "The developments", zh: "本週進展" },
   "issue.ladder": { en: "On the ladder", zh: "查證階梯上的變動" },
   "issue.ladderChecked": of(CHECKED),
@@ -433,7 +434,7 @@ export const PAGE_TEXT = {
   "learn.basedOn": { en: "Based on these findings", zh: "本篇依據的發現" },
   "learn.retells": { en: "The finding it retells", zh: "本篇重述的發現" },
   "learn.alsoBasedOn": { en: "Also based on", zh: "另外依據的發現" },
-  "learn.unused": { en: "Not yet in an issue", zh: "尚未納入專刊" },
+  "learn.unused": { en: "Held for a later issue", zh: "留待之後的專刊" },
   "learn.report": { en: "How to report an error", zh: "如何回報錯誤" },
 
   // R2: the finding's new lines (§7 "BriefView and section order" (KickerRow, LadderBar, OpenBadge) and "FindingPage" (the catch-up line)), the Open chip's accessible name and the day file's section.

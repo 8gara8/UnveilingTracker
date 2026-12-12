@@ -144,6 +144,13 @@ describe("The sections of an issue, in SPEC §7's order and with its ids", () =>
     }
   });
 
+  it("heads a special issue's first section 'About this issue' and a weekly issue's 'The week', on the same #week anchor", () => {
+    expect(text(page(SPECIAL), "#week > h2")).toBe(pageText("issue.special", "en"));
+    expect(text(page(SPECIAL), "#week > h2")).not.toBe(pageText("issue.week", "en"));
+    expect(text(page(WEEK_1), "#week > h2")).toBe(pageText("issue.week", "en"));
+    expect(text(page(WEEK_2), "#week > h2")).toBe(pageText("issue.week", "en"));
+  });
+
   it("labels each section with its page-text key", () => {
     const $ = page(WEEK_2);
     const heading = (id: string): string => text($, `#${id} > h2`);

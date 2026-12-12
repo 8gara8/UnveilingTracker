@@ -289,6 +289,7 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   "front.allMoves": ["rung changes, in the Archive", "層級變動，見往期簡報"],
   "front.noLandmarks": ["No AI landmarks yet.", "目前還沒有 AI 里程碑發現。"],
   "issue.week": ["The week", "本週概況"],
+  "issue.special": ["About this issue", "本期說明"],
   "issue.developments": ["The developments", "本週進展"],
   "issue.ladder": ["On the ladder", "查證階梯上的變動"],
   "issue.ladderChecked": ["Checked", "已查核"],
@@ -310,7 +311,7 @@ const PINNED: Record<string, readonly [en: string, zh: string]> = {
   "learn.basedOn": ["Based on these findings", "本篇依據的發現"],
   "learn.retells": ["The finding it retells", "本篇重述的發現"],
   "learn.alsoBasedOn": ["Also based on", "另外依據的發現"],
-  "learn.unused": ["Not yet in an issue", "尚未納入專刊"],
+  "learn.unused": ["Held for a later issue", "留待之後的專刊"],
   "learn.report": ["How to report an error", "如何回報錯誤"],
   "finding.bigIfHolds": ["Big if it holds", "若成立，影響重大"],
   "finding.released": ["Released code, data or weights", "已公開的程式碼、資料或權重"],
@@ -1406,7 +1407,7 @@ describe("the front page and issue builders (SPEC §7 \"Page text\", \"Builders\
   it("firstRecord, learnDates, waitingSince, andMore and catchUpLine: the spec's forms", () => {
     expect(firstRecord("2026-03-14").en).toBe("First record 14 Mar 2026");
     expect(learnDates("2026-12-12", "2026-12-19").en).toBe("Published 12 Dec 2026 · First used in the issue of 19 Dec 2026");
-    expect(learnDates("2026-12-12", null).en).toBe("Published 12 Dec 2026 · Not yet in an issue");
+    expect(learnDates("2026-12-12", null).en).toBe("Published 12 Dec 2026 · Held for a later issue");
     expect(learnDates("2026-12-12", null).en).toContain(PAGE_TEXT["learn.unused"].en);
     expect(learnDates("2026-12-12", "2026-12-19").zh).toBe("發布於 2026 年 12 月 12 日 · 首次用於 2026 年 12 月 19 日的專刊");
     expect(waitingSince("2026-10-03").en).toBe("Waiting since 3 Oct 2026");
