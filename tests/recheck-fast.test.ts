@@ -227,12 +227,12 @@ const withMathlibFile = (...paths: string[]) => (f: any) => {
 // ── The machine_proof read ──────────────────────────────────────────────────────────────────────
 
 describe("the machine_proof read: a merged mathlib pull request that names the paper (SPEC §5.8)", () => {
-  it("searches the repository's merged pull requests for the finding's arXiv id and proposes the first that is merged, with the Taipei day it was merged", async () => {
+  it("searches the repository's closed pull requests for the finding's arXiv id and proposes the first that is merged, with the Taipei day it was merged", async () => {
     const w = world();
     const fake = feedFake(searchRoute({ [MATH_ARXIV]: fx("mathlib/search-hit.json") }));
     const r = await runFast(w, fake, { findings: [finding(MATH_ID)] });
     expect(fake.calls).toEqual([mathlibSearchUrl(MATH_ARXIV)]);
-    expect(fake.calls[0]).toBe(`https://api.github.com/search/issues?q=repo%3Aleanprover-community%2Fmathlib4+is%3Apr+is%3Amerged+%22${MATH_ARXIV}%22&per_page=5`);
+    expect(fake.calls[0]).toBe(`https://api.github.com/search/issues?q=repo%3Aleanprover-community%2Fmathlib4+is%3Apr+is%3Aclosed+%22${MATH_ARXIV}%22&per_page=10`);
     expect(fake.opts[0]!.accept).toBe(GITHUB_ACCEPT);
     // merged_at 2026-10-20T03:15:00Z is 11:15 that day in Taipei.
     expect(r.proposals).toEqual([{ finding_id: MATH_ID, kind: "proof_accepted", to: "checked", date: "2026-10-20", url: PR_URL, note: FAST_PROPOSAL_NOTES.proof_accepted }]);
@@ -610,9 +610,12 @@ describe("the rerun read: a work that cites an Open finding and names a reproduc
     expect(alex.calls.map((c) => c.url)).toEqual([worksByDoiUrl([EARTH_DOI]), citingWorksUrl(W_EARTH, "2026-08-26")]);
     expect(alex.calls[0]!.url).toBe(`https://api.openalex.org/works?filter=doi:${encodeURIComponent(EARTH_DOI)}&select=id,doi&per-page=100`);
     expect(alex.calls[1]!.url).toBe(
-      `https://api.openalex.org/works?filter=cites:${W_EARTH},from_publication_date:2026-08-26,title_and_abstract.search:replicat*|reproduc*|rerun&select=id,doi,title,publication_date,primary_location&per-page=5`,
+      `https://api.openalex.org/works?filter=cites:${W_EARTH},from_publication_date:2026-08-26,title_and_abstract.search.exact:replicat*|reproduc*|rerun&select=id,doi,title,publication_date,primary_location&per-page=5`,
     );
     expect(RERUN_WORDS).toBe("replicat*|reproduc*|rerun");
+    // OpenAlex answers HTTP 400 to a wildcard in the stemmed field (Kobol, 2026-12-12), so the filter must name the exact one.
+    expect(alex.calls[1]!.url).toContain("title_and_abstract.search.exact:replicat*");
+    expect(alex.calls[1]!.url).not.toMatch(/title_and_abstract\.search:/);
     expect(CITING_PER_PAGE).toBe(5);
     expect(r.proposals).toEqual([{
       finding_id: OPEN_EARTH, kind: "rerun_candidate", to: "confirmed", date: "2026-10-19", url: "https://doi.org/10.1000/ut-sample-rerun-0001", note: FAST_PROPOSAL_NOTES.rerun_candidate,

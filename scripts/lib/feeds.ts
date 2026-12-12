@@ -1809,8 +1809,11 @@ export async function readMathlib(entry: FeedEntry, ctx: FeedCtx): Promise<Read<
 /** The repository whose merged pull requests and files the machine-proof read looks in; every request and every address built here names it. */
 export const MATHLIB_REPO = "leanprover-community/mathlib4";
 
-/** The most results one search asks for: an arXiv id or a DOI names one paper, so a handful of pull requests is plenty to find a merged one. */
-export const MATHLIB_PRS_PER_PAGE = 5;
+/**
+ * The most results one search asks for: an arXiv id or a DOI names one paper, so a handful of pull requests is plenty to find a merged one. The search asks for every closed pull
+ * request (see `mathlibSearchUrl()`), merged or not, so a page of ten leaves room for a few closed and never merged ones that name the same paper.
+ */
+export const MATHLIB_PRS_PER_PAGE = 10;
 
 /**
  * The requests of `openalex`'s budget (§4.13) that the rung watch's rerun read may make in a morning. Collect's DOI lookup leaves them out of its own
@@ -1835,21 +1838,23 @@ const SEARCHABLE_ID = /^[^"\\\s\u0000-\u001f\u007f]{1,200}$/u;
 export const isSearchableId = (id: string): boolean => SEARCHABLE_ID.test(id);
 
 /**
- * `https://api.github.com/search/issues?q=repo:<repo> is:pr is:merged "<id>"&per_page=<n>`, built with `URL` and `searchParams` so that nothing of `id` reaches the address
- * unescaped. `id` is an arXiv id or a DOI; one that cannot stand inside the quotes (`isSearchableId()`) throws a `RangeError`.
+ * `https://api.github.com/search/issues?q=repo:<repo> is:pr is:closed "<id>"&per_page=<n>`, built with `URL` and `searchParams` so that nothing of `id` reaches the address
+ * unescaped. `id` is an arXiv id or a DOI; one that cannot stand inside the quotes (`isSearchableId()`) throws a `RangeError`. The query says `is:closed` and not `is:merged` because
+ * mathlib4 merges through Bors, which pushes the commit itself: GitHub then records the pull request as closed and never merged, so `is:merged` finds 371 of its 43,000 (Kobol's
+ * live read of 2026-12-12). `parseMathlibPrs()` tells a merged one from a closed one.
  */
 export function mathlibSearchUrl(id: string, perPage: number = MATHLIB_PRS_PER_PAGE): string {
   if (!isSearchableId(id)) throw new RangeError("A pull request search names an id with no quote, backslash, space or control character");
   const u = new URL("/search/issues", GITHUB_API_ORIGIN);
-  u.searchParams.set("q", `repo:${MATHLIB_REPO} is:pr is:merged "${id}"`);
+  u.searchParams.set("q", `repo:${MATHLIB_REPO} is:pr is:closed "${id}"`);
   u.searchParams.set("per_page", String(perPage));
   return u.toString();
 }
 
-/** The fixed query `sources:check` asks, with no id: the newest merged pull request of the repository. */
+/** The fixed query `sources:check` asks, with no id: a closed pull request of the repository (the same `is:closed` as the search, so the probe goes through the path that finds Bors merges). */
 export function mathlibProbeUrl(): string {
   const u = new URL("/search/issues", GITHUB_API_ORIGIN);
-  u.searchParams.set("q", `repo:${MATHLIB_REPO} is:pr is:merged`);
+  u.searchParams.set("q", `repo:${MATHLIB_REPO} is:pr is:closed`);
   u.searchParams.set("per_page", "1");
   return u.toString();
 }
@@ -1862,11 +1867,16 @@ export interface MathlibPr {
   merged: string;
 }
 
+/** The title Bors gives a pull request when it merges it (`[Merged by Bors] - <the title>`); GitHub records such a pull request as closed, never merged. */
+const BORS_MERGED_TITLE = /^\[Merged by Bors\] - /;
+
 const MATHLIB_PR_URL = new RegExp(`^https://github\\.com/${MATHLIB_REPO.replace(/[/.-]/g, "\\$&")}/pull/[1-9]\\d{0,8}$`);
 
 /**
- * The first merged pull request of a search answer: an item whose `state` is `closed`, whose `pull_request.merged_at` is a timestamp and whose `html_url` is a pull
- * request of the repository (anything else in the answer is never read). `total` is `total_count` (0 when the answer has none), `items` the length of the list and `incomplete` GitHub's
+ * The first merged pull request of a search answer: an item whose `state` is `closed` and whose `html_url` is a pull request of the repository, and that is merged in one of two
+ * ways: its `pull_request.merged_at` is a timestamp (a merge GitHub knows of), or it has no `merged_at`, its `title` starts `[Merged by Bors] - ` and its `closed_at` is a timestamp
+ * (mathlib4's merges, which Bors does by pushing, so GitHub counts the pull request as closed and never merged; the merge day is the day it was closed). A `merged_at` that is
+ * present but is no timestamp is no merge. Anything else in the answer is never read. `total` is `total_count` (0 when the answer has none), `items` the length of the list and `incomplete` GitHub's
  * `incomplete_results` (true: the search timed out and the list may lack what exists; only a literal true counts). An answer with no `items` list is a `schema` failure; a list with no such
  * item gives `first: null`.
  */
@@ -1878,8 +1888,13 @@ export function parseMathlibPrs(body: Buffer): { total: number; items: number; f
     if (!isObj(item) || item.state !== "closed" || !isObj(item.pull_request)) continue;
     const mergedAt = item.pull_request.merged_at;
     const url = typeof item.html_url === "string" ? item.html_url.trim() : "";
-    if (typeof mergedAt !== "string" || !Number.isFinite(Date.parse(mergedAt)) || !MATHLIB_PR_URL.test(url)) continue;
-    first = { url, merged: taipeiDateOf(mergedAt) };
+    if (!MATHLIB_PR_URL.test(url)) continue;
+    const isTime = (v: unknown): v is string => typeof v === "string" && Number.isFinite(Date.parse(v));
+    const when = isTime(mergedAt) ? mergedAt
+      : mergedAt === null || mergedAt === undefined ? (typeof item.title === "string" && BORS_MERGED_TITLE.test(item.title) && isTime(item.closed_at) ? item.closed_at : null)
+      : null;
+    if (when === null) continue;
+    first = { url, merged: taipeiDateOf(when) };
     break;
   }
   const total = typeof root.total_count === "number" && Number.isSafeInteger(root.total_count) && root.total_count >= 0 ? root.total_count : 0;
@@ -2033,7 +2048,7 @@ export async function readMathlibFiles(entry: FeedEntry, ctx: FeedCtx, spend: Sp
   return error === null ? finished(spend, t, data, { urlUsed }) : { ...failedRead<MathlibPrsData>(spend, t, error, urlUsed), data };
 }
 
-/** `sources:check`'s read of the search: one request for the repository's newest merged pull request, which must come back as a list of results. The body is kept as `mathlib-prs.json`. */
+/** `sources:check`'s read of the search: one request for a closed pull request of the repository, which must come back as a list of results. The body is kept as `mathlib-prs.json`. */
 export async function readMathlibPrsProbe(entry: FeedEntry, ctx: FeedCtx): Promise<Read<{ total: number; items: number }>> {
   const spend = spendOf(entry);
   return withFallback(ctx, entry, spend, mathlibProbeUrl(), (body) => {
