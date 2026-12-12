@@ -81,7 +81,7 @@ export const ZhRecord = z.strictObject({
  */
 export const IssueRecord = z.strictObject({
   attempted: z.boolean().describe("An agent call was made for the issue (false for a skipped stage, and for a context that could not be built)"),
-  repair_rounds: Count.describe("0 or 1 (budgets.issue_repair_rounds)"),
+  repair_rounds: Count.describe("0 up to budgets.issue_repair_rounds"),
   outcome: IssueOutcome,
   started_at: IsoTimestamp.nullable(),
   ended_at: IsoTimestamp.nullable(),

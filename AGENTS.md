@@ -351,7 +351,7 @@ morning whether or not Claude has fast-forwarded the checkout (rule 4).
   unexpected throw in a stage before 9a skips stage 9a (L2-04), so either way the issue waits for the rerun from 05:30; the first log line
   still prints a retry cutoff on a Saturday (L2-06); when a stored record did not load, a Saturday's reply prints no issue line and
   Big claims waiting may count more than the site shows (L5-04, L5-10); a curator page's noisy first difference can use up that
-  page's one proposal (L6-02), the `rerun` read's OpenAlex filter is unverified live (L6-07), and a few fast-route counts and
+  page's one proposal (L6-02), the `rerun` read's OpenAlex filter was dead (HTTP 400 on the wildcard) and the `machine_proof` search blind to Bors merges, both fixed in PR #21 (SPEC rows 866 and 867; L6-07), with the curator pages' day-apart hash still to read, and a few fast-route counts and
   guards are loose (L6-08); a dry run counts as forced, so it cannot rehearse a plain rerun that keeps a stored issue, a plain rerun's
   guard does not ask `LEARN_BASIS`, the `TERM_IN_USE` refusal looks at findings and not at Learn pieces' terms, a catch-up finding's
   first filing still counts as a first showing for the Hold rate, for the Chinese parity rule (P6) and for three first-showing tests

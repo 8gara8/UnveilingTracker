@@ -1,0 +1,26 @@
+{
+  "total_count": 2,
+  "incomplete_results": false,
+  "items": [
+    {
+      "number": 990003,
+      "state": "closed",
+      "title": "feat: sample formalisation that was closed without a merge",
+      "html_url": "https://github.com/leanprover-community/mathlib4/pull/990003",
+      "closed_at": "2026-10-19T02:00:00Z",
+      "pull_request": {
+        "merged_at": null
+      }
+    },
+    {
+      "number": 990004,
+      "state": "closed",
+      "title": "[Merged by Bors] - feat: sample formalisation merged by the bot",
+      "html_url": "https://github.com/leanprover-community/mathlib4/pull/990004",
+      "closed_at": "2026-10-20T17:30:00Z",
+      "pull_request": {
+        "merged_at": null
+      }
+    }
+  ]
+}

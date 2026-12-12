@@ -672,13 +672,29 @@ describe("WORDS, SENTENCE_LENGTH and READING_LEVEL", () => {
   it("W2: a development has 2 or 3 sentences, and the week is one paragraph", () => {
     const one = draftOf();
     one.developments[0]!.text = "One short sentence only.";
-    expect(only(run(one), "WORDS", "developments[0].text").message).toContain("1 sentence; the budget is 2 or 3");
+    expect(only(run(one), "WORDS", "developments[0].text").message).toContain("1 sentence; the budget is 2 or 3. Add a sentence.");
     const four = draftOf();
     four.developments[0]!.text = "One short one. Two short ones. Three short ones. Four short ones.";
-    expect(only(run(four), "WORDS", "developments[0].text").message).toContain("4 sentences");
+    // The message says how to cut: the first Kobol rehearsal of R3 saw a repair join two sentences to fix this and trade it for SENTENCE_LENGTH.
+    expect(only(run(four), "WORDS", "developments[0].text").message).toContain(
+      "4 sentences; the budget is 2 or 3. Drop at least 1 sentence the point can do without; do not join two sentences, since each has at most 24 words.",
+    );
     const paragraphs = draftOf();
     paragraphs.week = `${paragraphs.week}\n\nA second paragraph.`;
     expect(only(run(paragraphs), "WORDS", "week").message).toContain("one paragraph");
+  });
+
+  it("W2b: a long sentence in a development already at 3 sentences is told to cut, not split (a split would trade SENTENCE_LENGTH for WORDS); one at 2 may split", () => {
+    const long = `Plain ${"plain ".repeat(24)}words.`; // 26 words
+    const three = draftOf();
+    three.developments[0]!.text = `${long} Two short ones. Three short ones.`;
+    const atCeiling = only(run(three), "SENTENCE_LENGTH", "developments[0].text").message;
+    expect(atCeiling).toMatch(/has a sentence of 26 words/);
+    expect(atCeiling).toContain("Cut at least 2; the development already has 3 sentences, so do not split it.");
+    expect(atCeiling).not.toContain("Split it in two");
+    const two = draftOf();
+    two.developments[0]!.text = `${long} Two short ones.`;
+    expect(only(run(two), "SENTENCE_LENGTH", "developments[0].text").message).toContain("Split it in two, or cut at least 2.");
   });
 
   it("W3: a Learn text has its range: a concept 200 to 300 words, and a short one fails", () => {

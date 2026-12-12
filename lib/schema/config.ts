@@ -204,7 +204,7 @@ function budgetsShape<M extends z.ZodType<number>, R extends z.ZodType<number>, 
 export const ISSUE_SEEDS = {
   issue_start_by: "04:00",
   issue_minutes: 25,
-  issue_repair_rounds: 1,
+  issue_repair_rounds: 2,
   issue_fetches: 15,
   open_claims_max: 15,
   fast_route_max: 20,

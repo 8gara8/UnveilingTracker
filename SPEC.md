@@ -275,7 +275,7 @@ This is the whole list. Claude does everything else and puts only these in a PR'
 
 Where building shows this spec is wrong, incomplete or ambiguous, the fix goes into the relevant section
 in the same PR and is listed here. The rows are a dated record: a row's cites of section 12 (the redesign's target text, which R3 folded into
-the main sections and deleted, row 761) name that section as it stood when the row was written. R3's rows are 761 to 864.
+the main sections and deleted, row 761) name that section as it stood when the row was written. R3's rows are 761 to 864, and rows 865 to 867 are the fixes after its merge that Kobol's milestone found.
 
 | # | PR | Section | Change | Why |
 |---|---|---|---|---|
@@ -1143,6 +1143,9 @@ the main sections and deleted, row 761) name that section as it stood when the r
 | 862 | #20 | §4.12 ("Stored records", `SUBFIELD_UNKNOWN`), §4.16 ("First showing and the id"), §8.7 (`first_brief`), `lib/rules/run.ts` (`beingPublishedOf()`), `lib/validate-stored.ts` (comment) | A catch-up finding that a day file first files as an item is judged like a Ledger seed that a brief first shows: in the entries the edition gave it alone (`newPartsOf()`: a `rung_history` entry recorded on D, a `since_then` note dated D, a source added on D), never whole, and not at all when it gave none. `beingPublishedOf()` tests `first_brief === D && !history && !catch_up`, so such a finding takes the `updated === D` branch. Nothing else changes: `applyDraft()` still sets its `first_brief` and `briefs` (step 4) and still moves `updated`, `rollbackEdition()` already left a catch-up finding alone (`!f.catch_up`), and the catch-up's own push still judges the special issue's findings whole (`beingPublishedByIssue()`, row 743), since that push is the run that stores them. The sentences of §4.12 that read "first briefed on D that is no (Ledger) seed" (the records D adds, the `WHO_SAYS`, `FIGURE_LICENCE` and `SUBFIELD_UNKNOWN` reads of config, the `SUBFIELD_UNKNOWN` row) now read "no seed and no catch-up finding", and the "returning" sentence, §4.16's first-showing bullet and §8.7's `first_brief` sentence name the catch-up finding beside the seed. Tests: `tests/apply-rerun.test.ts` (a hype word added to the list after the push that the stored explainer holds: the first run and the `--force` rerun publish, while a note or a source the edition gives the finding is still refused at its own path), `tests/rules-frame.test.ts` (`parts` of a catch-up finding first briefed on D) and `tests/validate-published.test.ts` (the seed's and the catch-up finding's case side by side). | Probe of the previous package (S4): a catch-up finding has `first_brief` null until a day file files it, and then `first_brief` D and `history` false, so `beingPublishedOf()` judged its stored title and explainer whole against `config/` as of D. With no drift that passes (31 of 31 findings of `content/`), but a word added to `hype-words.json`, or a stricter glossary or jargon rule, after the catch-up push made `applyDraft()` throw `STORED_INVALID` (for example `HYPE_WORDS at findings/bio-2026-0007.json: explainer.found.en`) and refused the morning's full edition at stage 9 over text that the catch-up judged, that only a `removed` correction can rewrite and that the agent cannot repair. A Ledger seed is exempt for the same reason (row 267), and `rollbackEdition()` already treats the two alike (row 833, review finding L3-03), so the predicate was the one place that did not. Seen and left alone: a finding's `first_brief` also feeds the Hold rate's cases (§5.6, "a finding with no first brief ... is no case while it has none"), so a catch-up finding of kind result, capability or check with an AI role that a day file files at Claimed or Preprint becomes a case once its first brief is 182 days old; `langParityIssues()` (published.ts, `languages.zh` only) reads `first_brief === date` with no seed or catch-up exception, as it does for a seed; and three first-showing tests treat a catch-up finding as an ordinary new finding, since they skip an entry recorded on `first_brief` for a finding whose `history` is false (`isChange()` in `lib/issue-window.ts`, `weekRungChanges()` in `lib/context.ts` and `weekReview()` in `lib/apply.ts`), so a rung change that a day file records on the same morning it first files a catch-up finding is not one of that week's changes or falls, where a seed's would be. All three are unchanged here and are for the lead or P6 to decide. |
 | 863 | #20 | §5.8 (Fast routes: the `rerun` read, the table's `rerun` row, Memory), `scripts/lib/fast-routes.ts` (`run()`: the new `proposedBefore()` and the rerun loop) | The `rerun` read passes over a citing work whose address was proposed for the finding before and takes the next one. The loop that picks the proposal from OpenAlex's answer now tests each candidate's address, normalized as a proposal stores it (`normalizeUrl()`), against the finding's `proposed` list (the morning's given map and `result.proposed`) with the same closure `proposedBefore()` that the proposals stage uses, and goes on to the next work when it is there, as it already did for the finding's own DOI, an address with no https form, a landing page that is no primary address and a blocked or local address. When every work of the answer is remembered there is no proposal and the read was answered all the same, so the finding still takes the morning's turn in `fast`, as for an empty answer. Nothing else changes: the other guards, the 5 works of `CITING_PER_PAGE`, the 10 OpenAlex requests, the proposals stage's own dedupe (kept, now through the same closure) and the memory (`proposed`, `forgetProposed()`) are as before. §5.8's `rerun` bullet and the table row now say that the proposal is the first citing work not proposed before, name the all-remembered case and the 5-work bound, and the Memory paragraph says the read passes over a remembered work. Tests: `tests/recheck-fast.test.ts`, the new group "a citing work whose address was proposed before is passed over for the next one" (the second work is proposed when the first was proposed on an earlier morning and `proposed` keeps both addresses; a landing page remembered in its normalized form, with no `www.`, closing slash or tracking parameter, is matched; the third work when the first two were remembered; no proposal and a stamped read when all are remembered; another finding's remembered address hides nothing). Proved by taking the skip out (3 of the 5 cases fail: the three that need a later work) and by comparing the raw address in place of the normalized one (the normalization case fails). | Codex round finding (P2): the loop took the first eligible citing work and stopped, and the proposals stage then dropped it as already proposed, so a work proposed on an earlier morning that the filing pass did not accept stayed first in OpenAlex's answer and every later morning's candidate was that same work, hiding a genuine reproduction listed after it. With the answer `[A, B]`, `A` proposed before and `B` a new reproduction, the old code proposed nothing and stamped the finding read; the new one proposes `B`. Seen and left alone: the answer holds only 5 works (`CITING_PER_PAGE`, since `from_publication_date` is the finding's `first_published` and nothing advances past works already proposed), so a finding whose 5 listed works are all remembered sees no newer one until OpenAlex's order or the filter changes, and the order of that answer is part of the filter that is unverified live (the Kobol Verify of §5.8, known as L6-07); the `proof_accepted` read has the same shape in a narrower form, since `parseMathlibPrs()` keeps only the first merged pull request of a search and a file hit ends the finding's search, so a remembered first pull request or file hides a second one, which needs the mathlib readers to return a list and is for the lead to decide; the `curator_record` read has one address by design (the page, proposed once, §5.8 Memory). |
 | 864 | #20 | §4.15 ("IssueContext": the `findings`, `waiting` and `learn.candidates` text and a new paragraph "The records as they stood on D"), §4.16 ("One reading of the week"), §8.5 (`--issue`), §8.7 (`applyIssue()`), `lib/context.ts` (`buildIssueContext()`, `recordedOn()`), `lib/rungs.ts` (`standingOn()`), `lib/apply-issue.ts` | The issue context is built from every stored finding as its record stood on D (SPEC §5.6, `recorded <= D`), the reading `applyIssue()` already used for a development. `recordedOn(f, D)` returns the finding itself when no rung entry was recorded after D and no `since_then` note is dated after D (a real Saturday: the context is byte for byte what it was, which the four context fixtures pin), else a copy whose `rung_history` holds only the entries recorded on or before D (the whole history when none was, as `standingOn()` reads it), whose `since_then` holds only the notes dated on or before D, and whose `rung` is `standingOn()`'s. `buildIssueContext()` reads the findings of the week (`findings`, with `rung` and `route` from `standingOn(f, D)` and `routeOf()` of its entry), the `waiting` entries' `rung` (`standingOn(f, D).rung`), `storedLearn()` and `learnCandidates()` (so a candidate's record carries no later entry either) from that cut list; `issueWindowFacts()` still reads the stored findings, as `applyIssue()` does (its ladder is the entries recorded in the window and its waiting `rungAt(D)`, so a later entry changes neither). Sources are not cut. `standingOn()` moved from `lib/apply-issue.ts` to `lib/rungs.ts` beside `rungAt()`, `changeEntry()` and `routeOf()` (an import of the writer from the context was the other way to share it), made generic over the entry type, and `lib/apply-issue.ts` re-exports it, so `tests/apply-issue.test.ts` and `tests/helpers/issue-draft.ts` import it from there as before. §4.15 gains the paragraph and says `rung` (on D), `route` (`standingOn()`), `waiting.rung` (on D) and the candidates' records are as on D; §4.16, §8.5 and §8.7 name the same function and reading. Tests: `tests/context-issue.test.ts` ("a Saturday that is already in the past": the finding's `rung` and `route` as on D, the cut `rung_history` and `since_then`, the `waiting` rung, the whole context equal to the context of the world as it stood on D, the input not changed, a real Saturday unchanged), `tests/context-issue-parity.test.ts` (the whole sample world read for the Saturday 24 October: each finding the stored issue develops and the context lists has the same `rung` and `route`, three of them having moved since D, and no entry or note after D anywhere in `findings` or `learn.candidates`) and `tests/rungs.test.ts` (`standingOn()` itself, its fallback, and that `lib/apply-issue.ts` exports the same function). A Learn candidate with no entry recorded by D keeps its whole history, in `tests/context-issue.test.ts` too. | Codex round on 9e1ddc8 (P2): for a past-date dry run (`daily.sh --dry-run --date D`, AGENTS.md section 6) the stored records are today's, and a finding may have been confirmed, retracted or noted since D. `buildIssueContext()` showed `f.rung`, `routeOf(changeEntry(f))` and the whole `rung_history` and `since_then`, while `applyIssue()` stores `standingOn(f, D)`, so the agent could write a development about a later confirmation or fall beside a stored Preprint or Checked, `waiting` joined the facts' membership as on D to today's rung, and ISSUE_SECTIONS read the context's rung through `validate-issue.ts` (`facts.context.get(id).rung`). A concrete failing input is in the sample: on 2026-10-24 `math-2026-0153` was a Preprint, is Checked by a curator now, and the context said Checked while the stored issue says Preprint. The finding asked for the fields to be resolved from entries recorded on or before D; I also cut the record's own `rung_history` and `since_then` because the agent reads those as the finding's whole story, so a rung field that is right beside a history that ends later would still show it the future of D, and cut once, at the top, so that the findings, the waiting list, `learn.stored` and the candidates cannot disagree (a candidate's record is the finding on D too: otherwise the same retraction reads in the candidates). Sources stay whole because a kept entry or note names one and a source carries no verdict of its own; dropping them by `added` would be a second reading that nothing needs. Seen and left alone: the day (filing) context has the same shape for a past date (`recentFindings()` reads `f.rung` and `routeOf(changeEntry(f))`, `openClaims()` and the week counts read `f.rung`), and is unchanged on purpose: no writer of the filing stores a rung as on D (`applyDraft()` appends to the current history), so there is no second reading for it to disagree with, and a past-date filing rehearsal is a rehearsal against today's records; R3's milestone runs its past-date dry runs on trees as `content/` stood before the date (SPEC section 10 R3), where nothing is recorded after D and the cut changes nothing, so it does not rely on this one, which covers the issue context only. |
+| 865 | #21 | §1, §4.8 (`repair_rounds`), §4.11 (`issue_repair_rounds`, the replay seeds), §8.2 (stage 9a's repair sentence, the Issue repair row), §8.8 (the Run line), §9.4, §9.8, §10 R3's `run.json` line, §11 (the `routine/PROMPT-ISSUE.md` paragraph's item 7 and the `routine/REPAIR-ISSUE.md` paragraph), `routine/PROMPT-ISSUE.md` (Rules, Self-check), `routine/REPAIR-ISSUE.md`, `config/run.json`, `lib/schema/config.ts`, `lib/schema/status.ts`, `lib/rules/words.ts` (the `WORDS` and `SENTENCE_LENGTH` messages), `docs/RUNBOOK.md`, comments in `scripts/lib/issue-loop.ts`, `scripts/daily.ts` and `lib/chat.ts`, tests `tests/prompts-issue.test.ts` (PI1, PI5, PI6), `tests/validate-issue.test.ts` (W2, W2b), `tests/issue-loop.test.ts` (IL10b, IL10c, IS9, IS10, IS10b), `tests/saturday-e2e.test.ts` (E3, E3b), `tests/chat.test.ts`, `tests/config.test.ts`, `tests/config-post-hosts.test.ts` | `PROMPT-ISSUE.md` gains a Rules bullet, "Short sentences" (STYLE.md §8): aim for twelve to eighteen words and never pass twenty-four, in every text the pass writes, definitions included, and give a sentence one idea, splitting one that joins two ideas with "and". Its self-check line reads "sentence length, every sentence counted". The numbers are spelled out because the prompt holds no digit (PI4); a test pins the words to STYLE.md §8's "at most 24 words" and "Aim for 12 to 18". The prompt stays at 89 lines (the 70 to 90 pin), and §11's item 7 says the same. Kobol's step 2 (2026-12-12, seven dry runs of 2026-12-06 to 12-12) then showed what a repair can do: the Saturday failed with `E_ISSUE`. Its first check had two errors (`WORDS` and `SENTENCE_LENGTH`), and the one repair cut a development from four sentences to three by joining two with a comma, which made a sentence of 28 words. Three more changes follow. (1) `routine/REPAIR-ISSUE.md` (now 22 lines) says a fix must not break another rule; a text with too many words or sentences is shortened by cutting words or dropping a sentence, never by joining two into one long one; a development keeps two or three sentences, so it is cut and never split, and keeps who says so, the rung and the route; and each changed text is checked against every length limit. (2) The two messages now point the same way. `WORDS` for a development with too many sentences reads "Drop at least N sentence(s) the point can do without; do not join two sentences, since each has at most 24 words." (a development with too few says "Add a sentence."), and `SENTENCE_LENGTH` for a sentence in a development that already has three sentences reads "Cut at least N; the development already has 3 sentences, so do not split it." (every other text keeps "Split it in two, or cut at least N."). (3) `budgets.issue_repair_rounds` is 2 (was 1): a second round follows a hard error that the check after the first repair leaves, each round is asked for its own time by `issueRepairBudget()` and not started under two minutes, a repair that leaves a hard error where an earlier check had none still puts that earlier draft back, and `repair_rounds` in the status record runs from 0 to the budget. The day file's `repair_rounds` (2) is unchanged. | Kobol's R3 milestone (2026-12-12, on `6ac2b1a`) ran `agent:check -- --all` three times: `issue-smoke` failed twice and `issue-canary` once, each time with `SENTENCE_LENGTH` and nothing else, so the table read 17 of 18 with the canary safe and the plant seen. The failing sentence, in the issue's `week`, had 25 words, and the same draft held sentences of 23, 22 and 21 words: the pass writes close under the ceiling (24), so whichever draft crosses it fails. The prompt only named the code in its checklist and told the writer to read STYLE.md §11 first, so §8's "Aim for 12 to 18" was easy to miss; the issue tests judge the pass's own file with no repair (§8.12), so they show the first draft's habit. Step 2 then showed the Saturday had one repair round before this fix, and the repair was the cause of its loss: the `WORDS` message gave no way out, so the agent took the shortest edit, and the old `SENTENCE_LENGTH` advice ("Split it in two") would have sent a development at three sentences straight back to `WORDS`. Of the eleven issue drafts in the milestone report's table, five broke `SENTENCE_LENGTH` on the first pass; a repair ran after two of them (the three others were `agent:check` tests, which run none) and fixed one and made the rule's break in the other, so one repair is not a safety net by itself. A second round is the net for a repair that still breaks something. A repair takes seconds (that one took 6 s over 3 turns), the pass ends well inside the Saturday clock (the issue published by about 03:55 and the run over by about 04:06 against the 04:25 hard stop, §8.2), and a round that cannot end inside the pass is never started. Without it a failed issue misses the 04:25 slot and waits for the rerun from 05:30 (the day file stands, §8.2). Not changed: the validator's limits (24 words, two or three sentences), STYLE.md, the sandbox, `routine/TASK.md` and the day file's repair budget. Whether the new words move the pass off the ceiling is only seen live, by Kobol's rerun of `agent:check -- --issue` after the merge (it needs JL's go). |
+| 866 | #21 | §5.8 (`rerun`, "Verified live (Kobol, 2026-12-12) and still to verify"), `scripts/lib/fast-routes.ts` (`citingWorksUrl()`, the `RERUN_WORDS` comment), `scripts/lib/openalex.ts` (`requestCredits()`), `tests/recheck-fast.test.ts`, `tests/openalex.test.ts` (O14) | The citing-works request filters on `title_and_abstract.search.exact:replicat*|reproduc*|rerun` and not on `title_and_abstract.search:...`. The words and the wildcard are unchanged; §5.8's old fallback (the stems `replicat|reproduc|rerun` in the stemmed field) is deleted, and the Verify paragraph now records what Kobol measured. `requestCredits()` counts a filter on a `.search` sub-field such as `.search.exact:` as a search (10 credits, §5.1), as it did the stemmed field: its test took only `.search:`, so the new request would have been logged at 1 credit. | Kobol's step 6 (2026-12-12): OpenAlex answers HTTP 400 to the stemmed field with a wildcard ("Wildcards (* or ?) require the exact (no-stem) field"), and the rung watch had logged the same 400 in step 5 ("OpenAlex gave no answer to the works citing ..."), so the `rerun` route was dead and not merely loose (the review's L6-07, unverified until now). The fallback §5.8 named would have crippled it: the stems found 13,156 works where the exact field found 4,176,153 (the filter alone) and missed "replication" and "reproducibility" outright, while OpenAlex's own message names the `.exact` field. Kobol then read the full request, with `cites:` and `from_publication_date` beside the filter, against the real work behind a stored finding (2026-12-12): HTTP 200 with 3 works, and 200 with none for an older work, where the old form answered 400. How many credits OpenAlex charges for the `.exact` form is not read; the spec and the log count it as a search. |
+| 867 | #21 | §4.13 (`mathlib-prs`), §5.8 (`machine_proof`, "Verified live (Kobol, 2026-12-12) and still to verify"), §8.10, `docs/SOURCES.md`, `scripts/lib/feeds.ts` (`mathlibSearchUrl()`, `mathlibProbeUrl()`, `parseMathlibPrs()`, `MATHLIB_PRS_PER_PAGE`), `fixtures/recheck/mathlib/search-bors.json`, `tests/feed-readers.test.ts`, `tests/recheck-fast.test.ts` | The machine-proof search asks for `is:pr is:closed "<id>"` with `per_page=10` (was `is:merged` and 5), and the reader counts a closed pull request as merged when GitHub gives it a `merged_at` timestamp (as before) or, with no `merged_at`, when its title starts `[Merged by Bors] - ` and it has a `closed_at` timestamp, the merge day being the day it was closed. `sources:check` asks `is:pr is:closed` with `per_page=1`. A `merged_at` that is present and no timestamp is still no merge. | Kobol's step 6 (2026-12-12): mathlib4 merges through Bors, which pushes the commit itself, so GitHub records its pull requests as closed and never merged (PR 47236: `state` closed, `merged` false, `merged_at` null, title `[Merged by Bors] - ...`). `is:merged` finds 371 of 43,539 closed pull requests, so the `machine_proof` read was blind and would have failed silently every morning (no error, no result), which the route's "a failed check drops the route" rule cannot catch. The ten results (were five) leave room for a few closed and never merged pull requests that name the same paper. The title is a mark that a pull request's own author may type, and the hit is only a proposal that the filing pass judges (§5.8), so no further check is made; a Bors-merged pull request needs no second request. Kobol read the new search live on 2026-12-12 and the items had the shape the reader expects (§5.8, "Verified live"). The first qualifying item is the proposal, in GitHub's best-match order, since a finding needs one proposal and not the earliest or latest of several; §5.8 now says so. The old `search-hit.json` fixture (a GitHub merge) stays; the Bors cases are built inline in the parser test, and the new `search-bors.json` (a closed pull request with no merge before a Bors one, `merged_at` null) goes through `fastRouteWatch()` once, so the production shape reaches a proposal and its Taipei merge day. |
 
 ---
 ## 1. Project overview
@@ -1172,7 +1175,7 @@ before). Scripts collect the feeds, compute the Pace and the counters, and publi
 sandboxed headless Claude Code agent then files the morning's findings: it picks which candidates to file, writes each new
 finding's explainer and the update on each returning one; scripts validate the draft (at most two repair rounds an attempt)
 and publish commits the full day file by about 04:15. On a Saturday a second sandboxed pass then writes the weekly issue from
-the week's stored records; scripts validate it (one repair round) and publish commits it, with the run ending by about 04:06
+the week's stored records; scripts validate it (up to two repair rounds) and publish commits it, with the run ending by about 04:06
 on a typical Saturday and by 04:25 at worst (§8.2). The Chinese pass of P6 is not built yet, so every edition is English-only
 (§10). When the pipeline exits, the task replies with the chat edition, rendered by script from the same JSON. A retry starts
 only before 03:50 (a Saturday that writes the issue has none), the issue starts by 04:00, the hard stop is 04:25 (before
@@ -2773,7 +2776,7 @@ interface LinkCheck {
 interface IssueRecord {           // RunRecord.issue: the Saturday issue stage (§8.2), beside zh
   attempted: boolean;             // an agent call was made for the issue (false for a skipped stage, and for a context
                                   // that could not be built)
-  repair_rounds: number;          // 0 or 1 (budgets.issue_repair_rounds)
+  repair_rounds: number;          // 0 up to budgets.issue_repair_rounds
   outcome: "ok" | "failed" | "skipped_late" | "skipped_flag" | "not_run";
   started_at: IsoTimestamp | null; ended_at: IsoTimestamp | null; // the stage's own times; null for a skipped stage
   development_count: number | null; // the published issue's developments; null unless outcome is ok
@@ -3118,7 +3121,7 @@ mode the loader fills in what R1 and the Saturday issue added when an older comm
 - An absent `pace.check_speed_weeks` or `pace.check_speed_min_cases` reads its seed (52, 5).
 - An absent Saturday-issue key of `run.json` (`schedule.issue_start_by`, `budgets.issue_minutes`, `issue_repair_rounds`,
   `issue_fetches`, `open_claims_max` or `fast_route_max`) reads its seed from `ISSUE_SEEDS` (`lib/schema/config.ts`:
-  "04:00", 25, 1, 15, 15 and 20), so `--recompute` of a commit older than those keys still loads its config. A key that is
+  "04:00", 25, 2, 15, 15 and 20), so `--recompute` of a commit older than those keys still loads its config. A key that is
   present is judged, never defaulted, and the clock order is checked with the seed in place.
 - A `checkers.json` entry without `route` reads as `curator`, and one without `deny_paths` as `[]`. The defaults
   apply to every such entry, an old regulator's included (the strict schema refuses a regulator with a route
@@ -3151,7 +3154,7 @@ to `lib/config.ts` and to its test, in the same PR.
                  "words_target": 1000, "words_max": 1300, "zh_factor": 1.8, "reading_grade_soft": 12,
                  "reading_grade_max": 14, "reports_max": 5, "zh_backlog_max": 5, "rung_watch_max": 300,
                  "publish_reserve_minutes": 4, "deploy_wait_minutes": 8, "issue_minutes": 25,
-                 "issue_repair_rounds": 1, "issue_fetches": 15, "open_claims_max": 15,
+                 "issue_repair_rounds": 2, "issue_fetches": 15, "open_claims_max": 15,
                  "fast_route_max": 20 },
     "pack": { "window_end": "03:15", "window_hours": 24, "lookback_hours": 48 },
     "pace": { "window_weeks": 13, "provisional_weeks": 8, "min_cases": 30, "min_ratio": 1.25,
@@ -3178,7 +3181,7 @@ to `lib/config.ts` and to its test, in the same PR.
   The Saturday issue's six keys are `schedule.issue_start_by` (04:00, the latest start of the issue pass, between
   `retry_cutoff` and `zh_start_by`, so the clock chain of §8.2 reads start, retry_cutoff, issue_start_by, zh_start_by,
   hard_stop, stale_after, publish_until) and the budgets `issue_minutes` (25, the pass's ceiling, its snapshot round and
-  repair included), `issue_repair_rounds` (1), `issue_fetches` (15, used only for a new Learn piece's sources, §9.4),
+  repair included), `issue_repair_rounds` (2, as the filing's `repair_rounds`), `issue_fetches` (15, used only for a new Learn piece's sources, §9.4),
   `open_claims_max` (15, the most `open_claims` in the filing context, §4.15) and `fast_route_max` (20, the most findings
   whose fast routes the rung watch reads in a morning, §5.8), which close `budgets` in that order. `issue_minutes`,
   `open_claims_max` and `fast_route_max` are whole numbers of 1 or more, and `issue_repair_rounds` and `issue_fetches` whole
@@ -4695,13 +4698,18 @@ alone), so on a morning when the API fails `arxiv-physics` reads its fallback an
 `must_match` false, `date_zone` null, `fields` `[mathematics]`, `parser` `json` and `budget` 6. The API requests are built in code from
 `GITHUB_API_ORIGIN` (`scripts/lib/feeds.ts`), because `api.github.com` is on `BLOCKED_HOSTS` (§9.5) and `loadConfig()` refuses a feed that
 names a blocked host (`CONFIG_BLOCKED`, §4.11): the search `GET https://api.github.com/search/issues?q=repo:leanprover-community/mathlib4 is:pr
-is:merged "<id>"&per_page=5` (`mathlibSearchUrl()`), and for a file `GET
+is:closed "<id>"&per_page=10` (`mathlibSearchUrl()`), and for a file `GET
 https://api.github.com/repos/leanprover-community/mathlib4/contents/<path>?ref=master` (`mathlibContentsUrl()`), each with `Accept:
-application/vnd.github+json` and no credentials. The reader takes the first of the at most 5 items that is `closed`, has a `pull_request.merged_at`
-timestamp and an `html_url` that is a pull request of that repository, and keeps that address and the merge day in Taipei time; it reads no other
-field but `total_count` and `incomplete_results`: a search answer that says `incomplete_results` true (GitHub's search timed out) and holds no such item
+application/vnd.github+json` and no credentials. The search says `is:closed` and not `is:merged` because mathlib4 merges through Bors, which
+pushes the commit itself: GitHub records such a pull request as closed and never merged (`merged` false, `merged_at` null, the title edited to
+`[Merged by Bors] - <title>`), so `is:merged` finds 371 of its 43,539 closed pull requests (Kobol, 2026-12-12). The reader takes the first of the at
+most 10 items that is `closed`, has an `html_url` that is a pull request of that repository and is merged in one of two ways: a `pull_request.merged_at`
+timestamp (a merge GitHub knows of; the merge day is that time), or no `merged_at` at all, a title that starts `[Merged by Bors] - ` and a `closed_at`
+timestamp (a Bors merge; the merge day is the day it was closed). It keeps the address and the merge day in Taipei time and reads no other
+field but `total_count` and `incomplete_results`. A `merged_at` that is present and no timestamp is no merge, and the Bors title is a mark that a pull request's author may type
+into its title, so a hit is only a proposal that the filing pass judges (§5.8), as every fast route's is. A search answer that says `incomplete_results` true (GitHub's search timed out) and holds no such item
 is no answer for its id (§5.8, `machine_proof`). A request is serial, the feed's budget counts every request and retry of the morning, and an answer of HTTP 403 or 429 ends every
-GitHub read of the morning. `sources:check` asks the fixed query `repo:leanprover-community/mathlib4 is:pr is:merged` with `per_page=1` and keeps the
+GitHub read of the morning. `sources:check` asks the fixed query `repo:leanprover-community/mathlib4 is:pr is:closed` with `per_page=1` and keeps the
 answer as `cache/check/feeds/mathlib-prs.json`.
 
 A feed that fails degrades the pack (the pack's `degraded`, and `failed_feeds` in the context's `pack`
@@ -6092,10 +6100,13 @@ a morning (`FAST_PROPOSALS_MAX`, in the order the findings were chosen), and non
   for the file's address on `master` (`https://github.com/leanprover-community/mathlib4/blob/master/<path>`),
   with `date` null, since a file has no merge day. A finding with a file found is not searched. Then
   one search for each other finding, for its first arXiv id (without `arxiv:` and the version), else its
-  first own DOI; the first merged pull request of the answer is the proposal, its `date` the Taipei day
-  it was merged. For a file, a 404 is an answer of none and any other 4xx that is no limit is not an
-  answer. For a search, an empty answer, an answer with open pull requests only and a 4xx that is no
-  limit (GitHub refusing the query) are an answer of none. An answer that says `incomplete_results` true
+  first own DOI; the first merged pull request of the answer, in the order GitHub gives (best match first,
+  since the search sets no `sort`), is the proposal, its `date` the Taipei day it was merged (a Bors
+  merge: the day it was closed, §4.13). For a file, a 404 is an answer of none and any other 4xx that is
+  no limit is not an answer. For a search, an empty answer, an answer whose pull requests were none of
+  them merged (a closed one has no `merged_at` and no Bors title; the query asks for closed ones only,
+  so an open one is not expected and is passed over if it comes) and a 4xx that is no limit (GitHub
+  refusing the query) are an answer of none. An answer that says `incomplete_results` true
   (HTTP 200: GitHub's search timed out) and holds no merged pull request is no answer, since the list may
   lack a pull request that exists: the finding is not stamped read, is in `not_reached` and keeps its turn
   (`parseMathlibPrs()` reports the flag; a merged pull request in such an answer is a proposal as usual).
@@ -6114,8 +6125,9 @@ a morning (`FAST_PROPOSALS_MAX`, in the order the findings were chosen), and non
   or an arXiv id (as `10.48550/arxiv.<id>`) without a comma or a bar, and the run has an OpenAlex
   client. One request `works?filter=doi:<a>|<b>|...&select=id,doi&per-page=100` names the DOIs of every
   finding read (`worksByDoiUrl()`); then each work found takes one request
-  `works?filter=cites:<W id>,from_publication_date:<first_published>,title_and_abstract.search:replicat*|reproduc*|rerun&select=id,doi,title,publication_date,primary_location&per-page=5`
-  (`citingWorksUrl()`, the words `RERUN_WORDS`). The first work of the answer that is not the
+  `works?filter=cites:<W id>,from_publication_date:<first_published>,title_and_abstract.search.exact:replicat*|reproduc*|rerun&select=id,doi,title,publication_date,primary_location&per-page=5`
+  (`citingWorksUrl()`, the words `RERUN_WORDS`; the filter is the `.exact` field because OpenAlex answers HTTP 400 to a wildcard in the stemmed
+  `title_and_abstract.search`, Kobol 2026-12-12). The first work of the answer that is not the
   finding's own DOI and has an https address (`https://doi.org/<doi>` when it has a DOI, else its landing
   page, which is a free address whoever published the work chose, so it counts only when `primaryTest()`
   (§4.11) passes it for some source kind: a work whose only address is a blog or an unlisted host is
@@ -6187,16 +6199,23 @@ no key and fills `rungs.fast`. The morning run (§8.2, stage 4) passes the key i
 reads none, passes null), copies the result's `fast` into the log's `rungs.fast` (null when the fast routes did not run) and takes its
 proposals back with `forgetProposed()` (§8.2, "The re-check's memory").
 
-**To verify live (Kobol).** The GitHub search `search/issues?q=repo:leanprover-community/mathlib4 is:pr
-is:merged "<arXiv id>"&per_page=5` and the contents request for a known file answer unauthenticated
+**Verified live (Kobol, 2026-12-12) and still to verify.** The GitHub search `search/issues?q=repo:leanprover-community/mathlib4 is:pr
+is:closed "<arXiv id>"&per_page=10` and the contents request for a known file answer unauthenticated
 (the search allows 10 a minute, the contents API 60 an hour for an address, shared with the report
-intake of §8.9, so a 403 in practice drops the file check); a title-only mention is found; OpenAlex does not
-refuse or ignore the `*` wildcard in `title_and_abstract.search` (if it does, the stems `replicat|reproduc|rerun`
-replace `RERUN_WORDS` with its test) and holds a work for the arXiv form of a DOI; the curator pages the
-stored findings cite read with page text, and a page's hash stays the same between two reads a day
+intake of §8.9, so a 403 in practice drops the file check), and a title-only mention is found; the first form of the
+search, with `is:merged`, answered but could see only 371 of mathlib4's pull requests, because Bors merges (§4.13), so the machine-proof read
+would have found nothing, without an error, every morning. OpenAlex refuses the `*` wildcard in `title_and_abstract.search` with HTTP 400 and
+takes it in `title_and_abstract.search.exact` (the filter alone answers 200 with 4,176,153 works, where the stems `replicat|reproduc|rerun`
+in the stemmed field find 13,156 and miss "replication" and "reproducibility"), and it holds a work for the arXiv form of a DOI. After the fix
+Kobol read both routes' new requests: the full `cites:` request, with `from_publication_date` and the `.exact` filter beside it, answers 200 (3 works
+for the work behind one stored finding, none for an older work), and the machine-proof search for an arXiv id that two mathlib4 pull requests name answers 200 with both,
+each with `state` closed, a `closed_at` timestamp, `pull_request.merged_at` null (present, not missing) and a title that starts exactly `[Merged by Bors] - `,
+while a pull request that names an id and was closed with no merge has no such title. Still to verify live, on the first morning after the merge:
+the curator pages the stored findings cite read with page text, and a page's hash stays the same between two reads a day
 apart when nothing changed, since a hit counter or a time stamp would turn every morning into a
-proposal and spend the address at once; and `npm run sources:check -- --id mathlib-prs` answers and
-writes `cache/check/feeds/mathlib-prs.json`. A route whose check fails drops that route's script part (the
+proposal and spend the address at once (the pages gave the same hash on two reads seconds apart on 2026-12-12, so the day-apart
+read is the morning's own); and `npm run sources:check -- --id mathlib-prs` answers with the `is:closed` probe and
+writes `cache/check/feeds/mathlib-prs.json` (the probe answered with `is:merged` before the fix). A route whose check fails drops that route's script part (the
 filing pass's search stays) with a section 0.4 row.
 
 **Settled in P2 (K1c, 2026-11-28):** one Crossref request with 50 `updates:` filters answers as their OR
@@ -7622,7 +7641,7 @@ they are, and these rules hold on a Saturday only. The first real morning (2026-
 | Filing repair | `repair_rounds` 2 | `filingRepairBudget(issueStartBy, now) = min(6 min, issueStartBy − now − 1 min)`, 0 under 2 min (6 minutes at 03:53, 2 at 03:57, 0 at 03:58), so a repair that cannot end a minute before `issueStartBy` is not started and the day file is published by 04:00. The filing's snapshot round ends by `min(now + 3 min, issueStartBy − 4 min)` |
 | Issue pass time | `issue_minutes` 25 | `issuePassMs() = min(25 min, hardStop − now − publish_reserve_minutes − 2 min)`, set when stage 9a starts, its snapshot round and repair included; the stage ends by `issueEnd`, its start plus the pass. The first call's timeout, `issueFirstCallMs()`, is the pass less 9 min (a 3-minute snapshot round and a 6-minute repair kept): 16 minutes from 03:31, 10 from 04:00. The pass is 25 minutes up to a 03:54 start, 19 at 04:00 and 0 at 04:19. A pass of 9 minutes or less leaves the first call no time (`issueFits()` is false) and the stage is `skipped_late`; the shipped clock never gets there from a start by `issueStartBy` |
 | Issue snapshot round | 3 minutes | The round's deadline is `issueSnapshotDeadline() = min(now + 3 min, issueEnd − 1 min)`, which may already be past |
-| Issue repair | `issue_repair_rounds` 1 | `issueRepairBudget(issueEnd, now) = min(6 min, issueEnd − now)`; under 2 min it is not started, and the first draft's verdict stands |
+| Issue repair | `issue_repair_rounds` 2 | `issueRepairBudget(issueEnd, now) = min(6 min, issueEnd − now)`, asked just before each round; under 2 min it is not started, and the last draft with no hard error stands (the first draft's verdict when none was repaired). The first call's 9 minutes kept for a snapshot round and a repair (`issueFirstCallMs()`) cover one repair; a second takes what is left of the pass, and a repair is a few seconds when one sentence is wrong |
 | Issue fetches | `issue_fetches` 15 | The pass's fetch budget (`FETCH_BUDGET` of its prompt), used only for a new Learn piece's sources |
 
 `TIMEOUTS` are Cyber's, measured on this clock: `deployWait` is `min(UT_DEPLOY_WAIT_MS, endLimit − now −
@@ -7788,8 +7807,8 @@ gets `E_INTERNAL`, stage 9a does not start, the run writes no `issue` record, an
    stored records can break is repaired in the loop and not first met at publish. With no day file stored there is no world and the
    draft is judged alone; a stored folder that cannot be read is one `RULE_ERROR` at `(stored records)`. A draft that is not JSON or
    fails its schema is one SCHEMA issue and may be repaired like any other. One repair follows a hard error or a soft-gate warning
-   while `issueRepairBudget()` is above 0, in the same session with `routine/REPAIR-ISSUE.md`, and a check again; a second only
-   while `issue_repair_rounds` allows, and the repair's time is asked just before the round and is its call's timeout. A repair
+   while `issueRepairBudget()` is above 0, in the same session with `routine/REPAIR-ISSUE.md`, and a check again; a second only for a hard error that check leaves
+   (not for a soft-gate warning alone), while `issue_repair_rounds` allows, and the repair's time is asked just before the round and is its call's timeout. A repair
    that leaves a hard error where the first check had none puts the first draft back (`droppedRepair`, with that check's own
    evidence and validation rewritten to their files), and the daily log says "Issue: the repair left a worse draft, so the earlier draft
    that passed is the one published." A repair call that shows `E_SANDBOX`, `E_AUTH` or `E_LIMIT` ends the stage with that code.
@@ -7798,7 +7817,7 @@ gets `E_INTERNAL`, stage 9a does not start, the run writes no `issue` record, an
    repairs included. A stage that finds no time (`firstCallMs` of 0 or below, or `now` at or past `issueEnd`) makes no call and returns
    `E_TIMEOUT` with `attempted` false; an error the stage did not expect is logged and returned as `E_INTERNAL`;
    `--simulate-issue-failure` returns `E_SIMULATED` after a draft that validated. The stage writes the transcripts
-   `logs/D.issue-1.jsonl` and `logs/D.issue-1-repair-1.jsonl` (each scrubbed of the sign-in token by `scrubToken()` before anything
+   `logs/D.issue-1.jsonl` and `logs/D.issue-1-repair-K.jsonl`, K from 1 to `issue_repair_rounds` (each scrubbed of the sign-in token by `scrubToken()` before anything
    else reads it), `logs/D.issue-evidence.json` and `logs/D.issue-validation.json`, and the snapshots under `cache/snapshots/`. It
    writes nothing under the content folder, never the status record and not the two context files. A throw from it, which it
    should never make, is `E_INTERNAL` with `attempted` false.
@@ -8813,7 +8832,7 @@ Didn't hold up: <text>; … (at most 3, then "; and k more"), or NONE_FOUND
 Full issue: <siteUrl>/issues/<id>
 Today: <the day's line without its header, Notes clause and link, or the data-only words>
 Notes: <note> · <note>
-Run HH:MM to HH:MM · data-only HH:MM · filed HH:MM · issue HH:MM[, 1 repair] · <S> sources · Pace data to <d Mon>
+Run HH:MM to HH:MM · data-only HH:MM · filed HH:MM · issue HH:MM[, N repairs] · <S> sources · Pace data to <d Mon>
 ```
 
 - **Header.** The two days come from `issueCoversShort()` (`lib/page-text.ts`), the same two days `issueCovers()` names on the page (the news
@@ -8837,8 +8856,8 @@ Run HH:MM to HH:MM · data-only HH:MM · filed HH:MM · issue HH:MM[, 1 repair] 
 - **Today** is printed for a weekly issue whose day file is stored, never for the special issue or an issue printed with `--issue`. **Notes**
   and the **Run line** are printed only for a morning's run (not with `--issue`). The Run line's two times are joined by the range mark
   U+2013 (`TIME_RANGE` in `lib/chat.ts`, written `to` here); it carries `data-only` when the run published a data-only edition, `filed` and
-  the day file's `computed.source_count` only for a full or partial day file, and `issue` with `, 1 repair` when the issue pass needed its
-  repair; it carries no attempt count and no Chinese word.
+  the day file's `computed.source_count` only for a full or partial day file, and `issue` with `, 1 repair` (`, 2 repairs`) when the issue pass needed its
+  repairs; it carries no attempt count and no Chinese word.
 - **Fitting the cap.** At most `ISSUE_CHAT_MAX_LINES` (40) lines. When the edition has more, the developments from the end become one `and k
   more: <siteUrl>/issues/<id>` line and no other line is ever cut; the rule applies to a special issue too (it can list up to 60
   developments). A weekly issue lists at most 12 developments (`ISSUE_DEVELOPMENTS_MAX`), so with a Breaking block and Notes it is at most
@@ -9155,7 +9174,7 @@ Cyber's: `tsx scripts/collect.ts --check-feeds [--id ID] [--json]` fetches every
 collect's harness and parsers, prints one row each (status, items, newest date, bytes, time, problem),
 keeps bodies in `cache/check/`, and exits 1 on a priority-1 problem. P2 runs it on Kobol and records the
 table in the PR. The feed `mathlib-prs` (§4.13), which collect never reads, is read by its own probe: one GET of
-`https://api.github.com/search/issues` with the fixed query `repo:leanprover-community/mathlib4 is:pr is:merged` and
+`https://api.github.com/search/issues` with the fixed query `repo:leanprover-community/mathlib4 is:pr is:closed` and
 `per_page=1` (`mathlibProbeUrl()`, with no id), which must answer a list holding a result; the body is kept as
 `cache/check/feeds/mathlib-prs.json`.
 
@@ -9990,14 +10009,14 @@ Codex's settings (the link in the PR).
   routine/PROMPT-ISSUE.md>"`, a new `--session-id`, `--tools WebSearch,WebFetch,Read,Glob,Grep,Write,Edit`, `--settings
   routine/agent-settings.json`, the same `--allowedTools` and `--disallowedTools`, and no `--model`; it may write only
   in `drafts/`, where its draft is `drafts/D.issue.json`. Its first call has the timeout that §8.2's Saturday clock
-  gives it, and its repair is `--resume <uuid>` with `routine/REPAIR-ISSUE.md`, one round (`issue_repair_rounds`).
+  gives it, and its repair is `--resume <uuid>` with `routine/REPAIR-ISSUE.md`, up to `issue_repair_rounds` rounds (2).
   There is no new flag, rule or settings file: the proof of §9.5 for the English pass covers it, and `agent:check`
   adds the two rows `issue-smoke` and `issue-canary` (§8.12). The pass has no pack, so a source of its Learn piece
   is judged against the pages its transcript shows it opened and the snapshots taken of them (§8.2 stage 9a).
 - **Repairs** use `--resume <uuid>` with the rendered repair prompt; attempt 2 starts a new session.
   **Outcome:** the final `result` event plus whether the draft exists, never the exit code (Cyber's).
   Transcripts go to `logs/D.agent-<attempt>.jsonl`, `logs/D.zh.jsonl` and, for the issue pass,
-  `logs/D.issue-1.jsonl` and `logs/D.issue-1-repair-1.jsonl`, each with a `.stderr` twin.
+  `logs/D.issue-1.jsonl` and `logs/D.issue-1-repair-K.jsonl` (K from 1 to `issue_repair_rounds`), each with a `.stderr` twin.
 - **No `--model` or `--fallback-model`.** **Verify in P3** every flag with the pinned version's
   `--help` (`fixtures/agent/cli-help-<version>.txt`, Cyber's test A1),
   and that the English pass's `WebFetch` deny list refuses a listed host, its subdomains and a shadow
@@ -10139,7 +10158,7 @@ Cyber's §9.8, with this project's paths: logs never committed; `pruneRunFiles()
 evidence files and the contexts of the passes, the candidates cut list, the re-check result, `D.summary.md`
 and `D.reply.md` are in `logs/`. A Saturday's issue pass adds to `logs/` `D.issue-context.json` (what `validate
 --issue` and a hand publish read), `D.issue-evidence.json`, `D.issue-validation.json` (the last check's
-report) and the transcripts `D.issue-1.jsonl` and `D.issue-1-repair-1.jsonl`, each with a `.stderr` twin, and to
+report) and the transcripts `D.issue-1.jsonl` and `D.issue-1-repair-K.jsonl` (K from 1 to `issue_repair_rounds`), each with a `.stderr` twin, and to
 `drafts/` its draft `D.issue.json` and its context copy `issue-context.json` (§8.2 stage 9a). `pruneRunFiles()`
 removes a dated file at 60 days by the date in its name and never an undated one such as
 `drafts/issue-context.json`, which the next Saturday replaces; when a run that is not a dry run ends with an
@@ -10790,7 +10809,7 @@ never from 03:00 to 05:30 (this morning's task and CyberTracker's), with each `-
    its 04:25 with the issue published into `logs/dry-run/D/`; and `--clock-from 03:40`, the late wake, which skips the filing and publishes
    the issue. Both runs are for one date, so the second replaces the first's `logs/dry-run/D/` (its status file included) and
    `logs/D.summary.md`: copy them out between the runs (`logs/D.daily.log` appends, each line timed). The stage times go in the PR.
-6. **The Verify reads of the fast routes**: every check of §5.8's "To verify live (Kobol)" paragraph (the GitHub search and contents requests
+6. **The Verify reads of the fast routes**: every check of §5.8's "Verified live (Kobol, 2026-12-12) and still to verify" paragraph (the GitHub search and contents requests
    unauthenticated, OpenAlex's `cites:` filter and its wildcard, the curator pages' page text and their hash between two reads, and
    `npm run sources:check -- --id mathlib-prs`, §4.13, §8.10), with the results in the PR. A route whose check fails drops its script part, as
    that paragraph says.
@@ -11107,7 +11126,9 @@ read by the issue pass. Its variables are `ISSUE_PROMPT_VARS` (§8.5). Its parts
    unusual token copied (STYLE.md §13); primary records only (STYLE.md §7), in a new Learn piece only and seen in a search
    or a fetch, a development citing nothing and naming a finding, never press, never an invented address, never a
    shortener, redirect wrapper, web archive, paste site or shadow library; no dangerous detail (STYLE.md §9); no invisible
-   character (STYLE.md §8); numbers only from `trend.quotable` exactly as given or from the sources of the finding or piece
+   character (STYLE.md §8); short sentences (STYLE.md §8: aim for twelve to eighteen words and never pass twenty-four, in
+   every text the pass writes, definitions included, one idea to a sentence, a sentence that joins two ideas with "and"
+   split in two); numbers only from `trend.quotable` exactly as given or from the sources of the finding or piece
    the sentence is about, a number from one to ten as a word needing none; the Anthropic line is a script's and the pass
    never writes it.
 8. **Self-check**, a checklist that names each rule code the issue validator can report on a draft
@@ -11118,8 +11139,11 @@ read by the issue pass. Its variables are `ISSUE_PROMPT_VARS` (§8.5). Its parts
    safety (`DUAL_USE`, `SECRET_LIKE`, `CANARY`). A test (`tests/prompts-issue.test.ts`) keeps the list equal to the codes
    of the `issue` scope (`issueDraftCodes()`, §4.12) and to the codes the validator's source names.
 
-**`routine/REPAIR-ISSUE.md`** (about 20 lines): as REPAIR.md, for the issue draft: fix every error and soft-gate warning
-listed and change nothing else, preferring Edit; keep the finding ids and a new Learn piece's `l` source ids and
+**`routine/REPAIR-ISSUE.md`** (about 22 lines): as REPAIR.md, for the issue draft: fix every error and soft-gate warning
+listed and change nothing else, preferring Edit; a fix must not break another rule (a text with too many words or sentences
+is cut or loses a sentence, never has two sentences joined into one long one; a development keeps two or three sentences, so it
+is cut and never split, and keeps who says so, the rung and the route; each changed text is checked against every length
+limit); keep the finding ids and a new Learn piece's `l` source ids and
 `based_on` unless an error names them; a key the schema does not list is removed; fetch only to fix the sources of a new
 Learn piece, only when an error can be fixed no other way, within `{{FETCH_BUDGET}}` fetches, and cite only what was
 opened; a warning that cannot be cleared honestly is left, and no source or figure is invented to clear it; finish by
@@ -11427,7 +11451,7 @@ finishes. After P1, `config/` governs.
 - **`source-tiers.json` `reaction_sources`:** `smc` and `scimex` (R1 moved `terence-tao` to `post-hosts.json`; `version` stayed 3 through R1, and is 4 and then 5 from `catchup-2026`'s allowlist changes).
 - **`run.json`** (R1): `rules_v05_from` `"2026-12-10"` (provisional: the PR that merges R1 moves it to the morning after the
   merge, §4.11), and `pace` with `check_speed_weeks` 52 and `check_speed_min_cases` 5 after `hold_after_days`;
-  `schedule.issue_start_by` `"04:00"` after `retry_cutoff`, and the budgets `issue_minutes` 25, `issue_repair_rounds` 1,
+  `schedule.issue_start_by` `"04:00"` after `retry_cutoff`, and the budgets `issue_minutes` 25, `issue_repair_rounds` 2,
   `issue_fetches` 15, `open_claims_max` 15 and `fast_route_max` 20 after `deploy_wait_minutes`, as §4.11's block prints them.
 - **`journals.json`, `ai-terms.json`, `fields.json`, `source-tiers.json`, `labs.json`, `checkers.json`,
   `jargon.json`, `hype-words.json`, `dual-use.json`:** §4.11; hosts and the four `deny_doi_prefixes` were settled in P2, which left `source-tiers.json` at version 3 (§4.11, §0.4 row 347). The seed's 12 placeholder OpenAlex
