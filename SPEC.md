@@ -96,7 +96,7 @@ front page that is never empty.
    | The 2026 catch-up longlist, beside R1 and R2: research on Kobol and a shortlist for JL in a Claude Doc | none (no PR; done on 2026-12-10) |
    | R2 Site: the new front page, issues, Learn, Big claims waiting, route badges | `r2-site` (PR #12, merged on 2026-12-10 at 07:36 Taipei); its Kobol looks ran the same morning as `r2-looks` (PR #13, merged at 08:12), and `r2-fix-looks` (PR #14, merged at 10:08) fixed three of their findings |
    | The 2026 catch-up publish: the approved items, the special issue `2026-so-far`, the first Learn pieces | `catchup-2026` (PR #15, merged on 2026-12-10 at 21:54 Taipei) and `catchup-fix-term` (PR #16, merged on 2026-12-11 at 07:34); JL pushed it from Kobol on 2026-12-11 at 07:49 Taipei (§8.14) and it is live |
-   | R3 Weekly pipeline: daily filing, the Saturday issue, Breaking, the new replies | `r3-weekly` (built, with this spec folded in; its Kobol milestone, §10 R3, waits for JL's typed go; not yet merged); `r3-fix-<topic>` for a fix that must reach the next morning |
+   | R3 Weekly pipeline: daily filing, the Saturday issue, Breaking, the new replies | `r3-weekly` (PR #20, merged on 2026-12-12 at 12:50 Taipei, with this spec folded in); its Kobol milestone, §10 R3, ran the same day on JL's typed go, and its findings are fixed in `r3-fix-sentence` (PR #21); `r3-fix-<topic>` for a fix that must reach the next morning |
    | P6 The Chinese pass and the `/zh/` pages (after R3) | `p6-chinese` (next, once R3 is live and JL says to begin) |
    | Calibration, one PR about four weeks after R3 goes live | `calibration` (not started) |
 
@@ -10750,8 +10750,10 @@ publishes as usual.
 ### R3: Weekly pipeline
 
 **Branches:** `r3-weekly`, then `r3-fix-<topic>` for a fix that must reach the next morning. **State:** built, with this spec
-folded in as built (§1, §3 to §9 and §11, with §0.4's rows from 761); the Kobol milestone below waits for JL's typed go, and the PR is
-not yet merged. **Goal:** the rhythm of design v0.5: the 03:15 run files findings into the day file every morning and replies in one
+folded in as built (§1, §3 to §9 and §11, with §0.4's rows from 761); PR #20 was merged by JL on 2026-12-12 at 12:50 Taipei, and the
+Kobol milestone below ran the same afternoon on JL's typed go (`docs/reports/r3-kobol/K-R3-checks.md`, PR #22): the switch week, the failure
+paths, the two timed Saturdays and the site build passed, and the findings (a lost Saturday issue, sentences near the limit, two dead fast
+routes) are fixed in `r3-fix-sentence` (PR #21, rows 865 to 867). The first supervised Saturday is 2026-12-19. **Goal:** the rhythm of design v0.5: the 03:15 run files findings into the day file every morning and replies in one
 line; on Saturday it also writes the weekly issue, published by about 04:25 and replied in full as the chat edition; a rare Breaking item
 is filed with its explainer in full; the rung watch looks for the fast routes; the daily, Monday and Sunday formats retire for new
 records, and stored ones stay readable (§1, §4.5, §4.16, §8.2). The task, its time and its command stay (§9.3), so JL approves nothing

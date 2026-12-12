@@ -12,15 +12,13 @@ English-only, its commit subject ends `(full, English-only)` and the chat editio
 Since design v0.5 a morning has two shapes (SPEC §8.2). Every morning scans the feeds, files what it finds
 into a day file and replies with one line, with a Breaking item in full on the morning one is filed. A
 Saturday morning also writes the weekly issue after the day's filing and replies with the issue as the chat
-edition. This runbook describes the run as R3 builds it. R3 is on branch `r3-weekly` and waits for Kobol's
-checks and JL's merge; until it merges, the morning runs the old way (a daily brief, with a Monday review and
-a Sunday deep dive), and the first supervised Saturday comes after the merge (SPEC §10 R3). The morning's own
-preflight fast-forwards the checkout to `main` and restarts on new code (SPEC §8.2, preflight step 5), so R3 is live
-at the first morning after JL merges, whether or not Claude has fast-forwarded the checkout yet (Claude's same-day
-fast-forward still follows the merge, `AGENTS.md` section 5, rule 4). To see the weekday one-line replies before the
-first Saturday, JL merges early in the week (SPEC §10 R3 gives the hours); a merge late in the week makes the first R3
-morning a Friday or a Saturday. Until a Saturday has run, the times of "A Saturday morning" below are the spec's
-estimates.
+edition. This runbook describes the run as R3 builds it. R3 merged on 2026-12-12 (PR #20) and is live from the
+Sunday 2026-12-13 morning, because the morning's own preflight fast-forwards the checkout to `main` and restarts on
+new code (SPEC §8.2, preflight step 5), whether or not Claude has fast-forwarded the checkout yet (Claude's same-day
+fast-forward still follows a merge, `AGENTS.md` section 5, rule 4). Kobol's milestone ran the same day (SPEC §10 R3);
+its findings are in `docs/reports/r3-kobol/K-R3-checks.md`. The first supervised Saturday is 2026-12-19. Until a
+Saturday has run, the times of "A Saturday morning" below are the spec's estimates, with the timed dry runs of the
+milestone (each published its issue well before the 04:25 stop) as the only measurements.
 
 ## The morning
 
