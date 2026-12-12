@@ -13,7 +13,7 @@ Ledger, the English morning pipeline, the English site, the supervised go-live, 
 records of design v0.5 (R1), the new site (R2), the 2026 catch-up and the weekly pipeline (R3) are merged.
 The morning runs the weekly pipeline from Sunday 2026-12-13: a one-line reply each morning, and the first
 weekly issue on Saturday 2026-12-19. Kobol's checks of R3 found three things that
-need fixing, which are in review (SPEC.md §10, R3).
+needed fixing, which PR #21 fixed on 2026-12-12 (SPEC.md §10, R3).
 
 - Design: [docs/DESIGN.md](docs/DESIGN.md) (v0.5, frozen; v0.4 below it as history)
 - Build spec: [SPEC.md](SPEC.md)

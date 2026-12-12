@@ -337,14 +337,14 @@ morning whether or not Claude has fast-forwarded the checkout (rule 4).
   03:41 against the 04:25 stop, the second a late wake that skipped the filing) passed; the Verify reads found both fast routes dead (OpenAlex
   answered 400 to a wildcard in the stemmed field, and the mathlib `is:merged` search saw 371 of 43,539 closed pull requests, since Bors
   merges are closed and never merged); and the site built from the tree (189 static pages, none dynamic) with the `ut-issue` meta. PR #21
-  (`r3-fix-sentence`, rows 865 to 867) fixes the three: a short-sentence rule in `routine/PROMPT-ISSUE.md`, a second repair round
+  (`r3-fix-sentence`, rows 865 to 867; JL merged it on 2026-12-12 at 15:10 Taipei, `main` at `ca81a2d`) fixes the three: a short-sentence rule in `routine/PROMPT-ISSUE.md`, a second repair round
   (`issue_repair_rounds` 2) with a repair prompt that never joins sentences, and the two fast-route requests (OpenAlex `.exact`, GitHub
   `is:closed` with a Bors title test), both read live on Kobol after the fix. The milestone could not cover a real week's spacing (seven
   mornings in 23 minutes exhausted several sources), the curator pages' hash a day apart (the morning's rung watch settles it) or a
   Saturday on a tree that already holds stored Learn pieces. The seven dry runs showed EurekAlert's browse page empty because they ran at about
   05:10 to 05:55 UTC, before the US day it shows had begun; the markup did not change and a real 03:15 Taipei morning sees a full page, so
-  its reader needs no fix (the report says why; the reader reports an empty day with the code that means the markup changed). **What waits:** PR #21's merge, then
-  JL's typed "agent check go" for Kobol's rerun of `agent:check -- --issue` (a pass off the 24-word ceiling is only seen live), Kobol's
+  its reader needs no fix (the report says why; the reader reports an empty day with the code that means the markup changed). **What waits:**
+  JL's go for Kobol's rerun of `agent:check -- --issue` on the merged prompt (a pass off the 24-word ceiling is only seen live), Kobol's
   same-day housekeeping (rule 4; the morning's preflight fast-forwards the checkout meanwhile) and the first supervised Saturday,
   2026-12-19, which also confirms the 90-minute wait (SPEC §9.3). Known and unfixed, all rare and none
   blocking (finding ids from the review): a slow filing publish that ends after 04:00 makes the issue `skipped_late` (L2-03), and an
@@ -418,7 +418,7 @@ morning whether or not Claude has fast-forwarded the checkout (rule 4).
 | Catch-up longlist (Kobol, no PR) | | | Done 2026-12-10, 10:25 to about 10:55 Taipei, on JL's typed "longlist go" at 10:21 (earlier than the evening start that SPEC §0.4 row 596 gave, on purpose) with JL's 85% weekly-usage line; 97 cards, a 68-row shortlist; commit `1f61ffb` on `catchup-2026` |
 | R2 Site (the front page, issues, Learn) | `r2-site`, `r2-looks`, `r2-fix-looks` | #12, #13, #14 | #12 merged 2026-12-10, 07:36 Taipei (`main` at `adff1bb`); #13 (Kobol looks report, docs and screenshots) merged 2026-12-10, 08:12 Taipei (`main` at `907863f`); #14 (the looks fixes, rows 731 to 733) merged 2026-12-10, 10:08 Taipei (`main` at `aa586c0`) |
 | Catch-up publish ("2026 so far") | `catchup-2026`, `catchup-fix-term` | #15, #16 | #15 merged 2026-12-10, 21:54 Taipei (`main` at `84a8c30`); #16 (one glossary term listed by id, SPEC row 758) merged 2026-12-11, 07:34 Taipei (`main` at `9270941`); pushed by JL on Kobol 2026-12-11, 07:49 Taipei (`fdbbc69`, 44 files under `content/`) and live; Kobol's site build, screenshots and looks wait for the usage reset on 2026-12-11 at 21:00 Taipei |
-| R3 Weekly pipeline | `r3-weekly`, `r3-milestone`, `r3-fix-<topic>` | #20, #22, #21 | #20 merged 2026-12-12, 12:50 Taipei (`main` at `6ac2b1a`), live from the Sunday 2026-12-13 morning; Kobol's milestone ran the same day (report PR #22, docs only); its findings are fixed in PR #21 (`r3-fix-sentence`); the first supervised Saturday is 2026-12-19 |
+| R3 Weekly pipeline | `r3-weekly`, `r3-milestone`, `r3-fix-<topic>` | #20, #22, #21 | #20 merged 2026-12-12, 12:50 Taipei (`main` at `6ac2b1a`), live from the Sunday 2026-12-13 morning; Kobol's milestone ran the same day (report PR #22, docs only); its findings are fixed in PR #21 (`r3-fix-sentence`, merged 2026-12-12, 15:10 Taipei, `main` at `ca81a2d`); the first supervised Saturday is 2026-12-19 |
 | P6 The Chinese pass and the `/zh/` pages, after R3 | `p6-chinese` | | Not started |
 | Calibration, about four weeks after R3 goes live | `calibration` | | Not started |
 
