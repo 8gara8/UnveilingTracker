@@ -262,6 +262,27 @@ describe("issueValidateLoop: the check and the one repair (SPEC section 8.2 stag
     expect(f.repairs.map((r) => r.round)).toEqual([1, 2]);
   });
 
+  it("IL10b the budget is asked again before the second round, and a 0 there ends the loop with one repair run", async () => {
+    const f = fake(weekOf("HARD"), [weekOf("HARD"), weekOf("fixed")]);
+    let asks = 0;
+    f.io.repairBudgetMs = () => (++asks === 1 ? 5 * 60_000 : 0);
+    const out = await issueValidateLoop(loopInputs(), f.io, state(2), { validate: judge(), citedUrls: urlsOf() });
+    expect(asks).toBe(2);
+    expect(out.ok).toBe(false);
+    expect(out.repairs).toBe(1);
+    expect(f.repairs.map((r) => r.round)).toEqual([1]);
+  });
+
+  it("IL10c the second round is told the errors of the check after the first repair, not the first check's", async () => {
+    // BOTH is a hard error and a soft-gate warning; the first repair leaves the hard error alone, with no warning.
+    const f = fake(weekOf("BOTH"), [weekOf("HARD"), weekOf("fixed")]);
+    const out = await issueValidateLoop(loopInputs(), f.io, state(2), { validate: judge(), citedUrls: urlsOf() });
+    expect(out.ok).toBe(true);
+    expect(out.repairs).toBe(2);
+    expect(f.repairs[0]!.issues.map((i) => i.code)).toEqual(["ISSUE_SECTIONS", "READING_LEVEL"]);
+    expect(f.repairs[1]!.issues.map((i) => i.code)).toEqual(["ISSUE_SECTIONS"]);
+  });
+
   it("IL11 a draft that is not JSON is one SCHEMA issue at (file) naming the schema, and a repair may fix it", async () => {
     const f = fake(undefined, [weekOf("fixed")]);
     const out = await issueValidateLoop(loopInputs(), f.io, state(), { validate: judge(), citedUrls: urlsOf() });

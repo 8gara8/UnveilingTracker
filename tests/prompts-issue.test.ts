@@ -77,7 +77,9 @@ describe("PI1: the frame of the two files", () => {
 
   it("PI1: REPAIR-ISSUE.md tells the repair that a fix must not break another rule: cut or drop, never join two sentences into a long one", () => {
     // The first Kobol rehearsal of R3 ended E_ISSUE because a repair joined two sentences to fix a development's sentence count and made one of 28 words.
-    expect(FLAT_REPAIR).toContain("A fix must not break another rule. When a text has too many words or too many sentences, cut words or drop a sentence: never join two sentences into one long one.");
+    expect(FLAT_REPAIR).toContain("A fix must not break another rule. To shorten a text, cut words or drop a sentence: never join two sentences into one long one.");
+    // A development is held to two or three sentences, so a split would trade SENTENCE_LENGTH for WORDS, and a cut must keep the lines the style guide asks of it (STYLE.md section 11).
+    expect(FLAT_REPAIR).toContain("A development keeps two or three sentences: cut words there, never split one, and keep who says so, the rung and the route.");
     expect(FLAT_REPAIR).toContain("Check each text you changed against every length limit.");
   });
 

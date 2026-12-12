@@ -248,7 +248,7 @@ describe("an invalid issue draft and its repairs", () => {
     expectWholeTree(h);
   }, TIMEOUT);
 
-  it("E3b a first repair that leaves the draft broken is followed by a second, which fixes it: the issue is published, repair_rounds 2, and no error code (the Kobol rehearsal's Saturday)", async () => {
+  it("E3b a first repair that leaves the draft broken is followed by a second, which fixes it: the issue is published, repair_rounds 2, and no error code (the second-round mechanism; the sentence-count trade is pinned in the validator and prompt tests)", async () => {
     const h = sat();
     fakeMorning(h, { mode: "repair", invalidDraft: unrankedDraft(), repairs: [unrankedDraft(), issueDraftOf(ctx)], fetches: issuePass(null).fetches });
     expect(await morning(h, ["--trigger", "schedule"]), logOf(h)).toBe(0);

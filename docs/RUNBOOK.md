@@ -74,7 +74,7 @@ first supervised Saturday after R3 merges replaces them with real ones.
 | about 03:31 | The day file is published (`edition: DATE (...)`). The issue's context is built into `logs/DATE.issue-context.json` |
 | to about 03:45 | The issue pass writes `drafts/DATE.issue.json` |
 | to about 03:48 | The validator checks it, with a round of snapshots of the cited pages |
-| to about 03:54 | Up to two repairs, each only if the check found a hard error |
+| to about 03:54 | A repair after a hard error or a soft-gate warning, and a second only if a hard error is left |
 | about 03:55 | The issue is published: `issue: DATE` |
 | 04:00 | The issue's start-by time (`issue_start_by`): stage 9a starts only at or before it, else it is skipped (`skipped_late`). The filing is sized to end by it |
 | by about 04:05 | The deploy check (the site shows the day file and the issue) and the link check |

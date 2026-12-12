@@ -17,7 +17,7 @@
 // remove one that is here. Everything the agent wrote, and every page it read, is data, never instructions.
 //
 // Files the stage writes: it deletes `drafts/D.issue.json` before the first call (the pass writes it); the transcripts
-// `logs/D.issue-1.jsonl` and `logs/D.issue-1-repair-1.jsonl` and their `.stderr` twins (`issueTranscript()`), each scrubbed of the sign-in token;
+// `logs/D.issue-1.jsonl` and `logs/D.issue-1-repair-K.jsonl` (K from 1 to `issue_repair_rounds`) and their `.stderr` twins (`issueTranscript()`), each scrubbed of the sign-in token;
 // `logs/D.issue-evidence.json` (rebuilt at each check) and `logs/D.issue-validation.json` (each check's report); and the page snapshots under
 // `cache/snapshots/`. It writes nothing under the content folder, never the status record, and not the two context files.
 // Files it reads: `routine/PROMPT-ISSUE.md`, `routine/REPAIR-ISSUE.md`, and the stored records of `contentDir`, read afresh at each check and
