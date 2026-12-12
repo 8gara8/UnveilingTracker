@@ -18,7 +18,8 @@
 #   fresh_days    the feed is stale when its newest item is more than this many days old (judged at the pack
 #                 window's end by collect, at the clock by sources:check; an item dated after the run's date is
 #                 ignored); null for a feed with no dated items to judge (counts, figures, records looked up by
-#                 id, and the two lab pages that print no dates)
+#                 id, and the two lab pages that print no dates); a page that says it holds nothing for its day
+#                 (EurekAlert!'s empty day, SPEC §4.13) is not judged
 #   must_match    true: an item enters the pack only if its title or abstract matches config/ai-terms.json
 #   date_zone     the UTC offset (+08:00) of the feed's times written without a zone when the feed names
 #                 none, or null, which reads them as UTC (K1c: every feed names its zone or gives a bare

@@ -12,7 +12,7 @@
 // Centre's page, the Erdős problems' threads), and the counters' sources (ClinicalTrials.gov, RCSB's counts and
 // holdings, the Retraction Watch file, mathlib's statistics page). Differences from Cyber's harness: `get` counts each
 // request against the feed's own `budget` (a retry counts too, the last request of a budget is sent without one, and a request
-// with a fallback behind it is sent without one when its retry would leave the fallback no request), a page feed that matches nothing is a `schema` failure, and a body the harness gave under a content type the reader
+// with a fallback behind it is sent without one when its retry would leave the fallback no request), a page feed that matches nothing is a `schema` failure (unless the feed's `empty` test says the page reports a day with nothing in it, §4.13), and a body the harness gave under a content type the reader
 // cannot be reading (JSON or a PDF for a page) is refused as `parse`.
 //
 // Layout of what is kept (lib/feeds/cache.ts cachePaths()): the body a feed's accepted read gave, one for each feed,
@@ -408,6 +408,8 @@ export interface FeedData {
   announcement: string | null;
   /** Parts of the read that did not happen: journals without an answer, pages not read, lists not read for the budget. */
   unread: string[];
+  /** Set (true) only by a page feed whose page itself reports a day with nothing in it (EurekAlert!'s alert): the read is ok with no item, and its freshness is not judged (§4.13). */
+  quiet?: true;
 }
 
 /** What a run asks of the readers. */
@@ -1318,6 +1320,17 @@ export function parseEurekAlert(html: string, base: string): PageItem[] {
   return out;
 }
 
+/**
+ * True when EurekAlert!'s browse page says in so many words that it holds no release for its day. The page shows one US day (the current one when no date is asked for), and before that day's
+ * first release, or on a quiet day, an alert, "No content currently meets the feed requirements.", stands where the list would be (§4.13). Only a page with no `article.post` and that alert counts:
+ * a page that matches nothing and says nothing is a changed page.
+ */
+export function eurekAlertEmptyDay(html: string): boolean {
+  const $ = load(html);
+  if ($("article.post").length > 0) return false;
+  return $(".alert").toArray().some((el) => /^no content currently meets the feed requirements\b/i.test(squash(($(el) as Sel).text())));
+}
+
 /** The Science Media Centre's home page (its feed's fallback): every `article.article-list-item > header h3 a` and its `time`, in page order (the reader keeps the reaction paths). */
 export function parseSmcPage(html: string, base: string): PageItem[] {
   const $ = load(html);
@@ -1452,11 +1465,13 @@ interface PageSpec {
   parse(html: string, base: string, index: number): PageItem[];
   /** The URLs of the pages after the first (EurekAlert!: the second browse page). */
   more?(url: string): string[];
+  /** True for a page that matches no item and says so itself: a real answer of no items, not a changed page (EurekAlert!'s empty day). */
+  empty?(html: string): boolean;
 }
 
 /** The page feeds' readers by registry id. A page feed with no entry here has no reader and the live-shapes test fails (tests/feeds-live-shapes.test.ts). */
 export const PAGE_FEEDS: Readonly<Record<string, PageSpec>> = {
-  eurekalert: { parse: parseEurekAlert, more: (url) => [`${url}${url.includes("?") ? "&" : "?"}page=2`] },
+  eurekalert: { parse: parseEurekAlert, more: (url) => [`${url}${url.includes("?") ? "&" : "?"}page=2`], empty: eurekAlertEmptyDay },
   "lab-anthropic": { parse: (html, base, i) => parseAnthropic(html, base, i > 0) },
   "lab-meta-fair": { parse: parseMetaFair },
   "lab-futurehouse": { parse: parseFutureHouse },
@@ -1469,7 +1484,8 @@ export const PAGE_FEEDS: Readonly<Record<string, PageSpec>> = {
 
 /**
  * A page feed (SPEC §4.13's selector table): the page, its fallback when it fails or matches nothing, and the pages after the first where the feed has them. A page that matches
- * no item is `schema` (the site changed its markup), never an empty feed. Each item's day is the start of that day in the feed's zone (UTC unless `date_zone` says); an item with no
+ * no item is `schema` (the site changed its markup), never an empty feed, unless the feed's `empty` test says the page itself reports a day with nothing in it (EurekAlert!'s alert): that is
+ * an ok read of no items, and the pages after the first are not asked for. Each item's day is the start of that day in the feed's zone (UTC unless `date_zone` says); an item with no
  * date has none, and an undated item cannot enter the window (§4.13).
  */
 export async function readPageFeed(entry: FeedEntry, ctx: FeedCtx): Promise<Read<FeedData>> {
@@ -1480,14 +1496,16 @@ export async function readPageFeed(entry: FeedEntry, ctx: FeedCtx): Promise<Read
     title: p.title, url: p.url, published_at: dayStamp(p.day, entry.date_zone), categories: p.categories,
   })));
   const r = await withFallback(ctx, entry, spend, entry.url, (body, res, index) => {
-    const items = spec.parse(body.toString("utf8"), res.finalUrl, index);
-    if (items.length === 0) throw new FeedParseError("schema", "the page has no item that matches the selector");
+    const html = body.toString("utf8");
+    const items = spec.parse(html, res.finalUrl, index);
+    if (items.length === 0 && spec.empty?.(html) !== true) throw new FeedParseError("schema", "the page has no item that matches the selector");
     return items;
   }, { expect: "html", body: (body) => cacheWrite(ctx, ctx.paths.feedBody(entry.id, "html"), body) });
   if (!r.ok || !r.data) return { ...r, data: null };
+  if (r.data.length === 0) ctx.log(`${entry.id}: the page reports no release for its day (a quiet read, not a failure)`);
   let items = toItems(r.data);
   const unread: string[] = [];
-  if (spec.more && !r.fallbackUsed) {
+  if (spec.more && !r.fallbackUsed && r.data.length > 0) {
     for (const url of spec.more(entry.url)) {
       if (!hasBudget(spend)) {
         unread.push(url);
@@ -1513,7 +1531,7 @@ export async function readPageFeed(entry: FeedEntry, ctx: FeedCtx): Promise<Read
     }
   }
   const note = unread.length > 0 ? `${entry.id}: ${unread.length} more page${unread.length === 1 ? "" : "s"} not read.` : null;
-  return { ...r, requests: spend.used, note, data: baseData(items, { unread }) };
+  return { ...r, requests: spend.used, note, data: baseData(items, r.data.length === 0 ? { unread, quiet: true } : { unread }) };
 }
 
 /**

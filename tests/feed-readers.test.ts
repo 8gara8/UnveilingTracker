@@ -21,7 +21,7 @@ import {
   ARXIV_MAX_RESULTS, ARXIV_QUERIES, BIORXIV_PAGE, CROSSREF_ROWS, FAST_OPENALEX_REQUESTS, GITHUB_ACCEPT, GITHUB_API_ORIGIN, MATHLIB_PRS_PER_PAGE, CROSSREF_UPDATES_BATCH, CROSSREF_UPDATES_ROWS, CTGOV_BATCH, PAGE_FEEDS, PUBMED_BATCH, PUBMED_RETMAX,
   ReadFail, UNZIPPED_CAP, arxivApiUrl, biorxivUrl, cacheWrite, crossrefJournalUrl, crossrefUpdatesUrl, ctgovUrl, feedCtx, get, hasBudget, holdingsText, isCandidateFeed,
   isSearchableId, isSmcReactionPath, journalIdOfFeed, mathlibContentsUrl, mathlibFilePath, mathlibMasterUrl, mathlibProbeUrl, mathlibSearchUrl, newestCachedArxiv, parseAnthropic, parseArc, parseBiorxiv, parseClass, parseCrossrefNotices, parseCrossrefWorks, parseCtgov,
-  parseErdos, parseEurekAlert, parseFutureHouse, parseIsomorphic, parseLila, parseMathlibPrs, parseMathlibStats, parseMetaFair, parsePeriodic, parsePubmedAbstracts, parsePubmedSearch,
+  eurekAlertEmptyDay, parseErdos, parseEurekAlert, parseFutureHouse, parseIsomorphic, parseLila, parseMathlibPrs, parseMathlibStats, parseMetaFair, parsePeriodic, parsePubmedAbstracts, parsePubmedSearch,
   parsePubmedSummary, parseRcsbCount, parseRcsbUnreleased, parseRetractionWatch, parseSmcPage, plain, probeDataFeed, pubmedFetchUrl, pubmedSearchUrl, pubmedSummaryUrl,
   rcsbCountUrl, rcsbQuery, readArxiv, readArxivList, readBiorxiv, readCrossrefJournals, readCrossrefUpdates, readCtgov, readFeed, readMathlib, readMathlibFiles, readMathlibPrs, readPageFeed, readPdbStructures,
   readPubmed, readRcsbCounts, readRcsbUnreleased, readRetractionWatch, readRssFeed, readSmc, readerKind, spendOf, textDate,
@@ -1992,6 +1992,74 @@ describe("readPageFeed()", () => {
     const r = await readPageFeed(entry, ctx);
     expect([r.ok, r.error, r.data, r.requests]).toEqual([false, "schema", null, 1]);
     expect(ctx.lines.some((l) => l.includes("the page has no item that matches the selector"))).toBe(true);
+  });
+
+  // EurekAlert!'s browse page shows one US day. Before that day's first release, and on a quiet day, an alert stands where the list would be (Kobol's step 2, 2026-12-12: the seven dry runs of
+  // 2026-12-06 to 12-12, at 05:10 to 05:55 UTC, all failed `schema`, and Kobol's own read of the page then showed the alert). The page below is invented; only the alert's words and its place come from the live page.
+  const EMPTY_DAY = [
+    "<!DOCTYPE html><html><head><title>EurekAlert! Science News Releases</title></head><body><main>",
+    '<section class="main"><div class="alert alert-warning" role="alert">No content currently meets the feed requirements. Please check back for updates.</div></section>',
+    '<aside class="next-date"><h4>An invented title from the day before</h4><p>Not a release link</p></aside></main></body></html>',
+  ].join("\n");
+  const eurekaUrl = "https://www.eurekalert.org/news-releases/browse";
+  const emptyDayCtx = (body: string) => { const f = fakeFetch(() => answer(body, { contentType: "text/html" })); return { f, ctx: ctxFor({ fetch: f.fetch }) }; };
+
+  it("EurekAlert!: the page's own 'no content' alert is an ok read of no items, not a `schema` failure, and asks for no second page", async () => {
+    const { f, ctx } = emptyDayCtx(EMPTY_DAY);
+    const r = await readPageFeed(feedEntry("eurekalert"), ctx);
+    expect([r.ok, r.error, r.note, r.requests]).toEqual([true, null, null, 1]);
+    expect(f.urls()).toEqual([eurekaUrl]);
+    expect(r.data!.items).toEqual([]);
+    expect([r.data!.total, r.data!.newest, r.data!.unread, r.data!.quiet]).toEqual([0, null, [], true]);
+    expect(cached("eurekalert.html")).toBe(EMPTY_DAY);
+    expect(r.fetched).toHaveLength(1);
+    expect(ctx.lines.filter((l) => l.includes("did not parse"))).toEqual([]);
+    expect(ctx.lines.filter((l) => l.includes("eurekalert: the page reports no release for its day"))).toHaveLength(1);
+  });
+
+  it("EurekAlert!: an empty day is fresh, so its feed is ok and not stale or NODATE, while the same read with no `quiet` mark is still NODATE", async () => {
+    const entry = feedEntry("eurekalert");
+    expect(entry.fresh_days).not.toBeNull();
+    const refMs = Date.parse("2026-12-12T19:15:00Z");
+    const r = await readPageFeed(entry, emptyDayCtx(EMPTY_DAY).ctx);
+    const facts = candidateFacts(entry, r, refMs);
+    expect([facts.newest, facts.items, facts.records, facts.quiet]).toEqual([null, 0, 0, true]);
+    expect(feedVerdict(entry, facts, refMs)).toEqual({ state: "ok", label: "OK", note: null });
+    const row = feedIndexEntry(entry, facts, refMs);
+    expect([row.status, row.label, row.error_class, row.items, row.records, row.newest, row.note]).toEqual(["ok", "OK", null, 0, 0, null, null]);
+    const { quiet: _quiet, ...unmarked } = facts;
+    expect(feedVerdict(entry, unmarked, refMs)).toEqual({ state: "stale", label: "NODATE", note: "Stale: no readable dates." });
+    expect("quiet" in candidateFacts(entry, { ...r, data: { ...r.data!, quiet: undefined } }, refMs)).toBe(false);
+  });
+
+  it("EurekAlert!: a page with no release and no such alert is still a `schema` failure, and so is a release-less page that only mentions the words", async () => {
+    const entry = feedEntry("eurekalert");
+    const pages: Record<string, string> = {
+      "a redesigned page": "<html><body><div>redesigned</div></body></html>",
+      "another alert": '<html><body><div class="alert" role="alert">Something else went wrong.</div></body></html>',
+      "the words outside an alert": "<html><body><p>No content currently meets the feed requirements.</p></body></html>",
+      "the words later in an alert": '<html><body><div class="alert">Notice: No content currently meets the feed requirements.</div></body></html>',
+    };
+    for (const [name, body] of Object.entries(pages)) {
+      const { ctx } = emptyDayCtx(body);
+      const r = await readPageFeed(entry, ctx);
+      expect([r.ok, r.error, r.data, r.requests], name).toEqual([false, "schema", null, 1]);
+      expect(ctx.lines.some((l) => l.includes("the page has no item that matches the selector")), name).toBe(true);
+    }
+  });
+
+  it("EurekAlert!: the alert does not hide a page that has releases, and no other page feed has an `empty` test", async () => {
+    const withReleases = fixtureText("pages/feed-eurekalert.html");
+    expect(eurekAlertEmptyDay(withReleases)).toBe(false);
+    expect(eurekAlertEmptyDay(withReleases.replace("</body>", '<div class="alert">No content currently meets the feed requirements.</div></body>'))).toBe(false);
+    expect(eurekAlertEmptyDay(fixtureText("pages/feed-eurekalert-2.html"))).toBe(false);
+    expect([EMPTY_DAY, EMPTY_DAY.replace("No content currently", "NO  CONTENT\n currently")].map(eurekAlertEmptyDay)).toEqual([true, true]);
+    expect(eurekAlertEmptyDay("")).toBe(false);
+    expect(Object.entries(PAGE_FEEDS).filter(([, spec]) => spec.empty !== undefined).map(([id]) => id)).toEqual(["eurekalert"]);
+    // A feed with no `empty` test keeps the rule: its page that matches nothing fails, even when the page carries the alert's words.
+    const { ctx } = emptyDayCtx(EMPTY_DAY);
+    const r = await readPageFeed(feedEntry("lab-futurehouse"), ctx);
+    expect([r.ok, r.error, r.data]).toEqual([false, "schema", null]);
   });
 
   it("refuses a JSON, XML or PDF body where a page was expected, as `parse`, and accepts text/plain and an unnamed type", async () => {
