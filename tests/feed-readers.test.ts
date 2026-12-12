@@ -1994,8 +1994,8 @@ describe("readPageFeed()", () => {
     expect(ctx.lines.some((l) => l.includes("the page has no item that matches the selector"))).toBe(true);
   });
 
-  // EurekAlert!'s browse page shows one US day. Before that day's first release, and on a quiet day, an alert stands where the list would be (Kobol's step 2, 2026-12-12: the dry runs at
-  // 05:10 to 05:55 UTC saw it on every run). The page below is invented; only the alert's words and its place come from the live page.
+  // EurekAlert!'s browse page shows one US day. Before that day's first release, and on a quiet day, an alert stands where the list would be (Kobol's step 2, 2026-12-12: the seven dry runs of
+  // 2026-12-06 to 12-12, at 05:10 to 05:55 UTC, all failed `schema`, and Kobol's own read of the page then showed the alert). The page below is invented; only the alert's words and its place come from the live page.
   const EMPTY_DAY = [
     "<!DOCTYPE html><html><head><title>EurekAlert! Science News Releases</title></head><body><main>",
     '<section class="main"><div class="alert alert-warning" role="alert">No content currently meets the feed requirements. Please check back for updates.</div></section>',
@@ -2014,6 +2014,7 @@ describe("readPageFeed()", () => {
     expect(cached("eurekalert.html")).toBe(EMPTY_DAY);
     expect(r.fetched).toHaveLength(1);
     expect(ctx.lines.filter((l) => l.includes("did not parse"))).toEqual([]);
+    expect(ctx.lines.filter((l) => l.includes("eurekalert: the page reports no release for its day"))).toHaveLength(1);
   });
 
   it("EurekAlert!: an empty day is fresh, so its feed is ok and not stale or NODATE, while the same read with no `quiet` mark is still NODATE", async () => {

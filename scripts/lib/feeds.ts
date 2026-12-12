@@ -12,7 +12,7 @@
 // Centre's page, the Erdős problems' threads), and the counters' sources (ClinicalTrials.gov, RCSB's counts and
 // holdings, the Retraction Watch file, mathlib's statistics page). Differences from Cyber's harness: `get` counts each
 // request against the feed's own `budget` (a retry counts too, the last request of a budget is sent without one, and a request
-// with a fallback behind it is sent without one when its retry would leave the fallback no request), a page feed that matches nothing is a `schema` failure, and a body the harness gave under a content type the reader
+// with a fallback behind it is sent without one when its retry would leave the fallback no request), a page feed that matches nothing is a `schema` failure (unless the feed's `empty` test says the page reports a day with nothing in it, §4.13), and a body the harness gave under a content type the reader
 // cannot be reading (JSON or a PDF for a page) is refused as `parse`.
 //
 // Layout of what is kept (lib/feeds/cache.ts cachePaths()): the body a feed's accepted read gave, one for each feed,
@@ -1502,6 +1502,7 @@ export async function readPageFeed(entry: FeedEntry, ctx: FeedCtx): Promise<Read
     return items;
   }, { expect: "html", body: (body) => cacheWrite(ctx, ctx.paths.feedBody(entry.id, "html"), body) });
   if (!r.ok || !r.data) return { ...r, data: null };
+  if (r.data.length === 0) ctx.log(`${entry.id}: the page reports no release for its day (a quiet read, not a failure)`);
   let items = toItems(r.data);
   const unread: string[] = [];
   if (spec.more && !r.fallbackUsed && r.data.length > 0) {
