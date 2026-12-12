@@ -99,7 +99,7 @@ export function IssueView({ lang, issue, findings, filed, corrections, chart, le
         <IssueMasthead issue={issue} lang={lang} />
       </div>
 
-      <Section id="week" title={label("issue.week")} className="column">
+      <Section id="week" title={label(special ? "issue.special" : "issue.week")} className="column">
         <div className="flex flex-col gap-4">
           {paragraphsOf(t(issue.week, lang)).map((paragraph, i) => (
             <p key={i} className="prose-serif [text-wrap:pretty]"><PlainText text={paragraph} /></p>
