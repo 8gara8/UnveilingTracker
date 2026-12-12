@@ -11,7 +11,8 @@ Nothing ran between 03:00 and 05:30 Taipei. Every dry run was started well befor
 
 ## What the milestone found
 
-Two defects, one of them serious, and both with their evidence below.
+One real R3 defect, serious, and two dead fast routes at step 6, all with their evidence below. A third thing
+looked like a defect and is not one, and it is written up here so that nobody spends a fix on it.
 
 1. **A Saturday can publish no issue because the repair round breaks a rule while fixing another.**
    Step 2's Saturday failed with `E_ISSUE`. The draft had two errors; the one repair round fixed one and
@@ -19,10 +20,15 @@ Two defects, one of them serious, and both with their evidence below.
    Saturday filing has one attempt and no retry, and `validateLoop()` had no clean earlier draft to fall
    back to, so the issue died there. Step 3's Saturday, on another tree, validated clean on the first pass
    and published. So this is a coin flip, not a certainty, and it costs the whole week's issue when it lands.
-2. **EurekAlert's browse page stopped parsing during 2026-12-12, and this is live, not an R3 matter.**
-   All seven of step 2's runs reported `Partial edition: EurekAlert! news releases failed`, with
-   `the page has no item that matches the selector`. This morning's real 03:15 brief is a full edition, so
-   it broke after that. Unless it recovers, the next morning is a partial edition.
+2. **EurekAlert is not broken, and the partial editions of step 2 are the hour of the run, not the site.**
+   The seven dry runs ran at about 05:10 to 05:55 UTC, before the US day had begun. EurekAlert's browse page
+   shows the current US day and the reader asks for no date, so the page was legitimately empty, and said so
+   itself: `No content currently meets the feed requirements. Please check back for updates.` The reader
+   reported that as `schema`, whose message is `the page has no item that matches the selector`. **The markup
+   did not change:** the shipped `parseEurekAlert` matched 12 of 12 items on the dated page of 11 December and
+   0 on today's. A real morning runs at 03:15 Taipei, which is 19:15 UTC the day before, when that day's page
+   is full, and that is why the real briefs of 12-08 to 12-12 are all `edition: full`. Nothing needs to
+   recover and the selector needs no change.
 
 ## Step 1: the checks
 
@@ -162,10 +168,10 @@ another, with nothing left to catch it:** one repair round, no retry on a Saturd
 clock"), and `validateLoop()` could not keep an earlier clean draft because the pre-repair draft also had a
 hard error. The week's issue was lost.
 
-### EurekAlert, a live and separate failure
+### EurekAlert: the hour of the run, not a failure
 
-Every one of the seven days reported `Partial edition: EurekAlert! news releases failed`, and the cause is a
-parse failure, not a network one, from `logs/2026-12-06.collect.log` (13:12, our first fetch of the session):
+Every one of the seven days reported `Partial edition: EurekAlert! news releases failed`, from
+`logs/2026-12-06.collect.log` (13:12, our first fetch of the session):
 
 ```
 eurekalert: https://www.eurekalert.org/news-releases/browse did not parse: the page has no item that matches the selector
@@ -179,8 +185,40 @@ id          state  status  bytes  items  newest  fresh  time   problem
 eurekalert  FAIL   schema  0      0      -       -      4.8 s  Failed: schema.
 ```
 
-`content/briefs/2026-12-08.json` to `2026-12-12.json`, written by the real mornings, are all `edition: full`,
-so EurekAlert was working at 03:15 today and is not working now. This is independent of R3.
+That reads like a markup change, and it is not one. The address answers **http 200 with 104,570 bytes** of
+ordinary HTML, titled `EurekAlert! Science News Releases`, with no consent page and no bot check. Its content
+area, under a heading reading **12 December**, holds the site's own explanation:
+
+```html
+<section class="main">
+  <div class="alert alert-warning" role="alert">
+    No content currently meets the feed requirements. Please check back for updates.
+  </div>
+</section>
+```
+
+The only release titles anywhere on it are the `<h4>`s of the `next-date` preview panel for 11 December. The
+browse page shows the current US day, and `config/sources.yaml:521` asks for it with no date, so a run sees
+whatever day it is in the United States at that moment. The seven dry runs ran at about 05:10 to 05:55 UTC,
+when 12 December had not begun.
+
+The shipped parser (`scripts/lib/feeds.ts:1306`, `article.post` with
+`a[href^="/news-releases/"]`) was run over both pages to be sure:
+
+| page | `article.post` | items the shipped parser matched |
+|---|---|---|
+| today, no date parameter | 0 | **0** |
+| `?view=summaries&date=12/11/2026` | 12 | **12** |
+
+So the markup is unchanged and the selector is right. A real morning runs at 03:15 Taipei, 19:15 UTC the day
+before, when that day's page is full, which is why `content/briefs/2026-12-08.json` to `2026-12-12.json` are
+all `edition: full`. **EurekAlert needs no fix, and the next edition is not at risk.**
+
+What is worth fixing is the wording and the reach of the check: a day with no content yet is reported with
+the code that means the site changed its markup, which is what sent this report's first draft looking for a
+markup change. A daytime dry run of any past date will always show it, because the reader can only ever see
+today's page. Passing the run's date to the browse page would also let a dry run of a past date rehearse this
+feed honestly.
 
 ### A limit of the rehearsal, not a defect
 
@@ -560,14 +598,16 @@ in good time. What fails is narrower and fixable:
    never records a Bors merge as merged. Both are silent failures, which is the worse kind, and both have a
    clear fix that was checked live in the appendix above.
 
-None of the four needs the pipeline redesigned, and nothing here argues against merging R3 once the issue
+None of the three needs the pipeline redesigned, and nothing here argues against merging R3 once the issue
 pass's margin is fixed. My reading, for whoever writes the fix:
 
 - The repair's instructions should re-check sentence length on anything they reword, since the one case we
   lost came from a repair joining two sentences with ", which".
 - Aiming the pass at about 18 words rather than at the 24-word limit would move the odds more than any
   single rewording, since the drafts sit at 21 to 25 words habitually.
-- EurekAlert is live and separate, and it will make tomorrow's edition partial on its own.
+- EurekAlert needs no fix to its reader. What is worth changing is that an empty day is reported with the
+  code that means the markup changed, and that a daytime dry run of a past date can only ever see today's
+  page.
 
 What this milestone could not cover, stated plainly: a real week's spacing (seven mornings in 23 minutes
 exhausted arXiv, bioRxiv, medRxiv, PubMed and Crossref, which a real week would not), the curator hash a day
