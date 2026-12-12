@@ -80,6 +80,8 @@ export interface FeedFacts {
   newest: string | null;
   items: number;
   records: number;
+  /** True for a read of a page that itself reported a day with nothing in it (`FeedData.quiet`): ok with no item, so no newest day to judge. Absent otherwise. */
+  quiet?: true;
 }
 
 /** The time of an item date in epoch ms, or null when it does not read. */
@@ -106,6 +108,7 @@ export function candidateFacts(entry: Pick<FeedEntry, "id">, r: Read<FeedData>, 
   return {
     read: r, newest: r.data === null ? null : freshNewest(entry.id, r.data, refMs),
     items: r.data?.total ?? 0, records: r.data?.items.length ?? 0,
+    ...(r.data?.quiet === true ? { quiet: true as const } : {}),
   };
 }
 
@@ -115,7 +118,8 @@ export const dataFacts = (r: FeedFacts["read"], newest: string | null, records: 
 /**
  * A feed's state and label against the judging time `refMs` (at(D, window_end) in collect, the clock in `sources:check`; SPEC §4.13): `skipped` [SKIP] for a
  * feed that is never read; `failed` [FAIL] when it was not read; `stale` [NODATE] when it has `fresh_days` and no item has a readable date and `stale` [STALE]
- * when its newest is older than `fresh_days`; else `ok` [OK]. The notes are fixed templates: the reader's own, then the fallback line.
+ * when its newest is older than `fresh_days`; else `ok` [OK]. A `quiet` read (a page that reported a day with nothing in it) is ok whatever its `fresh_days`: it gave
+ * no item because the site said there was none. The notes are fixed templates: the reader's own, then the fallback line.
  */
 export function feedVerdict(
   entry: Pick<FeedEntry, "fresh_days">,
@@ -129,7 +133,7 @@ export function feedVerdict(
     return { state: "failed", label: "FAIL", note: [`Failed: ${r.error ?? "network"}${r.triedFallback ? " on both URLs" : ""}.`, ...notes].join(" ").slice(0, 200) };
   }
   if (r.fallbackUsed) notes.unshift("Fallback URL used.");
-  if (entry.fresh_days !== null) {
+  if (entry.fresh_days !== null && facts.quiet !== true) {
     if (facts.newest === null || instant(facts.newest) === null) return { state: "stale", label: "NODATE", note: ["Stale: no readable dates.", ...notes].join(" ").slice(0, 200) };
     if (refMs - (instant(facts.newest) as number) > entry.fresh_days * DAY_MS) {
       return { state: "stale", label: "STALE", note: [`Stale: newest item ${facts.newest.slice(0, 10)}.`, ...notes].join(" ").slice(0, 200) };
