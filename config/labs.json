@@ -134,6 +134,18 @@
       "paths": [
         "/"
       ]
+    },
+    {
+      "id": "math-inc",
+      "name": "Math, Inc.",
+      "hosts": [
+        "math.inc",
+        "www.math.inc"
+      ],
+      "paths": [
+        "/sphere-packing",
+        "/blog"
+      ]
     }
   ]
 }

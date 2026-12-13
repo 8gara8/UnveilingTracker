@@ -81,6 +81,22 @@
       "route": "machine_proof"
     },
     {
+      "id": "isa-afp",
+      "name": "Archive of Formal Proofs",
+      "hosts": [
+        "isa-afp.org",
+        "www.isa-afp.org"
+      ],
+      "paths": [
+        "/entries/"
+      ],
+      "rungs": [
+        "checked"
+      ],
+      "deny_paths": [],
+      "route": "curator"
+    },
+    {
       "id": "nobel-prize",
       "name": "Nobel Prize",
       "hosts": [

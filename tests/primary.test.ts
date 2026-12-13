@@ -302,7 +302,6 @@ describe("source-tiers.json version 4: a preprint server's and Lean's own pages 
     "https://lean-lang.org/", "https://lean-lang.org/blog/", "https://lean-lang.org/lean4/doc/", "https://lean-lang.org/aboutx/", "https://lean-lang.org/about",
     "https://lean-lang.org/documentation", "https://lean-lang.org/documentationx/", "https://lean-lang.org/theorem_proving_in_lean4/",
     "https://leanprover-community.github.io/", "https://leanprover-community.github.io/index.html", "https://leanprover-community.github.io/about.html",
-    "https://math.inc/", "https://math.inc/sphere-packing",
   ];
 
   it("each of the six passes for lab_post and for no other kind", () => {
@@ -452,6 +451,270 @@ describe("source-tiers.json version 5: EarthArXiv, a preprint server (SPEC §8.1
     expect(primaryTest(PAGE, without)).toEqual({ kinds: [], refusal: "unlisted", by: null });
     expect(without.sourceTiers.publishers.length + 1).toBe(SEED.sourceTiers.publishers.length);
     for (const url of [ARXIV, NATURE_PAPER, MATHLIB, TRIAL]) expect(primaryTest(url, without), url).toEqual(primaryTest(url, SEED));
+  });
+});
+
+describe("labs.json: Math, Inc., a party to the work and its own pages as lab_post and nothing else (SPEC §0.4 row 869)", () => {
+  // Math, Inc. is a maker of part of the sphere-packing formalisation that its own page reports (the page says Gauss "helped formally verify" the
+  // result; others launched the project), so the page can only ever be a statement of its own part: kind lab_post, whose one rung weight is
+  // Claimed. A checkers.json entry would let a party's page show a Checked rung (RUNG_EVIDENCE's `outside` compares names only), so there is none.
+  // Kobol read /sphere-packing on 2026-12-12 (200, an HTML page whose article text reads without a browser, no form); /blog was seen as a site path
+  // and not read, and the one post read lives at /sphere-packing.
+  const PAGES = ["https://www.math.inc/sphere-packing", "https://math.inc/sphere-packing", "https://www.math.inc/blog", "https://math.inc/blog", "https://www.math.inc/blog/a-post"];
+  /** Pages of the site that the entry leaves out: the home page, the two pages Kobol did not read (a job page may take uploads, a sign-up page forms), and other paths. */
+  const OUT = [
+    "https://math.inc/", "https://www.math.inc/", "https://www.math.inc/careers", "https://www.math.inc/early-access", "https://www.math.inc/about",
+    "https://www.math.inc/sphere", "https://www.math.inc/Careers", "https://www.math.inc/news",
+  ];
+  const entry = (): any => RAW.labs.labs.find((l: any) => l.id === "math-inc");
+
+  it("is the one entry of the file's end, with its two hosts and the two paths the Kobol read and the blog name, and no `/`", () => {
+    expect(entry()).toEqual({ id: "math-inc", name: "Math, Inc.", hosts: ["math.inc", "www.math.inc"], paths: ["/sphere-packing", "/blog"] });
+    expect(RAW.labs.labs.at(-1).id).toBe("math-inc");
+    expect(SEED.labs.labs).toHaveLength(13);
+    // a `/` path would take /careers and /early-access, which no one has read
+    expect(entry().paths).not.toContain("/");
+  });
+
+  it("each page passes for lab_post and for no other kind, with no type read", () => {
+    for (const url of PAGES) {
+      expect(kinds(url), url).toEqual(["lab_post"]);
+      expect(primaryTest(url, SEED), url).toEqual({ kinds: ["lab_post"], refusal: null, by: null });
+      for (const k of SOURCE_KINDS) expect(isPrimary(url, k, SEED), `${url} ${k}`).toBe(k === "lab_post");
+      expect(passesFor(url, null), url).toEqual(["lab_post"]);
+      expect(passesFor(url, NO_TYPES), url).toEqual(["lab_post"]);
+      expect(typePlanFor(url, SEED), url).toEqual({ branch: "none" });
+      expect(primaryProblem(url, "lab_post", SEED), url).toBeNull();
+    }
+  });
+
+  it("is refused for every other kind as wrong_kind, and the message names lab_post", () => {
+    for (const url of PAGES) {
+      for (const k of SOURCE_KINDS.filter((x) => x !== "lab_post")) {
+        const problem = primaryProblem(url, k, SEED);
+        expect(problem?.code, `${url} ${k}`).toBe("wrong_kind");
+        expect(problem?.message, `${url} ${k}`).toContain('"lab_post"');
+      }
+    }
+  });
+
+  it("is no checker: no checkers.json entry lists the page, so it has no checker kind, no checker rung and no route, whatever the finding says of it", () => {
+    for (const url of PAGES) {
+      expect(checkersFor(url, SEED), url).toEqual([]);
+      expect(checkerFor(url, SEED), url).toBeNull();
+      expect(checkerRungsFor(url, SEED), url).toBeNull();
+      expect(publishersFor(url, SEED), url).toEqual([]);
+    }
+    expect(SEED.checkers.checkers.flatMap((c) => c.hosts).filter((h) => h === "math.inc" || h.endsWith(".math.inc"))).toEqual([]);
+    expect(SEED.sourceTiers.registries.flatMap((r) => r.hosts).filter((h) => h === "math.inc" || h.endsWith(".math.inc"))).toEqual([]);
+  });
+
+  it("the rest of the site is listed by no entry: the home page, /careers, /early-access and the next paths over fail as unlisted for every kind", () => {
+    for (const url of OUT) {
+      expect(primaryTest(url, SEED), url).toEqual({ kinds: [], refusal: "unlisted", by: null });
+      for (const k of SOURCE_KINDS) expect(primaryProblem(url, k, SEED)?.code, `${url} ${k}`).toBe("unlisted");
+    }
+  });
+
+  it("a path is a plain prefix, so /blog also admits /blogger and /sphere-packing also admits /sphere-packing-notes: known, not designed", () => {
+    for (const url of ["https://www.math.inc/blogger", "https://www.math.inc/sphere-packing-notes", "https://www.math.inc/blog/"]) expect(kinds(url), url).toEqual(["lab_post"]);
+  });
+
+  it("reads the www and the bare host alike, in any case and with a trailing dot, and a host that only ends like it is no host of it", () => {
+    for (const url of ["https://MATH.INC/sphere-packing", "https://Www.Math.Inc/Sphere-Packing", "https://www.math.inc./sphere-packing", "https://www.math.inc//blog", "https://www.math.inc/%73phere-packing"]) {
+      expect(kinds(url), url).toEqual(["lab_post"]);
+    }
+    for (const url of ["https://notmath.inc/sphere-packing", "https://math.inc.example.com/sphere-packing", "https://math.com/sphere-packing", "https://math.inc.evil.example/blog"]) {
+      expect(kinds(url), url).toEqual([]);
+    }
+  });
+
+  it("a host entry also reads its subdomains (the file's rule, SPEC §4.11), so /sphere-packing and /blog on app.math.inc pass too: known and unread", () => {
+    // Kobol (2026-12-12): www is the site (on Vercel); app.math.inc resolves but its certificate has expired and it serves nothing; blog, api, docs, mail and
+    // gauss have no record. An address on app.math.inc therefore fails the snapshot read and not the URL test. A labs entry has no exact-host form, so if a
+    // subdomain ever serves pages of other people, labs.json gains one (a code change) or the entry drops the host, and this test changes with it.
+    for (const url of ["https://app.math.inc/sphere-packing", "https://app.math.inc/blog", "https://anything.math.inc/blog/x"]) expect(kinds(url), url).toEqual(["lab_post"]);
+    for (const url of ["https://app.math.inc/", "https://app.math.inc/login", "https://app.math.inc/careers"]) {
+      expect(primaryTest(url, SEED), url).toEqual({ kinds: [], refusal: "unlisted", by: null });
+    }
+  });
+
+  it("a path that climbs out of a listed one, or a different scheme or port, is read as it lands and fails", () => {
+    expect(kinds("https://www.math.inc/blog/../careers")).toEqual([]);
+    expect(kinds("https://www.math.inc/sphere-packing/%2e%2e/careers")).toEqual([]);
+    expect(primaryTest("http://www.math.inc/sphere-packing", SEED).refusal).toBe("not_https");
+    expect(primaryTest("https://www.math.inc:8443/sphere-packing", SEED).refusal).toBe("port");
+    expect(primaryTest("https://user@www.math.inc/sphere-packing", SEED).refusal).toBe("user_info");
+  });
+
+  it("carries weight at the Claimed rung only: it is the kind of the v4 own-page entries, which no other rung's evidence takes, current or as it stood before R1", () => {
+    const rungsTaking = (table: Readonly<Record<string, readonly { kind: SourceKind }[]>>): string[] =>
+      Object.entries(table).filter(([, rows]) => rows.some((r) => r.kind === "lab_post")).map(([rung]) => rung);
+    expect(rungsTaking(RUNG_EVIDENCE)).toEqual(["claimed"]);
+    expect(rungsTaking(RUNG_EVIDENCE_V04)).toEqual(["claimed"]);
+    for (const url of PAGES) expect(kinds(url), url).not.toContain("checker");
+  });
+
+  it("holds only through its entry: without it the pages are unlisted, and every other entry of the file reads the same", () => {
+    const without = variant({ labs: (l) => { l.labs = l.labs.filter((x: any) => x.id !== "math-inc"); } });
+    for (const url of PAGES) expect(primaryTest(url, without), url).toEqual({ kinds: [], refusal: "unlisted", by: null });
+    expect(without.labs.labs.length + 1).toBe(SEED.labs.labs.length);
+    for (const url of [ARXIV, NATURE_PAPER, MATHLIB, TRIAL, "https://openai.com/index/a-post/", "https://info.arxiv.org/help/submit/index.html"]) expect(primaryTest(url, without), url).toEqual(primaryTest(url, SEED));
+  });
+
+  it("a wider entry would admit what Kobol did not read: with the path `/`, /careers and /early-access pass (so the pins above are the entry's paths, not the host's)", () => {
+    const wide = variant({ labs: (l) => { l.labs.find((x: any) => x.id === "math-inc").paths = ["/"]; } });
+    for (const url of OUT.slice(0, 4)) expect(primaryKindsFor(url, wide), url).toEqual(["lab_post"]);
+  });
+});
+
+describe("source-tiers.json version 6 and checkers.json: the Archive of Formal Proofs, a registry of kind proof and a curator's record (SPEC §0.4 row 869)", () => {
+  // The AFP's editors review and accept every entry ("Submissions are refereed", Kobol's read of 2026-12-12), so an entry page is a curator's record for a
+  // Lean, Coq or Isabelle `proof` finding (SPEC §4.12 `accepted`). It is a `curator` entry and not `machine_proof`: `acceptedFact()` accepts a machine_proof
+  // entry for the two mathlib ids alone and `curatorRungsFor()` leaves every machine_proof entry out, so a machine_proof AFP entry could never lift a finding.
+  const PAGE = "https://isa-afp.org/entries/Prime_Number_Theorem.html";
+  const WWW = "https://www.isa-afp.org/entries/Prime_Number_Theorem.html";
+  const DEVEL = "https://devel.isa-afp.org/entries/Prime_Number_Theorem.html";
+  const registry = (): any => RAW.tiers.registries.find((r: any) => r.id === "isa-afp");
+  const checker = (): any => RAW.checkers.checkers.find((c: any) => c.id === "isa-afp");
+
+  it("is one registries entry (kind proof, the entry pages, the development host denied) and one checkers entry (Checked, route curator, no deny path)", () => {
+    expect(registry()).toEqual({
+      id: "isa-afp", name: "Archive of Formal Proofs", hosts: ["isa-afp.org", "www.isa-afp.org"], kinds: ["proof"], paths: ["/entries/"],
+      deny_hosts: ["devel.isa-afp.org"], deny_paths: [],
+    });
+    expect(checker()).toEqual({
+      id: "isa-afp", name: "Archive of Formal Proofs", hosts: ["isa-afp.org", "www.isa-afp.org"], paths: ["/entries/"], rungs: ["checked"], deny_paths: [], route: "curator",
+    });
+    expect(RAW.tiers.version).toBe(6);
+    expect(SEED.sourceTiers.registries).toHaveLength(8);
+    expect(SEED.checkers.checkers).toHaveLength(19);
+    // the bare listing page at /entries/ answers 404 (Kobol): the path is a prefix for /entries/<Name>.html, so no entry page is listed by anything wider
+    expect(checker().paths).not.toContain("/");
+    // a publisher entry would give kind paper or preprint to everything that reads those kinds (the rung watch, collect, journals): none was added
+    expect(RAW.tiers.publishers.flatMap((p: any) => p.hosts).filter((h: string) => h.endsWith("isa-afp.org"))).toEqual([]);
+  });
+
+  it("an entry page on the bare host and on www passes for proof and checker and for no other kind, with no type read", () => {
+    for (const url of [PAGE, WWW]) {
+      expect(kinds(url), url).toEqual(["proof", "checker"]);
+      expect(primaryTest(url, SEED), url).toEqual({ kinds: ["proof", "checker"], refusal: null, by: null });
+      for (const k of SOURCE_KINDS) expect(isPrimary(url, k, SEED), `${url} ${k}`).toBe(k === "proof" || k === "checker");
+      expect(passesFor(url, null), url).toEqual(["proof", "checker"]);
+      expect(passesFor(url, NO_TYPES), url).toEqual(["proof", "checker"]);
+      expect(typePlanFor(url, SEED), url).toEqual({ branch: "none" });
+      expect(typeFieldFor(url, SEED), url).toBeNull();
+      expect(publishersFor(url, SEED), url).toEqual([]);
+      for (const k of SOURCE_KINDS.filter((x) => x !== "proof" && x !== "checker")) {
+        const problem = primaryProblem(url, k, SEED);
+        expect(problem?.code, `${url} ${k}`).toBe("wrong_kind");
+        expect(problem?.message, `${url} ${k}`).toContain('"proof"');
+        expect(problem?.message, `${url} ${k}`).toContain('"checker"');
+      }
+    }
+    // the archive is no journal, no preprint server and no institution of the statement suffixes
+    for (const k of ["paper", "preprint", "notice", "statement", "dataset", "lab_post", "post", "registry"] as const) expect(isPrimary(PAGE, k, SEED), k).toBe(false);
+  });
+
+  it("is listed as a curator's record: one checker entry, Checked only, route curator, so the Checked rung and no other", () => {
+    for (const url of [PAGE, WWW]) {
+      expect(checkersFor(url, SEED).map((c) => c.id), url).toEqual(["isa-afp"]);
+      expect(checkerFor(url, SEED)).toMatchObject({ id: "isa-afp", name: "Archive of Formal Proofs", route: "curator", rungs: ["checked"] });
+      expect(checkerRungsFor(url, SEED), url).toEqual(["checked"]);
+    }
+    expect(SEED.checkers.checkers.find((c) => c.id === "isa-afp")!.route).toBe("curator");
+  });
+
+  it("the development host is refused for every kind by the registry entry's deny_hosts: no proof, no checker, and the refusal names the host", () => {
+    for (const url of [DEVEL, "https://devel.isa-afp.org/entries/", "https://devel.isa-afp.org/", "https://sub.devel.isa-afp.org/entries/X.html", "https://DEVEL.isa-afp.org./entries/X.html"]) {
+      expect(primaryTest(url, SEED), url).toEqual({ kinds: [], refusal: "denied_registry", by: "devel.isa-afp.org" });
+      for (const k of SOURCE_KINDS) {
+        expect(isPrimary(url, k, SEED), `${url} ${k}`).toBe(false);
+        expect(primaryProblem(url, k, SEED)?.code, `${url} ${k}`).toBe("denied_registry");
+      }
+      expect(passesFor(url, null), url).toEqual([]);
+      expect(checkersFor(url, SEED), url).toEqual([]);
+      expect(checkerFor(url, SEED), url).toBeNull();
+      expect(checkerRungsFor(url, SEED), url).toBeNull();
+    }
+    // a candidate on it is dropped with the same reason
+    expect(candidateRefusal({ url: DEVEL, types: [] }, SEED)).toBe("denied_registry");
+  });
+
+  it("the deny sits in the registries entry because a checkers.json entry has no deny_hosts: without it the development host passes, as proof and as checker", () => {
+    const noDeny = variant({ tiers: (t) => { t.registries.find((r: any) => r.id === "isa-afp").deny_hosts = []; } });
+    expect(primaryTest(DEVEL, noDeny)).toEqual({ kinds: ["proof", "checker"], refusal: null, by: null });
+    expect(checkersFor(DEVEL, noDeny).map((c) => c.id)).toEqual(["isa-afp"]);
+    // and without the registries entry at all, the checker entry alone admits it, since a host entry reads subdomains
+    const noRegistry = variant({ tiers: (t) => { t.registries = t.registries.filter((r: any) => r.id !== "isa-afp"); } });
+    expect(primaryTest(DEVEL, noRegistry)).toEqual({ kinds: ["checker"], refusal: null, by: null });
+    expect(primaryTest(PAGE, noRegistry)).toEqual({ kinds: ["checker"], refusal: null, by: null });
+  });
+
+  it("holds only through its entries: without the checker the page is a proof alone, without the registry a checker alone, without both unlisted", () => {
+    const noChecker = variant({ checkers: (c) => { c.checkers = c.checkers.filter((k: any) => k.id !== "isa-afp"); } });
+    expect(primaryTest(PAGE, noChecker)).toEqual({ kinds: ["proof"], refusal: null, by: null });
+    expect(checkersFor(PAGE, noChecker)).toEqual([]);
+    expect(primaryTest(DEVEL, noChecker).refusal).toBe("denied_registry");
+    const neither = variant({
+      tiers: (t) => { t.registries = t.registries.filter((r: any) => r.id !== "isa-afp"); },
+      checkers: (c) => { c.checkers = c.checkers.filter((k: any) => k.id !== "isa-afp"); },
+    });
+    for (const url of [PAGE, WWW, DEVEL]) expect(primaryTest(url, neither), url).toEqual({ kinds: [], refusal: "unlisted", by: null });
+    for (const url of [ARXIV, NATURE_PAPER, MATHLIB, TRIAL]) expect(primaryTest(url, neither), url).toEqual(primaryTest(url, SEED));
+  });
+
+  it("the rest of the archive is listed by no entry: the author, topic, statistics, download, submission, about, help and release pages, /entries without its slash and /entries.html fail as unlisted", () => {
+    for (const url of [
+      "https://isa-afp.org/", "https://www.isa-afp.org/", "https://isa-afp.org/authors/eberl/", "https://isa-afp.org/topics/", "https://isa-afp.org/topics/mathematics/",
+      "https://isa-afp.org/statistics/", "https://isa-afp.org/download/", "https://isa-afp.org/submission/", "https://isa-afp.org/about/", "https://isa-afp.org/help/",
+      "https://isa-afp.org/release/afp-Prime_Number_Theorem-2018-09-19.tar.gz", "https://isa-afp.org/index.xml", "https://isa-afp.org/entries", "https://isa-afp.org/entries.html",
+      "https://isa-afp.org/entry/Prime_Number_Theorem.html", "https://isa-afp.org/entriesx",
+    ]) {
+      expect(primaryTest(url, SEED), url).toEqual({ kinds: [], refusal: "unlisted", by: null });
+      for (const k of SOURCE_KINDS) expect(primaryProblem(url, k, SEED)?.code, `${url} ${k}`).toBe("unlisted");
+    }
+  });
+
+  it("the sites the archive links to are listed by no entry: Isabelle's own pages and dblp", () => {
+    for (const url of ["https://isabelle.in.tum.de/", "https://isabelle.in.tum.de/dist/Isabelle/doc/tutorial.pdf", "https://dblp.uni-trier.de/db/journals/afp/"]) {
+      expect(primaryTest(url, SEED), url).toEqual({ kinds: [], refusal: "unlisted", by: null });
+    }
+  });
+
+  it("a path is a plain prefix, so /entries/ itself passes though it answers 404 (Kobol 2026-12-12): known, a cite is an entry page /entries/<Name>.html", () => {
+    // `/entries/` is the prefix: the bare listing and anything under it pass, and `/entries` or `/entriesx` (no slash after `entries`) is not under it.
+    expect(kinds("https://isa-afp.org/entries/")).toEqual(["proof", "checker"]);
+    expect(kinds("https://isa-afp.org/entries/Prime_Number_Theorem.html#abstract")).toEqual(["proof", "checker"]);
+    expect(kinds("https://isa-afp.org/entriesx/Prime_Number_Theorem.html")).toEqual([]);
+  });
+
+  it("reads the bare and the www host alike, in any case and with a trailing dot; a host that only ends like it is no host of it", () => {
+    for (const url of ["https://ISA-AFP.ORG/Entries/Prime_Number_Theorem.html", "https://isa-afp.org./entries/x.html", "https://www.isa-afp.org//entries/x.html", "https://isa-afp.org/%65ntries/x.html"]) {
+      expect(kinds(url), url).toEqual(["proof", "checker"]);
+    }
+    for (const url of ["https://notisa-afp.org/entries/x.html", "https://isa-afp.org.example.com/entries/x.html", "https://isa-afp.com/entries/x.html"]) expect(kinds(url), url).toEqual([]);
+  });
+
+  it("a host entry also reads its subdomains (the file's rule, SPEC §4.11), so an entry page on any other subdomain passes too: known and unread, the development host aside", () => {
+    // Kobol (2026-12-12) found devel.isa-afp.org the only subdomain the site links to; no one has read any other. If one holds pages that are no accepted
+    // entry, the registry entry gains it in deny_hosts, like the development host.
+    for (const url of ["https://sub.isa-afp.org/entries/x.html", "https://mirror.isa-afp.org/entries/x.html"]) expect(kinds(url), url).toEqual(["proof", "checker"]);
+    expect(primaryTest("https://sub.isa-afp.org/", SEED)).toEqual({ kinds: [], refusal: "unlisted", by: null });
+  });
+
+  it("a path that climbs out of /entries/, or a different scheme or port, is read as it lands and fails", () => {
+    expect(kinds("https://isa-afp.org/entries/../authors/x/")).toEqual([]);
+    expect(kinds("https://isa-afp.org/entries/%2e%2e/topics/")).toEqual([]);
+    expect(primaryTest("http://isa-afp.org/entries/x.html", SEED).refusal).toBe("not_https");
+    expect(primaryTest("https://isa-afp.org:8443/entries/x.html", SEED).refusal).toBe("port");
+    expect(primaryTest("https://user@isa-afp.org/entries/x.html", SEED).refusal).toBe("user_info");
+  });
+
+  it("does not move what the Lean entries list: mathlib keeps machine_proof and its kinds", () => {
+    expect(kinds(MATHLIB)).toEqual(["proof", "dataset", "checker"]);
+    expect(checkerFor(MATHLIB, SEED)?.route).toBe("machine_proof");
+    expect(kinds("https://leanprover-community.github.io/mathlib4_docs/Mathlib/Order/Basic.html")).toEqual(["proof", "checker"]);
   });
 });
 
@@ -944,10 +1207,11 @@ describe("a registry's deny_hosts and deny_paths (K1b: documentation, forum and 
   });
 
   it("holds each deny entry of the seed to a page that the registry's own entry would otherwise list", () => {
-    // the refusal is no dead entry: without it, the sample page passes for the registry's kinds
+    // the refusal is no dead entry: without it, the sample page passes for the registry's kinds (a page under the entry's own first path, which is `/` for
+    // GitHub and Hugging Face and `/entries/` for the Archive of Formal Proofs)
     const bare = variant({ tiers: (t) => { for (const r of t.registries) { r.deny_hosts = []; r.deny_paths = []; } } });
     for (const r of SEED.sourceTiers.registries) {
-      for (const denied of r.deny_hosts) expect(kinds(`https://${denied}/x`, bare), `${r.id} ${denied}`).toEqual(expect.arrayContaining(r.kinds));
+      for (const denied of r.deny_hosts) expect(kinds(`https://${denied}${r.paths[0]}x`, bare), `${r.id} ${denied}`).toEqual(expect.arrayContaining(r.kinds));
       for (const denied of r.deny_paths) expect(kinds(`https://${r.hosts[0]}${denied}/x`, bare), `${r.id} ${denied}`).toEqual(expect.arrayContaining(r.kinds));
     }
   });

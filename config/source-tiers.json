@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": 5,
+  "version": 6,
   "publishers": [
     {
       "id": "nature",
@@ -1087,6 +1087,24 @@
         "/mathlib4_docs/"
       ],
       "deny_hosts": [],
+      "deny_paths": []
+    },
+    {
+      "id": "isa-afp",
+      "name": "Archive of Formal Proofs",
+      "hosts": [
+        "isa-afp.org",
+        "www.isa-afp.org"
+      ],
+      "kinds": [
+        "proof"
+      ],
+      "paths": [
+        "/entries/"
+      ],
+      "deny_hosts": [
+        "devel.isa-afp.org"
+      ],
       "deny_paths": []
     }
   ],

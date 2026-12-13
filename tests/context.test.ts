@@ -1408,6 +1408,16 @@ describe("config (SPEC §4.15)", () => {
       expect(lean[1]!.hosts).toEqual(checkers.find((c) => c.id === "lean-mathlib-docs")!.hosts);
     });
 
+    it("tells the agent about Math, Inc. (a lab, lab_post alone) and the Archive of Formal Proofs (a proof registry and a checker, the one id twice), and not about the development host (SPEC §0.4 row 869)", () => {
+      expect(built.allowlist.filter((e) => e.id === "math-inc")).toEqual([{ id: "math-inc", name: "Math, Inc.", hosts: ["math.inc", "www.math.inc"], kinds: ["lab_post"] }]);
+      const afp = built.allowlist.filter((e) => e.id === "isa-afp");
+      expect(afp.map((e) => [e.name, e.hosts, e.kinds])).toEqual([
+        ["Archive of Formal Proofs", ["isa-afp.org", "www.isa-afp.org"], ["proof"]],
+        ["Archive of Formal Proofs", ["isa-afp.org", "www.isa-afp.org"], ["checker"]],
+      ]);
+      expect(built.allowlist.flatMap((e) => e.hosts).filter((h) => h.includes("devel"))).toEqual([]);
+    });
+
     it("gives the institutions the statement suffixes and the kind statement", () => {
       expect(byId("institutions")).toEqual({
         id: "institutions", name: "Universities, government bodies, institutes and publishers' press offices", hosts: tiers.statement_suffixes, kinds: ["statement"],

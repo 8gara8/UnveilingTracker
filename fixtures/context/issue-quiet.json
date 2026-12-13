@@ -2242,6 +2242,17 @@
         ]
       },
       {
+        "id": "isa-afp",
+        "name": "Archive of Formal Proofs",
+        "hosts": [
+          "isa-afp.org",
+          "www.isa-afp.org"
+        ],
+        "kinds": [
+          "proof"
+        ]
+      },
+      {
         "id": "smc",
         "name": "Science Media Centre expert reactions",
         "hosts": [
@@ -2395,6 +2406,17 @@
         ]
       },
       {
+        "id": "math-inc",
+        "name": "Math, Inc.",
+        "hosts": [
+          "math.inc",
+          "www.math.inc"
+        ],
+        "kinds": [
+          "lab_post"
+        ]
+      },
+      {
         "id": "erdosproblems",
         "name": "Erdős Problems",
         "hosts": [
@@ -2431,6 +2453,17 @@
         "hosts": [
           "leanprover-community.github.io",
           "mathlib.org"
+        ],
+        "kinds": [
+          "checker"
+        ]
+      },
+      {
+        "id": "isa-afp",
+        "name": "Archive of Formal Proofs",
+        "hosts": [
+          "isa-afp.org",
+          "www.isa-afp.org"
         ],
         "kinds": [
           "checker"

@@ -32,6 +32,8 @@ const ERDOS_WIKI = "https://github.com/teorth/erdosproblems/wiki/AI-contribution
 const ERDOS_ISSUE = "https://github.com/teorth/erdosproblems/issues/12";
 const MATHLIB_PULL = "https://github.com/leanprover-community/mathlib4/pull/123";
 const NOBEL = "https://www.nobelprize.org/prizes/sample/2025/summary/";
+const AFP_ENTRY = "https://isa-afp.org/entries/Prime_Number_Theorem.html";
+const AFP_DEVEL = "https://devel.isa-afp.org/entries/Prime_Number_Theorem.html";
 const FDA = "https://www.fda.gov/drugs/sample";
 
 /** A finding with the fields the route readers read; `kind` and `trial` are the two that change the mapping. */
@@ -82,6 +84,16 @@ describe("legacyRoute: the first matching row of SPEC §4.4's table wins", () =>
 
   it("row 5: Checked by any other checker is curator", () => {
     for (const url of [ERDOS_PROBLEM, ERDOS_WIKI, NOBEL]) expect(read(entry("checked", "s1"), f("checker", url)), url).toBe("curator");
+  });
+
+  it("row 5 holds for the Archive of Formal Proofs (SPEC section 0.4 row 869): an entry page is curator, and its development host, which no entry lists, has no route", () => {
+    expect(read(entry("checked", "s1"), f("checker", AFP_ENTRY))).toBe("curator");
+    expect(read(entry("checked", "s1"), f("checker", "https://www.isa-afp.org/entries/Zeta_Function.html"))).toBe("curator");
+    // a page of the archive that is no entry page is listed by no entry (the development host is refused by the registries entry, which this reader, a
+    // checkers.json reader alone, does not see: lib/primary.ts's checkersFor() is what keeps it out of a draft)
+    expect(read(entry("checked", "s1"), f("checker", "https://isa-afp.org/authors/eberl/"))).toBeNull();
+    expect(read(entry("checked", "s1"), f("checker", "https://isa-afp.org/entries"))).toBeNull();
+    expect(checkerFor(AFP_DEVEL, config)).toBeNull();
   });
 
   it("rows 4 and 5 read the entry only after its deny_paths: a thread or pull request is no machine_proof, and no entry lists it", () => {
@@ -312,6 +324,7 @@ describe("checkerEntryFor", () => {
     expect(id(LEAN_DOCS)).toBe("lean-mathlib-docs");
     expect(id(NOBEL)).toBe("nobel-prize");
     expect(id(FDA)).toBe("fda");
+    expect(id(AFP_ENTRY)).toBe("isa-afp");
     expect(id("https://example.org/anything")).toBeNull();
   });
 
@@ -336,7 +349,7 @@ describe("checkerEntryFor", () => {
   });
 
   it("agrees with checkerFor() of lib/primary.ts on every checker URL of the stored findings and the sample, and on the cases above", () => {
-    const urls = new Set([ERDOS_PROBLEM, ERDOS_FORUM, ERDOS_WIKI, ERDOS_ISSUE, LEAN_REPO_FILE, LEAN_DOCS, MATHLIB_PULL, NOBEL, FDA]);
+    const urls = new Set([ERDOS_PROBLEM, ERDOS_FORUM, ERDOS_WIKI, ERDOS_ISSUE, LEAN_REPO_FILE, LEAN_DOCS, MATHLIB_PULL, NOBEL, FDA, AFP_ENTRY]);
     for (const dir of ["content/findings", "fixtures/site-content/findings"]) {
       for (const n of fs.readdirSync(path.join(REPO, dir))) {
         const fnd = Finding.parse(JSON.parse(fs.readFileSync(path.join(REPO, dir, n), "utf8")));
@@ -345,6 +358,18 @@ describe("checkerEntryFor", () => {
     }
     expect(urls.size).toBeGreaterThan(9);
     for (const url of urls) expect(checkerEntryFor(url, CHECKERS)?.id ?? null, url).toBe(checkerFor(url, config)?.id ?? null);
+  });
+
+  it("differs from checkerFor() in one known way: an address a registries entry refuses by `deny_hosts` is still listed by the checker entries alone (SPEC section 0.4 row 869)", () => {
+    // checkerEntryFor() reads the entries and no URL test, so a metrics run needs no other config; checkerFor() asks the URL test first. The Archive of Formal
+    // Proofs' development host is refused there by its registries entry (a checkers.json entry has no deny_hosts), and docs.github.com, which github's entry
+    // denies, sits under the host of two checker entries, whose paths no real documentation page has. No new source can cite either address (PRIMARY_ONLY
+    // refuses them), so only a stored rung entry that already cites one could read a route here, and none does.
+    for (const url of [AFP_DEVEL, "https://docs.github.com/teorth/erdosproblems/x"]) {
+      expect(checkerEntryFor(url, CHECKERS), url).not.toBeNull();
+      expect(checkerFor(url, config), url).toBeNull();
+    }
+    expect(checkerEntryFor(AFP_DEVEL, CHECKERS)?.id).toBe("isa-afp");
   });
 });
 
@@ -432,6 +457,8 @@ describe("V04_CHECKER_IDS", () => {
     expect(new Set(V04_CHECKER_IDS).size).toBe(18);
     const ids = CHECKERS.map((c) => c.id);
     for (const id of V04_CHECKER_IDS) expect(ids, id).toContain(id);
+    // the list is frozen: a checker added since (the Archive of Formal Proofs, SPEC section 0.4 row 869) is not in it, so Pace C's old bar never counts it
+    expect(ids.filter((id) => !V04_CHECKER_IDS.includes(id))).toEqual(["isa-afp"]);
   });
 });
 
@@ -458,6 +485,14 @@ describe("hasOldRoute", () => {
     expect(old(entry("checked", "s4", "curator"))).toBe(false);
     expect(old(entry("checked", "s1", "curator"))).toBe(false);
     expect(hasOldRoute(entry("checked", "s3", "curator"), f, [])).toBe(false);
+  });
+
+  it("is false for curator on the Archive of Formal Proofs, a checker added after v0.4 (SPEC section 0.4 row 869)", () => {
+    const afp = finding([src("s1", "paper"), src("s2", "checker", AFP_ENTRY)]);
+    expect(hasOldRoute(entry("checked", "s2", "curator"), afp, CHECKERS)).toBe(false);
+    expect(hasOldRoute(entry("checked", "s2", "curator"), afp, [...CHECKERS.filter((c) => c.id !== "isa-afp")])).toBe(false);
+    // while a v0.4 curator on the same finding still is
+    expect(hasOldRoute(entry("checked", "s3", "curator"), finding([...afp.sources, src("s3", "checker", NOBEL)]), CHECKERS)).toBe(true);
   });
 
   it("is true for an applied entry, whose route is null", () => {
