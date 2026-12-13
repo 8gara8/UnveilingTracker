@@ -67,10 +67,13 @@ export interface LandmarkCount {
  * with an AI role (`ai`). A finding first published before 2015 or after the year of `date` is in no row. The baseline is the rows
  * of 2015 to 2019 added up.
  *
- * Exclusion (c), the 2026 catch-up's (§8.14 "Pace C and the Ledger's frame"): a Landmark that the catch-up published (`catch_up` true)
- * and that carries no frame entry (`ledger_frame` null) is left out of both counts and of `ids`, since the catch-up's places are chosen
- * for AI and counting a Landmark found only there would raise 2026's share by selection. One with a frame entry, found on the Ledger's own
- * frame (`docs/LEDGER.md`), counts as any Landmark does. A finding that is no catch-up finding is never excluded by its frame entry.
+ * Exclusion (c), the 2026 catch-up's (§8.14 "Pace C and the Ledger's frame"): it applies to `catch_up` findings with a null `ledger_frame`.
+ * Such a Landmark is left out of both counts and of `ids`, since the catch-up's places are chosen for AI and counting a Landmark found only
+ * there would raise 2026's share by selection. The Ledger's own frame Landmarks (`docs/LEDGER.md`), which a Ledger-side script adds in
+ * batches, are stored as history findings (`history` true, `catch_up` false, `ledger_frame` null) and are not touched by (c): they count as
+ * any Landmark does (entries are read as of `date` - 1, so a batch counts from the morning after its push), and the 2026 row grows batch by
+ * batch. A catch-up Landmark that carries a frame entry would count the same way. A finding that is no catch-up finding is never excluded,
+ * whatever its frame entry.
  */
 export function landmarkCounts(
   findings: readonly LedgerFinding[], corrections: readonly FilingCorrection[], checkers: readonly Checker[], date: IsoDate,

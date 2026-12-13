@@ -15,6 +15,7 @@ import {
   type CheckSpeedSettings, type HoldSettings, type LedgerFinding, type SpeedCell,
 } from "@/lib/metrics/ledger-stats";
 import { filedAs, hasAiRole, isCounted, type FilingCorrection } from "@/lib/items";
+import { isCountedRung } from "@/lib/rungs";
 import { MetricPath } from "@/lib/schema/common";
 import { CheckSpeed as CheckSpeedSchema, Hold, Landmarks, type CheckSpeed } from "@/lib/schema/metrics";
 import { AI_ROLES, ALL_RUNGS, FINDING_KINDS, SIGNIFICANCE, type AiRole, type FindingKind, type Rung } from "@/lib/vocab";
@@ -1065,6 +1066,9 @@ describe("landmarkCounts: the pre-v0.5 bar", () => {
       for (const finding of stored.findings) {
         const filed = filedAs(finding, stored.corrections, asOf);
         if (filed.significance !== "landmark" || !isCounted(filed)) continue;
+        // C reads a finding as of D - 1 (meetsOldLandmarkBar() reads the entries recorded on or before it): a Landmark whose counted entries were all
+        // recorded later, as a history batch pushed after these two editions records them, is in neither file, so it is no part of this tally either.
+        if (!filed.rung_history.some((e) => e.recorded <= asOf && isCountedRung(e.rung))) continue;
         const year = Number(filed.first_published.slice(0, 4));
         const row = noBar.get(year) ?? [0, 0];
         row[1] += 1;

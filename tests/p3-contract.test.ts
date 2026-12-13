@@ -120,6 +120,9 @@ const R3_SCRIPTS = ["scripts/lib/issue-loop.ts", "scripts/lib/fast-routes.ts", "
 /** The scripts that the 2026 catch-up added (SPEC §8.14): the command and its reader. They are not P3's and carry no P3 contract; `tests/catchup.test.ts` holds theirs. */
 const CATCHUP_SCRIPTS = ["scripts/catchup.ts", "scripts/lib/catchup.ts"] as const;
 
+/** The scripts that the 2026 Landmark frame added (SPEC §8.15): the command and its library. They are not P3's and carry no P3 contract; `tests/ledger-frame*.test.ts` hold theirs. */
+const FRAME_SCRIPTS = ["scripts/ledger-frame.ts", "scripts/lib/ledger-frame.ts"] as const;
+
 const relOf = (m: string): string => `${m.replace("@/", "")}.ts`;
 const tsFilesIn = (dir: string): string[] => fs.readdirSync(path.join(ROOT, dir)).filter((n) => n.endsWith(".ts")).map((n) => `${dir}/${n}`);
 
@@ -141,11 +144,11 @@ describe("the P3 contract", () => {
 
   it("PC1: every script and script helper is a P3 module or an earlier phase's, so a new one must be listed here", () => {
     const found = [...tsFilesIn("scripts"), ...tsFilesIn("scripts/lib")].sort();
-    const listed = [...MODULES.filter((m) => m.startsWith("@/scripts/")).map(relOf), ...EARLIER, ...P4_SCRIPTS, ...R1_SCRIPTS, ...R3_SCRIPTS, ...CATCHUP_SCRIPTS].sort();
+    const listed = [...MODULES.filter((m) => m.startsWith("@/scripts/")).map(relOf), ...EARLIER, ...P4_SCRIPTS, ...R1_SCRIPTS, ...R3_SCRIPTS, ...CATCHUP_SCRIPTS, ...FRAME_SCRIPTS].sort();
     expect(found).toEqual(listed);
     for (const m of MODULES) expect(exists(relOf(m)), relOf(m)).toBe(true);
-    expect(new Set([...MODULES.map(relOf), ...EARLIER, ...P4_SCRIPTS, ...R1_SCRIPTS, ...R3_SCRIPTS, ...CATCHUP_SCRIPTS]).size)
-      .toBe(MODULES.length + EARLIER.length + P4_SCRIPTS.length + R1_SCRIPTS.length + R3_SCRIPTS.length + CATCHUP_SCRIPTS.length);
+    expect(new Set([...MODULES.map(relOf), ...EARLIER, ...P4_SCRIPTS, ...R1_SCRIPTS, ...R3_SCRIPTS, ...CATCHUP_SCRIPTS, ...FRAME_SCRIPTS]).size)
+      .toBe(MODULES.length + EARLIER.length + P4_SCRIPTS.length + R1_SCRIPTS.length + R3_SCRIPTS.length + CATCHUP_SCRIPTS.length + FRAME_SCRIPTS.length);
   });
 
   it("PC2: P3_LIMITS keeps §8.2's TIMEOUTS (every number), the 60 000 ms minute and the re-export", () => {
@@ -1285,7 +1288,9 @@ describe("docs/RUNBOOK.md against the code", () => {
       const own = new Set([...read(/scripts\/[\w-]+\.ts/.exec(script!)![0]).match(FLAG)!, ...(script!.match(FLAG) ?? [])]);
       const args = m[2] ?? "";
       for (const f of args.match(FLAG) ?? []) expect(own.has(f), `${c}: ${f} is no flag of npm run ${m[1]}`).toBe(true);
-      for (const v of args.split(" ").filter((t) => t !== "" && !t.startsWith("--"))) expect(["DATE", "drafts/DATE.json"], c).toContain(v);
+      // `ledger:frame` (SPEC §8.15) also takes its batch folder, written with the placeholder BATCH.
+      const values = m[1] === "ledger:frame" ? ["DATE", "drafts/DATE.json", "seed/ledger-frame/BATCH"] : ["DATE", "drafts/DATE.json"];
+      for (const v of args.split(" ").filter((t) => t !== "" && !t.startsWith("--"))) expect(values, c).toContain(v);
       for (const v of args.matchAll(/--date (\S+)/g)) expect(v[1], c).toBe("DATE");
     }
     expect(seen).toBeGreaterThan(25);

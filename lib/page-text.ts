@@ -302,8 +302,8 @@ export const PAGE_TEXT = {
     zh: "B 是同一批領域中所有論文的同一種比例。它顯示的是 AI 方法被採用的程度，不是它們是否幫助人類有所發現。",
   },
   "methodology.paceCD": {
-    en: "C counts, year by year, how many of the Ledger's Landmarks had an AI role. It keeps the Landmark bar in force before the rules widened, so its years compare fairly with 2015 to 2019. The Ledger and the front page use the wider bar, so a year may list more AI Landmarks than C counts. C leaves out every 2026 catch-up Landmark until all of 2026's Landmarks from the Ledger's own lists are added. D is the Hold rate: how many AI claims held up once they were old enough to judge. Both are shown as counts, never as a verdict.",
-    zh: "C 逐年計算發現紀錄中的里程碑發現，有多少具有 AI 角色。它沿用規則放寬之前施行的里程碑標準，使各年份能與 2015 至 2019 年公平比較。發現紀錄與首頁採用較寬的標準，所以某一年列出的 AI 里程碑發現，可能比 C 計算的更多。在發現紀錄自有名單上的 2026 年里程碑發現全部補齊之前，C 不計入 2026 年補登的任何里程碑發現。D 是經得起檢驗的比率：有多少 AI 說法在放了夠久、可以判斷之後仍然成立。兩者都以件數呈現，不下定論。",
+    en: "C counts, year by year, how many of the Ledger's Landmarks had an AI role. It keeps the Landmark bar in force before the rules widened, so its years compare fairly with 2015 to 2019. The Ledger and the front page use the wider bar, so a year may list more AI Landmarks than C counts. C's 2026 row takes in Landmarks from the Ledger's own 2026 lists as they are added, in batches, so it can still change. The 2026 catch-up's findings stay out. D is the Hold rate: how many AI claims held up once they were old enough to judge. Both are shown as counts, never as a verdict.",
+    zh: "C 逐年計算發現紀錄中的里程碑發現，有多少具有 AI 角色。它沿用規則放寬之前施行的里程碑標準，使各年份能與 2015 至 2019 年公平比較。發現紀錄與首頁採用較寬的標準，所以某一年列出的 AI 里程碑發現，可能比 C 計算的更多。C 的 2026 年數字會納入發現紀錄自有名單上的 2026 年里程碑發現，這些發現是分批加入的，所以數字仍可能變動。2026 年補登專刊所報導的發現不計入 C。D 是經得起檢驗的比率：有多少 AI 說法在放了夠久、可以判斷之後仍然成立。兩者都以件數呈現，不下定論。",
   },
   "methodology.paceUneven": {
     en: "A week's paper counts are not even. OpenAlex dates a paper that has only a month, or only a year, to the first day of that month or of that year, so a week that holds the first day of a month counts 1.7 to 2.1 times as many papers as the weeks around it. A and B are ratios of two counts, so most of the spikes cancel, and the charts keep the weeks as they come. The year-ago window has the same pattern. For that reason the charts are monthly, and the weekly chart adds up 4 weeks at a time.",
@@ -504,11 +504,14 @@ export const PAGE_TEXT = {
 
   // R2: §7 Page text's three sentences that carry the date the rules widened. Each holds the token `<date>`, which `rulesDated()` replaces with
   // the metrics file's `rules_v05_from` in `shortDate()`'s form; a page never prints one of these keys unreplaced. `charts.landmarksOldBar` and
-  // `methodology.paceCD` end their C sentences with the 2026 catch-up's one (SPEC §5.5 exclusion (c) and §7 Page text, JL's Drop answer): Pace C
-  // leaves out every 2026 catch-up Landmark (`catch_up` true, `ledger_frame` null), whatever the date, until the Ledger's full 2026 set is added.
+  // `methodology.paceCD` carry the same two sentences about C's 2026 row (SPEC §5.5 exclusion (c) and §7 Page text): the row takes in Landmarks
+  // from the Ledger's own 2026 lists as they are added in batches, so it can still change, and the 2026 catch-up's findings (`catch_up` true,
+  // `ledger_frame` null) stay out, whatever the date. The wording names no end point, no "only" and no calendar claim (no "so far"), so it is true
+  // before the first batch, between batches, after the last and in later years, and also for a Landmark that a morning files and that is on no
+  // list. In Chinese the Ledger's batches are 加入 and the catch-up is 補登專刊, so the two cannot be read as one thing.
   "charts.landmarksOldBar": {
-    en: "Counted by the Landmark bar in force before <date>, so the years compare fairly with 2015 to 2019. C leaves out every 2026 catch-up Landmark until all of 2026's Landmarks from the Ledger's own lists are added.",
-    zh: "依 <date>之前施行的里程碑標準計算，使各年份能與 2015 至 2019 年公平比較。在發現紀錄自有名單上的 2026 年里程碑發現全部補齊之前，C 不計入 2026 年補登的任何里程碑發現。",
+    en: "Counted by the Landmark bar in force before <date>, so the years compare fairly with 2015 to 2019. C's 2026 row takes in Landmarks from the Ledger's own 2026 lists as they are added, in batches, so it can still change. The 2026 catch-up's findings stay out.",
+    zh: "依 <date>之前施行的里程碑標準計算，使各年份能與 2015 至 2019 年公平比較。C 的 2026 年數字會納入發現紀錄自有名單上的 2026 年里程碑發現，這些發現是分批加入的，所以數字仍可能變動。2026 年補登專刊所報導的發現不計入 C。",
   },
   "methodology.checkSpeed": {
     en: "Check speed is the median number of days from a result's first public record to its first outside check at Checked or above, over the past 52 weeks, overall and by route. It counts AI results checked on or after <date>, when the rules widened. Results first published before that date count only when their check came after it. A result checked on the day it became public, as a journal paper usually is, counts as 0 days, and the table says how many did. Below 5 results a figure reads too few to judge yet.",

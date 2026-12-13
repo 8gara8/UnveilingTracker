@@ -161,14 +161,14 @@ export interface CatchUpFolder {
 }
 
 /** A file's issue: the path names the file first (`findings/2026-03-02-01.json: explainer.found`), as validateAll() names a stored file. */
-function inFile(name: string, issue: ValidationIssue): ValidationIssue {
+export function inFile(name: string, issue: ValidationIssue): ValidationIssue {
   return { ...issue, path: issue.path === "(root)" ? name : `${name}: ${issue.path}` };
 }
 
-type Reader<T> = { ok: true; value: T } | { ok: false; issues: ValidationIssue[] };
+export type Reader<T> = { ok: true; value: T } | { ok: false; issues: ValidationIssue[] };
 
 /** Parses one file as `schema` and runs the invisible-character door over it (SPEC §4.1), as validateDraft() does. */
-function readOne<T>(abs: string, name: string, schema: { safeParse: (x: unknown) => { success: true; data: T } | { success: false; error: ZodError } }): Reader<T> {
+export function readOne<T>(abs: string, name: string, schema: { safeParse: (x: unknown) => { success: true; data: T } | { success: false; error: ZodError } }): Reader<T> {
   let raw: unknown;
   try {
     raw = JSON.parse(fs.readFileSync(abs, "utf8"));
@@ -184,7 +184,7 @@ function readOne<T>(abs: string, name: string, schema: { safeParse: (x: unknown)
 }
 
 /** The regular, non-hidden entries of a folder, in code-unit order; null when the folder is missing. */
-function entriesOf(dir: string): fs.Dirent[] | null {
+export function entriesOf(dir: string): fs.Dirent[] | null {
   try {
     return fs.readdirSync(dir, { withFileTypes: true }).filter((e) => !e.name.startsWith(".")).sort((a, b) => byCodeUnit(a.name, b.name));
   } catch {
@@ -719,20 +719,17 @@ export function glossaryText(terms: readonly Term[]): string {
 }
 
 /**
- * The archive index after the catch-up (SPEC §8.14 "Ids and dates the push writes"): each source URL of a new finding and a new Learn piece that the index lacks with
- * `first_cited` the date, its finding or `learn/<id>` among its `refs`, and `sha256` and `hashed_at` from its snapshot (both or neither); an address already there keeps
- * its `first_cited` and gains only the ref, and the snapshot's hash when it had none and was first cited on the date; the special issue and each piece in the `issues`
- * and `learn` lists. The other entries stay as they were.
+ * The `urls` of an archive index after some new records cite addresses (SPEC §8.14 "Ids and dates the push writes"): each address a record cites that the index lacks gets
+ * `first_cited` the date, the record's ref among its `refs`, and `sha256` and `hashed_at` from its snapshot (both or neither); an address already there keeps its
+ * `first_cited` and gains only the ref, and the snapshot's hash when it had none and was first cited on the date. The other entries stay as they were, the keys come out in code-unit
+ * order and each `refs` list in finding-id order, cut to its newest `ARCHIVE_REFS_MAX`. `records` are `{ ref, urls }`: a finding's id, or `learn/<id>`. Pure: `prev` is not changed.
+ * Shared by `catchUpArchive()` and the 2026 frame's archive (`scripts/lib/ledger-frame.ts`), which adds no issue and no Learn row.
  */
-export function catchUpArchive(
-  prev: ArchiveIndex, o: { date: string; findings: readonly Finding[]; learn: readonly LearnPiece[]; issue: Issue; hashes: SnapshotHashes },
-): ArchiveIndex {
+export function archiveUrls(
+  prev: ArchiveIndex, o: { date: string; records: readonly { readonly ref: string; readonly urls: readonly string[] }[]; hashes: SnapshotHashes },
+): ArchiveIndex["urls"] {
   const entries = new Map(Object.entries(prev.urls).map(([k, e]) => [k, { ...structuredClone(e), refs: [...e.refs] }]));
-  const records = [
-    ...o.findings.map((f) => ({ ref: f.id, urls: f.sources.map((s) => s.url) })),
-    ...o.learn.map((p) => ({ ref: `learn/${p.id}`, urls: p.sources.map((s) => s.url) })),
-  ];
-  for (const { ref, urls } of records) {
+  for (const { ref, urls } of o.records) {
     for (const url of new Set(urls.map(normalizeUrl))) {
       let e = entries.get(url);
       if (e === undefined) {
@@ -751,12 +748,28 @@ export function catchUpArchive(
     const e = entries.get(key)!;
     urls[key] = { ...e, refs: [...new Set(e.refs)].sort(compareFindingIds).slice(-ARCHIVE_REFS_MAX) };
   }
+  return urls;
+}
+
+/**
+ * The archive index after the catch-up (SPEC §8.14 "Ids and dates the push writes"): each source URL of a new finding and a new Learn piece that the index lacks with
+ * `first_cited` the date, its finding or `learn/<id>` among its `refs`, and `sha256` and `hashed_at` from its snapshot (both or neither); an address already there keeps
+ * its `first_cited` and gains only the ref, and the snapshot's hash when it had none and was first cited on the date (`archiveUrls()`); the special issue and each piece in the `issues`
+ * and `learn` lists. The other entries stay as they were.
+ */
+export function catchUpArchive(
+  prev: ArchiveIndex, o: { date: string; findings: readonly Finding[]; learn: readonly LearnPiece[]; issue: Issue; hashes: SnapshotHashes },
+): ArchiveIndex {
+  const records = [
+    ...o.findings.map((f) => ({ ref: f.id, urls: f.sources.map((s) => s.url) })),
+    ...o.learn.map((p) => ({ ref: `learn/${p.id}`, urls: p.sources.map((s) => s.url) })),
+  ];
   return ArchiveIndex.parse({
     schema_version: 1,
     editions: prev.editions,
     issues: sortIssueRows([...prev.issues.filter((i) => i.id !== o.issue.id), issueRow(o.issue, false)]),
     learn: sortLearnRows([...prev.learn.filter((l) => !o.learn.some((p) => p.id === l.id)), ...o.learn.map((p) => learnRow(p, false))]),
-    urls,
+    urls: archiveUrls(prev, { date: o.date, records, hashes: o.hashes }),
   });
 }
 
@@ -898,7 +911,7 @@ export function buildCatchUpRecords(i: BuildInput): { records: CatchUpRecords | 
 }
 
 /** The stem of a catch-up id, or null for a stored one. */
-function stemOfId(plan: IdPlan, id: string): string | null {
+export function stemOfId(plan: IdPlan, id: string): string | null {
   for (const [stem, given] of plan.ids) if (given === id) return stem;
   return null;
 }
@@ -989,7 +1002,7 @@ export function judgeCatchUpFinding(item: LoadedFinding, j: Judging): Validation
 const PRIMARY_HINT = "Cite a page that the allowlist lists for the source's kind (a paper's page on its publisher, a preprint server, a registry, the lab's or institution's own site), never press.";
 
 /** SEED_SOURCES' issue for one source with no page snapshot, a finding's or a Learn piece's (`name` is the file). */
-function noSnapshotIssue(name: string, path: string, s: { readonly id: string; readonly url: string }): ValidationIssue {
+export function noSnapshotIssue(name: string, path: string, s: { readonly id: string; readonly url: string }): ValidationIssue {
   return error("SEED_SOURCES", path,
     `${name}: the source ${s.id} (${s.url}) has no page snapshot: the page did not answer 2xx with HTML that holds page text (a PDF, a browser check, a login wall or an empty page fails too).`,
     "Cite the record's landing page, or the same record on a page that answers (a post's own page, or its PubMed or PMC record where that passes PRIMARY_ONLY and holds the quotes); if no source answers, the item stays out of seed/catchup/ (SPEC §4.12 SEED_SOURCES).");
@@ -1187,7 +1200,7 @@ export interface VerifyResult {
   config: LoadedConfig;
 }
 
-const errorsOf = (issues: readonly ValidationIssue[]): ValidationIssue[] => issues.filter((x) => x.severity === "error");
+export const errorsOf = (issues: readonly ValidationIssue[]): ValidationIssue[] => issues.filter((x) => x.severity === "error");
 
 /**
  * The most `--verify` reads pages for: 77 minutes, the longest a `--dry-run --no-deadline` morning holds `logs/.lock` (SPEC §9.3), so that a run started
