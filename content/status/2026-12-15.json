@@ -9,11 +9,11 @@
       "started_at": "2026-12-15T03:22:43+08:00",
       "finished_at": null,
       "outcome": null,
-      "edition": null,
+      "edition": "data_only",
       "error_code": null,
       "code_commit": "d11b852f50f2cab22a62d80e6d496761b9a82f95",
-      "pace_status": null,
-      "data_only_published_at": null,
+      "pace_status": "ok",
+      "data_only_published_at": "2026-12-15T03:24:24+08:00",
       "full_published_at": null,
       "late": false,
       "stages": [
@@ -26,29 +26,29 @@
         },
         {
           "id": "collect",
-          "status": "skipped",
-          "started_at": null,
-          "ended_at": null,
+          "status": "ok",
+          "started_at": "2026-12-15T03:22:50+08:00",
+          "ended_at": "2026-12-15T03:23:41+08:00",
           "note": null
         },
         {
           "id": "metrics",
-          "status": "skipped",
-          "started_at": null,
-          "ended_at": null,
+          "status": "ok",
+          "started_at": "2026-12-15T03:23:41+08:00",
+          "ended_at": "2026-12-15T03:24:17+08:00",
           "note": null
         },
         {
           "id": "recheck",
-          "status": "skipped",
-          "started_at": null,
-          "ended_at": null,
+          "status": "ok",
+          "started_at": "2026-12-15T03:24:17+08:00",
+          "ended_at": "2026-12-15T03:24:23+08:00",
           "note": null
         },
         {
           "id": "data_only",
-          "status": "skipped",
-          "started_at": null,
+          "status": "ok",
+          "started_at": "2026-12-15T03:24:23+08:00",
           "ended_at": null,
           "note": null
         },
@@ -95,7 +95,566 @@
           "note": null
         }
       ],
-      "feeds": [],
+      "feeds": [
+        {
+          "id": "arxiv-math",
+          "status": "ok",
+          "newest": "2026-12-14T09:00:00+08:00",
+          "checked_at": "2026-12-15T03:22:57+08:00",
+          "stale_since": null,
+          "records": 363,
+          "note": null
+        },
+        {
+          "id": "arxiv-physics",
+          "status": "ok",
+          "newest": "2026-12-14T09:00:00+08:00",
+          "checked_at": "2026-12-15T03:23:03+08:00",
+          "stale_since": null,
+          "records": 219,
+          "note": null
+        },
+        {
+          "id": "arxiv-astro-ph",
+          "status": "ok",
+          "newest": "2026-12-14T09:00:00+08:00",
+          "checked_at": "2026-12-15T03:23:06+08:00",
+          "stale_since": null,
+          "records": 100,
+          "note": null
+        },
+        {
+          "id": "arxiv-cond-mat",
+          "status": "ok",
+          "newest": "2026-12-14T09:00:00+08:00",
+          "checked_at": "2026-12-15T03:23:10+08:00",
+          "stale_since": null,
+          "records": 121,
+          "note": null
+        },
+        {
+          "id": "arxiv-quant-ph",
+          "status": "ok",
+          "newest": "2026-12-14T09:00:00+08:00",
+          "checked_at": "2026-12-15T03:23:14+08:00",
+          "stale_since": null,
+          "records": 81,
+          "note": null
+        },
+        {
+          "id": "arxiv-q-bio",
+          "status": "ok",
+          "newest": "2026-12-14T09:00:00+08:00",
+          "checked_at": "2026-12-15T03:23:17+08:00",
+          "stale_since": null,
+          "records": 20,
+          "note": null
+        },
+        {
+          "id": "arxiv-physics-chem-ph",
+          "status": "ok",
+          "newest": "2026-12-14T09:00:00+08:00",
+          "checked_at": "2026-12-15T03:23:21+08:00",
+          "stale_since": null,
+          "records": 17,
+          "note": null
+        },
+        {
+          "id": "arxiv-stat-ml",
+          "status": "ok",
+          "newest": "2026-12-14T09:00:00+08:00",
+          "checked_at": "2026-12-15T03:23:24+08:00",
+          "stale_since": null,
+          "records": 31,
+          "note": null
+        },
+        {
+          "id": "biorxiv",
+          "status": "ok",
+          "newest": "2026-12-14T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:59+08:00",
+          "stale_since": null,
+          "records": 276,
+          "note": null
+        },
+        {
+          "id": "medrxiv",
+          "status": "ok",
+          "newest": "2026-12-14T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:23:04+08:00",
+          "stale_since": null,
+          "records": 67,
+          "note": null
+        },
+        {
+          "id": "pubmed",
+          "status": "ok",
+          "newest": "2026-12-14T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:23:07+08:00",
+          "stale_since": null,
+          "records": 451,
+          "note": null
+        },
+        {
+          "id": "crossref-journals",
+          "status": "ok",
+          "newest": "2026-12-14T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:23:07+08:00",
+          "stale_since": null,
+          "records": 89,
+          "note": "Crossref: 2 requests not answered."
+        },
+        {
+          "id": "journal-nature",
+          "status": "ok",
+          "newest": "2026-12-14T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:51+08:00",
+          "stale_since": null,
+          "records": 75,
+          "note": null
+        },
+        {
+          "id": "journal-science",
+          "status": "ok",
+          "newest": "2026-12-10T08:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:51+08:00",
+          "stale_since": null,
+          "records": 42,
+          "note": null
+        },
+        {
+          "id": "journal-cell",
+          "status": "ok",
+          "newest": "2026-12-14T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:51+08:00",
+          "stale_since": null,
+          "records": 68,
+          "note": null
+        },
+        {
+          "id": "journal-pnas",
+          "status": "ok",
+          "newest": "2026-12-08T08:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:51+08:00",
+          "stale_since": null,
+          "records": 84,
+          "note": null
+        },
+        {
+          "id": "journal-prl",
+          "status": "ok",
+          "newest": "2026-12-11T10:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:51+08:00",
+          "stale_since": null,
+          "records": 100,
+          "note": null
+        },
+        {
+          "id": "journal-annals-of-mathematics",
+          "status": "ok",
+          "newest": "2026-11-07T03:28:59.000Z",
+          "checked_at": "2026-12-15T03:22:52+08:00",
+          "stale_since": null,
+          "records": 100,
+          "note": null
+        },
+        {
+          "id": "journal-nature-physics",
+          "status": "ok",
+          "newest": "2026-12-10T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:51+08:00",
+          "stale_since": null,
+          "records": 8,
+          "note": null
+        },
+        {
+          "id": "journal-nature-chemistry",
+          "status": "ok",
+          "newest": "2026-12-11T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:51+08:00",
+          "stale_since": null,
+          "records": 8,
+          "note": null
+        },
+        {
+          "id": "journal-nature-materials",
+          "status": "ok",
+          "newest": "2026-12-14T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:51+08:00",
+          "stale_since": null,
+          "records": 8,
+          "note": null
+        },
+        {
+          "id": "journal-nature-medicine",
+          "status": "ok",
+          "newest": "2026-12-12T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:51+08:00",
+          "stale_since": null,
+          "records": 8,
+          "note": null
+        },
+        {
+          "id": "journal-nejm",
+          "status": "ok",
+          "newest": "2026-12-13T01:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:51+08:00",
+          "stale_since": null,
+          "records": 58,
+          "note": null
+        },
+        {
+          "id": "journal-lancet",
+          "status": "ok",
+          "newest": "2026-12-12T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:51+08:00",
+          "stale_since": null,
+          "records": 29,
+          "note": null
+        },
+        {
+          "id": "journal-nature-biotechnology",
+          "status": "ok",
+          "newest": "2026-12-14T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:51+08:00",
+          "stale_since": null,
+          "records": 8,
+          "note": null
+        },
+        {
+          "id": "journal-nature-geoscience",
+          "status": "ok",
+          "newest": "2026-12-11T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:53+08:00",
+          "stale_since": null,
+          "records": 8,
+          "note": null
+        },
+        {
+          "id": "journal-nature-climate-change",
+          "status": "ok",
+          "newest": "2026-12-11T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:53+08:00",
+          "stale_since": null,
+          "records": 8,
+          "note": null
+        },
+        {
+          "id": "journal-aer",
+          "status": "ok",
+          "newest": "2026-12-01T02:15:39.000Z",
+          "checked_at": "2026-12-15T03:22:52+08:00",
+          "stale_since": null,
+          "records": 14,
+          "note": null
+        },
+        {
+          "id": "journal-apsr",
+          "status": "ok",
+          "newest": "2026-10-28T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:52+08:00",
+          "stale_since": null,
+          "records": 26,
+          "note": null
+        },
+        {
+          "id": "journal-nature-human-behaviour",
+          "status": "ok",
+          "newest": "2026-12-10T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:51+08:00",
+          "stale_since": null,
+          "records": 8,
+          "note": null
+        },
+        {
+          "id": "journal-inventiones",
+          "status": "ok",
+          "newest": "2026-12-11T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:53+08:00",
+          "stale_since": null,
+          "records": 20,
+          "note": null
+        },
+        {
+          "id": "journal-grl",
+          "status": "ok",
+          "newest": "2026-12-12T10:13:48.000Z",
+          "checked_at": "2026-12-15T03:22:51+08:00",
+          "stale_since": null,
+          "records": 13,
+          "note": null
+        },
+        {
+          "id": "journal-jgr-atmospheres",
+          "status": "ok",
+          "newest": "2026-12-12T16:26:41.000Z",
+          "checked_at": "2026-12-15T03:22:51+08:00",
+          "stale_since": null,
+          "records": 15,
+          "note": null
+        },
+        {
+          "id": "journal-language",
+          "status": "ok",
+          "newest": "2026-12-14T05:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:53+08:00",
+          "stale_since": null,
+          "records": 8,
+          "note": null
+        },
+        {
+          "id": "journal-antiquity",
+          "status": "ok",
+          "newest": "2026-12-01T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:52+08:00",
+          "stale_since": null,
+          "records": 41,
+          "note": null
+        },
+        {
+          "id": "journal-classical-quarterly",
+          "status": "ok",
+          "newest": "2026-09-08T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:52+08:00",
+          "stale_since": null,
+          "records": 57,
+          "note": null
+        },
+        {
+          "id": "journal-hts",
+          "status": "ok",
+          "newest": "2026-12-14T06:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:55+08:00",
+          "stale_since": null,
+          "records": 10,
+          "note": null
+        },
+        {
+          "id": "eurekalert",
+          "status": "ok",
+          "newest": "2026-12-14T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:53+08:00",
+          "stale_since": null,
+          "records": 12,
+          "note": null
+        },
+        {
+          "id": "lab-deepmind",
+          "status": "ok",
+          "newest": "2026-12-11T14:59:34.000Z",
+          "checked_at": "2026-12-15T03:22:52+08:00",
+          "stale_since": null,
+          "records": 100,
+          "note": null
+        },
+        {
+          "id": "lab-openai",
+          "status": "ok",
+          "newest": "2026-12-14T18:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:53+08:00",
+          "stale_since": null,
+          "records": 1462,
+          "note": null
+        },
+        {
+          "id": "lab-anthropic",
+          "status": "ok",
+          "newest": "2026-12-08T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:53+08:00",
+          "stale_since": null,
+          "records": 23,
+          "note": null
+        },
+        {
+          "id": "lab-meta-fair",
+          "status": "stale",
+          "newest": "2026-07-27T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:54+08:00",
+          "stale_since": "2026-12-08",
+          "records": 5,
+          "note": "Stale: newest item 2026-07-27."
+        },
+        {
+          "id": "lab-microsoft-ai-for-science",
+          "status": "ok",
+          "newest": "2026-12-14T17:01:03.000Z",
+          "checked_at": "2026-12-15T03:22:54+08:00",
+          "stale_since": null,
+          "records": 10,
+          "note": null
+        },
+        {
+          "id": "lab-futurehouse",
+          "status": "ok",
+          "newest": null,
+          "checked_at": "2026-12-15T03:22:53+08:00",
+          "stale_since": null,
+          "records": 9,
+          "note": null
+        },
+        {
+          "id": "lab-periodic-labs",
+          "status": "stale",
+          "newest": "2026-09-15T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:54+08:00",
+          "stale_since": "2026-12-15",
+          "records": 4,
+          "note": "Stale: newest item 2026-09-15."
+        },
+        {
+          "id": "lab-isomorphic-labs",
+          "status": "ok",
+          "newest": null,
+          "checked_at": "2026-12-15T03:22:54+08:00",
+          "stale_since": null,
+          "records": 10,
+          "note": null
+        },
+        {
+          "id": "lab-lila-sciences",
+          "status": "stale",
+          "newest": null,
+          "checked_at": "2026-12-15T03:22:54+08:00",
+          "stale_since": "2026-12-08",
+          "records": 5,
+          "note": "Stale: no readable dates."
+        },
+        {
+          "id": "lab-sakana-ai",
+          "status": "ok",
+          "newest": "2026-12-10T15:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:54+08:00",
+          "stale_since": null,
+          "records": 10,
+          "note": null
+        },
+        {
+          "id": "lab-arc-institute",
+          "status": "ok",
+          "newest": "2026-12-14T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:54+08:00",
+          "stale_since": null,
+          "records": 5,
+          "note": null
+        },
+        {
+          "id": "lab-allen-institute-for-ai",
+          "status": "ok",
+          "newest": "2026-12-10T08:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:55+08:00",
+          "stale_since": null,
+          "records": 25,
+          "note": null
+        },
+        {
+          "id": "smc-reactions",
+          "status": "ok",
+          "newest": "2026-12-13T23:15:00.000Z",
+          "checked_at": "2026-12-15T03:22:55+08:00",
+          "stale_since": null,
+          "records": 19,
+          "note": null
+        },
+        {
+          "id": "openalex",
+          "status": "skipped",
+          "newest": null,
+          "checked_at": "2026-12-15T03:23:41+08:00",
+          "stale_since": null,
+          "records": null,
+          "note": null
+        },
+        {
+          "id": "crossref-updates",
+          "status": "skipped",
+          "newest": null,
+          "checked_at": "2026-12-15T03:23:41+08:00",
+          "stale_since": null,
+          "records": null,
+          "note": null
+        },
+        {
+          "id": "retraction-watch",
+          "status": "skipped",
+          "newest": null,
+          "checked_at": "2026-12-15T03:23:41+08:00",
+          "stale_since": null,
+          "records": null,
+          "note": null
+        },
+        {
+          "id": "ctgov",
+          "status": "skipped",
+          "newest": null,
+          "checked_at": "2026-12-15T03:23:41+08:00",
+          "stale_since": null,
+          "records": null,
+          "note": null
+        },
+        {
+          "id": "rcsb",
+          "status": "skipped",
+          "newest": null,
+          "checked_at": "2026-12-15T03:23:41+08:00",
+          "stale_since": null,
+          "records": null,
+          "note": null
+        },
+        {
+          "id": "rcsb-unreleased",
+          "status": "skipped",
+          "newest": null,
+          "checked_at": "2026-12-15T03:23:41+08:00",
+          "stale_since": null,
+          "records": null,
+          "note": null
+        },
+        {
+          "id": "mathlib-stats",
+          "status": "skipped",
+          "newest": null,
+          "checked_at": "2026-12-15T03:23:41+08:00",
+          "stale_since": null,
+          "records": null,
+          "note": null
+        },
+        {
+          "id": "mathlib-prs",
+          "status": "skipped",
+          "newest": null,
+          "checked_at": "2026-12-15T03:23:41+08:00",
+          "stale_since": null,
+          "records": null,
+          "note": null
+        },
+        {
+          "id": "erdos",
+          "status": "ok",
+          "newest": "2026-10-14T00:00:00.000Z",
+          "checked_at": "2026-12-15T03:22:55+08:00",
+          "stale_since": null,
+          "records": 23,
+          "note": null
+        },
+        {
+          "id": "scrollprize",
+          "status": "ok",
+          "newest": "2026-12-06T02:07:38.000Z",
+          "checked_at": "2026-12-15T03:22:55+08:00",
+          "stale_since": null,
+          "records": 20,
+          "note": null
+        },
+        {
+          "id": "naer-terms",
+          "status": "skipped",
+          "newest": null,
+          "checked_at": "2026-12-15T03:23:41+08:00",
+          "stale_since": null,
+          "records": null,
+          "note": null
+        }
+      ],
       "budgets": {
         "agent_seconds": 0,
         "zh_agent_seconds": 0,
@@ -108,7 +667,11 @@
         "usage": null,
         "safety_stops": 0
       },
-      "candidates": null,
+      "candidates": {
+        "ranked": 193,
+        "kept": 29,
+        "deep_read": 10
+      },
       "validation": null,
       "soft_gates": null,
       "zh": null,
@@ -120,7 +683,14 @@
         "shows_edition": null,
         "shows_issue": null
       },
-      "recheck": null,
+      "recheck": {
+        "findings_checked": 63,
+        "rung_changes": 0,
+        "proposals": 4,
+        "reports_new": 0,
+        "reports_decided": 0,
+        "flagged": []
+      },
       "links": null
     }
   ]
