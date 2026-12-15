@@ -1,0 +1,834 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-16",
+  "computed_at": "2026-12-16T03:24:39+08:00",
+  "data_cutoff": "2026-12-13",
+  "versions": {
+    "ai_terms": 2,
+    "journals": 2,
+    "fields": 1,
+    "counters": 2
+  },
+  "openalex": [
+    {
+      "request": "leading_total",
+      "week_start": "2026-10-12",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-10-12,to_publication_date:2026-10-18,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "442cbdfa1ce03dde1bafa5c2905a955c32e3df59ca7ab4ba455eed9d4c8885f6",
+      "counts": {
+        "mathematics": 2,
+        "physics": 58,
+        "chemistry": 93,
+        "biology": 92,
+        "earth": 161,
+        "social": 15,
+        "humanities": 11
+      },
+      "excluded_n": 28,
+      "unmapped_n": 0,
+      "ungrouped_n": 1
+    },
+    {
+      "request": "leading_ai",
+      "week_start": "2026-10-12",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-10-12,to_publication_date:2026-10-18,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "6141caba4a69fff9585f59b4d4115934b36c3b5c1791a8e8c249293b2dccba16",
+      "counts": {
+        "mathematics": 0,
+        "physics": 0,
+        "chemistry": 3,
+        "biology": 4,
+        "earth": 7,
+        "social": 1,
+        "humanities": 0
+      },
+      "excluded_n": 4,
+      "unmapped_n": 0,
+      "ungrouped_n": 0
+    },
+    {
+      "request": "all_total",
+      "week_start": "2026-10-12",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-10-12,to_publication_date:2026-10-18,type:article,has_abstract:true&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "2414f8f5f3715cfbfdb740a48c589e7937f3e9f20f2e20a4916d59939c8b6278",
+      "counts": {
+        "mathematics": 1155,
+        "physics": 2586,
+        "chemistry": 3951,
+        "biology": 29301,
+        "earth": 4758,
+        "social": 29077,
+        "humanities": 6398
+      },
+      "excluded_n": 12549,
+      "unmapped_n": 0,
+      "ungrouped_n": 139
+    },
+    {
+      "request": "all_ai",
+      "week_start": "2026-10-12",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-10-12,to_publication_date:2026-10-18,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "7b54669ca4fc9d28a76360fb527d52422e7fee05503182ffccbbca1238e5c0b1",
+      "counts": {
+        "mathematics": 40,
+        "physics": 116,
+        "chemistry": 202,
+        "biology": 1491,
+        "earth": 357,
+        "social": 1899,
+        "humanities": 191
+      },
+      "excluded_n": 2335,
+      "unmapped_n": 0,
+      "ungrouped_n": 1
+    },
+    {
+      "request": "leading_total",
+      "week_start": "2026-10-19",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-10-19,to_publication_date:2026-10-25,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "a97841ac2fd155ce2f07e1f3eccdff7893afa478df38bb158e80deedc418358a",
+      "counts": {
+        "mathematics": 3,
+        "physics": 51,
+        "chemistry": 70,
+        "biology": 107,
+        "earth": 119,
+        "social": 17,
+        "humanities": 13
+      },
+      "excluded_n": 48,
+      "unmapped_n": 0,
+      "ungrouped_n": 1
+    },
+    {
+      "request": "leading_ai",
+      "week_start": "2026-10-19",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-10-19,to_publication_date:2026-10-25,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "240888af82a63bf13d487d487a7de1755ca0e0447af7791be0b9bac517836ad7",
+      "counts": {
+        "mathematics": 0,
+        "physics": 1,
+        "chemistry": 2,
+        "biology": 4,
+        "earth": 8,
+        "social": 0,
+        "humanities": 0
+      },
+      "excluded_n": 3,
+      "unmapped_n": 0,
+      "ungrouped_n": 0
+    },
+    {
+      "request": "all_total",
+      "week_start": "2026-10-19",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-10-19,to_publication_date:2026-10-25,type:article,has_abstract:true&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "677df800183bb49b725ac9b2155d4a8f24a6f8eae52720197ddbe177b9d96211",
+      "counts": {
+        "mathematics": 1246,
+        "physics": 2420,
+        "chemistry": 3543,
+        "biology": 27387,
+        "earth": 4627,
+        "social": 29207,
+        "humanities": 5205
+      },
+      "excluded_n": 12874,
+      "unmapped_n": 0,
+      "ungrouped_n": 351
+    },
+    {
+      "request": "all_ai",
+      "week_start": "2026-10-19",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-10-19,to_publication_date:2026-10-25,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "5898709b97f1f6ff5b1124e851fbdd2860786d73709d6d383d265b3073200773",
+      "counts": {
+        "mathematics": 110,
+        "physics": 139,
+        "chemistry": 184,
+        "biology": 1633,
+        "earth": 351,
+        "social": 1808,
+        "humanities": 190
+      },
+      "excluded_n": 2347,
+      "unmapped_n": 0,
+      "ungrouped_n": 1
+    },
+    {
+      "request": "leading_total",
+      "week_start": "2026-10-26",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-10-26,to_publication_date:2026-11-01,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "9adcdda8b7ff53f8868cde14991b412159d2951c4148d45f5f3381cf47f0e607",
+      "counts": {
+        "mathematics": 6,
+        "physics": 53,
+        "chemistry": 64,
+        "biology": 98,
+        "earth": 117,
+        "social": 16,
+        "humanities": 5
+      },
+      "excluded_n": 39,
+      "unmapped_n": 0,
+      "ungrouped_n": 2
+    },
+    {
+      "request": "leading_ai",
+      "week_start": "2026-10-26",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-10-26,to_publication_date:2026-11-01,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "be2ba973b2cd6e54aa5d204968696f2d6d7bcc4f4d327aa6ce4c9e7a19ed598b",
+      "counts": {
+        "mathematics": 0,
+        "physics": 0,
+        "chemistry": 5,
+        "biology": 5,
+        "earth": 3,
+        "social": 1,
+        "humanities": 1
+      },
+      "excluded_n": 3,
+      "unmapped_n": 0,
+      "ungrouped_n": 0
+    },
+    {
+      "request": "all_total",
+      "week_start": "2026-10-26",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-10-26,to_publication_date:2026-11-01,type:article,has_abstract:true&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "5853f743f930950a429e2be7362aca6695884a2507064813b95759300ba22bef",
+      "counts": {
+        "mathematics": 1822,
+        "physics": 4078,
+        "chemistry": 6253,
+        "biology": 54121,
+        "earth": 8652,
+        "social": 52566,
+        "humanities": 10438
+      },
+      "excluded_n": 22933,
+      "unmapped_n": 0,
+      "ungrouped_n": 307
+    },
+    {
+      "request": "all_ai",
+      "week_start": "2026-10-26",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-10-26,to_publication_date:2026-11-01,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "5b28aa1fc150be24da6d03a5613a3edd6bfa5b63002c9fe90869aa352a26c450",
+      "counts": {
+        "mathematics": 52,
+        "physics": 245,
+        "chemistry": 336,
+        "biology": 2841,
+        "earth": 627,
+        "social": 3521,
+        "humanities": 346
+      },
+      "excluded_n": 3990,
+      "unmapped_n": 0,
+      "ungrouped_n": 2
+    },
+    {
+      "request": "leading_total",
+      "week_start": "2026-11-02",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-02,to_publication_date:2026-11-08,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "30dfdb8bf3aaa4ce3e9e05352711357cf1caa80862ac669bc90dba8bcd48c5ce",
+      "counts": {
+        "mathematics": 3,
+        "physics": 62,
+        "chemistry": 95,
+        "biology": 99,
+        "earth": 123,
+        "social": 19,
+        "humanities": 8
+      },
+      "excluded_n": 33,
+      "unmapped_n": 0,
+      "ungrouped_n": 1
+    },
+    {
+      "request": "leading_ai",
+      "week_start": "2026-11-02",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-02,to_publication_date:2026-11-08,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "57e8b7daf8ffcd11a7dd0e74d73ae8d2641f1cfcc7a708fcac8c2194518df3d0",
+      "counts": {
+        "mathematics": 0,
+        "physics": 1,
+        "chemistry": 6,
+        "biology": 4,
+        "earth": 8,
+        "social": 1,
+        "humanities": 0
+      },
+      "excluded_n": 3,
+      "unmapped_n": 0,
+      "ungrouped_n": 0
+    },
+    {
+      "request": "all_total",
+      "week_start": "2026-11-02",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-02,to_publication_date:2026-11-08,type:article,has_abstract:true&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "9ec1602c59ebb3724a56aa3483024fb1564344d69a59d7b11951f5b6b5e8cdfa",
+      "counts": {
+        "mathematics": 1001,
+        "physics": 2536,
+        "chemistry": 3549,
+        "biology": 25465,
+        "earth": 4346,
+        "social": 26914,
+        "humanities": 5355
+      },
+      "excluded_n": 11676,
+      "unmapped_n": 0,
+      "ungrouped_n": 199
+    },
+    {
+      "request": "all_ai",
+      "week_start": "2026-11-02",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-02,to_publication_date:2026-11-08,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "9fb85357efe087c652d72719bdb58427b32d23c26736677f98ae2bd688b75dc1",
+      "counts": {
+        "mathematics": 37,
+        "physics": 122,
+        "chemistry": 206,
+        "biology": 1333,
+        "earth": 338,
+        "social": 1674,
+        "humanities": 148
+      },
+      "excluded_n": 2047,
+      "unmapped_n": 0,
+      "ungrouped_n": 2
+    },
+    {
+      "request": "leading_total",
+      "week_start": "2026-11-09",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-09,to_publication_date:2026-11-15,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "c6c24558f248d63e7b402d543b650e6e46a7fd6903139484cf4a7280c027dbbd",
+      "counts": {
+        "mathematics": 4,
+        "physics": 61,
+        "chemistry": 78,
+        "biology": 88,
+        "earth": 135,
+        "social": 7,
+        "humanities": 3
+      },
+      "excluded_n": 39,
+      "unmapped_n": 0,
+      "ungrouped_n": 2
+    },
+    {
+      "request": "leading_ai",
+      "week_start": "2026-11-09",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-09,to_publication_date:2026-11-15,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "25e6714613b5039cd54056ffb0e84467b168bdd53a5065ec3dd2e61a754dc290",
+      "counts": {
+        "mathematics": 0,
+        "physics": 1,
+        "chemistry": 3,
+        "biology": 4,
+        "earth": 12,
+        "social": 0,
+        "humanities": 0
+      },
+      "excluded_n": 4,
+      "unmapped_n": 0,
+      "ungrouped_n": 0
+    },
+    {
+      "request": "all_total",
+      "week_start": "2026-11-09",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-09,to_publication_date:2026-11-15,type:article,has_abstract:true&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "6765b8f8ca723cd3be971289ca8fe1f5699e41387635568950e3a79e75453a3f",
+      "counts": {
+        "mathematics": 1015,
+        "physics": 4876,
+        "chemistry": 3653,
+        "biology": 27871,
+        "earth": 5762,
+        "social": 29706,
+        "humanities": 6289
+      },
+      "excluded_n": 13841,
+      "unmapped_n": 0,
+      "ungrouped_n": 159
+    },
+    {
+      "request": "all_ai",
+      "week_start": "2026-11-09",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-09,to_publication_date:2026-11-15,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "c93200ffe545d1f28017cbd45a6c3ef95cb890396bb793436e301154471f785e",
+      "counts": {
+        "mathematics": 28,
+        "physics": 129,
+        "chemistry": 204,
+        "biology": 1384,
+        "earth": 354,
+        "social": 1775,
+        "humanities": 189
+      },
+      "excluded_n": 2036,
+      "unmapped_n": 0,
+      "ungrouped_n": 2
+    },
+    {
+      "request": "leading_total",
+      "week_start": "2026-11-16",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-16,to_publication_date:2026-11-22,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "27242fed33b1016271d4f71fab850935140a24902f284400ae481d007702d23f",
+      "counts": {
+        "mathematics": 1,
+        "physics": 79,
+        "chemistry": 90,
+        "biology": 97,
+        "earth": 115,
+        "social": 13,
+        "humanities": 7
+      },
+      "excluded_n": 40,
+      "unmapped_n": 0,
+      "ungrouped_n": 1
+    },
+    {
+      "request": "leading_ai",
+      "week_start": "2026-11-16",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-16,to_publication_date:2026-11-22,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "bea3c8a7a173955ddf21624a905097c724c4897eb44c299ade4672e8ad6a4110",
+      "counts": {
+        "mathematics": 0,
+        "physics": 2,
+        "chemistry": 6,
+        "biology": 1,
+        "earth": 5,
+        "social": 1,
+        "humanities": 1
+      },
+      "excluded_n": 4,
+      "unmapped_n": 0,
+      "ungrouped_n": 0
+    },
+    {
+      "request": "all_total",
+      "week_start": "2026-11-16",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-16,to_publication_date:2026-11-22,type:article,has_abstract:true&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "7b6a601d9c0d0c46dfc844284bada7ca37c5f38dfac92d8b3d699b021c038c4e",
+      "counts": {
+        "mathematics": 1235,
+        "physics": 4000,
+        "chemistry": 3584,
+        "biology": 28005,
+        "earth": 5321,
+        "social": 30453,
+        "humanities": 5867
+      },
+      "excluded_n": 12895,
+      "unmapped_n": 0,
+      "ungrouped_n": 626
+    },
+    {
+      "request": "all_ai",
+      "week_start": "2026-11-16",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-16,to_publication_date:2026-11-22,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "03525c4a33f42dd36e64afda524192118a07576f179d96851a683cea29a8bda6",
+      "counts": {
+        "mathematics": 32,
+        "physics": 109,
+        "chemistry": 195,
+        "biology": 1369,
+        "earth": 341,
+        "social": 1893,
+        "humanities": 168
+      },
+      "excluded_n": 2240,
+      "unmapped_n": 0,
+      "ungrouped_n": 1
+    },
+    {
+      "request": "leading_total",
+      "week_start": "2026-11-23",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-23,to_publication_date:2026-11-29,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "21ae41119f272bdc4751cbc7ee2e14fab53be5ac6215ff5d199f43e85949e9b7",
+      "counts": {
+        "mathematics": 2,
+        "physics": 65,
+        "chemistry": 69,
+        "biology": 72,
+        "earth": 133,
+        "social": 18,
+        "humanities": 7
+      },
+      "excluded_n": 29,
+      "unmapped_n": 0,
+      "ungrouped_n": 1
+    },
+    {
+      "request": "leading_ai",
+      "week_start": "2026-11-23",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-23,to_publication_date:2026-11-29,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "5e6cb15c20f1cb79a4a081bf418f2d056b026d66963b54d9c7a02b3dc63ca7cf",
+      "counts": {
+        "mathematics": 0,
+        "physics": 0,
+        "chemistry": 5,
+        "biology": 4,
+        "earth": 12,
+        "social": 3,
+        "humanities": 0
+      },
+      "excluded_n": 3,
+      "unmapped_n": 0,
+      "ungrouped_n": 0
+    },
+    {
+      "request": "all_total",
+      "week_start": "2026-11-23",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-23,to_publication_date:2026-11-29,type:article,has_abstract:true&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "73295f983cb99f37562967b1df0be2b9d1b3baa5cee867af76d2bbd46c67c84c",
+      "counts": {
+        "mathematics": 1506,
+        "physics": 2882,
+        "chemistry": 4193,
+        "biology": 33978,
+        "earth": 5423,
+        "social": 32502,
+        "humanities": 7210
+      },
+      "excluded_n": 13667,
+      "unmapped_n": 0,
+      "ungrouped_n": 327
+    },
+    {
+      "request": "all_ai",
+      "week_start": "2026-11-23",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-23,to_publication_date:2026-11-29,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "f687a556347acbf4bce70a51b50254c09a14b7df014f11213382f7f9f0af0de6",
+      "counts": {
+        "mathematics": 45,
+        "physics": 159,
+        "chemistry": 230,
+        "biology": 1475,
+        "earth": 369,
+        "social": 1988,
+        "humanities": 206
+      },
+      "excluded_n": 2233,
+      "unmapped_n": 0,
+      "ungrouped_n": 1
+    },
+    {
+      "request": "leading_total",
+      "week_start": "2026-11-30",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-30,to_publication_date:2026-12-06,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "01832776319041f05cff8f10190c456a15c358ae77e4ef42c748760ebd15017e",
+      "counts": {
+        "mathematics": 5,
+        "physics": 120,
+        "chemistry": 78,
+        "biology": 77,
+        "earth": 94,
+        "social": 17,
+        "humanities": 9
+      },
+      "excluded_n": 29,
+      "unmapped_n": 0,
+      "ungrouped_n": 3
+    },
+    {
+      "request": "leading_ai",
+      "week_start": "2026-11-30",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-30,to_publication_date:2026-12-06,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "a91a0e6ee31de770c8228fb0f241e1da00f459dfaf022ead94847060893d5234",
+      "counts": {
+        "mathematics": 0,
+        "physics": 0,
+        "chemistry": 2,
+        "biology": 2,
+        "earth": 7,
+        "social": 0,
+        "humanities": 0
+      },
+      "excluded_n": 3,
+      "unmapped_n": 0,
+      "ungrouped_n": 0
+    },
+    {
+      "request": "all_total",
+      "week_start": "2026-11-30",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-30,to_publication_date:2026-12-06,type:article,has_abstract:true&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "3458e330b935a77b7f00762906891faf41744fb4da25776b8b9fe0790f9992be",
+      "counts": {
+        "mathematics": 1979,
+        "physics": 4449,
+        "chemistry": 5422,
+        "biology": 50253,
+        "earth": 7714,
+        "social": 49448,
+        "humanities": 10622
+      },
+      "excluded_n": 20287,
+      "unmapped_n": 0,
+      "ungrouped_n": 327
+    },
+    {
+      "request": "all_ai",
+      "week_start": "2026-11-30",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-11-30,to_publication_date:2026-12-06,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "1cf58455a732ff2d5b49634086fc2374ec5964d406b7651de46947cdafb6b53d",
+      "counts": {
+        "mathematics": 58,
+        "physics": 245,
+        "chemistry": 289,
+        "biology": 2332,
+        "earth": 537,
+        "social": 2971,
+        "humanities": 319
+      },
+      "excluded_n": 3568,
+      "unmapped_n": 0,
+      "ungrouped_n": 2
+    },
+    {
+      "request": "leading_total",
+      "week_start": "2026-12-07",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-12-07,to_publication_date:2026-12-13,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "9d4bffb6f431fe620319d1310f748a181cdc42baadbe79a8a57b889ec6c96e53",
+      "counts": {
+        "mathematics": 3,
+        "physics": 96,
+        "chemistry": 85,
+        "biology": 92,
+        "earth": 94,
+        "social": 20,
+        "humanities": 6
+      },
+      "excluded_n": 39,
+      "unmapped_n": 0,
+      "ungrouped_n": 1
+    },
+    {
+      "request": "leading_ai",
+      "week_start": "2026-12-07",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-12-07,to_publication_date:2026-12-13,type:article,has_abstract:true,primary_location.source.id:S3880285|S125754415|S24807848|S45918994|S111155417|S62468778|S176007004|S130224168|S207178839|S13479253|S36624081|S176347361|S173880072|S4210173305|S55827047|S52609742,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "d9ba9b8b0c22cc5066288734ecd75494c2bfb8b40fbb976161b0ae6ab2082489",
+      "counts": {
+        "mathematics": 0,
+        "physics": 1,
+        "chemistry": 3,
+        "biology": 3,
+        "earth": 8,
+        "social": 1,
+        "humanities": 0
+      },
+      "excluded_n": 1,
+      "unmapped_n": 0,
+      "ungrouped_n": 0
+    },
+    {
+      "request": "all_total",
+      "week_start": "2026-12-07",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-12-07,to_publication_date:2026-12-13,type:article,has_abstract:true&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "4918a8718597c31cd3430725fbb5a1f7707d285f47b96eccb90dc58a1f8b4e92",
+      "counts": {
+        "mathematics": 1583,
+        "physics": 3267,
+        "chemistry": 3898,
+        "biology": 27677,
+        "earth": 4829,
+        "social": 33304,
+        "humanities": 6863
+      },
+      "excluded_n": 13988,
+      "unmapped_n": 0,
+      "ungrouped_n": 157
+    },
+    {
+      "request": "all_ai",
+      "week_start": "2026-12-07",
+      "url": "https://api.openalex.org/works?filter=from_publication_date:2026-12-07,to_publication_date:2026-12-13,type:article,has_abstract:true,title_and_abstract.search:%22machine%20learning%22%20OR%20%22deep%20learning%22%20OR%20%22artificial%20intelligence%22%20OR%20%22large%20language%20model%22%20OR%20%22language%20model%22%20OR%20%22transformer%20model%22%20OR%20%22graph%20neural%20network%22%20OR%20%22foundation%20model%22%20OR%20%22AlphaFold%22%20OR%20%22convolutional%20neural%22%20OR%20%22random%20forest%22%20OR%20%22support%20vector%20machine%22%20OR%20%22Bayesian%20optimization%22%20OR%20%22autonomous%20laboratory%22%20OR%20%22self-driving%20laboratory%22%20OR%20%22artificial%20neural%20network%22%20OR%20%22deep%20neural%20network%22%20OR%20%22neural%20network%20potential%22%20OR%20%22physics-informed%20neural%20network%22%20OR%20%22deep%20reinforcement%20learning%22%20OR%20%22generative%20adversarial%20network%22%20OR%20%22denoising%20diffusion%22&group_by=primary_topic.field.id",
+      "fetched_at": "2026-12-16T03:24:39+08:00",
+      "sha256": "fc07e0f2f7af47cff7c47c637162c5e541b2e4af5931c8c3e4df4d879bdf553f",
+      "counts": {
+        "mathematics": 28,
+        "physics": 129,
+        "chemistry": 217,
+        "biology": 1463,
+        "earth": 340,
+        "social": 2011,
+        "humanities": 217
+      },
+      "excluded_n": 2435,
+      "unmapped_n": 0,
+      "ungrouped_n": 1
+    }
+  ],
+  "counters": [
+    {
+      "id": "erdos_ai",
+      "requests": [],
+      "value": 69
+    },
+    {
+      "id": "mathlib_theorems",
+      "requests": [
+        {
+          "url": "https://mathlib.org/mathlib_stats.html",
+          "fetched_at": "2026-12-04T00:25:18+08:00",
+          "sha256": "ebb489204990c54c3e8a50fe85cf2b254a0283a6a72cbb7039b3613919234cbc"
+        }
+      ],
+      "value": 298277
+    },
+    {
+      "id": "ai_drugs",
+      "requests": [
+        {
+          "url": "https://clinicaltrials.gov/api/v2/studies?filter.ids=NCT05154240,NCT05552755,NCT05938920,NCT05975983,NCT06005974,NCT06012578,NCT06566079,NCT07265570,NCT07687459&pageSize=10&fields=NCTId,OverallStatus,Phase",
+          "fetched_at": "2026-12-04T00:25:18+08:00",
+          "sha256": "2c07698c8c4159fa153ab47a09a452a9a5afbfb188d8eeeda2dc69e43f64e87b"
+        }
+      ],
+      "value": 4
+    },
+    {
+      "id": "pdb_structures",
+      "requests": [
+        {
+          "url": "https://search.rcsb.org/rcsbsearch/v2/query?json=%7B%22query%22%3A%7B%22type%22%3A%22terminal%22%2C%22service%22%3A%22text%22%2C%22parameters%22%3A%7B%22attribute%22%3A%22rcsb_accession_info.deposit_date%22%2C%22operator%22%3A%22range%22%2C%22value%22%3A%7B%22from%22%3A%222025-01-01%22%2C%22to%22%3A%222025-12-31%22%2C%22include_lower%22%3Atrue%2C%22include_upper%22%3Atrue%7D%7D%7D%2C%22return_type%22%3A%22entry%22%2C%22request_options%22%3A%7B%22return_counts%22%3Atrue%7D%7D",
+          "fetched_at": "2026-12-04T00:25:18+08:00",
+          "sha256": "37acd680c5852694849d7baa18c571455bc2a3a95d999fef5fe7ddad9421a611"
+        },
+        {
+          "url": "https://search.rcsb.org/rcsbsearch/v2/query?json=%7B%22query%22%3A%7B%22type%22%3A%22terminal%22%2C%22service%22%3A%22text%22%2C%22parameters%22%3A%7B%22attribute%22%3A%22rcsb_accession_info.deposit_date%22%2C%22operator%22%3A%22range%22%2C%22value%22%3A%7B%22from%22%3A%222026-01-01%22%2C%22to%22%3A%222026-12-04%22%2C%22include_lower%22%3Atrue%2C%22include_upper%22%3Atrue%7D%7D%7D%2C%22return_type%22%3A%22entry%22%2C%22request_options%22%3A%7B%22return_counts%22%3Atrue%7D%7D",
+          "fetched_at": "2026-12-04T00:25:18+08:00",
+          "sha256": "ac059446352573151cccbe909a7a9d61c19e16617d8852e695a16aea9c057bd4"
+        },
+        {
+          "url": "https://files.rcsb.org/pub/pdb/holdings/unreleased_entries.json.gz",
+          "fetched_at": "2026-12-04T00:25:18+08:00",
+          "sha256": "99026b121970e0718f8e17e074c57244442212751606a3582ebf72e41ba914bc"
+        }
+      ],
+      "value": 21071
+    },
+    {
+      "id": "ai_retractions",
+      "requests": [
+        {
+          "url": "https://gitlab.com/crossref/retraction-watch-data/-/raw/main/retraction_watch.csv",
+          "fetched_at": "2026-12-04T00:25:18+08:00",
+          "sha256": "aa7d1c38ccae2bf4996b7c3544d1a24ef667607b8cd16590edca8c9ce4285915"
+        }
+      ],
+      "value": 287
+    },
+    {
+      "id": "full_bibles",
+      "requests": [],
+      "value": 20
+    },
+    {
+      "id": "ancient_texts_ai",
+      "requests": [],
+      "value": 0
+    }
+  ],
+  "landmark_ids": [
+    "soc-2015-0001",
+    "hum-2015-0002",
+    "phys-2015-0003",
+    "bio-2015-0004",
+    "soc-2015-0005",
+    "phys-2015-0006",
+    "bio-2015-0007",
+    "phys-2015-0008",
+    "chem-2015-0009",
+    "phys-2016-0001",
+    "bio-2016-0002",
+    "earth-2016-0003",
+    "bio-2017-0001",
+    "chem-2017-0002",
+    "phys-2017-0003",
+    "earth-2017-0004",
+    "bio-2018-0001",
+    "phys-2018-0002",
+    "bio-2018-0003",
+    "soc-2018-0004",
+    "bio-2019-0001",
+    "math-2019-0002",
+    "chem-2019-0003",
+    "bio-2019-0004",
+    "phys-2019-0005",
+    "bio-2019-0006",
+    "bio-2020-0001",
+    "phys-2020-0003",
+    "bio-2020-0004",
+    "bio-2020-0005",
+    "phys-2021-0001",
+    "bio-2021-0002",
+    "bio-2021-0003",
+    "bio-2021-0004",
+    "bio-2021-0005",
+    "bio-2022-0001",
+    "earth-2022-0002",
+    "bio-2022-0003",
+    "earth-2022-0004",
+    "phys-2022-0005",
+    "phys-2023-0001",
+    "bio-2023-0002",
+    "chem-2023-0003",
+    "bio-2023-0004",
+    "bio-2023-0005",
+    "phys-2023-0006",
+    "bio-2023-0007",
+    "phys-2024-0001",
+    "bio-2024-0002",
+    "soc-2024-0003",
+    "bio-2024-0004",
+    "math-2025-0001",
+    "bio-2025-0002",
+    "earth-2025-0003"
+  ],
+  "hold_case_ids": [],
+  "check_speed_ids": [],
+  "check_speed_waiting_ids": [
+    "earth-2026-0001",
+    "math-2026-0003",
+    "chem-2026-0019",
+    "bio-2026-0020",
+    "phys-2026-0021"
+  ]
+}
