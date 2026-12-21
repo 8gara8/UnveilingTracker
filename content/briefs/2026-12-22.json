@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "date": "2026-12-22",
+  "edition": "data_only",
+  "format": "day",
+  "languages": {
+    "en": true,
+    "zh": true
+  },
+  "published_at": "2026-12-22T03:24:39+08:00",
+  "late": false,
+  "pace": {
+    "status": "ok",
+    "metrics_file": "metrics/2026-12-22.json"
+  },
+  "items": [],
+  "rung_changes": [],
+  "breaking": null,
+  "note": null,
+  "corrections": [],
+  "reports": [],
+  "sources": [],
+  "status_note": {
+    "en": "Data-only edition. No findings were filed today. It shows any earlier findings whose rung changed.",
+    "zh": "僅數據版。今天沒有歸檔新的發現，這一版只列出層級有變動的先前發現。"
+  },
+  "computed": {
+    "word_count": 0,
+    "zh_chars": 0,
+    "finding_count": 0,
+    "source_count": 0
+  },
+  "provenance": {
+    "run_id": "20261222-032240",
+    "code_commit": "f5cdc75902e2a75c584886bf58304c99d59ef8b6",
+    "data_cutoff": "2026-12-20"
+  }
+}
