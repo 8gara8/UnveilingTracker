@@ -658,7 +658,11 @@
       ],
       "sha256": "05a5169d2ba18b34a5cffebe52092cb88e3b17cc559f81a88ddfad316a3fee6c",
       "hashed_at": "2026-12-23T03:27:32+08:00",
-      "last_check": null
+      "last_check": {
+        "date": "2026-12-23",
+        "result": "ok",
+        "http": 200
+      }
     },
     "https://biorxiv.org/content/10.1101/013433v1": {
       "first_cited": "2026-11-28",
@@ -1525,7 +1529,11 @@
       ],
       "sha256": "edbce8251e054544286561be99f02b2431b574a6c1af909ad7a6b6b656d83c3a",
       "hashed_at": "2026-12-23T03:27:32+08:00",
-      "last_check": null
+      "last_check": {
+        "date": "2026-12-23",
+        "result": "ok",
+        "http": 200
+      }
     },
     "https://journals.aps.org/prresearch/abstract/10.1103/PhysRevResearch.2.033429": {
       "first_cited": "2026-11-28",
