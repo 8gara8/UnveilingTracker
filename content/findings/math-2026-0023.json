@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "id": "math-2026-0023",
+  "field": "mathematics",
+  "subfield": "combinatorics",
+  "kind": "capability",
+  "title": {
+    "en": "An AI coding agent designs a near-podium sports timetabling solver",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "A coding agent built a solver for a sports timetabling contest. On the contest's 45 instances it would rank fourth. It also found three new best known solutions.",
+      "zh": null
+    },
+    "matters": {
+      "en": "A non-expert might reach a contest podium with an AI agent. Its solvers only recombine known methods.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "Claude Opus, made by Anthropic, ran in Claude Code and designed, wrote and tested the solver. The author set up the experiment.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Preprint. The paper on arXiv is not peer reviewed. The sole author reports the results on a model made by Anthropic, and no outside team has checked them.",
+      "zh": null
+    },
+    "background": {
+      "en": "A timetabling problem asks for a schedule that obeys many rules, such as who plays whom and when. These problems are hard because the number of possible schedules is huge.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "Agents like this might help researchers build solvers for other scheduling problems faster. That is a possibility, since the paper tests one contest only.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_solved",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Claude Opus",
+        "maker": "Anthropic"
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "an agent designed and implemented a solver under the same conditions as the competition participants.",
+        "from_claimant": false
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "rung": "preprint",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2026-12-22",
+      "recorded": "2026-12-23",
+      "source_id": "s1",
+      "route": null,
+      "checks": [],
+      "by": "agent",
+      "note": {
+        "en": "Posted on arXiv by its sole author, not yet peer reviewed.",
+        "zh": null
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "Could a large language model have reached the podium of the International Timetabling Competition 2021? Short answer: almost",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2612.33763",
+      "doi": null,
+      "published_at": "2026-12-22",
+      "seen_as": "pack",
+      "added": "2026-12-23"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [
+      "2612.33763"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Roberto Maria Rosati",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2026-12-22",
+  "first_brief": "2026-12-23",
+  "briefs": [
+    "2026-12-23"
+  ],
+  "history": false,
+  "catch_up": false,
+  "ledger_frame": null,
+  "disclosure": true,
+  "applications": [],
+  "updated": "2026-12-23"
+}

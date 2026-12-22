@@ -3,9 +3,9 @@
   "editions": [
     {
       "date": "2026-12-23",
-      "edition": "data_only",
-      "published_at": "2026-12-23T03:26:07+08:00",
-      "finding_count": 0,
+      "edition": "full",
+      "published_at": "2026-12-23T03:27:49+08:00",
+      "finding_count": 2,
       "corrected": false
     },
     {
@@ -650,6 +650,15 @@
         "result": "ok",
         "http": 200
       }
+    },
+    "https://arxiv.org/abs/2612.33763": {
+      "first_cited": "2026-12-23",
+      "refs": [
+        "math-2026-0023"
+      ],
+      "sha256": "05a5169d2ba18b34a5cffebe52092cb88e3b17cc559f81a88ddfad316a3fee6c",
+      "hashed_at": "2026-12-23T03:27:32+08:00",
+      "last_check": null
     },
     "https://biorxiv.org/content/10.1101/013433v1": {
       "first_cited": "2026-11-28",
@@ -1507,6 +1516,15 @@
       ],
       "sha256": "c5e07f812c83e40c9822ab3979b5ccd4edb52d8e11ba34d608d9b524879d5c9a",
       "hashed_at": "2026-12-03T15:03:12+08:00",
+      "last_check": null
+    },
+    "https://journals.aps.org/prl/accepted/10.1103/w62r-9rbh": {
+      "first_cited": "2026-12-23",
+      "refs": [
+        "phys-2026-0022"
+      ],
+      "sha256": "edbce8251e054544286561be99f02b2431b574a6c1af909ad7a6b6b656d83c3a",
+      "hashed_at": "2026-12-23T03:27:32+08:00",
       "last_check": null
     },
     "https://journals.aps.org/prresearch/abstract/10.1103/PhysRevResearch.2.033429": {

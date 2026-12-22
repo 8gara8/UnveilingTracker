@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "id": "phys-2026-0022",
+  "field": "physics",
+  "subfield": "quantum",
+  "kind": "result",
+  "title": {
+    "en": "AI helps find hundreds of new exactly solvable quantum models",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "AI helped physicists find hundreds of new quantum models that can be solved exactly. The models are chains of tiny magnets.",
+      "zh": null
+    },
+    "matters": {
+      "en": "Exactly solvable models are rare. Each gives physicists a precise test of how quantum matter behaves.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "A neural network solver, built by Lal et al., computed precise numerical answers to a key equation. A second step then rebuilt exact formulas from them. People designed the method.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Checked. Physical Review Letters accepted the paper after peer review. Lal et al. describe their own AI method, and no outside group has repeated it yet.",
+      "zh": null
+    },
+    "background": {
+      "en": "A model is integrable when its equations can be solved exactly, not just approximated. Such models are rare and prized in physics.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "These families might help physicists study quantum matter exactly. Others could use the same method to search for more models.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "Neural network solver",
+        "maker": "Lal et al."
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "We introduce an AI-driven framework for discovering new quantum integrable models.",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "rung": "checked",
+  "rung_history": [
+    {
+      "rung": "checked",
+      "date": "2026-12-22",
+      "recorded": "2026-12-23",
+      "source_id": "s1",
+      "route": "peer_review",
+      "checks": [],
+      "by": "agent",
+      "note": {
+        "en": "Physical Review Letters accepted the paper after peer review.",
+        "zh": null
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "paper",
+      "title": "Deep learning based discovery of integrable systems",
+      "publisher": "Physical Review Letters",
+      "affiliation": null,
+      "url": "https://journals.aps.org/prl/accepted/10.1103/w62r-9rbh",
+      "doi": "10.1103/w62r-9rbh",
+      "published_at": "2026-12-22",
+      "seen_as": "fetched",
+      "added": "2026-12-23"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [
+      "10.1103/w62r-9rbh"
+    ],
+    "arxiv": [],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Shailesh Lal",
+      "ror": null
+    },
+    {
+      "name": "Suvajit Majumder",
+      "ror": null
+    },
+    {
+      "name": "Evgeny Sobko",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2026-12-22",
+  "first_brief": "2026-12-23",
+  "briefs": [
+    "2026-12-23"
+  ],
+  "history": false,
+  "catch_up": false,
+  "ledger_frame": null,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-12-23"
+}
