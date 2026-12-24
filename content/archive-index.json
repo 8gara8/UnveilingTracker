@@ -588,7 +588,11 @@
       ],
       "sha256": "7cc3ea5ac9d9c62439cf5ca69e7ca7cd391f4b025669d88099f77b6161dc5803",
       "hashed_at": "2026-12-25T03:27:26+08:00",
-      "last_check": null
+      "last_check": {
+        "date": "2026-12-25",
+        "result": "ok",
+        "http": 200
+      }
     },
     "https://arxiv.org/abs/2605.22763": {
       "first_cited": "2026-12-11",
@@ -2376,7 +2380,11 @@
       ],
       "sha256": "7689d2286c4e84b997ffbf457392abbfccb3b1b61b98e00a428d4559f8468c02",
       "hashed_at": "2026-12-25T03:27:27+08:00",
-      "last_check": null
+      "last_check": {
+        "date": "2026-12-25",
+        "result": "ok",
+        "http": 203
+      }
     },
     "https://riken.jp/en/news_pubs/news/2016/20161130_1": {
       "first_cited": "2026-11-28",
