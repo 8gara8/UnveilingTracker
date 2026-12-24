@@ -3,9 +3,9 @@
   "editions": [
     {
       "date": "2026-12-25",
-      "edition": "data_only",
-      "published_at": "2026-12-25T03:26:11+08:00",
-      "finding_count": 0,
+      "edition": "partial",
+      "published_at": "2026-12-25T03:27:33+08:00",
+      "finding_count": 1,
       "corrected": false
     },
     {
@@ -579,6 +579,15 @@
       ],
       "sha256": "3094d8853f13ca659a98de15ace70832820ab25eaad9d594248c8c0e736c8a35",
       "hashed_at": "2026-12-03T15:03:15+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2605.07723": {
+      "first_cited": "2026-12-25",
+      "refs": [
+        "soc-2026-0024"
+      ],
+      "sha256": "7cc3ea5ac9d9c62439cf5ca69e7ca7cd391f4b025669d88099f77b6161dc5803",
+      "hashed_at": "2026-12-25T03:27:26+08:00",
       "last_check": null
     },
     "https://arxiv.org/abs/2605.22763": {
@@ -2358,6 +2367,15 @@
       ],
       "sha256": "3ea029c9c5eae695f333daa39f4d868d6cff188cf3d931d6926272203ca537f1",
       "hashed_at": "2026-12-03T15:02:58+08:00",
+      "last_check": null
+    },
+    "https://pubmed.ncbi.nlm.nih.gov/43234968": {
+      "first_cited": "2026-12-25",
+      "refs": [
+        "soc-2026-0024"
+      ],
+      "sha256": "7689d2286c4e84b997ffbf457392abbfccb3b1b61b98e00a428d4559f8468c02",
+      "hashed_at": "2026-12-25T03:27:27+08:00",
       "last_check": null
     },
     "https://riken.jp/en/news_pubs/news/2016/20161130_1": {

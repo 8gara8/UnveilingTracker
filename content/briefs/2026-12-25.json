@@ -1,34 +1,43 @@
 {
   "schema_version": 2,
   "date": "2026-12-25",
-  "edition": "data_only",
+  "edition": "partial",
   "format": "day",
   "languages": {
     "en": true,
-    "zh": true
+    "zh": false
   },
-  "published_at": "2026-12-25T03:26:11+08:00",
+  "published_at": "2026-12-25T03:27:33+08:00",
   "late": false,
   "pace": {
     "status": "ok",
     "metrics_file": "metrics/2026-12-25.json"
   },
-  "items": [],
+  "items": [
+    {
+      "finding_id": "soc-2026-0024",
+      "new": true,
+      "update": null
+    }
+  ],
   "rung_changes": [],
-  "breaking": null,
-  "note": null,
+  "breaking": "soc-2026-0024",
+  "note": {
+    "en": "Filed 1 finding; 343 candidates screened.",
+    "zh": "今天歸檔 1 項發現；篩選了 343 個候選項目。"
+  },
   "corrections": [],
   "reports": [],
   "sources": [],
   "status_note": {
-    "en": "Data-only edition. No findings were filed today. It shows any earlier findings whose rung changed.",
-    "zh": "僅數據版。今天沒有歸檔新的發現，這一版只列出層級有變動的先前發現。"
+    "en": "Partial edition. Some feeds could not be read this morning (Nature Physics, Nature Materials, Inventiones mathematicae), so findings from them may be missing. English-only edition. This edition has no Chinese text yet. Its findings will be translated later.",
+    "zh": "不完整版。今天早上有些資料來源無法讀取（Nature Physics、Nature Materials、Inventiones mathematicae），來自這些來源的發現可能有缺漏。僅英文版。本期簡報目前沒有中文，其中的發現之後會補上中文。"
   },
   "computed": {
-    "word_count": 0,
-    "zh_chars": 0,
-    "finding_count": 0,
-    "source_count": 0
+    "word_count": 102,
+    "zh_chars": null,
+    "finding_count": 1,
+    "source_count": 2
   },
   "provenance": {
     "run_id": "20261225-032252",
