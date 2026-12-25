@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "id": "2026-12-26",
+  "format": "weekly",
+  "date": "2026-12-26",
+  "covers": {
+    "from": "2026-12-20",
+    "to": "2026-12-26"
+  },
+  "languages": {
+    "en": true,
+    "zh": false
+  },
+  "published_at": "2026-12-26T03:27:03+08:00",
+  "late": false,
+  "week": {
+    "en": "It was a quiet week. The tracker filed three findings, and no earlier finding fell. The most important was a setback: a Nature study says fake citations rose as AI writing tools spread. The other two were smaller. One was a peer-reviewed physics method that uses AI to find solvable quantum models. The other was an unreviewed paper on an AI agent that built a contest-level scheduling solver. Three big claims still wait for an outside check.",
+    "zh": null
+  },
+  "developments": [
+    {
+      "finding_id": "soc-2026-0024",
+      "text": {
+        "en": "Researchers audited papers and report that citations to articles that do not exist grew after AI writing tools came into wide use. Nature published the study after peer review, so it is checked. The count of over 100,000 fake citations in 2025 is an estimate that no outside group has repeated.",
+        "zh": null
+      },
+      "field": "social",
+      "significance": "major",
+      "rung": "checked",
+      "route": "peer_review"
+    },
+    {
+      "finding_id": "phys-2026-0022",
+      "text": {
+        "en": "Physicists used a neural network to search for quantum models that have exact solutions. Physical Review Letters accepted the paper after peer review, which makes it checked. The authors describe their own method, and nobody outside the team has rerun it yet.",
+        "zh": null
+      },
+      "field": "physics",
+      "significance": "notable",
+      "rung": "checked",
+      "route": "peer_review"
+    },
+    {
+      "finding_id": "math-2026-0023",
+      "text": {
+        "en": "A single author reports that an AI coding agent, Claude Opus from Anthropic, built a solver that would place fourth in a contest. This is an unreviewed paper on arXiv. No outside team has checked the result, so treat it as a claim.",
+        "zh": null
+      },
+      "field": "mathematics",
+      "significance": "notable",
+      "rung": "preprint",
+      "route": null
+    }
+  ],
+  "ladder": [],
+  "waiting": [
+    "phys-2026-0021",
+    "bio-2026-0020",
+    "chem-2026-0019"
+  ],
+  "waiting_total": 3,
+  "trend": {
+    "text": {
+      "en": "The chart called the Pace shows how often leading journals name AI methods. In the latest window, the share was 4.3%. The chart also gives the earlier baseline and the level a year ago. A reader can see whether the rise is steady. The data are current this week.",
+      "zh": null
+    },
+    "chart": "pace",
+    "metrics_file": "metrics/2026-12-26.json"
+  },
+  "learn": "ai-coding-agent-improves-several-best-known-maths-results",
+  "didnt_hold": [],
+  "disclosure": [
+    "developments.2"
+  ],
+  "status_note": {
+    "en": "English-only edition. This edition has no Chinese text yet. Its findings will be translated later.",
+    "zh": "僅英文版。本期簡報目前沒有中文，其中的發現之後會補上中文。"
+  },
+  "computed": {
+    "word_count": 262,
+    "zh_chars": null,
+    "development_count": 3
+  },
+  "provenance": {
+    "run_id": "20261226-032256",
+    "code_commit": "643391a7800eefad16ee6693f2be40b885de8957",
+    "data_cutoff": "2026-12-20"
+  }
+}

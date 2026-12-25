@@ -109,6 +109,14 @@
   ],
   "issues": [
     {
+      "id": "2026-12-26",
+      "format": "weekly",
+      "date": "2026-12-26",
+      "published_at": "2026-12-26T03:27:03+08:00",
+      "development_count": 3,
+      "corrected": false
+    },
+    {
       "id": "2026-so-far",
       "format": "special",
       "date": "2026-12-11",
@@ -122,7 +130,7 @@
       "id": "ai-coding-agent-improves-several-best-known-maths-results",
       "kind": "discovery",
       "published": "2026-12-11",
-      "first_used": null,
+      "first_used": "2026-12-26",
       "corrected": false
     },
     {
