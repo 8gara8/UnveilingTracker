@@ -3,9 +3,9 @@
   "editions": [
     {
       "date": "2026-12-27",
-      "edition": "data_only",
-      "published_at": "2026-12-27T03:25:23+08:00",
-      "finding_count": 0,
+      "edition": "partial",
+      "published_at": "2026-12-27T03:26:47+08:00",
+      "finding_count": 2,
       "corrected": false
     },
     {
@@ -712,6 +712,24 @@
         "result": "ok",
         "http": 200
       }
+    },
+    "https://arxiv.org/abs/2612.37832": {
+      "first_cited": "2026-12-27",
+      "refs": [
+        "phys-2026-0026"
+      ],
+      "sha256": "d2a21ec897b0e38ceb7f62d27f311b4235fafc00e034852f0957b8e256467b58",
+      "hashed_at": "2026-12-27T03:26:41+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2612.40956": {
+      "first_cited": "2026-12-27",
+      "refs": [
+        "chem-2026-0025"
+      ],
+      "sha256": "e5a37ce1b87d9ec279da86a3197106a55f8b928b8c43e0c53fa674827401a8e1",
+      "hashed_at": "2026-12-27T03:26:41+08:00",
+      "last_check": null
     },
     "https://biorxiv.org/content/10.1101/013433v1": {
       "first_cited": "2026-11-28",

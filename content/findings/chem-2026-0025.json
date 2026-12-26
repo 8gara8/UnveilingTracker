@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "id": "chem-2026-0025",
+  "field": "chemistry",
+  "subfield": "materials",
+  "kind": "capability",
+  "title": {
+    "en": "A neural network speeds up a molecule-in-liquid calculation 86 times",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "A preprint presents CosMACE, a neural network that predicts how molecules behave in liquids. For a 104-atom peptide it is 86 times faster than the quantum calculation it copies.",
+      "zh": null
+    },
+    "matters": {
+      "en": "Faster calculations could let chemists study far larger molecules, including proteins of up to 10,357 atoms.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "CosMACE, built by Yang et al., predicts one surface quantity from MACE-OMol features. An exact calculation then finishes the job. People designed and tested it.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Preprint. The paper is on arXiv and has not been peer reviewed. Yang et al., who built CosMACE, make this claim. No outside repeat exists.",
+      "zh": null
+    },
+    "background": {
+      "en": "A solvation model predicts how a molecule behaves when dissolved. The usual route needs a heavy quantum calculation for each molecule. This preprint replaces one costly step with a learned model.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "If outside groups confirm the accuracy, the method could let researchers predict the behaviour of mixtures of much larger molecules. That is a possibility, not yet shown.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_tool",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "CosMACE",
+        "maker": "Yang et al."
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "an equivariant neural network that learns only the electrostatic potential on the solute cavity from frozen MACE-OMol features",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "notable",
+  "big_if_holds": null,
+  "rung": "preprint",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2026-12-24",
+      "recorded": "2026-12-27",
+      "source_id": "s1",
+      "route": null,
+      "checks": [],
+      "by": "agent",
+      "note": null
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "DFT-level continuum solvation from small molecules to proteins with an equivariant neural network",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2612.40956",
+      "doi": null,
+      "published_at": "2026-12-24",
+      "seen_as": "pack",
+      "added": "2026-12-27"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [
+      "2612.40956"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Yue Yang",
+      "ror": null
+    },
+    {
+      "name": "Hsuan-Hao Hsu",
+      "ror": null
+    },
+    {
+      "name": "Shiang-Tai Lin",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2026-12-24",
+  "first_brief": "2026-12-27",
+  "briefs": [
+    "2026-12-27"
+  ],
+  "history": false,
+  "catch_up": false,
+  "ledger_frame": null,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-12-27"
+}

@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "id": "phys-2026-0026",
+  "field": "physics",
+  "subfield": "particles-nuclei",
+  "kind": "result",
+  "title": {
+    "en": "A search program shrinks a particle-physics formula from 134,577 terms to 12",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "A preprint reports software that shortens long physics formulas for particle collisions. One formula from a three-loop calculation shrank from 134,577 terms to 12.",
+      "zh": null
+    },
+    "matters": {
+      "en": "Shorter formulas are easier to check and faster to compute, which may help precision tests in particle physics.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "The authors, Heinrich et al., built GNN-MCTS, a search program guided by a trained network. It tries rewriting steps and learns from the successful ones. People chose the problems.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Preprint. The paper is on arXiv without peer review. Heinrich et al., who built the software, make this claim. No outside check exists.",
+      "zh": null
+    },
+    "background": {
+      "en": "Scattering amplitudes are formulas that give the odds of particle collisions. They can run to many thousands of terms, so physicists look for equivalent short forms.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "If the method holds up on other calculations, it could make harder collision predictions practical. That is a possibility only.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_solved",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "GNN-MCTS",
+        "maker": "Heinrich et al."
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "We present a codebase combining exact symbolic simplification with graph-neural-network-guided Monte Carlo tree search (GNN-MCTS)",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "watch",
+  "big_if_holds": null,
+  "rung": "preprint",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2026-12-22",
+      "recorded": "2026-12-27",
+      "source_id": "s1",
+      "route": null,
+      "checks": [],
+      "by": "agent",
+      "note": null
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "Machine-learning-guided simplification of spinor-helicity expressions",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2612.37832",
+      "doi": null,
+      "published_at": "2026-12-22",
+      "seen_as": "pack",
+      "added": "2026-12-27"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [
+      "2612.37832"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Gudrun Heinrich",
+      "ror": null
+    },
+    {
+      "name": "Yingxuan Xu",
+      "ror": null
+    },
+    {
+      "name": "Chenyang Zhang",
+      "ror": null
+    }
+  ],
+  "terms": [],
+  "related": [],
+  "first_published": "2026-12-22",
+  "first_brief": "2026-12-27",
+  "briefs": [
+    "2026-12-27"
+  ],
+  "history": false,
+  "catch_up": false,
+  "ledger_frame": null,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2026-12-27"
+}
