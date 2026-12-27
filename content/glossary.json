@@ -1166,6 +1166,20 @@
       "first_date": "2026-12-11"
     },
     {
+      "id": "sudden-stratospheric-warming",
+      "en": {
+        "term": "sudden stratospheric warming",
+        "definition": "A rapid rise in temperature in the polar upper atmosphere in winter, which can disturb weather far below."
+      },
+      "zh": null,
+      "fields": [
+        "earth"
+      ],
+      "first_finding": "earth-2026-0027",
+      "first_learn": null,
+      "first_date": "2026-12-28"
+    },
+    {
       "id": "superconductivity",
       "en": {
         "term": "superconductivity",

@@ -3,9 +3,9 @@
   "editions": [
     {
       "date": "2026-12-28",
-      "edition": "data_only",
-      "published_at": "2026-12-28T03:25:19+08:00",
-      "finding_count": 0,
+      "edition": "partial",
+      "published_at": "2026-12-28T03:26:55+08:00",
+      "finding_count": 1,
       "corrected": false
     },
     {
@@ -631,6 +631,15 @@
       ],
       "sha256": "8f4f4a656d229b35eeefbde3cfbcc9d16399de0575459554789f0c9a208fc2eb",
       "hashed_at": "2026-12-10T21:22:32+08:00",
+      "last_check": null
+    },
+    "https://arxiv.org/abs/2606.18857": {
+      "first_cited": "2026-12-28",
+      "refs": [
+        "earth-2026-0027"
+      ],
+      "sha256": "edf7f154a76bc6bb527a9e8e1d1ac411d1008fc41ca510459e40ba4d72950137",
+      "hashed_at": "2026-12-28T03:26:43+08:00",
       "last_check": null
     },
     "https://arxiv.org/abs/2606.24510": {
