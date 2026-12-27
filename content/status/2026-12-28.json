@@ -7,8 +7,8 @@
       "trigger": "schedule",
       "attempt": 1,
       "started_at": "2026-12-28T03:22:49+08:00",
-      "finished_at": null,
-      "outcome": null,
+      "finished_at": "2026-12-28T03:27:40+08:00",
+      "outcome": "published_partial",
       "edition": "partial",
       "error_code": null,
       "code_commit": "4b7ba2994ea2c119807935bd678b1cb3f1cd30d8",
@@ -77,21 +77,21 @@
           "id": "publish",
           "status": "ok",
           "started_at": "2026-12-28T03:26:54+08:00",
-          "ended_at": null,
+          "ended_at": "2026-12-28T03:26:58+08:00",
           "note": null
         },
         {
           "id": "deploy",
-          "status": "skipped",
-          "started_at": null,
-          "ended_at": null,
+          "status": "ok",
+          "started_at": "2026-12-28T03:26:58+08:00",
+          "ended_at": "2026-12-28T03:27:40+08:00",
           "note": null
         },
         {
           "id": "links",
-          "status": "skipped",
-          "started_at": null,
-          "ended_at": null,
+          "status": "ok",
+          "started_at": "2026-12-28T03:26:58+08:00",
+          "ended_at": "2026-12-28T03:26:58+08:00",
           "note": null
         }
       ],
@@ -694,10 +694,10 @@
       },
       "issue": null,
       "deploy": {
-        "triggered": false,
-        "ready_at": null,
-        "shows_date": null,
-        "shows_edition": null,
+        "triggered": true,
+        "ready_at": "2026-12-28T03:27:40+08:00",
+        "shows_date": "2026-12-28",
+        "shows_edition": "partial",
         "shows_issue": null
       },
       "recheck": {
@@ -708,7 +708,13 @@
         "reports_decided": 0,
         "flagged": []
       },
-      "links": null
+      "links": {
+        "checked_at": "2026-12-28T03:26:58+08:00",
+        "checked": 1,
+        "ok": 1,
+        "unknown": 0,
+        "broken": []
+      }
     }
   ]
 }

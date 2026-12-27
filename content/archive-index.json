@@ -640,7 +640,11 @@
       ],
       "sha256": "edf7f154a76bc6bb527a9e8e1d1ac411d1008fc41ca510459e40ba4d72950137",
       "hashed_at": "2026-12-28T03:26:43+08:00",
-      "last_check": null
+      "last_check": {
+        "date": "2026-12-28",
+        "result": "ok",
+        "http": 200
+      }
     },
     "https://arxiv.org/abs/2606.24510": {
       "first_cited": "2026-12-10",
