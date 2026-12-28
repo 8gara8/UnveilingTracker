@@ -5,7 +5,7 @@
     "journals": 2,
     "fields": 1
   },
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "weeks": [
     {
       "week_start": "2015-01-05",
@@ -40049,8 +40049,8 @@
     },
     {
       "week_start": "2026-10-26",
-      "fetched": "2026-12-28",
-      "provisional": true,
+      "fetched": "2026-12-29",
+      "provisional": false,
       "leading": {
         "mathematics": [
           0,
@@ -40083,38 +40083,38 @@
       },
       "all": {
         "mathematics": [
-          50,
-          1696
+          51,
+          1697
         ],
         "physics": [
           224,
-          3700
+          3693
         ],
         "chemistry": [
-          326,
-          5734
+          325,
+          5732
         ],
         "biology": [
-          2729,
-          51943
+          2725,
+          51885
         ],
         "earth": [
           570,
-          7940
+          7936
         ],
         "social": [
-          3754,
-          53913
+          3751,
+          53905
         ],
         "humanities": [
-          366,
-          10801
+          365,
+          10807
         ]
       }
     },
     {
       "week_start": "2026-11-02",
-      "fetched": "2026-12-28",
+      "fetched": "2026-12-29",
       "provisional": true,
       "leading": {
         "mathematics": [
@@ -40149,37 +40149,37 @@
       "all": {
         "mathematics": [
           37,
-          1040
+          1041
         ],
         "physics": [
           137,
-          2717
+          2718
         ],
         "chemistry": [
-          220,
-          3772
+          221,
+          3775
         ],
         "biology": [
-          1449,
-          27547
+          1450,
+          27575
         ],
         "earth": [
-          368,
-          4701
+          369,
+          4710
         ],
         "social": [
-          1731,
-          27597
+          1737,
+          27640
         ],
         "humanities": [
-          156,
-          5438
+          161,
+          5478
         ]
       }
     },
     {
       "week_start": "2026-11-09",
-      "fetched": "2026-12-28",
+      "fetched": "2026-12-29",
       "provisional": true,
       "leading": {
         "mathematics": [
@@ -40214,7 +40214,7 @@
       "all": {
         "mathematics": [
           30,
-          1071
+          1072
         ],
         "physics": [
           137,
@@ -40222,29 +40222,29 @@
         ],
         "chemistry": [
           210,
-          3882
+          3883
         ],
         "biology": [
-          1433,
-          29500
+          1435,
+          29519
         ],
         "earth": [
           374,
-          6102
+          6107
         ],
         "social": [
-          1824,
-          30569
+          1830,
+          30603
         ],
         "humanities": [
           191,
-          6497
+          6510
         ]
       }
     },
     {
       "week_start": "2026-11-16",
-      "fetched": "2026-12-28",
+      "fetched": "2026-12-29",
       "provisional": true,
       "leading": {
         "mathematics": [
@@ -40279,37 +40279,37 @@
       "all": {
         "mathematics": [
           33,
-          1294
+          1296
         ],
         "physics": [
           110,
-          3957
+          3965
         ],
         "chemistry": [
           201,
-          3755
+          3754
         ],
         "biology": [
-          1414,
-          29444
+          1416,
+          29502
         ],
         "earth": [
           358,
-          5641
+          5644
         ],
         "social": [
-          1937,
-          31301
+          1944,
+          31369
         ],
         "humanities": [
           171,
-          5986
+          5992
         ]
       }
     },
     {
       "week_start": "2026-11-23",
-      "fetched": "2026-12-28",
+      "fetched": "2026-12-29",
       "provisional": true,
       "leading": {
         "mathematics": [
@@ -40348,33 +40348,33 @@
         ],
         "physics": [
           160,
-          2804
+          2809
         ],
         "chemistry": [
           232,
-          4284
+          4285
         ],
         "biology": [
-          1515,
-          35637
+          1517,
+          35659
         ],
         "earth": [
-          389,
-          5772
+          391,
+          5777
         ],
         "social": [
-          2081,
-          33992
+          2085,
+          34043
         ],
         "humanities": [
-          216,
-          7490
+          217,
+          7500
         ]
       }
     },
     {
       "week_start": "2026-11-30",
-      "fetched": "2026-12-28",
+      "fetched": "2026-12-29",
       "provisional": true,
       "leading": {
         "mathematics": [
@@ -40409,37 +40409,37 @@
       "all": {
         "mathematics": [
           61,
-          2029
+          2038
         ],
         "physics": [
-          251,
-          4387
+          252,
+          4401
         ],
         "chemistry": [
-          293,
-          5548
+          296,
+          5566
         ],
         "biology": [
-          2481,
-          53741
+          2494,
+          53909
         ],
         "earth": [
-          602,
-          8302
+          605,
+          8347
         ],
         "social": [
-          3435,
-          56479
+          3463,
+          56884
         ],
         "humanities": [
-          356,
-          12406
+          364,
+          12513
         ]
       }
     },
     {
       "week_start": "2026-12-07",
-      "fetched": "2026-12-28",
+      "fetched": "2026-12-29",
       "provisional": true,
       "leading": {
         "mathematics": [
@@ -40474,37 +40474,37 @@
       "all": {
         "mathematics": [
           33,
-          1677
+          1679
         ],
         "physics": [
-          139,
-          3377
+          140,
+          3378
         ],
         "chemistry": [
           234,
-          4361
+          4363
         ],
         "biology": [
-          1593,
-          31063
+          1591,
+          31084
         ],
         "earth": [
-          401,
-          5669
+          402,
+          5680
         ],
         "social": [
-          2239,
-          37479
+          2249,
+          37594
         ],
         "humanities": [
           245,
-          7880
+          7924
         ]
       }
     },
     {
       "week_start": "2026-12-14",
-      "fetched": "2026-12-28",
+      "fetched": "2026-12-29",
       "provisional": true,
       "leading": {
         "mathematics": [
@@ -40539,31 +40539,96 @@
       "all": {
         "mathematics": [
           34,
-          1504
+          1512
         ],
         "physics": [
           175,
-          3862
+          3863
         ],
         "chemistry": [
-          235,
-          4543
+          236,
+          4549
         ],
         "biology": [
-          1776,
-          36386
+          1780,
+          36472
         ],
         "earth": [
           453,
-          6368
+          6383
         ],
         "social": [
-          2772,
-          45221
+          2803,
+          45647
         ],
         "humanities": [
-          291,
-          12307
+          292,
+          12385
+        ]
+      }
+    },
+    {
+      "week_start": "2026-12-21",
+      "fetched": "2026-12-29",
+      "provisional": true,
+      "leading": {
+        "mathematics": [
+          0,
+          2
+        ],
+        "physics": [
+          0,
+          85
+        ],
+        "chemistry": [
+          2,
+          65
+        ],
+        "biology": [
+          3,
+          51
+        ],
+        "earth": [
+          2,
+          67
+        ],
+        "social": [
+          0,
+          17
+        ],
+        "humanities": [
+          0,
+          3
+        ]
+      },
+      "all": {
+        "mathematics": [
+          26,
+          1358
+        ],
+        "physics": [
+          139,
+          3132
+        ],
+        "chemistry": [
+          176,
+          3395
+        ],
+        "biology": [
+          1268,
+          24871
+        ],
+        "earth": [
+          304,
+          4667
+        ],
+        "social": [
+          2166,
+          35189
+        ],
+        "humanities": [
+          268,
+          9307
         ]
       }
     }
