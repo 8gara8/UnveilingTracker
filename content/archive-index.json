@@ -3,8 +3,8 @@
   "editions": [
     {
       "date": "2026-12-29",
-      "edition": "data_only",
-      "published_at": "2026-12-29T03:24:41+08:00",
+      "edition": "partial",
+      "published_at": "2026-12-29T03:25:57+08:00",
       "finding_count": 0,
       "corrected": false
     },
