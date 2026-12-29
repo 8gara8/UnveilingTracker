@@ -3,9 +3,9 @@
   "editions": [
     {
       "date": "2026-12-30",
-      "edition": "data_only",
-      "published_at": "2026-12-30T03:25:23+08:00",
-      "finding_count": 0,
+      "edition": "full",
+      "published_at": "2026-12-30T03:26:52+08:00",
+      "finding_count": 1,
       "corrected": false
     },
     {
@@ -2552,6 +2552,15 @@
         "result": "ok",
         "http": 200
       }
+    },
+    "https://scrollprize.substack.com/p/santa-brought-letters-first-letters": {
+      "first_cited": "2026-12-30",
+      "refs": [
+        "hum-2026-0028"
+      ],
+      "sha256": "33858a21828bfb2ac425b1ffc1dcea497d84362d4e7e91ae3a3df75b21bc7f56",
+      "hashed_at": "2026-12-30T03:26:43+08:00",
+      "last_check": null
     },
     "https://weather.gov/news/261102-AI-Hurricane-Forecasting": {
       "first_cited": "2026-11-28",
