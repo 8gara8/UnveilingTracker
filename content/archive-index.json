@@ -2560,7 +2560,11 @@
       ],
       "sha256": "33858a21828bfb2ac425b1ffc1dcea497d84362d4e7e91ae3a3df75b21bc7f56",
       "hashed_at": "2026-12-30T03:26:43+08:00",
-      "last_check": null
+      "last_check": {
+        "date": "2026-12-30",
+        "result": "ok",
+        "http": 200
+      }
     },
     "https://weather.gov/news/261102-AI-Hurricane-Forecasting": {
       "first_cited": "2026-11-28",
