@@ -339,6 +339,20 @@
       "first_date": "2026-12-11"
     },
     {
+      "id": "density-functional-theory",
+      "en": {
+        "term": "density functional theory",
+        "definition": "A computer method that estimates a material's energy and magnetic behaviour from the physics of its electrons."
+      },
+      "zh": null,
+      "fields": [
+        "chemistry"
+      ],
+      "first_finding": "chem-2027-0001",
+      "first_learn": null,
+      "first_date": "2027-01-01"
+    },
+    {
       "id": "diameter",
       "en": {
         "term": "diameter",
@@ -680,6 +694,20 @@
       "first_finding": "bio-2020-0001",
       "first_learn": null,
       "first_date": "2026-11-28"
+    },
+    {
+      "id": "language-model",
+      "en": {
+        "term": "language model",
+        "definition": "A computer program trained on large amounts of text-like data to predict what comes next. This lets it propose new items in the same style."
+      },
+      "zh": null,
+      "fields": [
+        "chemistry"
+      ],
+      "first_finding": "chem-2027-0001",
+      "first_learn": null,
+      "first_date": "2027-01-01"
     },
     {
       "id": "large-language-model",

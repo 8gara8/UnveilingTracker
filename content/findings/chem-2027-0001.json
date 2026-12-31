@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "id": "chem-2027-0001",
+  "field": "chemistry",
+  "subfield": "materials",
+  "kind": "result",
+  "title": {
+    "en": "AI language models propose cerium magnet candidates for lab testing",
+    "zh": null
+  },
+  "depth": "item",
+  "explainer": {
+    "found": {
+      "en": "AI models proposed cerium, cobalt, iron and copper compositions and wrote their structures. Calculations cut 167,823 structures to 371. Thirteen new compositions looked stable and magnetic.",
+      "zh": null
+    },
+    "matters": {
+      "en": "Cerium is mined in surplus, so magnets made from it could ease pressure on scarcer metals. Only calculations support this so far.",
+      "zh": null
+    },
+    "ai_helped": {
+      "en": "A language model proposed the compositions. CIF-LLaMA, a fine-tuned Llama 3 model from Wei et al., wrote the structures. People ran the screening and calculations.",
+      "zh": null
+    },
+    "how_sure": {
+      "en": "Preprint. Wei et al. posted it on arXiv without peer review. No outside team has repeated it.",
+      "zh": null
+    },
+    "background": {
+      "en": "Density functional theory is a way to calculate a material's energy and magnetism from basic physics. Here it tests whether the proposed structures are stable and magnetic.",
+      "zh": null
+    },
+    "could_lead": {
+      "en": "If a lab makes the eight compositions with no known phase, some could become magnets that use surplus cerium. That is a possibility, not a result.",
+      "zh": null
+    }
+  },
+  "go_deeper": [
+    "s1"
+  ],
+  "ai": {
+    "role": "ai_proposed",
+    "confidence": "claimed",
+    "systems": [
+      {
+        "name": "CIF-LLaMA",
+        "maker": "Wei et al."
+      }
+    ],
+    "evidence": [
+      {
+        "source_id": "s1",
+        "quote": "A generative language model proposes compositions, and CIF-LLaMA, a fine-tuned Llama 3, writes their structures from the cell composition alone.",
+        "from_claimant": true
+      }
+    ]
+  },
+  "significance": "watch",
+  "big_if_holds": null,
+  "rung": "preprint",
+  "rung_history": [
+    {
+      "rung": "preprint",
+      "date": "2026-12-30",
+      "recorded": "2027-01-01",
+      "source_id": "s1",
+      "route": null,
+      "checks": [],
+      "by": "agent",
+      "note": {
+        "en": "Posted on arXiv by the authors; not peer reviewed.",
+        "zh": null
+      }
+    }
+  ],
+  "since_then": [],
+  "sources": [
+    {
+      "id": "s1",
+      "kind": "preprint",
+      "title": "A generative language-model route from compositions to DFT-tested magnetic candidates in the Ce-Co-Fe-Cu system",
+      "publisher": "arXiv",
+      "affiliation": null,
+      "url": "https://arxiv.org/abs/2612.48995",
+      "doi": null,
+      "published_at": "2026-12-30",
+      "seen_as": "pack",
+      "added": "2027-01-01"
+    }
+  ],
+  "reactions": [],
+  "artefacts": {
+    "doi": [],
+    "arxiv": [
+      "2612.48995"
+    ],
+    "lean": [],
+    "trial": [],
+    "pdb": [],
+    "released": []
+  },
+  "figure": null,
+  "who": [
+    {
+      "name": "Yong Wei",
+      "ror": null
+    },
+    {
+      "name": "Hanning Chen",
+      "ror": null
+    },
+    {
+      "name": "Tej Lamichhane",
+      "ror": null
+    },
+    {
+      "name": "Lai Wei",
+      "ror": null
+    },
+    {
+      "name": "Hongyu Yan",
+      "ror": null
+    },
+    {
+      "name": "Xiuping Tao",
+      "ror": null
+    }
+  ],
+  "terms": [
+    "density-functional-theory",
+    "language-model"
+  ],
+  "related": [],
+  "first_published": "2026-12-30",
+  "first_brief": "2027-01-01",
+  "briefs": [
+    "2027-01-01"
+  ],
+  "history": false,
+  "catch_up": false,
+  "ledger_frame": null,
+  "disclosure": false,
+  "applications": [],
+  "updated": "2027-01-01"
+}

@@ -3,9 +3,9 @@
   "editions": [
     {
       "date": "2027-01-01",
-      "edition": "data_only",
-      "published_at": "2027-01-01T03:24:55+08:00",
-      "finding_count": 0,
+      "edition": "full",
+      "published_at": "2027-01-01T03:25:59+08:00",
+      "finding_count": 1,
       "corrected": false
     },
     {
@@ -786,6 +786,15 @@
         "result": "ok",
         "http": 200
       }
+    },
+    "https://arxiv.org/abs/2612.48995": {
+      "first_cited": "2027-01-01",
+      "refs": [
+        "chem-2027-0001"
+      ],
+      "sha256": "26916f54e0b3c2a0a5c1d9cbff874f6d4b4164232821efad1092a81c905e6bc0",
+      "hashed_at": "2027-01-01T03:25:54+08:00",
+      "last_check": null
     },
     "https://biorxiv.org/content/10.1101/013433v1": {
       "first_cited": "2026-11-28",
