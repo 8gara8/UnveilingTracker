@@ -794,7 +794,11 @@
       ],
       "sha256": "26916f54e0b3c2a0a5c1d9cbff874f6d4b4164232821efad1092a81c905e6bc0",
       "hashed_at": "2027-01-01T03:25:54+08:00",
-      "last_check": null
+      "last_check": {
+        "date": "2027-01-01",
+        "result": "ok",
+        "http": 200
+      }
     },
     "https://biorxiv.org/content/10.1101/013433v1": {
       "first_cited": "2026-11-28",
