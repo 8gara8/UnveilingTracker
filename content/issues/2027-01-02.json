@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "id": "2027-01-02",
+  "format": "weekly",
+  "date": "2027-01-02",
+  "covers": {
+    "from": "2026-12-27",
+    "to": "2027-01-02"
+  },
+  "languages": {
+    "en": true,
+    "zh": false
+  },
+  "published_at": "2027-01-02T03:26:03+08:00",
+  "late": false,
+  "week": {
+    "en": "It was a modest week. Only one of the findings has an outside check: the Vesuvius Challenge, a prize body, recorded four new readings of ancient scrolls. The other findings are preprints, papers posted without peer review, and each rests on its authors' own account. They cover a faster chemistry calculation, a shorter physics formula, a caution about AI weather models and a list of magnet candidates. Nothing fell to disputed or retracted. No finding is big enough to lead the week on its own.",
+    "zh": null
+  },
+  "developments": [
+    {
+      "finding_id": "hum-2026-0028",
+      "text": {
+        "en": "The Vesuvius Challenge, which runs a prize for reading burnt Roman scrolls, gave four prizes for newly read letters. The prize body's own post records the readings, so this is checked by a curator. Ink models made by Priyank Aranke helped, but no outside team has repeated the readings.",
+        "zh": null
+      },
+      "field": "humanities",
+      "significance": "notable",
+      "rung": "checked",
+      "route": "curator"
+    },
+    {
+      "finding_id": "chem-2026-0025",
+      "text": {
+        "en": "Yang et al. say a neural network can stand in for one costly step in a chemistry calculation. They report it runs 86 times faster on one peptide. This is a preprint, so no referee or outside team has checked it.",
+        "zh": null
+      },
+      "field": "chemistry",
+      "significance": "notable",
+      "rung": "preprint",
+      "route": null
+    },
+    {
+      "finding_id": "phys-2026-0026",
+      "text": {
+        "en": "Heinrich et al. built a search program that rewrites long particle-physics formulas into shorter equivalent ones. They report one formula shrinking from 134,577 terms to 12. It is a preprint and only the authors vouch for it.",
+        "zh": null
+      },
+      "field": "physics",
+      "significance": "watch",
+      "rung": "preprint",
+      "route": null
+    },
+    {
+      "finding_id": "earth-2026-0027",
+      "text": {
+        "en": "Lassen et al. compared three AI weather model designs on simulated sudden warming of the stratosphere. The designs looked alike in calm conditions and diverged once the warming began. It is a preprint, and the lesson is that a low error score can hide poor physics.",
+        "zh": null
+      },
+      "field": "earth",
+      "significance": "watch",
+      "rung": "preprint",
+      "route": null
+    },
+    {
+      "finding_id": "chem-2027-0001",
+      "text": {
+        "en": "Wei et al. used AI language models to suggest new magnet compositions built around cerium. Their own calculations flagged some as stable and magnetic. It is a preprint, and nobody has yet made any of these materials in a lab.",
+        "zh": null
+      },
+      "field": "chemistry",
+      "significance": "watch",
+      "rung": "preprint",
+      "route": null
+    }
+  ],
+  "ladder": [],
+  "waiting": [
+    "phys-2026-0021",
+    "bio-2026-0020",
+    "chem-2026-0019"
+  ],
+  "waiting_total": 3,
+  "trend": {
+    "text": {
+      "en": "The Pace chart tracks how often papers in leading journals name AI methods. In the latest window the share was 4.4%. That is well above the level before AI became common. It says AI methods are more often named in published work. It does not say that discovery itself is speeding up. Some fields still have too few cases to judge.",
+      "zh": null
+    },
+    "chart": "pace",
+    "metrics_file": "metrics/2027-01-02.json"
+  },
+  "learn": "ai-models-help-redesign-a-ribosome-without-one-amino-acid",
+  "didnt_hold": [],
+  "disclosure": [],
+  "status_note": {
+    "en": "English-only edition. This edition has no Chinese text yet. Its findings will be translated later.",
+    "zh": "僅英文版。本期簡報目前沒有中文，其中的發現之後會補上中文。"
+  },
+  "computed": {
+    "word_count": 359,
+    "zh_chars": null,
+    "development_count": 5
+  },
+  "provenance": {
+    "run_id": "20270102-032259",
+    "code_commit": "7c820734b939b0a3677e994e3dd2b8654550d7c0",
+    "data_cutoff": "2026-12-27"
+  }
+}

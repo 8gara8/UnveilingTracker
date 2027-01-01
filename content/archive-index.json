@@ -158,6 +158,14 @@
   ],
   "issues": [
     {
+      "id": "2027-01-02",
+      "format": "weekly",
+      "date": "2027-01-02",
+      "published_at": "2027-01-02T03:26:03+08:00",
+      "development_count": 5,
+      "corrected": false
+    },
+    {
       "id": "2026-12-26",
       "format": "weekly",
       "date": "2026-12-26",
@@ -186,7 +194,7 @@
       "id": "ai-models-help-redesign-a-ribosome-without-one-amino-acid",
       "kind": "discovery",
       "published": "2026-12-11",
-      "first_used": null,
+      "first_used": "2027-01-02",
       "corrected": false
     },
     {
