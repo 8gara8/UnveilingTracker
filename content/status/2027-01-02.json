@@ -7,8 +7,8 @@
       "trigger": "schedule",
       "attempt": 1,
       "started_at": "2027-01-02T03:22:59+08:00",
-      "finished_at": null,
-      "outcome": null,
+      "finished_at": "2027-01-02T03:27:10+08:00",
+      "outcome": "published_full",
       "edition": "full",
       "error_code": null,
       "code_commit": "7c820734b939b0a3677e994e3dd2b8654550d7c0",
@@ -77,21 +77,21 @@
           "id": "publish",
           "status": "ok",
           "started_at": "2027-01-02T03:25:41+08:00",
-          "ended_at": null,
+          "ended_at": "2027-01-02T03:25:45+08:00",
           "note": null
         },
         {
           "id": "deploy",
-          "status": "skipped",
-          "started_at": null,
-          "ended_at": null,
+          "status": "ok",
+          "started_at": "2027-01-02T03:26:06+08:00",
+          "ended_at": "2027-01-02T03:27:10+08:00",
           "note": null
         },
         {
           "id": "links",
-          "status": "skipped",
-          "started_at": null,
-          "ended_at": null,
+          "status": "ok",
+          "started_at": "2027-01-02T03:26:06+08:00",
+          "ended_at": "2027-01-02T03:26:06+08:00",
           "note": null
         }
       ],
@@ -658,12 +658,12 @@
       "budgets": {
         "agent_seconds": 25,
         "zh_agent_seconds": 0,
-        "issue_agent_seconds": 0,
+        "issue_agent_seconds": 16,
         "web_fetches": 3,
         "web_searches": 1,
         "repair_rounds": 0,
-        "tokens_in": 596356,
-        "tokens_out": 2042,
+        "tokens_in": 724954,
+        "tokens_out": 3785,
         "usage": {
           "window": "seven_day",
           "utilization": 0.01
@@ -692,13 +692,22 @@
         "backlog": 0,
         "outcome": "skipped_flag"
       },
-      "issue": null,
+      "issue": {
+        "attempted": true,
+        "repair_rounds": 0,
+        "outcome": "ok",
+        "started_at": "2027-01-02T03:25:45+08:00",
+        "ended_at": "2027-01-02T03:26:06+08:00",
+        "development_count": 5,
+        "learn": "stored",
+        "note": null
+      },
       "deploy": {
-        "triggered": false,
-        "ready_at": null,
-        "shows_date": null,
-        "shows_edition": null,
-        "shows_issue": null
+        "triggered": true,
+        "ready_at": "2027-01-02T03:27:10+08:00",
+        "shows_date": "2027-01-02",
+        "shows_edition": "full",
+        "shows_issue": "2027-01-02"
       },
       "recheck": {
         "findings_checked": 99,
@@ -708,7 +717,13 @@
         "reports_decided": 0,
         "flagged": []
       },
-      "links": null
+      "links": {
+        "checked_at": "2027-01-02T03:26:06+08:00",
+        "checked": 0,
+        "ok": 0,
+        "unknown": 0,
+        "broken": []
+      }
     }
   ]
 }
